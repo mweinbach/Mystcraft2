@@ -103,6 +103,7 @@ class CiWorkflowTests(unittest.TestCase):
         self.assertIn("kind: fabric\n", metalrender)
         self.assertIn("smoke: true\n", matrix_entry(self.text, "mystcraft"))
         self.assertIn('gradle_with_props "$FORGE_COMPAT_PROPS" ":${PORT}:runGameTestServer"', self.text)
+        self.assertIn('gradle_with_props "$FABRIC_COMPAT_PROPS" -p "mods/${PORT}/fabric" checkFabricClashes', self.text)
         self.assertIn('gradle_with_props "$FABRIC_COMPAT_PROPS" -p "mods/${PORT}/fabric" runGametest', self.text)
         self.assertIn('gradle_with_props "$FABRIC_COMPAT_PROPS" :icbm_port:runGametest', self.text)
         self.assertIn(":mystcraft:runSmokeGameTestServer -PenableSmokeTests", self.text)

@@ -30,6 +30,7 @@ Shared code stays upstream's. The edits, each listed here:
 | `integration/IntegrationHelper`, `integration/curios/*`, `integration/top/*` | Moved unchanged from `src/main` to `src/forge`; Fabric has its own `IntegrationHelper` and Trinkets-backed `curios` classes in `src/fabric` | Curios and The One Probe have no Fabric 1.19.2 builds |
 | `integration/crafttweaker/nss/CrTNSSResolver`, `ExpandCrTTypes` | The `IFluidStack` import, `fromFluid(IFluidStack)` and the `IFluidStackExpansion` sit in `// region forge-only` blocks | CraftTweaker for Fabric 1.19.2 has no fluid stack API |
 | `integration/jei/world_transmute/WorldTransmuteRecipeCategory` | `addIngredient(ForgeTypes.FLUID_STACK, stack)` became `addFluidStack(fluid, amount, tag)` | JEI's common API, which both loaders have; same slot contents |
+| `integration/jei/PEJeiPlugin` | Skips registering categories, recipes, catalysts and collector click areas when `emi` is loaded | `PEEmiPlugin` registers the same categories and workstations; without this guard EMI's JEI bridge lists them twice |
 | `src/forge/resources/META-INF/mods.toml` | Upstream's Gradle tokens filled in (`[43,)`, `[1.19.2]`, `[43.1.3,)`; the version from `port.properties`), `updateJSONURL` removed, and `issueTrackerURL` pointed at this repository | Upstream's `mods.toml` used ProjectE's own Gradle property names (not `port.properties` keys), its update feed would offer upstream's jar, and port bugs belong here |
 
 `// region forge-only` ... `// endregion forge-only` blocks are blanked (markers included) in the Fabric copy, so line
