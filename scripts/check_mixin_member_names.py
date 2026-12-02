@@ -16,34 +16,53 @@ import sys
 from pathlib import Path
 
 MIXIN = re.compile(r"^\s*@Mixin\b", re.M)
-# A field declaration: modifiers, a type, a name, then '=' or ';'. Methods have '('.
+# A field declaration: optional modifiers, a type, a name, then '=' or ';'. Methods have '('.
 FIELD = re.compile(
     r"^(?P<indent>\s*)(?:@\w+(?:\([^)]*\))?\s+)*"
-    r"(?P<mods>(?:(?:public|protected|private|static|final|volatile|transient)\s+)+)"
-    r"(?P<type>[\w.$<>,?\[\] ]+?)\s+(?P<name>[A-Za-z_$][\w$]*)\s*(?:=|;)"
+    r"(?P<mods>(?:(?:public|protected|private|static|final|volatile|transient)\s+)*)"
+    r"(?P<type>[A-Za-z_][\w.$<>,?\[\] ]*?)\s+(?P<name>[A-Za-z_$][\w$]*)\s*(?:=|;)"
 )
+NON_FIELD_TYPES = {
+    "package", "import", "class", "interface", "enum", "record",
+    "return", "throw", "break", "continue", "case", "default", "assert",
+}
 ANNOTATION = re.compile(r"@(\w+)")
-STRING = re.compile(r'"(?:\\.|[^"\\])*"' + r"|'(?:\\.|[^'\\])'")
+TOKEN = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', re.S)
+
+
+def _strip_comments_and_strings(text: str) -> str:
+    def replace(match: re.Match[str]) -> str:
+        token = match.group(0)
+        if token.startswith("/*"):
+            return "\n" * token.count("\n")
+        if token.startswith("//"):
+            return ""
+        return '""' if token.startswith('"') else "''"
+
+    return TOKEN.sub(replace, text)
 
 
 def offenders(path: Path) -> list[str]:
-    text = path.read_text(encoding="utf-8")
+    raw_text = path.read_text(encoding="utf-8")
+    text = _strip_comments_and_strings(raw_text)
     if not MIXIN.search(text):
         return []
     found = []
     lines = text.splitlines()
     depth = 0
-    for number, line in enumerate(lines, 1):
-        code = STRING.sub('""', line.split("//", 1)[0])
+    for number, code in enumerate(lines, 1):
         line_depth = depth
         depth += code.count("{") - code.count("}")
         match = FIELD.match(code)
         # Only direct members of the top-level mixin class are merged into the target.
         if not match or line_depth != 1:
             continue
+        first_type_word = match["type"].split()[0].split("<", 1)[0].split("[", 1)[0]
+        if first_type_word in NON_FIELD_TYPES:
+            continue
         annotations = set(ANNOTATION.findall(code))
         back = number - 2
-        while back >= 0 and lines[back].strip().startswith("@"):
+        while back >= 0 and (not lines[back].strip() or lines[back].strip().startswith("@")):
             annotations.update(ANNOTATION.findall(lines[back]))
             back -= 1
         if "Shadow" in annotations or "$" in match["name"]:
@@ -58,8 +77,7 @@ def main(argv: list[str]) -> int:
     for root in roots:
         files = [root] if root.is_file() else sorted(root.rglob("*.java"))
         for path in files:
-            if "/mixin" in path.as_posix():
-                problems.extend(offenders(path))
+            problems.extend(offenders(path))
     for problem in problems:
         print(problem)
     if problems:

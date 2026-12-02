@@ -70,6 +70,22 @@ def ports(root):
             raise ValueError(f"{directory}: missing src/main/resources/{descriptor}")
         if not list((directory / "src/main/java").rglob("*.java")):
             raise ValueError(f"{directory}: missing Java source")
+        gradle_props = directory / "gradle.properties"
+        if loader == "fabric" and gradle_props.is_file():
+            props = {}
+            for line in gradle_props.read_text(encoding="utf-8").splitlines():
+                stripped = line.strip()
+                if stripped and not stripped.startswith("#") and "=" in stripped:
+                    k, _, v = stripped.partition("=")
+                    props[k.strip()] = v.strip()
+            if "mod_version" in props and props["mod_version"] != metadata["mod_version"]:
+                raise ValueError(
+                    f"{gradle_props}: mod_version={props['mod_version']} does not match port.properties ({metadata['mod_version']})"
+                )
+            if "maven_group" in props and props["maven_group"] != metadata["mod_group"]:
+                raise ValueError(
+                    f"{gradle_props}: maven_group={props['maven_group']} does not match port.properties ({metadata['mod_group']})"
+                )
         found.append(metadata)
     if not found:
         raise ValueError("No ports found under mods/.")

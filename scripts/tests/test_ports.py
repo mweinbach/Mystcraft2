@@ -110,6 +110,17 @@ class PortManagementTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     ports.ports(self.root)
 
+    def test_fabric_gradle_properties_must_match_port_properties(self):
+        result = self.fabric()
+        (result / "gradle.properties").write_text("mod_version=0.1.0-dev\nmaven_group=ports.fabricmod\n")
+        self.assertEqual(ports.ports(self.root)[0]["mod_id"], "fabricmod")
+        (result / "gradle.properties").write_text("mod_version=9.9.9\nmaven_group=ports.fabricmod\n")
+        with self.assertRaises(ValueError):
+            ports.ports(self.root)
+        (result / "gradle.properties").write_text("mod_version=0.1.0-dev\nmaven_group=wrong.group\n")
+        with self.assertRaises(ValueError):
+            ports.ports(self.root)
+
 
 if __name__ == "__main__":
     unittest.main()

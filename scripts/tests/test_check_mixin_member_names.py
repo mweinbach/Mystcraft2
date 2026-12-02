@@ -55,11 +55,23 @@ class MixinMemberNameTests(unittest.TestCase):
             "}\n")
         self.assertEqual(found, [])
 
+    def test_package_private_and_block_comment_cases(self):
+        found = offenders(
+            "@Mixin(Entity.class)\n"
+            "public abstract class SampleMixin {\n"
+            "    /* { private int commentedOut = 1; */\n"
+            "    @Unique\n"
+            "    int unprefixedTicks;\n"
+            "    int demo$prefixedTicks;\n"
+            "}\n")
+        self.assertEqual(len(found), 1)
+        self.assertIn("'unprefixedTicks'", found[0])
+
     def test_non_mixin_classes_are_ignored(self):
         self.assertEqual(offenders("public class SampleMixin {\n    private static final int KEY = 1;\n}\n"), [])
 
     def test_repository_mixins_are_prefixed(self):
-        self.assertEqual(check.main([str(ROOT / "mods")]), 0)
+        self.assertEqual(check.main([str(ROOT / "mods"), str(ROOT / "tools")]), 0)
 
 
 if __name__ == "__main__":

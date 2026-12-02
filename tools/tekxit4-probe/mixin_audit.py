@@ -205,31 +205,41 @@ def collect(cls, internal, refmap, mod_id, config, side, class_priority, out):
                 continue
             if label == "Overwrite":
                 selectors = [refmap.get(name, name)]
-                at_value, at_target, ordinal = "OVERWRITE", "", -1
+                points = [("OVERWRITE", "", -1)]
+            elif label == "ModifyConstant":
+                selectors = [refmap.get(m, m) for m in values.get("method", []) or []]
+                constants = values.get("constant")
+                if not isinstance(constants, list):
+                    constants = [constants] if constants else [None]
+                elif not constants:
+                    constants = [None]
+                points = [("CONSTANT", json.dumps(c[1] if c else {}, sort_keys=True), -1) for c in constants]
             else:
                 selectors = [refmap.get(m, m) for m in values.get("method", []) or []]
-                at = values.get("at")
-                if isinstance(at, list):
-                    at = at[0] if at else None
-                at_values = at[1] if at else {}
-                at_value = at_values.get("value", "")
-                at_target = refmap.get(at_values.get("target", ""), at_values.get("target", ""))
-                if label == "ModifyConstant":
-                    constant = values.get("constant")
-                    constant = constant[0] if isinstance(constant, list) and constant else constant
-                    at_value, at_target = "CONSTANT", json.dumps(constant[1] if constant else {}, sort_keys=True)
-                ordinal = at_values.get("ordinal", -1) if at else -1
+                ats = values.get("at")
+                if not isinstance(ats, list):
+                    ats = [ats] if ats else [None]
+                elif not ats:
+                    ats = [None]
+                points = []
+                for at in ats:
+                    at_values = at[1] if at else {}
+                    at_value = at_values.get("value", "")
+                    at_target = refmap.get(at_values.get("target", ""), at_values.get("target", ""))
+                    ordinal = at_values.get("ordinal", -1) if at else -1
+                    points.append((at_value, at_target, ordinal))
             require = values.get("require")
             for target in targets:
                 for selector in selectors:
-                    out.append({
-                        "mod": mod_id, "config": config, "mixin": internal, "handler": name, "kind": label,
-                        "side": side, "priority": priority, "require": require,
-                        "exclusive": kind in EXCLUSIVE,
-                        "class": target, "method": member_key(selector), "at": at_value,
-                        "target": member_key(at_target) if at_value != "CONSTANT" else at_target,
-                        "ordinal": ordinal,
-                    })
+                    for at_value, at_target, ordinal in points:
+                        out.append({
+                            "mod": mod_id, "config": config, "mixin": internal, "handler": name, "kind": label,
+                            "side": side, "priority": priority, "require": require,
+                            "exclusive": kind in EXCLUSIVE,
+                            "class": target, "method": member_key(selector), "at": at_value,
+                            "target": member_key(at_target) if at_value != "CONSTANT" else at_target,
+                            "ordinal": ordinal,
+                        })
 
 
 def scan(paths):

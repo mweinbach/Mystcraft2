@@ -621,9 +621,16 @@ class RepositoryGateTests(unittest.TestCase):
                     fabric_mod['depends'] = {key: value for key, value in fabric_mod['depends'].items()
                                              if '${' not in value}
                     parity.check_depends_floor(fabric_mod, mod / 'fabric')
+        for descriptor in sorted((ROOT / 'mods').glob('*/src/main/resources/fabric.mod.json')):
+            mod = descriptor.parents[3]
+            with self.subTest(str(descriptor.relative_to(ROOT))):
+                fabric_mod = json.loads(descriptor.read_text())
+                fabric_mod['depends'] = {key: value for key, value in fabric_mod['depends'].items()
+                                         if '${' not in value}
+                parity.check_depends_floor(fabric_mod, mod)
 
     def test_shipped_access_wideners_widen_something(self):
-        for path in sorted((ROOT / 'mods').glob('*/src/fabric/resources/*.accesswidener')):
+        for path in sorted((ROOT / 'mods').glob('*/src/*/resources/*.accesswidener')):
             with self.subTest(str(path.relative_to(ROOT))):
                 entries = [line for line in path.read_text().splitlines()[1:]
                            if line.split('#', 1)[0].strip()]

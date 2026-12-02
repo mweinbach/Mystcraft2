@@ -211,6 +211,23 @@ class Tekxit4Tests(unittest.TestCase):
         self.assertIn("port: port-1.0.jar, metalrender-0.2.0.jar", str(raised.exception))
         self.assertFalse(out.exists())
 
+    def test_release_fails_on_metalrender_unmet_dependency(self):
+        port = self.jar("port-1.0.jar", {"id": "port", "version": "1.0"})
+        metal = self.jar("metalrender-0.2.0.jar", {"id": "metalrender", "version": "0.2.0",
+                                                   "depends": {"missing_lib": ">=1.0"}})
+        pack = self.tmp / "pack"
+        pack.mkdir()
+        (pack / "fabric-api.jar").write_bytes(self.jar(None, {"id": "fabric-api", "version": "0.77.0+1.19.2"}))
+        out = self.tmp / "out"
+        args = SimpleNamespace(skip_build=True, pack=[str(pack)], label="test", out=str(out))
+        jars = lambda project: [metal] if project == "metalrender" else [port] if project == "mystcraft" else []
+        with mock.patch.object(tekxit4, "all_ports", return_value=["mystcraft"]), \
+                mock.patch.object(tekxit4, "project_jars", side_effect=jars), \
+                self.assertRaises(SystemExit) as raised:
+            tekxit4.command_release(args)
+        self.assertIn("MetalRender has unmet dependencies", str(raised.exception))
+        self.assertFalse(out.exists())
+
 
 if __name__ == "__main__":
     unittest.main()
