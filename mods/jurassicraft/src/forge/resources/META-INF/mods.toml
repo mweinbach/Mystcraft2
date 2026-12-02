@@ -1,11 +1,14 @@
 modLoader="javafml"
 loaderVersion="[43,44)"
 license="${mod_license}"
+issueTrackerURL="https://github.com/mweinbach/Mystcraft2/issues"
 
 [[mods]]
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
+displayURL="https://github.com/mweinbach/Mystcraft2/tree/main/mods/jurassicraft"
+logoFile="assets/jurassicraft/textures/items/amber_mosquito.png"
 authors="${mod_authors}"
 description='''${mod_description}'''
 

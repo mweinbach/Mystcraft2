@@ -119,7 +119,7 @@ tasks.withType(AbstractArchiveTask).configureEach {
 }
 
 loom {
-    // Fabric-only: the Sound Muffler's hook (Forge fires PlayLevelSoundEvent instead).
+    // Fabric-only mixins: Sound Muffler, spawn-ward and Enderman-teleport hooks (Forge fires events instead).
     mixin { defaultRefmapName = 'gridwright.fabric.refmap.json' }
     mods {
         gridwright { sourceSet sourceSets.main }

@@ -74,7 +74,7 @@ load: `PlayerFabricMixin` reads upstream's `cardinal_components` entry when the 
 - Machine progress and energy are synced through vanilla menu data, which is limited to 16-bit
   values, so very large configured capacities or durations display incorrectly.
 - There is no JEI, REI or EMI integration (upstream 1.0.3 had none).
-- Client behavior has no automated tests, and the Fabric client has only been built, not run.
+- Client behavior has no standalone automated tests; the Fabric client passed the automated Tekxit 4 client probe (models, textures, names, creative tab), while interactive hand play-testing remains open.
 - The config file is reloaded only when it is modified in place, as on Forge. An editor that
   saves by replacing the file may need a restart for the change to apply on Linux.
 

@@ -299,6 +299,9 @@ jobs:
               gradle_with_props "$FORGE_COMPAT_PROPS" ":${PORT}:runGameTestServer"
             fi
             if [ -n "${FABRIC_COMPAT_PROPS:-}" ]; then
+              if [ "$PORT" = projecte ]; then
+                gradle_with_props "$FABRIC_COMPAT_PROPS" -p "mods/${PORT}/fabric" checkFabricClashes
+              fi
               gradle_with_props "$FABRIC_COMPAT_PROPS" -p "mods/${PORT}/fabric" runGametest
             fi
           fi

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "@@MOD_ID@@",
+  "version": "${version}",
+  "name": "@@MOD_NAME@@",
+  "description": "${mod_description}",
+  "authors": [
+    "1.19.2 port contributors"
+  ],
+  "contact": {
+    "homepage": "https://github.com/mweinbach/Mystcraft2/tree/main/mods/@@MOD_ID@@",
+    "sources": "https://github.com/mweinbach/Mystcraft2",
+    "issues": "https://github.com/mweinbach/Mystcraft2/issues"
+  },
+  "license": "@@MOD_LICENSE@@",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "ports.@@MOD_ID@@.PortMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "fabric-api": ">=0.77.0",
+    "minecraft": "1.19.2",
+    "java": ">=17"
+  }
+}

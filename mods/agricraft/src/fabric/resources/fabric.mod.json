@@ -38,7 +38,10 @@
   },
   "suggests": {
     "itemalchemy": "*",
+    "projecte": "*",
     "emi": "*",
+    "jei": "*",
+    "roughlyenoughitems": "*",
     "jade": "*",
     "wthit": "*",
     "modmenu": "*",

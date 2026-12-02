@@ -13,7 +13,8 @@
   ],
   "contact": {
     "homepage": "https://aidancbrady.com/mekanism/",
-    "sources": "https://github.com/mweinbach/Mystcraft2/tree/main/mods/mekanism"
+    "sources": "https://github.com/mweinbach/Mystcraft2/tree/main/mods/mekanism",
+    "issues": "https://github.com/mweinbach/Mystcraft2/issues"
   },
   "license": "MIT",
   "icon": "logo.png",

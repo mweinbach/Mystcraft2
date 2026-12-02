@@ -8,20 +8,21 @@ Forge variants and pins Java 17, Forge 43.5.0, ForgeGradle 6.0.54, and Gradle 8.
 
 | Port | Status | Notes |
 | --- | --- | --- |
-| [Mystcraft](mods/mystcraft/) | In progress | Forge + Fabric development port with linking, descriptive books, generated Ages, writing and portals. Full classic parity remains in progress. |
-| [ICBM](mods/icbm_port/) | In progress | Fabric alpha: payload simulation, persistent flight/exposure, energy, delivery, defenses, screens and optional JEI. |
-| [Fluid Physics](mods/fluidphysics/) | In progress | Fabric-only library that gives registered modded fluids Forge `FluidType`-style swimming, drowning, pushing, fall distance, boating and path types. Bundled by Extreme Reactors Fabric. |
+| [Mystcraft](mods/mystcraft/) | In progress | Fabric + Forge development port with linking, descriptive books, generated Ages, writing, portals and an in-game Agewriter's Guide. Full classic parity remains in progress. |
+| [ICBM](mods/icbm_port/) | In progress | Fabric alpha: staged payloads, persistent flight/exposure, energy, delivery, defenses, radar/radio, screens and optional EMI, JEI and REI. |
+| [Fluid Physics](mods/fluidphysics/) | In progress | Fabric-only library that gives registered modded fluids Forge `FluidType`-style swimming, drowning, pushing, fall distance, boating and path types. Bundled by Mystcraft, Extreme Reactors and Mekanism Fabric. |
 | [MetalRender](mods/metalrender/) | In progress | Clean-room Fabric renderer that draws terrain with Apple Metal (Metal 4, Metal 3 mesh shaders or Compute+ICB, plus optional MetalFX upscaling) on macOS clients. Replaces Sodium on macOS. Inactive on other systems and on servers. |
-| [JurassiCraft](mods/jurassicraft/) | In progress | Forge + Fabric alpha with shared gameplay: fossils, dinosaurs, genetics, plants, laboratories, and park equipment. |
+| [JurassiCraft](mods/jurassicraft/) | In progress | Fabric + Forge alpha with shared gameplay: fossils, dinosaurs, genetics, plants, laboratories, and park equipment. |
 | [BuildCraft](mods/buildcraft/) | In progress | Fabric + Forge port of BuildCraft 8.0.x: engines, item/fluid/kinesis pipes, tank, pump, mining well, quarry, oil wells and the distiller/heat exchanger fuel chain, with Team Reborn Energy/Forge Energy at 1 MJ = 10 units. |
-| [Advanced Genetics](mods/advancedgenetics/) | In progress | Forge + Fabric port of the 1.0.3 release with shared gameplay: all genes, six machines, Forge Energy or Team Reborn Energy, and server GameTests on both loaders. Survival and multiplayer play-testing remain. |
-| [Extreme Reactors](mods/extremereactors/) | In progress | Fabric + Forge alpha of Extreme Reactors 2 with shared gameplay: reactors, turbines, reprocessor and fluidizer with the upstream simulation and screens, Team Reborn Energy/Forge Energy, and server GameTests on both loaders. The ComputerCraft, JEI and Patchouli integrations are not ported yet. |
-| [Gridwright](mods/gridwright/) | In progress | Clean-room, Extra Utilities 2–style Fabric mod (Forge optional) (no upstream code or art): player/team Grid Power with its producers and fifteen fuel generators making Forge Energy or Team Reborn Energy, the resonator, transfer nodes and pipes, quantum and ender quarries, mechanical miner/user/crafter, utility items and wards, a chunk loading ward and the Deep Dark dimension, with server GameTests on both loaders. Screens and phase 3 art are unverified in a client. |
+| [Advanced Genetics](mods/advancedgenetics/) | In progress | Fabric + Forge port of the 1.0.3 release with shared gameplay: all genes, six machines, Team Reborn Energy or Forge Energy, and server GameTests on both loaders. Survival and multiplayer play-testing remain. |
+| [Extreme Reactors](mods/extremereactors/) | In progress | Fabric + Forge alpha of Extreme Reactors 2 with shared gameplay: reactors, turbines, reprocessor and fluidizer with the upstream simulation and screens, Team Reborn Energy/Forge Energy, ComputerCraft, JEI, EMI, Patchouli and Mekanism integrations, and server GameTests on both loaders. |
+| [Mekanism](mods/mekanism/) | In progress | Fabric + Forge port of Mekanism 10.3.9 (core, Generators, Tools and Additions) from upstream MIT sources with shared gameplay, Jade/WTHIT/TOP, JEI, ComputerCraft, CraftTweaker, Trinkets/Curios, Flux Networks and server GameTests on both loaders. |
+| [Gridwright](mods/gridwright/) | In progress | Clean-room, Extra Utilities 2–style Fabric mod (Forge optional) (no upstream code or art): player/team Grid Power with its producers and fifteen fuel generators making Team Reborn Energy or Forge Energy, the resonator, transfer nodes and pipes, quantum and ender quarries, mechanical miner/user/crafter, utility items and wards, a chunk loading ward and the Deep Dark dimension, with server GameTests on both loaders. Screens and phase 3 art are unverified in a client. |
 | [ProjectE](mods/projecte/) | In progress | Fabric + Forge port of ProjectE 1.1.0 from upstream's own MIT sources, mod id `projecte`. Every upstream item and mechanic passes server GameTests on both loaders: the EMC mapper and transmutation, collectors, condensers and the chest, matter tools and armour, rings, amulets, the pedestal, explosives and fuels. The Fabric jar boots in the Tekxit 4 client and server, with and without Item Alchemy, and opens its screens there. Every Fabric port's CI GameTests audit its live ProjectE EMC. |
 | [AgriCraft](mods/agricraft/) | In progress | Fabric + Forge backport of AgriCraft 4.0.6 (upstream code, assets and data): crop sticks, plant genetics and the six stats, cross-breeding and JSON mutations, weeds, the seed analyzer and journal, farming tools and data-driven plants and soils, plus irrigation (tanks, channels, valves, sprinklers) ported from AgriCraft 3, EMI, JEI and REI recipe pages, Jade/WTHIT tooltips, config screens and Botania hooks, with server GameTests on both loaders. Client screens are not yet play-tested. |
 
 Mystcraft, JurassiCraft, BuildCraft, Advanced Genetics, Extreme Reactors, Gridwright, Mekanism, ProjectE and AgriCraft
-support Forge and Fabric;
+support Fabric and Forge;
 ICBM, Fluid Physics and MetalRender target Fabric. Install the variant matching your game loader;
 a mod's Forge and Fabric JARs cannot be installed together.
 
@@ -34,18 +35,19 @@ On Linux, install the workspace JDK and prepare the build:
 ./scripts/gradle.sh build
 ```
 
-Setup needs Python 3, curl, and tar. It downloads Eclipse Temurin 17 and verifies
-the vendor-provided SHA-256 before extracting it into the ignored `.local/`
-directory. A working Java 17 installation can also be supplied through `JAVA_HOME`.
-The first Forge build downloads and prepares Minecraft and can take several minutes.
+Setup needs Python 3, curl, and tar. It uses a system JDK 17 if installed, or
+downloads Eclipse Temurin 17 and verifies the vendor-provided SHA-256 before
+extracting it into the ignored `.local/` directory. A working Java 17
+installation can also be supplied through `JAVA_HOME`. The first Forge build
+downloads and prepares Minecraft and can take several minutes.
 
 On Windows, install JDK 17, set `JAVA_HOME`, and use `gradlew.bat` in place of
 `./scripts/gradle.sh`. On macOS, use an installed JDK 17 with `./gradlew`.
 
 ```sh
 python3 scripts/ports.py list
-./scripts/gradle.sh :mystcraft:build
 ./scripts/gradle.sh -p mods/mystcraft/fabric build
+./scripts/gradle.sh :mystcraft:build
 ./scripts/gradle.sh :mystcraft:runClient
 ./scripts/gradle.sh :mystcraft:runServer
 ./scripts/gradle.sh :mystcraft:runData
@@ -58,34 +60,38 @@ python3 scripts/ports.py list
 ./scripts/gradle.sh -p mods/metalrender build
 ./scripts/gradle.sh -p mods/metalrender runGametest
 ./scripts/gradle.sh -p mods/metalrender runAutotestClient
-./scripts/gradle.sh :jurassicraft:build
 ./scripts/gradle.sh -p mods/jurassicraft/fabric build
-./scripts/gradle.sh :jurassicraft:runGameTestServer
+./scripts/gradle.sh :jurassicraft:build
 ./scripts/gradle.sh -p mods/jurassicraft/fabric runGametest -PwithJade -PwithEmi
-./scripts/gradle.sh :buildcraft:build
+./scripts/gradle.sh :jurassicraft:runGameTestServer
 ./scripts/gradle.sh -p mods/buildcraft/fabric build
-./scripts/gradle.sh :buildcraft:runGameTestServer
+./scripts/gradle.sh :buildcraft:build
 ./scripts/gradle.sh -p mods/buildcraft/fabric runGametest
-./scripts/gradle.sh :advancedgenetics:build
+./scripts/gradle.sh :buildcraft:runGameTestServer
 ./scripts/gradle.sh -p mods/advancedgenetics/fabric build
-./scripts/gradle.sh :advancedgenetics:runGameTestServer
+./scripts/gradle.sh :advancedgenetics:build
 ./scripts/gradle.sh -p mods/advancedgenetics/fabric runGametest
-./scripts/gradle.sh :extremereactors:build
+./scripts/gradle.sh :advancedgenetics:runGameTestServer
 ./scripts/gradle.sh -p mods/extremereactors/fabric build
-./scripts/gradle.sh :extremereactors:runGameTestServer
+./scripts/gradle.sh :extremereactors:build
 ./scripts/gradle.sh -p mods/extremereactors/fabric runGametest
-./scripts/gradle.sh :gridwright:build
+./scripts/gradle.sh :extremereactors:runGameTestServer
+./scripts/gradle.sh -p mods/mekanism/fabric build
+./scripts/gradle.sh :mekanism:build
+./scripts/gradle.sh -p mods/mekanism/fabric runGametest
+./scripts/gradle.sh :mekanism:runGameTestServer
 ./scripts/gradle.sh -p mods/gridwright/fabric build
-./scripts/gradle.sh :gridwright:runGameTestServer
+./scripts/gradle.sh :gridwright:build
 ./scripts/gradle.sh -p mods/gridwright/fabric runGametest
-./scripts/gradle.sh :projecte:build
+./scripts/gradle.sh :gridwright:runGameTestServer
 ./scripts/gradle.sh -p mods/projecte/fabric build
-./scripts/gradle.sh :projecte:runGameTestServer
+./scripts/gradle.sh :projecte:build
 ./scripts/gradle.sh -p mods/projecte/fabric runGametest
-./scripts/gradle.sh :agricraft:build
+./scripts/gradle.sh :projecte:runGameTestServer
 ./scripts/gradle.sh -p mods/agricraft/fabric build
-./scripts/gradle.sh :agricraft:runGameTestServer
+./scripts/gradle.sh :agricraft:build
 ./scripts/gradle.sh -p mods/agricraft/fabric runGametest
+./scripts/gradle.sh :agricraft:runGameTestServer
 ```
 
 JARs land in `mods/<mod-id>/build/libs/`; Mystcraft, JurassiCraft, BuildCraft, Advanced Genetics, Extreme
@@ -101,16 +107,15 @@ server. Setup does not accept it for you.
 ```sh
 python3 scripts/ports.py new examplemod --name 'Example mod' \
   --upstream https://github.com/owner/examplemod --license MIT
-./scripts/gradle.sh :examplemod:build
+./scripts/gradle.sh -p mods/examplemod build
 ```
 
-The command copies `templates/forge-mod/`, sets the package and metadata, and
-creates a loader scaffold. It does not download upstream code. Gradle discovers
-projects from `mods/*/port.properties`; no root build edits are needed. Metadata
-defaults to `mod_loader=forge`. For a manually added Fabric port, set
-`mod_loader=fabric` and provide its own `settings.gradle`, Loom build, and
-`fabric.mod.json`; it is included as an independent composite build. The `new`
-command continues to generate Forge scaffolds.
+The command copies `templates/fabric-mod/` by default (matching the workspace's
+Fabric-first policy), sets the package and metadata, and creates an independent
+Loom build with `mod_loader=fabric`. Pass `--loader forge` to scaffold from
+`templates/forge-mod/` instead. It does not download upstream code. Gradle
+discovers projects from `mods/*/port.properties`; no root build edits are
+needed.
 Check the upstream license before importing source or assets, retain its notices
 and license text in the port, and record the imported revision in `port.properties`.
 See [the porting guide](docs/porting.md) and [contribution guide](CONTRIBUTING.md).
@@ -122,7 +127,8 @@ To give a port's items EMC values for ProjectE and Item Alchemy, follow
 
 ```text
 mods/                   One independently packaged project per port
-templates/forge-mod/    Starter used by scripts/ports.py new
+templates/fabric-mod/   Default Fabric starter used by scripts/ports.py new
+templates/forge-mod/    Optional Forge starter used by scripts/ports.py new --loader forge
 gradle/forge-mod.gradle Shared Java, Forge, resources, and run configuration
 scripts/                Setup, Gradle environment, and port management
 docs/                   Porting and development instructions
@@ -133,14 +139,18 @@ the Fabric variants separately with the commands above. GitHub Actions runs
 these checks in parallel, one job per port, plus a tooling job. The `build`
 job keeps the existing check name and passes only when every port job passes:
 
-- checks metadata, EMC coverage, and the port-management, EMC, ICBM, and JurassiCraft tooling tests;
-- builds ICBM and both variants of Mystcraft, JurassiCraft, BuildCraft, Advanced Genetics,
-  Extreme Reactors, Gridwright, Mekanism, ProjectE, and AgriCraft;
+- checks metadata, EMC coverage, Mekanism and ProjectE Fabric tag bridges, and
+  the port-management, EMC, mixin, ICBM, and JurassiCraft tooling tests;
+- builds Fluid Physics, MetalRender, ICBM, and both variants of Mystcraft,
+  JurassiCraft, BuildCraft, Advanced Genetics, Extreme Reactors, Gridwright,
+  Mekanism, ProjectE, and AgriCraft;
 - verifies loader parity for each dual-loader port;
-- runs ICBM's dedicated-server GameTests and the Forge and Fabric GameTest
-  suites of Mystcraft, JurassiCraft, BuildCraft, Advanced Genetics, Extreme
-  Reactors, Gridwright, Mekanism, ProjectE, and AgriCraft;
-- uploads the resulting JARs.
+- runs the Fabric dedicated-server GameTests of Fluid Physics, MetalRender, and
+  ICBM, plus the Fabric and Forge GameTest suites (and optional-integration runs)
+  of Mystcraft, JurassiCraft, BuildCraft, Advanced Genetics, Extreme Reactors,
+  Gridwright, Mekanism, ProjectE, and AgriCraft;
+- audits all built JARs for Tekxit 4 / cross-port mixin collisions and unmapped
+  superclass interface overrides, then uploads the resulting JARs.
 
 Add mod-specific dependencies and tests to that port's `build.gradle` and source
 tree.

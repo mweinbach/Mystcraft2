@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate and check EMC data for ProjectE 1.1.0 (Forge) and Item Alchemy 1.1.3 (Fabric).
+"""Generate and check EMC data for ProjectE 1.1.0 (Forge and Fabric) and Item Alchemy 1.1.3 (Fabric).
 
 Each port keeps a hand-written ``emc/policy.json`` and the live item registry dumped by its
 GameTest (``emc/registry.txt``). This tool resolves every item the way ProjectE's graph mapper

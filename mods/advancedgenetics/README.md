@@ -194,7 +194,7 @@ the player's `EntityGeneticsComponent` on both loaders. Old saves are unaffected
     cell tints, `/gene` suggestions and the key bindings.
   - The Mob Sight glow, the teleport and dragon's breath keys, and flight have not been checked
     by hand.
-  - The Fabric client has only been built, not run.
+  - The Fabric client passed the automated Tekxit 4 client probe (models, textures, names, creative tab; see [docs/tekxit4-testing.md](../../docs/tekxit4-testing.md)), but has not been play-tested interactively by hand.
 - On both loaders the config reloads only when the file is modified in place. An editor that saves
   by replacing the file may need a restart for the change to apply on Linux.
 

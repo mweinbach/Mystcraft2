@@ -465,8 +465,8 @@ Deliberate differences and gaps:
   the replaced block. Fabric API has no place event, so on Fabric placing into air takes vanilla's checks only and
   replacing a block (grass, water) fires the break event for it. Item uses (placing, planting, tilling, dispensing,
   entity interaction) take vanilla's checks, and on Forge `ItemStack.useOn` posts the place events itself, as it did
-  upstream. `BlockProtection` is meant for other machines too; pluggable removal uses it (above), and the quarry,
-  mining well and builder do not use it yet.
+  upstream. `BlockProtection` is meant for other machines too; pluggable removal, builder, filler and robots use it
+  (above), and the quarry and mining well do not use it yet.
   **Extension:** pipe extension moves the pipes without block snapshots. Upstream handled every pipe extension or
   retraction at the position the stripes pipe had when the item arrived, so a second pipe item reaching it in the
   same tick found it gone and was lost; here later requests follow the stripes pipe to where earlier ones moved it,

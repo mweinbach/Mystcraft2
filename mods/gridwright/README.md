@@ -354,8 +354,8 @@ Phase 4 candidates: the **terraformer** (a multiblock that changes biomes, using
 
 ## Known gaps
 
-- Client-side rendering (block models, screens, creative tab) is untested; only compiled.
-- Phase 2b has no cursed lasso, creative wands or drum, wing cosmetics or spike enchantments. Wards
+- Phase 3 models/items and interactive machine screens have not been checked in a graphical client yet (Phase 2d passed the automated Tekxit 4 client probe; see above).
+- There are no creative wands or drum, wing cosmetics or spike enchantments. Wards
   cover natural spawns and enderman teleports only (no per-mob filters or other behaviours).
 - Transfer nodes do not move Mekanism chemicals; there is no energy retrieval node, no round-robin per
   item type and no node-to-node ender links.

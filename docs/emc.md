@@ -5,15 +5,15 @@ in each mod's shared resources. No port depends on an EMC mod, so nothing change
 
 | Port | Loaders | Items | Explicit | Excluded | Details |
 | --- | --- | ---: | ---: | ---: | --- |
-| AgriCraft | Forge, Fabric | 20 | 7 | 3 | [`mods/agricraft/emc`](../mods/agricraft/emc/README.md) |
-| Advanced Genetics | Forge, Fabric | 94 | 39 | 0 | [`mods/advancedgenetics/emc`](../mods/advancedgenetics/emc/README.md) |
-| BuildCraft | Forge, Fabric | 212 | 1 | 34 | [`mods/buildcraft/emc`](../mods/buildcraft/emc/README.md) |
-| Extreme Reactors | Forge, Fabric | 113 | 6 | 6 | [`mods/extremereactors/emc`](../mods/extremereactors/emc/README.md) |
-| Gridwright | Forge, Fabric | 14 | 0 | 0 | [`mods/gridwright/emc`](../mods/gridwright/emc/README.md) |
+| AgriCraft | Fabric, Forge | 25 | 7 | 3 | [`mods/agricraft/emc`](../mods/agricraft/emc/README.md) |
+| Advanced Genetics | Fabric, Forge | 94 | 39 | 0 | [`mods/advancedgenetics/emc`](../mods/advancedgenetics/emc/README.md) |
+| BuildCraft | Fabric, Forge | 230 | 1 | 34 | [`mods/buildcraft/emc`](../mods/buildcraft/emc/README.md) |
+| Extreme Reactors | Fabric, Forge | 113 | 6 | 6 | [`mods/extremereactors/emc`](../mods/extremereactors/emc/README.md) |
+| Gridwright | Fabric, Forge | 95 | 0 | 0 | [`mods/gridwright/emc`](../mods/gridwright/emc/README.md) |
 | ICBM | Fabric | 142 | 3 | 0 | [`mods/icbm_port/emc`](../mods/icbm_port/emc/README.md) |
-| JurassiCraft | Forge, Fabric | 626 | 326 | 55 | [`mods/jurassicraft/emc`](../mods/jurassicraft/emc/README.md) |
-| Mekanism | Forge, Fabric | 779 | 15 | 27 | [`mods/mekanism/emc`](../mods/mekanism/emc/README.md) |
-| Mystcraft | Forge, Fabric | 24 | 1 | 8 | [`mods/mystcraft/emc`](../mods/mystcraft/emc/README.md) |
+| JurassiCraft | Fabric, Forge | 626 | 326 | 55 | [`mods/jurassicraft/emc`](../mods/jurassicraft/emc/README.md) |
+| Mekanism | Fabric, Forge | 779 | 15 | 27 | [`mods/mekanism/emc`](../mods/mekanism/emc/README.md) |
+| Mystcraft | Fabric, Forge | 25 | 1 | 8 | [`mods/mystcraft/emc`](../mods/mystcraft/emc/README.md) |
 
 Each port's `emc/README.md` is generated. It lists every explicit value and exclusion with its reason, the
 values ProjectE's own mappers decide, the machine conversions, and the processes checked for EMC gain.
@@ -285,28 +285,28 @@ Villager trades, loot and mob drop rates are not mapped, as in ProjectE.
 
   The run also writes the live registry to `emc-registry.txt`.
 
-  With the real EMC mod installed, it also requires every live value to equal the expected one:
+  With the real EMC mods installed, it also requires every live value to equal the expected one:
+  - Fabric: `-PwithItemAlchemy -PwithProjectE` adds Item Alchemy 1.1.3 (fresh config) and this repository's ProjectE 1.1.0 Fabric port.
   - Forge: `-PwithProjectE` adds ProjectE 1.1.0 (file 4860858) and turns on `pregenerate`.
-  - Fabric: `-PwithItemAlchemy` adds Item Alchemy 1.1.3 with a fresh config.
 
 | Port | Run |
 | --- | --- |
-| Extreme Reactors | `./scripts/gradle.sh :extremereactors:runGameTestServer -PwithProjectE`, `./scripts/gradle.sh -p mods/extremereactors/fabric runGametest -PwithItemAlchemy` |
-| JurassiCraft | `./scripts/gradle.sh :jurassicraft:runGameTestServer -PwithProjectE`, `./scripts/gradle.sh -p mods/jurassicraft/fabric runGametest -PwithItemAlchemy` |
-| Mystcraft | `./scripts/gradle.sh :mystcraft:runGameTestServer -PwithProjectE`, `./scripts/gradle.sh -p mods/mystcraft/fabric runGametest -PwithItemAlchemy` |
-| BuildCraft | `./scripts/gradle.sh :buildcraft:runGameTestServer -PwithProjectE`, `./scripts/gradle.sh -p mods/buildcraft/fabric runGametest -PwithItemAlchemy` |
-| ICBM | `./scripts/gradle.sh :icbm_port:runGametest -PwithItemAlchemy` |
-| Advanced Genetics | `./scripts/gradle.sh :advancedgenetics:runGameTestServer -PwithProjectE`, `./scripts/gradle.sh -p mods/advancedgenetics/fabric runGametest -PwithItemAlchemy` |
-| Mekanism | `./scripts/gradle.sh :mekanism:runGameTestServer -PwithProjectE`, `./scripts/gradle.sh -p mods/mekanism/fabric runGametest -PwithItemAlchemy` |
-| Gridwright | `./scripts/gradle.sh :gridwright:runGameTestServer -PwithProjectE`, `./scripts/gradle.sh -p mods/gridwright/fabric runGametest -PwithItemAlchemy` |
-| AgriCraft | `./scripts/gradle.sh :agricraft:runGameTestServer -PwithProjectE`, `./scripts/gradle.sh -p mods/agricraft/fabric runGametest -PwithItemAlchemy` |
+| Extreme Reactors | `./scripts/gradle.sh -p mods/extremereactors/fabric runGametest -PwithItemAlchemy -PwithProjectE`, `./scripts/gradle.sh :extremereactors:runGameTestServer -PwithProjectE` |
+| JurassiCraft | `./scripts/gradle.sh -p mods/jurassicraft/fabric runGametest -PwithJade -PwithEmi -PwithItemAlchemy -PwithProjectE`, `./scripts/gradle.sh :jurassicraft:runGameTestServer -PwithProjectE -PwithJade -PwithJei` |
+| Mystcraft | `./scripts/gradle.sh -p mods/mystcraft/fabric runGametest -PwithItemAlchemy -PwithProjectE`, `./scripts/gradle.sh :mystcraft:runGameTestServer -PwithProjectE` |
+| BuildCraft | `./scripts/gradle.sh -p mods/buildcraft/fabric runGametest -PwithItemAlchemy -PwithProjectE`, `./scripts/gradle.sh :buildcraft:runGameTestServer -PwithProjectE` |
+| ICBM | `./scripts/gradle.sh :icbm_port:runGametest -PwithItemAlchemy -PwithProjectE` |
+| Advanced Genetics | `./scripts/gradle.sh -p mods/advancedgenetics/fabric runGametest -PwithItemAlchemy -PwithProjectE`, `./scripts/gradle.sh :advancedgenetics:runGameTestServer -PwithProjectE` |
+| Mekanism | `./scripts/gradle.sh -p mods/mekanism/fabric runGametest -PwithItemAlchemy -PwithProjectE`, `./scripts/gradle.sh :mekanism:runGameTestServer -PwithProjectE` |
+| Gridwright | `./scripts/gradle.sh -p mods/gridwright/fabric runGametest -PwithItemAlchemy -PwithProjectE`, `./scripts/gradle.sh :gridwright:runGameTestServer -PwithProjectE` |
+| AgriCraft | `./scripts/gradle.sh -p mods/agricraft/fabric runGametest -PwithItemAlchemy -PwithProjectE`, `./scripts/gradle.sh :agricraft:runGameTestServer -PwithProjectE` |
 
-CI runs every audit in the table against its real EMC mod: each port's matrix entry passes `-PwithProjectE` to the
-Forge GameTest run and `-PwithItemAlchemy` to the Fabric one, so there is no separate EMC job, and
+CI runs every audit in the table against its real EMC mods: each port's matrix entry passes `-PwithItemAlchemy -PwithProjectE`
+to the Fabric GameTest run and `-PwithProjectE` to the Forge one, so there is no separate EMC job, and
 `scripts/tests/test_ci_workflow.py` keeps every port with EMC data on those flags. ProjectE comes from CurseMaven
-and Item Alchemy, mcpitanlibarch and Architectury API from Modrinth's Maven, both declared in each port's build
-script, so a clean runner downloads them. That catches stale values, changed dependency coordinates and
-data-format regressions; no live value is exempt.
+on Forge (and `mods/projecte` on Fabric) and Item Alchemy, mcpitanlibarch and Architectury API from Modrinth's Maven,
+both declared in each port's build script, so a clean runner downloads them. That catches stale values, changed
+dependency coordinates and data-format regressions; no live value is exempt.
 
 Mekanism ships those two data files for the core module and again for Generators, Tools and Additions;
 `scripts/emc.py check` covers them, and its four-namespace `EmcAudit` compares all 779 live values. On Forge,
@@ -317,7 +317,7 @@ has no mapper API, so the Fabric build uses the static values alone.
 
 ## Adding EMC to a port
 
-Use this for Extreme Reactors or any new port.
+Use this for any new port.
 
 1. **Registry.** Copy `EmcAudit` (Mojang-mapped: `mods/jurassicraft/src/gametestCommon/.../EmcAudit.java`;
    Yarn: `mods/icbm_port/src/gametest/.../EmcAudit.java`) into the port's GameTest sources. Add a one-line test
@@ -326,7 +326,7 @@ Use this for Extreme Reactors or any new port.
    `mods/<id>/emc/registry.txt`.
 2. **Policy.** Write `mods/<id>/emc/policy.json`; JurassiCraft's is the most complete example. It needs:
    - `namespace`, the port's mod id. `namespaces` lists extra mod ids the same policy prices (Mekanism's
-     Generators and Tools modules); it must start with `namespace`. `outputs` then maps every namespace to the resource
+     Generators, Tools and Additions modules); it must start with `namespace`. `outputs` then maps every namespace to the resource
      root that ships that namespace's data files. Omit both when the port is one mod.
    - `loaders`: `forge` or `fabric` for each EMC system. Use `fabric` for both on a Fabric-only port.
    - `resources`: the roots holding recipes and tags. Include loader-specific roots, such as `src/forge/resources`.

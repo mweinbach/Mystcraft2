@@ -21,7 +21,7 @@ The port lands in phases, one pull request each:
 | --- | --- | --- |
 | 1 | EMC core and mapper, player knowledge and EMC sync, Philosopher's Stone, Transmutation Table and Tablet, Alchemical Chest and Bags, Energy Collectors, Antimatter Relays, Energy Condensers, Klein Stars as EMC storage | GameTests below on both loaders |
 | 2 | Dark and Red Matter blocks, furnaces, tools and armour; Gem armour | Verified on both loaders (GameTests below) |
-| 3 | Rings, amulets, Divining Rods, Watch of Flowing Time, Mercurial Eye, lenses, Destruction Catalyst, Interdiction Torch, Nova Catalyst and Cataclysm, the pedestal, key bindings and modes, Trinkets slots, an EMI plugin | Verified on both loaders (GameTests below); EMI, JEI and Jade plugins and key bindings need a client (phase 4) |
+| 3 | Rings, amulets, Divining Rods, Watch of Flowing Time, Mercurial Eye, lenses, Destruction Catalyst, Interdiction Torch, Nova Catalyst and Cataclysm, the pedestal, key bindings and modes, Trinkets slots, an EMI plugin | Verified on both loaders (GameTests below); EMI plugin and key bindings verified in Tekxit 4 client (phase 4); JEI and Jade plugins remain unverified in a client |
 | 4 | ProjectE EMC audits for every port on Fabric; Tekxit 4 server and client check with and without Item Alchemy | Every Fabric port's CI GameTests compare live ProjectE values with `emc/values.json`; Tekxit 4 server and client passed with and without Item Alchemy |
 
 ## Verified on both loaders

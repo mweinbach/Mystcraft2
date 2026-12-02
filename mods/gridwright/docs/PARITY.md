@@ -158,5 +158,5 @@ on both loaders by the other tests.
 
 ## Not implemented
 
-See the README's plan and known gaps: there is no cursed lasso, creative wand or drum, Angel Ring
+See the README's plan and known gaps: there is no creative wand or drum, Angel Ring
 wings or Curios/Trinkets slot, or spike enchantment, and no damage-over-time darkness in the Deep Dark.

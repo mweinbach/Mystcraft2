@@ -90,17 +90,22 @@ dependencies {
     // adds Porting Lib 2.1.1453 as Create for Fabric 0.5.1-i build 1630 (Modrinth XMiAOQvM) nests it; Create itself is
     // left out because it registers GameTests of its own. Both runs show that the port's Forge API layer loads beside
     // the other layers a Fabric pack carries; checkFabricClashes compares the jars statically.
+    project.ext.mekanismClashJars = []
     if (providers.gradleProperty('withMekanism').isPresent()) {
         def mekanismMetadata = new Properties()
         file('../../mekanism/port.properties').withInputStream { mekanismMetadata.load(it) }
         def mekanismVersion = mekanismMetadata.getProperty('mod_version')
-        // Loom inspects the runtime mod while configuring, so the jar must exist before then.
-        if (!file("../../mekanism/fabric/build/libs/mekanism-fabric-1.19.2-${mekanismVersion}.jar").isFile()) {
+        def mekanismLibs = file('../../mekanism/fabric/build/libs')
+        def mekanismJars = ['mekanism', 'mekanismgenerators', 'mekanismtools', 'mekanismadditions']
+            .collect { new File(mekanismLibs, "${it}-fabric-1.19.2-${mekanismVersion}.jar") }
+        // Loom inspects the runtime mod while configuring, so the jars must exist before then.
+        if (mekanismJars.any { !it.isFile() }) {
             exec {
                 workingDir file('../../..')
-                commandLine file('../../../gradlew').absolutePath, '--no-daemon', '-p', 'mods/mekanism/fabric', 'remapJar'
+                commandLine file('../../../gradlew').absolutePath, '--no-daemon', '-p', 'mods/mekanism/fabric', 'assemble'
             }
         }
+        project.ext.mekanismClashJars.addAll(mekanismJars)
         modRuntimeOnly "ports.mekanism:mekanism-fabric:${mekanismVersion}"
     }
     if (providers.gradleProperty('withPortingLib').isPresent()) {
@@ -320,7 +325,10 @@ tasks.named('jar', Jar) { from('../LICENSE') }
 def portingLibReference = configurations.detachedConfiguration(
       dependencies.create('maven.modrinth:flux-network-fabric:1HFd7hEa') { transitive = false },
       dependencies.create('maven.modrinth:create-fabric:XMiAOQvM') { transitive = false })
-def extraClashJars = files(providers.gradleProperty('clashJars').map { it.split(',').findAll { !it.isBlank() } }.getOrElse([]))
+def extraClashJars = files(
+    providers.gradleProperty('clashJars').map { it.split(',').findAll { !it.isBlank() } }.getOrElse([]),
+    project.ext.mekanismClashJars
+)
 def checkFabricClashes = tasks.register('checkFabricClashes', Exec) {
     group = 'verification'
     description = "Checks the jar against other Forge API layers' methods on vanilla classes and their patches."

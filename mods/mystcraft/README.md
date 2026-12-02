@@ -21,17 +21,17 @@ Craft **The Agewriter's Guide** with a book and a feather, then right-click it t
 
 **This remains a development port, not full classic parity or a production-ready release.** Modern biome resolution/surfaces, native structure templates, fluid APIs, entity physics and rendering retain explicit adapter boundaries. Original addon/IMC contracts, optional LookingGlass cameras and 1.12 save migration are not reproduced. Current validation and remaining test limits are maintained centrally; earlier evidence applies only to its recorded artifacts. See [classic-parity.md](docs/classic-parity.md), [symbol-porting.md](docs/symbol-porting.md) and [validation.md](docs/validation.md).
 
-Version **0.4.0-dev** adds the remaining source-derived shop, lectern, book lifecycle, page browser and specialized surface work. Both builds passed83 unit tests each; dedicated suites passed150 checks on Forge and145 on Fabric and the full Tekxit4 server pack, with fresh-JVM persistence checks and graphical checks on both plain loaders. Exact artifact scope and remaining long-play limits are in [validation.md](docs/validation.md). Accepted 0.3 evidence remains in [historical-validation-0.3.md](docs/historical-validation-0.3.md).
+Version **0.4.0-dev** adds the remaining source-derived shop, lectern, book lifecycle, page browser and specialized surface work. Both builds pass 87 unit tests (83 in the initial 0.4.0-dev validation pass); dedicated suites passed 150 checks on Forge and 145 on Fabric and the full Tekxit 4 server pack, with fresh-JVM persistence checks and graphical checks on both plain loaders. Exact artifact scope and remaining long-play limits are in [validation.md](docs/validation.md). Accepted 0.3 evidence remains in [historical-validation-0.3.md](docs/historical-validation-0.3.md).
 
 ## Build and test
 
 ```sh
-./scripts/gradle.sh :mystcraft:build
 ./scripts/gradle.sh -p mods/mystcraft/fabric build
+./scripts/gradle.sh :mystcraft:build
 python3 mods/mystcraft/scripts/check_loader_parity.py
 ```
 
-Server GameTests (`./scripts/gradle.sh :mystcraft:runGameTestServer`, `./scripts/gradle.sh -p mods/mystcraft/fabric runGametest`) audit EMC coverage. With `-PwithProjectE` (Forge) or `-PwithItemAlchemy` (Fabric) they also compare against the real EMC mod. Every item has an EMC value or a documented exclusion; linking and descriptive books, decay and the link modifier get none. See [emc/README.md](emc/README.md) and [docs/emc.md](../../docs/emc.md).
+Server GameTests (`./scripts/gradle.sh -p mods/mystcraft/fabric runGametest -PwithItemAlchemy -PwithProjectE`, `./scripts/gradle.sh :mystcraft:runGameTestServer -PwithProjectE`) run 14 shared tests covering EMC coverage, mixin compatibility, black-ink transfer and fluid physics, biome tags and the Agewriter's Guide. With `-PwithItemAlchemy -PwithProjectE` (Fabric) or `-PwithProjectE` (Forge) they also compare against the real EMC mods. Every item has an EMC value or a documented exclusion; linking and descriptive books, decay and the link modifier get none. See [emc/README.md](emc/README.md) and [docs/emc.md](../../docs/emc.md).
 
 Production artifacts are generated under `build/libs/` (Forge) and `fabric/build/libs/` (Fabric). Use a fresh disposable world for development testing. The optional smoke helpers are separate artifacts, enabled by `-PenableSmokeTests`; they are not included in the production JARs. See [server-testing.md](docs/server-testing.md) and the repository’s [Tekxit evidence](../../docs/tekxit4-testing.md).
 

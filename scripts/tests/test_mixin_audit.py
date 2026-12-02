@@ -1,8 +1,10 @@
 """Conflict rules of tools/tekxit4-probe/mixin_audit.py, the Tekxit 4 mixin regression check."""
 
 import importlib.util
+import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("mixin_audit", ROOT / "tools" / "tekxit4-probe" / "mixin_audit.py")
@@ -44,10 +46,28 @@ class MixinAuditTests(unittest.TestCase):
     def test_other_methods_are_unaffected(self):
         self.assertFalse(audit.collides(injector("WrapOperation"), injector("Overwrite", method="method_8", mod="sodium")))
 
+    def test_collect_keeps_every_at_entry_in_an_array(self):
+        cls = SimpleNamespace(
+            annotations=[(audit.MIXIN, {"value": ["Lnet/minecraft/class_1;"]})],
+            methods=[("handler", "()V", [(
+                "Lorg/spongepowered/asm/mixin/injection/Inject;",
+                {
+                    "method": ["method_9()V"],
+                    "at": [
+                        ("Lorg/spongepowered/asm/mixin/injection/At;", {"value": "HEAD"}),
+                        ("Lorg/spongepowered/asm/mixin/injection/At;", {"value": "INVOKE", "target": "Lnet/minecraft/class_2;method_1()V"}),
+                    ],
+                },
+            )])],
+        )
+        found = []
+        audit.collect(cls, "x/Mixin", {}, "demo", "demo.mixins.json", "common", 1000, found)
+        self.assertEqual([entry["at"] for entry in found], ["HEAD", "INVOKE"])
+        self.assertTrue(any(audit.collides(entry, injector("Overwrite", mod="sodium")) for entry in found))
+
     def test_empty_port_list_fails(self):
-        empty = ROOT / "build" / "mixin-audit-empty"
-        empty.mkdir(parents=True, exist_ok=True)
-        self.assertEqual(audit.main(["--ports", str(empty)]), 2)
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(audit.main(["--ports", tmp]), 2)
 
 
 if __name__ == "__main__":

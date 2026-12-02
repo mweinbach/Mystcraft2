@@ -278,6 +278,22 @@ def command_prepare(args):
               "before `run`.")
 
 
+def find_java_17():
+    candidates = []
+    if os.environ.get("JAVA_HOME"):
+        candidates.append(Path(os.environ["JAVA_HOME"]) / "bin/java")
+    candidates.extend(sorted(Path("/usr/lib/jvm").glob("java-17-openjdk-*/bin/java")))
+    candidates.append(ROOT / ".local/jdk-17/bin/java")
+    for candidate in candidates:
+        if not candidate.is_file():
+            continue
+        version = subprocess.run([str(candidate), "-version"], capture_output=True, text=True)
+        first_line = (version.stderr or version.stdout).splitlines()[:1]
+        if first_line and '"17.' in first_line[0]:
+            return candidate
+    raise SystemExit("No Java 17. Run ./scripts/setup.sh or set JAVA_HOME to JDK 17.")
+
+
 def command_run(args):
     target = Path(args.dir).resolve()
     if not (target / MARKER).is_file():
@@ -285,10 +301,7 @@ def command_run(args):
     if "eula=true" not in (target / "eula.txt").read_text():
         raise SystemExit("Minecraft's EULA is not accepted for this server. Only the operator can accept it: "
                          "read https://aka.ms/MinecraftEULA, set MINECRAFT_EULA=true, then run prepare again.")
-    java_home = os.environ.get("JAVA_HOME") or str(ROOT / ".local/jdk-17")
-    java = Path(java_home) / "bin/java"
-    if not java.is_file():
-        raise SystemExit("No Java 17. Run ./scripts/setup.sh or set JAVA_HOME.")
+    java = find_java_17()
     out = target / "tekxit-probe"
     for stale in ("gametests.json", "server-stopped.txt"):
         (out / stale).unlink(missing_ok=True)
@@ -583,8 +596,12 @@ def command_release(args):
             print(f"  {problem}")
         if unmet or conflicts:
             raise SystemExit("The release jars do not fit the pack; fix the ports or bundle the dependency.")
-        _, metal_conflicts, _ = check_against_pack(metalrender, offered)
-        print(f"  MetalRender (separate zip): {'; '.join(metal_conflicts) or 'no conflicts'}")
+        metal_unmet, metal_conflicts, _ = check_against_pack(metalrender, offered)
+        print(f"  MetalRender (separate zip): {len(metal_unmet)} unmet; {'; '.join(metal_conflicts) or 'no conflicts'}")
+        for problem in metal_unmet:
+            print(f"  {problem}")
+        if metal_unmet:
+            raise SystemExit("MetalRender has unmet dependencies against the pack; fix it or bundle the dependency.")
         from_pack = from_pack or supplied
     label = args.label or git_commit()
     out = Path(args.out).resolve()

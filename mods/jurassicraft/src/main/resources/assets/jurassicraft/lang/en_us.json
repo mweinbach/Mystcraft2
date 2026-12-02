@@ -1022,5 +1022,9 @@
   "message.jurassicraft.dino_scanner.dna": "DNA: %s%%, genome %s",
   "message.jurassicraft.dino_scanner.drained": "Debug action: energy reduced by up to %s.",
   "message.jurassicraft.dino_scanner.copy": "[Copy diagnostics]",
-  "message.jurassicraft.dino_scanner.copy_hover": "Copy this diagnostic report to the clipboard"
+  "message.jurassicraft.dino_scanner.copy_hover": "Copy this diagnostic report to the clipboard",
+  "block.jurassicraft.action_figure": "Action Figure",
+  "entity.jurassicraft.venom": "Dinosaur Venom",
+  "entity.jurassicraft.attraction_sign": "Attraction Sign",
+  "entity.jurassicraft.paddock_sign": "Paddock Sign"
 }

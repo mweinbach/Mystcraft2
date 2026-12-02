@@ -27,12 +27,18 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.fml.ModList;
 import org.jetbrains.annotations.NotNull;
 
 @JeiPlugin
 public class PEJeiPlugin implements IModPlugin {
 
 	private static final ResourceLocation UID = PECore.rl("main");
+
+	/** PEEmiPlugin registers the same categories, recipes and workstations when EMI is installed. */
+	private static boolean emiLoaded() {
+		return ModList.get().isLoaded("emi");
+	}
 
 	@NotNull
 	@Override
@@ -42,6 +48,9 @@ public class PEJeiPlugin implements IModPlugin {
 
 	@Override
 	public void registerCategories(IRecipeCategoryRegistration registry) {
+		if (emiLoaded()) {
+			return;
+		}
 		registry.addRecipeCategories(new WorldTransmuteRecipeCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new CollectorRecipeCategory(registry.getJeiHelpers().getGuiHelper()));
 	}
@@ -53,6 +62,9 @@ public class PEJeiPlugin implements IModPlugin {
 
 	@Override
 	public void registerRecipeCatalysts(IRecipeCatalystRegistration registry) {
+		if (emiLoaded()) {
+			return;
+		}
 		registry.addRecipeCatalyst(new ItemStack(PEItems.PHILOSOPHERS_STONE), RecipeTypes.CRAFTING, WorldTransmuteRecipeCategory.RECIPE_TYPE);
 		registry.addRecipeCatalyst(new ItemStack(PEBlocks.COLLECTOR), CollectorRecipeCategory.RECIPE_TYPE);
 		registry.addRecipeCatalyst(new ItemStack(PEBlocks.COLLECTOR_MK2), CollectorRecipeCategory.RECIPE_TYPE);
@@ -65,18 +77,26 @@ public class PEJeiPlugin implements IModPlugin {
 	public void registerGuiHandlers(IGuiHandlerRegistration registry) {
 		registry.addRecipeClickArea(GUIDMFurnace.class, 73, 34, 25, 16, RecipeTypes.SMELTING, RecipeTypes.FUELING);
 		registry.addRecipeClickArea(GUIRMFurnace.class, 88, 35, 25, 17, RecipeTypes.SMELTING, RecipeTypes.FUELING);
-		registry.addRecipeClickArea(AbstractCollectorScreen.MK1.class, 138, 31, 10, 24, CollectorRecipeCategory.RECIPE_TYPE);
-		registry.addRecipeClickArea(AbstractCollectorScreen.MK2.class, 138 + 16, 31, 10, 24, CollectorRecipeCategory.RECIPE_TYPE);
-		registry.addRecipeClickArea(AbstractCollectorScreen.MK3.class, 138 + 34, 31, 10, 24, CollectorRecipeCategory.RECIPE_TYPE);
+		if (!emiLoaded()) {
+			registry.addRecipeClickArea(AbstractCollectorScreen.MK1.class, 138, 31, 10, 24, CollectorRecipeCategory.RECIPE_TYPE);
+			registry.addRecipeClickArea(AbstractCollectorScreen.MK2.class, 138 + 16, 31, 10, 24, CollectorRecipeCategory.RECIPE_TYPE);
+			registry.addRecipeClickArea(AbstractCollectorScreen.MK3.class, 138 + 34, 31, 10, 24, CollectorRecipeCategory.RECIPE_TYPE);
+		}
 	}
 
 	@Override
 	public void registerRecipes(IRecipeRegistration registry) {
+		if (emiLoaded()) {
+			return;
+		}
 		registry.addRecipes(WorldTransmuteRecipeCategory.RECIPE_TYPE, WorldTransmuteRecipeCategory.getAllTransmutations());
 	}
 
 	@Override
 	public void onRuntimeAvailable(@NotNull IJeiRuntime jeiRuntime) {
+		if (emiLoaded()) {
+			return;
+		}
 		List<FuelUpgradeRecipe> recipes = new ArrayList<>();
 		for (Item i : FuelMapper.getFuelMap()) {
 			ItemStack stack = new ItemStack(i);

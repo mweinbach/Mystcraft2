@@ -859,5 +859,17 @@
 
     "_comment": "Port machine effects",
     "subtitles.bigreactors.effects.alarm": "Reactor alarm blares",
-    "subtitles.bigreactors.effects.scram": "Reactor SCRAM klaxon sounds"
+    "subtitles.bigreactors.effects.scram": "Reactor SCRAM klaxon sounds",
+
+    "_comment": "Port fluid block names",
+    "block.bigreactors.steam": "Steam",
+    "block.bigreactors.yellorium_fluid": "Yellorium",
+    "block.bigreactors.cyanite_fluid": "Cyanite",
+    "block.bigreactors.blutonium_fluid": "Blutonium",
+    "block.bigreactors.magentite_fluid": "Magentite",
+    "block.bigreactors.verderium_fluid": "Verderium",
+    "block.bigreactors.rossinite_fluid": "Rossinite",
+    "block.bigreactors.cryomisi_fluid": "Cryomisi",
+    "block.bigreactors.tangerium_fluid": "Tangerium",
+    "block.bigreactors.redfrigium_fluid": "Redfrigium"
 }

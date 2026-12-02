@@ -22,7 +22,12 @@
       "Bash(python3 scripts/ports.py:*)",
       "Bash(python3 scripts/emc.py:*)",
       "Bash(python3 scripts/tekxit4.py:*)",
+      "Bash(python3 scripts/check_mixin_member_names.py:*)",
+      "Bash(python3 scripts/check_unmapped_overrides.py:*)",
+      "Bash(python3 scripts/fabric_clashes.py:*)",
+      "Bash(python3 tools/tekxit4-probe/mixin_audit.py:*)",
       "Bash(python3 mods/*/scripts/check_loader_parity.py:*)",
+      "Bash(python3 mods/*/scripts/generate_fabric_tags.py:*)",
       "Bash(python3 -m unittest:*)"
     ]
   }

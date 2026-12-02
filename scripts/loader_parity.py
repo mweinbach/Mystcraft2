@@ -3,7 +3,7 @@
 Each port keeps ``mods/<mod>/scripts/check_loader_parity.py`` for the assertions that
 are specific to it.  The checks every gate repeats live here, so a fix (GameTest
 exclusion, nested libraries, descriptor isolation, mixin refmaps, ...) lands once
-instead of drifting between six hand-written copies.
+instead of drifting between per-port hand-written copies.
 
 Every gate calls, for each built jar it owns (Mekanism's module jars included):
 
@@ -48,6 +48,7 @@ DEPENDENCY_COORDINATES = {
     'team_reborn_energy': 'teamreborn:energy',
     'fabric-permissions-api-v0': 'me.lucko:fabric-permissions-api',
     'fluidphysics': 'ports.fluidphysics:fluidphysics-fabric',
+    'resourcefulconfig': 'com.teamresourceful.resourcefulconfig:resourcefulconfig-fabric-1.19.2',
 }
 # Every Fabric descriptor must pin these, at the versions the build compiles against.
 REQUIRED_DEPENDENCIES = ('fabricloader', 'fabric-api', 'minecraft', 'java')

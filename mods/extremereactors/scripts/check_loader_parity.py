@@ -50,7 +50,8 @@ def check_artifacts():
     with zipfile.ZipFile(forge) as a, zipfile.ZipFile(fabric) as b:
         require(a.testzip() is None and b.testzip() is None, 'corrupt artifact')
         _forge_mod, fabric_mod = parity.check_descriptors(
-            a, b, mod_id=MOD_ID, version=version, license_id=metadata['mod_license'], fail=require)
+            a, b, mod_id=MOD_ID, version=version, description=metadata['mod_description'],
+            license_id=metadata['mod_license'], fail=require)
         require(NESTED, 'fabric/build.gradle bundles no include(...) libraries')
         # Extreme Reactors needs no access widening; check_access_widener rejects a widener that widens nothing.
         shared = parity.check_artifact_pair(a, b, fabric_mod, build_dir=MOD / 'fabric', src=SRC, nested=NESTED,

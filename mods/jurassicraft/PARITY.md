@@ -10,7 +10,7 @@ imported 1.12.2 baseline (revision `f7b194e`, see [UPSTREAM.md](UPSTREAM.md)).
 | Path | Contents |
 | --- | --- |
 | `src/main` | All gameplay, registry definitions, recipes, loot, worldgen, assets, lang and NBT formats. |
-| `src/forge` | `ForgeMod`, `ForgePlatform`, `ForgeClient`, `ForgeConfigBackend`, the biome modifier, JEI, the client key-bind mixin, `mods.toml` and the access transformer. |
+| `src/forge` | `ForgeMod`, `ForgePlatform`, `ForgeClient`, `ForgeConfigBackend`, the biome modifier, JEI, the client key-bind and server village/park mixins, `mods.toml` and the access transformer. |
 | `src/fabric` | `FabricMod`, `FabricClientMod`, `FabricPlatform`, `FabricConfigBackend`, mixins, the OBJ model loader, EMI, `fabric.mod.json` and the access widener. |
 | `src/gametestCommon`, `src/gametestForge`, `src/gametestFabric` | Development-only GameTest mods and fixtures; never packaged. |
 | `fabric/` | The isolated Loom build; the root Gradle build produces the Forge JAR. |
@@ -61,7 +61,7 @@ The rule: where the two ports differed, keep the variant that matches upstream
 | Step height | Fabric, 1.5 blocks | Upstream `stepHeight = 1.5F`; Forge used 1.0. |
 | Rider heading follows turns | Fabric | Upstream adds the vehicle's rotation delta to passengers. |
 | Run-over damage names, record drop when destroyed | Both (equivalent) | Match upstream. |
-| Foliage destruction setting | Both | `destroyBlocks` in `jurassicraft-vehicles.toml` on both loaders. |
+| Foliage destruction setting | Both | `destroyBlocks` in `jurassicraft-vehicles.toml` on Forge and `jurassicraft-vehicles.properties` on Fabric. |
 
 ### Dinosaurs
 

@@ -150,5 +150,9 @@
   "gui.mystcraft.guide.chapter.instability": "Instability",
   "gui.mystcraft.guide.chapter.field": "Field notes",
   "gui.mystcraft.guide.chapter.recipes": "Recipes",
-  "gui.mystcraft.guide.chapter.reference": "Reference"
+  "gui.mystcraft.guide.chapter.reference": "Reference",
+  "entity.mystcraft.link_book": "Linking Book",
+  "entity.mystcraft.decay_falling": "Falling Decay",
+  "entity.mystcraft.lightning": "Mystcraft Lightning",
+  "entity.mystcraft.meteor": "Meteor"
 }
