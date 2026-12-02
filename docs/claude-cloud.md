@@ -50,6 +50,7 @@ maven.squiddev.cc
 squiddev.cc
 modmaven.dev
 dvs1.progwml6.com
+nexus.resourcefulbees.com
 oss.sonatype.org
 pypi.org
 files.pythonhosted.org

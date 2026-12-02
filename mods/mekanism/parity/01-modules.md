@@ -113,5 +113,5 @@ Generators, Tools and Additions are separate mod ids built from this port. Each 
   cover the channel cycle, the disabled tooltip, the socket bind, the session token, whole frames, and that relay.
   Microphone capture and speaker playback were not run: this environment has no capture device, and `VoiceInput`
   returns when the line is unsupported.
-- Generator `forge:` fluid tags (bioethanol, deuterium, tritium, fusion fuel) ship in the Generators jar. They do
-  not yet have Fabric `c:` bridges.
+- Generator `forge:` fluid tags (bioethanol, deuterium, tritium, fusion fuel) ship in the Generators jar alongside
+  their Fabric `c:` bridges (see [parity/17-fabric-interop.md](17-fabric-interop.md)).

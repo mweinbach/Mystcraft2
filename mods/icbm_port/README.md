@@ -2,7 +2,7 @@
 
 An unofficial ICBM Classic recreation for **Minecraft 1.19.2**, **Fabric Loader 0.16.14+**, **Fabric API 0.77.0+1.19.2**, and **Java 17**, maintained inside the Mystcraft project. This release implements the major gameplay systems; exact source differences and platform limits are recorded in the [parity audit](docs/PARITY.md).
 
-Mystcraft uses Forge and ICBM uses Fabric, so their JARs require separate game instances.
+ICBM targets Fabric; on Fabric it runs alongside Mystcraft's Fabric build and the other Fabric ports in this workspace.
 
 ## Build and run
 
@@ -45,7 +45,7 @@ Redmatter now expands its terrain search beyond cleared inner shells and draws c
 
 An original industrial visual layer adds glyph payload labels, six missile bodies, explosive casings (flat TNT-style faces since alpha.4), launcher tiers, defense hardware and major tools. Nuclear, chemical, incendiary, and redmatter missiles do not share a silhouette. Detonation color, shape, and vanilla sound come from the same payload record as the label. Primed blocks pulse and flash; missile exhaust follows synchronized flight/EMP state; radar, SAM and EMP hardware animate from server state. Redmatter has an animated dark core and accretion discs. Detonations send bounded client shockwave/particle effects and use vanilla sounds. These renderers use ordinary Minecraft layers without requiring a custom shader. See [asset provenance](docs/ASSET_PROVENANCE.md).
 
-Alpha.4 release validation passed 16 JUnit tests, the 92 gameplay GameTests of that time, the five-reload material suite and the resource audit. The current tree runs 35 JUnit tests and 212 gameplay GameTests (one is a benchmark that only measures when run with `-PicbmBenchmark`). The final alpha.4 JAR passed the full Tekxit client checks, six actual-pack integration cases and live EMI checks before and after reload, with direct inspection of redmatter and selected models/animations. Earlier alpha.3 results remain historical evidence. See [validation](docs/VALIDATION.md).
+Alpha.4 release validation passed 16 JUnit tests, the 92 gameplay GameTests of that time, the five-reload material suite and the resource audit. The current tree runs 35 JUnit tests and 215 gameplay GameTests (one is a benchmark that only measures when run with `-PicbmBenchmark`). The final alpha.4 JAR passed the full Tekxit client checks, six actual-pack integration cases and live EMI checks before and after reload, with direct inspection of redmatter and selected models/animations. Earlier alpha.3 results remain historical evidence. See [validation](docs/VALIDATION.md).
 
 ## Configuration
 

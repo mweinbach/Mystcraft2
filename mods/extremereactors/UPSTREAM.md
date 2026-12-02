@@ -217,8 +217,9 @@ Resources:
 - Fabric-only `assets/bigreactors/textures/item/bucket_fluid_overlay.png`, the
   overlay of the bucket model `FabricClientMod` supplies in place of Forge's
   dynamic bucket model. The overlay is the port's own texture.
-- The multiblock validation messages, the effect sound subtitles and names for
-  the four `casing_user` item tags, which EMI shows, appended to `en_us.json`.
+- The multiblock validation messages, the effect sound subtitles, the ten fluid
+  block names and names for the four `casing_user` item tags, which EMI shows,
+  appended to `en_us.json`.
 - The port's own effect assets: `sounds.json`, `sounds/effects/alarm.ogg` and
   `scram.ogg` (synthesized by `scripts/generate_sounds.py`), and the control rod
   drive textures under `textures/effects/` (drawn by `scripts/generate_textures.py`).

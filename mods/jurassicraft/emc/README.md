@@ -122,6 +122,6 @@ From `scripts/emc/pack-processes.json`, checked with this port's values and agai
 
 | Item | Why |
 | --- | --- |
-| `jurassicraft:gametest_*` | Registered only by the Forge GameTest source set; never in the production JAR. |
+| `jurassicraft:gametest_*` | Registered only by the GameTest source set on both loaders; never in the production JAR. |
 
 Recipe types ProjectE does not map, so items made only by them need a conversion, value or exclusion: `jurassicraft:action_figure_cycle`, `jurassicraft:attraction_sign_cycle`, `jurassicraft:dart_tipped_potion`.

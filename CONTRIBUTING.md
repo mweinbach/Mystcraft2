@@ -1,23 +1,25 @@
 # Contributing
 
-Target Minecraft 1.19.2 and Java 17. Forge ports use Forge 43.5.0; the ICBM port
-uses Fabric and its own pinned Loom configuration. Mystcraft, JurassiCraft and
-Advanced Genetics also build for Fabric from their own `fabric/` Gradle roots. Keep each port in
-`mods/<mod-id>` and put its dependencies in that project's `build.gradle`.
-Change `gradle/forge-mod.gradle` only for behavior shared by all ports.
+Target Minecraft 1.19.2 and Java 17. **Fabric is the primary loader** for every
+port (Fabric Loader 0.16.14, Fabric API 0.77.0+1.19.2, Loom 1.7.4); optional
+Forge variants use Forge 43.5.0. ICBM, Fluid Physics, and MetalRender are
+Fabric-only; Mystcraft, JurassiCraft, BuildCraft, Advanced Genetics, Extreme
+Reactors, Gridwright, Mekanism, ProjectE, and AgriCraft build for Fabric from
+their `fabric/` Gradle roots and for Forge from the root build. Keep each port
+in `mods/<mod-id>` and put its dependencies in that project's `build.gradle`.
+Change `gradle/forge-mod.gradle` only for behavior shared by all Forge ports.
 
 Before opening a pull request:
 
 ```sh
 python3 scripts/ports.py check
+python3 scripts/emc.py check
 python3 -m unittest discover -s scripts/tests -v
-./scripts/gradle.sh build
-./scripts/gradle.sh :icbm_port:runGametest
-./scripts/gradle.sh :advancedgenetics:runGameTestServer
 ```
 
-For a dual-loader port, also build its Fabric variant, run its loader-parity
-check and its Fabric GameTests; `AGENTS.md` lists the commands for each port.
+Then build and test the affected port(s) on Fabric first, and on Forge +
+`check_loader_parity.py` for dual-loader ports; `AGENTS.md` lists the exact
+commands for every port.
 
 For gameplay changes, also run the affected mod's client and dedicated server.
 Describe what you tried and any known failures. Include regression tests for

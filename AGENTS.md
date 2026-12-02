@@ -33,10 +33,11 @@ root Gradle build compiles the optional Forge variants with Forge 43.5.0.
   `./scripts/setup.sh` installs in `.local/tomli`. CI uses 3.12.
 - Validate metadata with `python3 scripts/ports.py check`. For tooling changes,
   run `python3 -m unittest discover -s scripts/tests -v`. Build the affected port
-  with `./scripts/gradle.sh :<mod-id>:build`; build all ports for shared changes.
-  Run ICBM's server tests with `./scripts/gradle.sh :icbm_port:runGametest`
-  and Advanced Genetics' with `./scripts/gradle.sh :advancedgenetics:runGameTestServer`
-  and `./scripts/gradle.sh -p mods/advancedgenetics/fabric runGametest`.
+  on Fabric first, then Forge where applicable; build all ports for shared changes.
+  Run ICBM's server tests with `./scripts/gradle.sh :icbm_port:runGametest -PwithItemAlchemy -PwithProjectE`
+  and `./scripts/gradle.sh :icbm_port:runMaterialGametest`, plus
+  `./scripts/gradle.sh :icbm_port:runGametest -PwithEmi -PwithJei -PwithRei` and
+  `python3 -m unittest discover -s mods/icbm_port/tools/tests -v`.
 - Each task already has an isolated environment. Use the existing checkout;
   do not create a worktree unless requested.
 - Do not describe a scaffold as a working gameplay port. Keep status, provenance,
@@ -48,11 +49,16 @@ root Gradle build compiles the optional Forge variants with Forge 43.5.0.
 Keep gameplay, registry definitions, recipes, assets and destination NBT shared
 under `mods/mystcraft/src/main`. Forge adapters belong in `src/forge`, Fabric
 adapters in `src/fabric`. Do not implement separate gameplay for the loaders.
-After Mystcraft changes, build both variants:
+After Mystcraft changes, run:
 
-- `./scripts/gradle.sh :mystcraft:build`
 - `./scripts/gradle.sh -p mods/mystcraft/fabric build`
+- `./scripts/gradle.sh :mystcraft:build`
 - `python3 mods/mystcraft/scripts/check_loader_parity.py`
+- `python3 scripts/emc.py check`
+- `./scripts/gradle.sh -p mods/mystcraft/fabric runGametest -PwithItemAlchemy -PwithProjectE`
+- `./scripts/gradle.sh :mystcraft:runGameTestServer -PwithProjectE`
+- `./scripts/gradle.sh -p mods/mystcraft/fabric runSmokeGametest -PenableSmokeTests`
+- `./scripts/gradle.sh :mystcraft:runSmokeGameTestServer -PenableSmokeTests`
 
 The Fabric build intentionally isolates Loom from the root ForgeGradle build.
 Server/client loader combinations must match; cross-loader multiplayer and world
@@ -71,12 +77,13 @@ upstream 1.12.2, otherwise the union, and record it in
 out of production JARs. The Fabric mixin package may contain only mixins.
 After JurassiCraft changes, run:
 
-- `./scripts/gradle.sh :jurassicraft:build`
 - `./scripts/gradle.sh -p mods/jurassicraft/fabric build`
+- `./scripts/gradle.sh :jurassicraft:build`
 - `python3 mods/jurassicraft/scripts/check_loader_parity.py`
+- `python3 scripts/emc.py check`
 - `python3 -m unittest discover -s mods/jurassicraft/tools/tests`
-- `./scripts/gradle.sh :jurassicraft:runGameTestServer`
-- `./scripts/gradle.sh -p mods/jurassicraft/fabric runGametest -PwithJade -PwithEmi`
+- `./scripts/gradle.sh -p mods/jurassicraft/fabric runGametest -PwithJade -PwithEmi -PwithItemAlchemy -PwithProjectE`
+- `./scripts/gradle.sh :jurassicraft:runGameTestServer -PwithProjectE -PwithJade -PwithJei`
 
 ## Advanced Genetics loader support
 
@@ -90,12 +97,12 @@ gaps in `mods/advancedgenetics/PARITY.md`. Shared GameTests live in
 They must stay out of production JARs. Mixin packages may contain only mixins.
 After Advanced Genetics changes, run:
 
-- `./scripts/gradle.sh :advancedgenetics:build`
 - `./scripts/gradle.sh -p mods/advancedgenetics/fabric build`
+- `./scripts/gradle.sh :advancedgenetics:build`
 - `python3 mods/advancedgenetics/scripts/check_loader_parity.py`
 - `python3 scripts/emc.py check`
+- `./scripts/gradle.sh -p mods/advancedgenetics/fabric runGametest -PwithItemAlchemy -PwithProjectE`
 - `./scripts/gradle.sh :advancedgenetics:runGameTestServer -PwithProjectE`
-- `./scripts/gradle.sh -p mods/advancedgenetics/fabric runGametest -PwithItemAlchemy`
 
 ## AgriCraft loader support
 
@@ -110,12 +117,14 @@ datapack registries on 1.19.2). Shared GameTests live in `src/gametestCommon`, r
 production JARs. The mixin package may contain only mixins. After AgriCraft
 changes, run:
 
-- `./scripts/gradle.sh :agricraft:build`
 - `./scripts/gradle.sh -p mods/agricraft/fabric build`
+- `./scripts/gradle.sh :agricraft:build`
 - `python3 mods/agricraft/scripts/check_loader_parity.py`
 - `python3 scripts/emc.py check`
+- `./scripts/gradle.sh -p mods/agricraft/fabric runGametest -PwithItemAlchemy -PwithProjectE`
+- `./scripts/gradle.sh -p mods/agricraft/fabric runGametest -PwithEmi -PwithJei -PwithRei -PwithJade -PwithWthit`
 - `./scripts/gradle.sh :agricraft:runGameTestServer -PwithProjectE`
-- `./scripts/gradle.sh -p mods/agricraft/fabric runGametest -PwithItemAlchemy`
+- `./scripts/gradle.sh :agricraft:runGameTestServer -PwithEmi -PwithJei -PwithRei -PwithJade`
 
 ## Gridwright loader support
 
@@ -129,12 +138,14 @@ services only through `Platform`; Forge adapters in `src/forge`, Fabric adapters
 `src/gametestCommon`. Grid Power stays separate from Forge Energy / Team Reborn
 Energy except through a deliberate converter block. After Gridwright changes, run:
 
-- `./scripts/gradle.sh :gridwright:build`
 - `./scripts/gradle.sh -p mods/gridwright/fabric build`
+- `./scripts/gradle.sh :gridwright:build`
 - `python3 mods/gridwright/scripts/check_loader_parity.py`
 - `python3 scripts/emc.py check`
+- `./scripts/gradle.sh -p mods/gridwright/fabric runGametest -PwithItemAlchemy -PwithProjectE`
+- `./scripts/gradle.sh -p mods/gridwright/fabric runGametest -PwithEmi -PwithJei -PwithRei`
 - `./scripts/gradle.sh :gridwright:runGameTestServer -PwithProjectE`
-- `./scripts/gradle.sh -p mods/gridwright/fabric runGametest -PwithItemAlchemy`
+- `./scripts/gradle.sh :gridwright:runGameTestServer -PwithEmi -PwithJei -PwithRei`
 
 ## BuildCraft loader support
 
@@ -147,12 +158,12 @@ GameTest bodies live in `src/gametestCommon/.../BCTests.java` and run on both
 loaders. Keep upstream gaps in `mods/buildcraft/docs/PARITY.md`. After
 BuildCraft changes, run:
 
-- `./scripts/gradle.sh :buildcraft:build`
 - `./scripts/gradle.sh -p mods/buildcraft/fabric build`
+- `./scripts/gradle.sh :buildcraft:build`
 - `python3 mods/buildcraft/scripts/check_loader_parity.py`
 - `python3 scripts/emc.py check`
+- `./scripts/gradle.sh -p mods/buildcraft/fabric runGametest -PwithItemAlchemy -PwithProjectE`
 - `./scripts/gradle.sh :buildcraft:runGameTestServer -PwithProjectE`
-- `./scripts/gradle.sh -p mods/buildcraft/fabric runGametest -PwithItemAlchemy`
 
 ## Mekanism loader support
 
@@ -165,13 +176,16 @@ Forge methods that Porting Lib also adds to vanilla classes are named
 Fabric `build` fails if a new one clashes.
 After Mekanism changes, run:
 
-- `./scripts/gradle.sh :mekanism:build`
 - `./scripts/gradle.sh -p mods/mekanism/fabric build`
+- `./scripts/gradle.sh :mekanism:build`
 - `python3 mods/mekanism/scripts/check_loader_parity.py`
+- `python3 mods/mekanism/scripts/generate_fabric_tags.py --check`
 - `python3 scripts/emc.py check`
-- `./scripts/gradle.sh :mekanism:runGameTestServer -PwithProjectE`
-- `./scripts/gradle.sh -p mods/mekanism/fabric runGametest -PwithItemAlchemy`
+- `./scripts/gradle.sh -p mods/mekanism/fabric runGametest -PwithItemAlchemy -PwithProjectE`
+- `./scripts/gradle.sh -p mods/mekanism/fabric runGametest -PwithJade -PwithWthit -PwithComputerCraft -PwithJei -PwithTrinkets -PwithGender -PwithFluxNetworks`
 - `./scripts/gradle.sh -p mods/mekanism/fabric runGametest -PwithPortingLib -PwithCraftTweaker`
+- `./scripts/gradle.sh :mekanism:runGameTestServer -PwithProjectE`
+- `./scripts/gradle.sh :mekanism:runGameTestServer -PwithCraftTweaker`
 
 ## ProjectE loader support
 
@@ -189,13 +203,13 @@ class whose descriptor has only vanilla or JDK types is named `projecte$<name>`
 Record upstream edits in `mods/projecte/UPSTREAM.md` and verification status in
 `mods/projecte/PARITY.md`. After ProjectE changes, run:
 
-- `./scripts/gradle.sh :projecte:build`
 - `./scripts/gradle.sh -p mods/projecte/fabric build` (includes `checkFabricClashes`)
+- `./scripts/gradle.sh :projecte:build`
 - `python3 mods/projecte/scripts/check_loader_parity.py`
 - `python3 mods/projecte/scripts/generate_fabric_tags.py --check`
-- `./scripts/gradle.sh :projecte:runGameTestServer`
 - `./scripts/gradle.sh -p mods/projecte/fabric runGametest`
-- `./scripts/gradle.sh -p mods/projecte/fabric runGametest -PwithMekanism -PwithPortingLib`
+- `./scripts/gradle.sh -p mods/projecte/fabric runGametest -PwithMekanism -PwithPortingLib -PwithTrinkets`
+- `./scripts/gradle.sh :projecte:runGameTestServer`
 
 ## Extreme Reactors loader support
 
@@ -211,12 +225,14 @@ in `mods/extremereactors/PARITY.md`. Shared GameTest bodies live in
 `src/gametestCommon/.../ExtremeReactorsGameTests.java` and every one must be
 forwarded by both loaders. After Extreme Reactors changes, run:
 
-- `./scripts/gradle.sh :extremereactors:build`
 - `./scripts/gradle.sh -p mods/extremereactors/fabric build`
+- `./scripts/gradle.sh :extremereactors:build`
 - `python3 mods/extremereactors/scripts/check_loader_parity.py`
 - `python3 scripts/emc.py check`
+- `./scripts/gradle.sh -p mods/extremereactors/fabric runGametest -PwithItemAlchemy -PwithProjectE`
+- `./scripts/gradle.sh -p mods/extremereactors/fabric runGametest -PwithCompat -PwithMekanism`
 - `./scripts/gradle.sh :extremereactors:runGameTestServer -PwithProjectE`
-- `./scripts/gradle.sh -p mods/extremereactors/fabric runGametest -PwithItemAlchemy`
+- `./scripts/gradle.sh :extremereactors:runGameTestServer -PwithCompat`
 
 ## Fluid Physics support
 
@@ -224,9 +240,9 @@ forwarded by both loaders. After Extreme Reactors changes, run:
 modded fluids the part of Forge's `FluidType` behaviour vanilla applies only to
 water and lava: swimming, drowning, current pushing, the fall distance modifier,
 extinguishing, boat support and path types. Forge already has `FluidType`, so
-there is no Forge variant and no parity gate. The Extreme Reactors and Mekanism
-Fabric builds consume it through `include(...)`. Keep its limitations in
-`mods/fluidphysics/README.md` current and test it with:
+there is no Forge variant and no parity gate. The Mystcraft, Extreme Reactors
+and Mekanism Fabric builds consume it through `include(...)`. Keep its
+limitations in `mods/fluidphysics/README.md` current and test it with:
 
 - `./scripts/gradle.sh -p mods/fluidphysics build`
 - `./scripts/gradle.sh -p mods/fluidphysics runGametest`

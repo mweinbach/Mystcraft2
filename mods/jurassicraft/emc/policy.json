@@ -7,7 +7,7 @@
   },
   "output": "src/main/resources",
   "ignored": {
-    "jurassicraft:gametest_*": "Registered only by the Forge GameTest source set; never in the production JAR."
+    "jurassicraft:gametest_*": "Registered only by the GameTest source set on both loaders; never in the production JAR."
   },
   "values": {
     "jurassicraft:*_fossil_*": {"like": "minecraft:bone", "why": "Fossil bones come from cleaning encased fossils and from loot or trades; worth a bone, which keeps grinding (bone meal, flint or soft tissue) from gaining."},

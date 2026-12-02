@@ -61,13 +61,17 @@ requires your EULA acceptance. Neither is started by environment setup.
 
 ## Fabric builds in the collection
 
-The Forge template remains the default for new scaffolds. ICBM is the explicit
-Fabric port, under `mods/icbm_port`. Its `port.properties` sets
-`mod_loader=fabric`; the root settings include it as an independent Gradle build
-so Loom and ForgeGradle do not configure the same project. Its local settings,
-dependencies, mod manifest, and license stay inside its directory.
+Fabric is the primary loader for every port in this repository, and new ports
+start on Fabric (see `AGENTS.md`). `scripts/ports.py new` still generates a
+Forge starter from `templates/forge-mod/`; for a Fabric-only port (such as
+`mods/icbm_port`, `mods/fluidphysics`, or `mods/metalrender`), set
+`mod_loader=fabric` in `port.properties` and provide its own `settings.gradle`,
+Loom `build.gradle`, and `fabric.mod.json` so the root settings include it as an
+independent composite build. Dual-loader ports keep shared gameplay in
+`src/main` and isolate their Loom build under `mods/<mod-id>/fabric/`.
 
-The root `build` includes both loaders' artifacts and unit checks. Use
-`./scripts/gradle.sh :icbm_port:runGametest` for Fabric server gameplay tests.
-The generated JARs still require their respective loaders and cannot be loaded
-together in a single standard Forge or Fabric game instance.
+The root `./scripts/gradle.sh build` builds the Forge variants and the
+included Fabric-only builds; build dual-loader Fabric variants separately with
+`./scripts/gradle.sh -p mods/<mod-id>/fabric build`. The generated Forge and
+Fabric JARs target their respective loaders and cannot be loaded together in a
+single game instance.
