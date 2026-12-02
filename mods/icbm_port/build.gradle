@@ -67,7 +67,10 @@ java {
     toolchain.languageVersion = JavaLanguageVersion.of(17)
     withSourcesJar()
 }
-tasks.withType(JavaCompile).configureEach { options.release = 17 }
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+    options.encoding = 'UTF-8'
+}
 test { useJUnitPlatform() }
 processResources {
     inputs.property 'version', project.version
@@ -75,6 +78,10 @@ processResources {
 }
 jar { from('LICENSE-ICBM-CODE.md') }
 sourcesJar { from('LICENSE-ICBM-CODE.md') }
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
 
 sourceSets {
     gametest {

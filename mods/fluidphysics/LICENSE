@@ -20,7 +20,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-This license covers the files written for the port: the corelib and platform
-packages, the Forge and Fabric adapters, tests, scripts and EMC policy. Extreme
-Reactors 2 and the ZeroCore 2 multiblock API keep their own MIT terms; see
-UPSTREAM.md and the licenses directory.
+This license covers the Fluid Physics Fabric library, its mixins, tests and
+build files. It is modeled on Minecraft Forge's FluidType behavior (LGPL 2.1
+reference; no Forge code is copied).

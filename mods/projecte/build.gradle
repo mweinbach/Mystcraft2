@@ -121,6 +121,7 @@ def copyGameTestStructures = tasks.register('copyGameTestStructures', Sync) {
 }
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
     dependsOn copyGameTestStructures, tasks.named('gametestClasses')
+    doFirst { delete 'run/gameTestServer/world', 'run/gameTestServer/config/ProjectE' }
 }
 
 tasks.withType(Jar).configureEach {

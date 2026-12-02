@@ -33,10 +33,10 @@ dependencies {
         modRuntimeOnly 'maven.modrinth:mcpitanlibarch:cTAftMK5'
         modRuntimeOnly 'maven.modrinth:architectury-api:cde9Su0w'
     }
-    minecraft 'com.mojang:minecraft:1.19.2'
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings loom.officialMojangMappings()
-    modImplementation 'net.fabricmc:fabric-loader:0.16.14'
-    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.77.0+1.19.2'
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
     include(modImplementation('io.github.llamalad7:mixinextras-fabric:0.4.1'))
     annotationProcessor 'io.github.llamalad7:mixinextras-fabric:0.4.1'
     // Forge's FluidType entity physics (swim, drown, push, boats, path types) for black ink; bundled for clients and servers.
@@ -97,8 +97,8 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 tasks.named('processResources', ProcessResources) {
+    inputs.properties metadata
     inputs.property 'version', project.version
-    inputs.property 'mod_name', metadata.mod_name
     filesMatching('fabric.mod.json') { expand version: project.version }
     filesMatching('pack.mcmeta') { expand metadata }
 }

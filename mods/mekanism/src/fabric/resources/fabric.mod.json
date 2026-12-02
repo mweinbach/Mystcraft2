@@ -19,7 +19,8 @@
   ],
   "contact": {
     "homepage": "https://aidancbrady.com/mekanism/",
-    "sources": "https://github.com/mweinbach/Mystcraft2/tree/main/mods/mekanism"
+    "sources": "https://github.com/mweinbach/Mystcraft2/tree/main/mods/mekanism",
+    "issues": "https://github.com/mweinbach/Mystcraft2/issues"
   },
   "license": "MIT",
   "icon": "logo.png",
@@ -45,7 +46,9 @@
     "jei": "*",
     "crafttweaker": ">=10.1.44",
     "trinkets": ">=3.4.2",
-    "wildfire_gender": "*"
+    "wildfire_gender": "*",
+    "itemalchemy": "*",
+    "projecte": "*"
   },
   "accessWidener": "mekanism.accesswidener",
   "depends": {
@@ -54,7 +57,7 @@
     "minecraft": "1.19.2",
     "java": ">=17",
     "team_reborn_energy": ">=2.3.0",
-    "fabric-permissions-api-v0": "*",
+    "fabric-permissions-api-v0": ">=0.3.1",
     "fluidphysics": ">=0.1.0"
   },
   "mixins": [

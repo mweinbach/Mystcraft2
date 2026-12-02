@@ -114,3 +114,6 @@ minecraft.runs {
     }
 }
 tasks.matching { it.name in ['runGameTestServer', 'runShowcaseClient'] }.configureEach { dependsOn tasks.named('gametestClasses') }
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    doFirst { delete 'run/gameTestServer/world' }
+}

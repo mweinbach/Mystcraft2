@@ -50,6 +50,7 @@
     "emi": "*",
     "jei": "*",
     "mekanism": "*",
-    "itemalchemy": "*"
+    "itemalchemy": "*",
+    "projecte": "*"
   }
 }
