@@ -107,16 +107,15 @@ server. Setup does not accept it for you.
 ```sh
 python3 scripts/ports.py new examplemod --name 'Example mod' \
   --upstream https://github.com/owner/examplemod --license MIT
-./scripts/gradle.sh :examplemod:build
+./scripts/gradle.sh -p mods/examplemod build
 ```
 
-The command copies `templates/forge-mod/`, sets the package and metadata, and
-creates a loader scaffold. It does not download upstream code. Gradle discovers
-projects from `mods/*/port.properties`; no root build edits are needed. Metadata
-defaults to `mod_loader=forge`. For a manually added Fabric port, set
-`mod_loader=fabric` and provide its own `settings.gradle`, Loom build, and
-`fabric.mod.json`; it is included as an independent composite build. The `new`
-command continues to generate Forge scaffolds.
+The command copies `templates/fabric-mod/` by default (matching the workspace's
+Fabric-first policy), sets the package and metadata, and creates an independent
+Loom build with `mod_loader=fabric`. Pass `--loader forge` to scaffold from
+`templates/forge-mod/` instead. It does not download upstream code. Gradle
+discovers projects from `mods/*/port.properties`; no root build edits are
+needed.
 Check the upstream license before importing source or assets, retain its notices
 and license text in the port, and record the imported revision in `port.properties`.
 See [the porting guide](docs/porting.md) and [contribution guide](CONTRIBUTING.md).
@@ -128,7 +127,8 @@ To give a port's items EMC values for ProjectE and Item Alchemy, follow
 
 ```text
 mods/                   One independently packaged project per port
-templates/forge-mod/    Starter used by scripts/ports.py new
+templates/fabric-mod/   Default Fabric starter used by scripts/ports.py new
+templates/forge-mod/    Optional Forge starter used by scripts/ports.py new --loader forge
 gradle/forge-mod.gradle Shared Java, Forge, resources, and run configuration
 scripts/                Setup, Gradle environment, and port management
 docs/                   Porting and development instructions

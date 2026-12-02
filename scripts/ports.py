@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""List and validate ports; create new ports from the Forge template."""
+"""List and validate ports; create new ports from the Fabric or Forge template."""
 import argparse
 from pathlib import Path
 import re
@@ -92,9 +92,11 @@ def ports(root):
     return found
 
 
-def create_port(root, mod_id, name, upstream, license_name):
+def create_port(root, mod_id, name, upstream, license_name, loader="fabric"):
     if not MOD_ID.fullmatch(mod_id):
         raise ValueError("Mod ID must contain 2-64 lowercase letters, digits, or underscores and start with a letter.")
+    if loader not in {"fabric", "forge"}:
+        raise ValueError(f"Unsupported mod_loader: {loader}")
     values = {"MOD_ID": mod_id, "MOD_NAME": name, "UPSTREAM_URL": upstream, "MOD_LICENSE": license_name}
     for value in values.values():
         if not value.strip() or any(char in value for char in ('\n', '\r', '\\', '"', "'", '$', '@@')) or not value.isascii():
@@ -102,9 +104,10 @@ def create_port(root, mod_id, name, upstream, license_name):
     destination = root / "mods" / mod_id
     if destination.exists():
         raise ValueError(f"Port already exists: {mod_id}")
+    template = root / "templates" / f"{loader}-mod"
     with tempfile.TemporaryDirectory(dir=root / "mods", prefix=".new-port-") as staging:
         port = Path(staging) / mod_id
-        shutil.copytree(root / "templates/forge-mod", port)
+        shutil.copytree(template, port)
         for path in port.rglob("*"):
             if path.is_file():
                 content = path.read_text(encoding="utf-8")
@@ -129,11 +132,13 @@ def main():
     new.add_argument("--name", required=True)
     new.add_argument("--upstream", required=True)
     new.add_argument("--license", required=True, dest="license_name")
+    new.add_argument("--loader", choices=("fabric", "forge"), default="fabric",
+                     help="Mod loader template to scaffold (default: fabric).")
     args = parser.parse_args()
     try:
         if args.command == "new":
-            result = create_port(ROOT, args.mod_id, args.name, args.upstream, args.license_name)
-            print(f"Created {result.relative_to(ROOT)}. Add upstream license text before importing code.")
+            result = create_port(ROOT, args.mod_id, args.name, args.upstream, args.license_name, loader=args.loader)
+            print(f"Created {result.relative_to(ROOT)} ({args.loader}). Add upstream license text before importing code.")
         else:
             entries = ports(ROOT)
             if args.command == "list":
