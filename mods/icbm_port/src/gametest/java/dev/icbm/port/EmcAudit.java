@@ -101,6 +101,17 @@ public final class EmcAudit {
         // without Mekanism reads the standalone value emc.py records where it differs.
         String key = !mekanism && expected.has("projecte_standalone") ? "projecte_standalone" : "projecte";
         long want = expected.has(key) ? expected.get(key).getAsLong() : 0L;
+        // The Oredictionificator exchanges these materials one for one. ProjectE derives
+        // steel from loaded recipes and the built-in compatibility pack sets sulfur.
+        String equivalent = switch (id) {
+          case "icbm_port:sulfur_dust" -> "mekanism:dust_sulfur";
+          case "icbm_port:steel_ingot" -> "mekanism:ingot_steel";
+          default -> null;
+        };
+        if (mekanism && equivalent != null) {
+          want = projectE.apply(Registry.ITEM.get(new Identifier(equivalent)));
+          if (want <= 0) failures.add(equivalent + " has no ProjectE value");
+        }
         if (value != want) failures.add("projecte value for " + id + " is " + value + ", expected " + want);
       }
       // ICBM's conversion file fills the skull at a third of a nether star, which closes the Wither loop.

@@ -1,0 +1,22 @@
+{
+  "blend": {"func":"add","srcrgb":"srcalpha","dstrgb":"1-srcalpha"},
+  "vertex":"icbm_port:cloud",
+  "fragment":"icbm_port:cloud",
+  "attributes":["Position"],
+  "samplers":[{"name":"Noise"},{"name":"SceneDepth"}],
+  "uniforms":[
+    {"name":"ModelViewMat","type":"matrix4x4","count":16,"values":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]},
+    {"name":"ProjMat","type":"matrix4x4","count":16,"values":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]},
+    {"name":"Eye","type":"float","count":3,"values":[0,0,0]},
+    {"name":"BoundsMin","type":"float","count":3,"values":[0,0,0]},
+    {"name":"BoundsMax","type":"float","count":3,"values":[0,0,0]},
+    {"name":"Wind","type":"float","count":2,"values":[0,0]},
+    {"name":"Viewport","type":"float","count":2,"values":[1,1]},
+    {"name":"Scale","type":"float","count":1,"values":[1]},
+    {"name":"Shape","type":"float","count":3,"values":[1,1,0]},
+    {"name":"Age","type":"float","count":1,"values":[0]},
+    {"name":"Seed","type":"float","count":1,"values":[0]},
+    {"name":"Daylight","type":"float","count":1,"values":[1]},
+    {"name":"Steps","type":"int","count":1,"values":[80]}
+  ]
+}

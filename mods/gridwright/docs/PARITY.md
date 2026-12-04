@@ -9,6 +9,27 @@ covers it. Gameplay, registries, recipes, assets and EMC data live in `src/main`
 (`src/gametestCommon`) and runs on both loaders; [`gametest-loader-only.txt`](../gametest-loader-only.txt)
 is empty.
 
+## Shared visuals
+
+Both production JARs passed the loader parity check. Both servers passed all 167 tests with
+EMI, JEI and REI. Each passed the same 167 tests again with its EMC integrations enabled
+(Item Alchemy and ProjectE on Fabric, ProjectE on Forge). The verification builds used the
+matching official REI and EMI distributions for their APIs where the Maven endpoints were
+unavailable. Temporary Gradle settings isolated Gridwright for the Forge runs.
+
+Both loaders use the same 128px textures, atlas animation metadata and baked models. The
+`producerShapesMatchModels` GameTest compares selection and collision to the four compact producer
+models and checks support, lighting and interaction. `fullGeneratorWaits` checks that a generator
+goes dark on a stalled burn and relights when it makes energy again. The wheels remain static.
+
+The [Minecraft 1.19.2 Fabric client](installed-blocks.png) displayed twelve blocks with the
+production pack and its default 128px art. The back row shows the wind and water mills,
+resonator, power converter and solar and lunar panels. The front row shows a reinforced drum,
+furnace, potion, rainbow and ender generators, and a Deep Dark portal. The furnace and ender
+generators were active. Captured frames show the flame and portal spiral moving. This sample
+did not cover every facing, state, inventory view, interaction or screen.
+The Forge client still needs a visual check. See the [texture and model notes](texture-plan.md).
+
 ## Phase 1: Grid Power
 
 | Feature | Forge | Fabric | GameTests |

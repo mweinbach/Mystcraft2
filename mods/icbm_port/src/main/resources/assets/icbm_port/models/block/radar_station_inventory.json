@@ -347,22 +347,58 @@
       ],
       "faces": {
         "up": {
-          "texture": "#optic"
+          "texture": "#optic",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "down": {
-          "texture": "#optic"
+          "texture": "#optic",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "north": {
-          "texture": "#optic"
+          "texture": "#optic",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "south": {
-          "texture": "#optic"
+          "texture": "#optic",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "east": {
-          "texture": "#optic"
+          "texture": "#optic",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "west": {
-          "texture": "#optic"
+          "texture": "#optic",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         }
       }
     },
@@ -385,7 +421,13 @@
           "texture": "#casing"
         },
         "north": {
-          "texture": "#panel"
+          "texture": "#panel",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "south": {
           "texture": "#casing"

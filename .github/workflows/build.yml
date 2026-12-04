@@ -40,7 +40,11 @@ jobs:
         run: python3 -m unittest discover -s scripts/tests -v
       - name: Check EMC values for every registered item
         run: python3 scripts/emc.py check
-      - name: Test ICBM material tag validation
+      - name: Check installed Gridwright models, textures and animations
+        run: |
+          python3 -m pip install -r mods/gridwright/scripts/texture-study-requirements.txt
+          python3 mods/gridwright/scripts/generate_textures.py --check
+      - name: Test ICBM materials and visual assets
         run: python3 -m unittest discover -s mods/icbm_port/tools/tests -v
       - name: Test JurassiCraft resources
         run: python3 -m unittest discover -s mods/jurassicraft/tools/tests -v

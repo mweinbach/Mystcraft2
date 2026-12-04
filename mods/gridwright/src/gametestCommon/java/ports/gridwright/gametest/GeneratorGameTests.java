@@ -11,6 +11,7 @@ import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import ports.gridwright.block.MachineBlock;
 import ports.gridwright.machine.GeneratorBlockEntity;
 import ports.gridwright.machine.GeneratorKind;
 
@@ -170,12 +171,21 @@ public class GeneratorGameTests {
         helper.startSequence()
                 .thenExecuteFor(20, () -> {
                     check(generator.burnLeft() == 0, "A full generator started burning");
+                    check(!helper.getBlockState(POS).getValue(MachineBlock.LIT), "Idle generator is lit");
                     check(generator.getItem(0).getCount() == 2, "A full generator used fuel");
                     check(generator.energy().stored() == GeneratorKind.CAPACITY, "Stored " + generator.energy().stored());
                 })
+                // Make room for exactly one tick, then stall in the middle of the burn.
+                .thenExecute(() -> platform().energy(generator, Direction.DOWN).extract(10, false))
+                .thenWaitUntil(() -> check(helper.getBlockState(POS).getValue(MachineBlock.LIT), "Running generator stayed dark"))
+                .thenExecuteFor(3, () -> check(helper.getBlockState(POS).getValue(MachineBlock.LIT),
+                        "Generator light flickered during a short pause"))
+                .thenWaitUntil(() -> check(!helper.getBlockState(POS).getValue(MachineBlock.LIT)
+                                && generator.burnLeft() > 0 && generator.getItem(0).getCount() == 1,
+                        "Stalled generator must go dark and keep its burn"))
                 .thenExecute(() -> platform().energy(generator, Direction.DOWN).extract(GeneratorKind.MAX_OUTPUT, false))
-                .thenWaitUntil(() -> check(generator.burnLeft() > 0 && generator.getItem(0).getCount() == 1,
-                        "Generator did not resume after space opened"))
+                .thenWaitUntil(() -> check(helper.getBlockState(POS).getValue(MachineBlock.LIT),
+                        "Generator did not relight after space opened"))
                 .thenSucceed();
     }
 

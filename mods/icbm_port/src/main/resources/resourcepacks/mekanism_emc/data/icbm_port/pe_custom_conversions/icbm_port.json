@@ -1,0 +1,8 @@
+{
+  "comment": "Mekanism supplies sulfur and exchanges the two dusts one for one.",
+  "values": {
+    "before": {
+      "icbm_port:sulfur_dust": 192
+    }
+  }
+}

@@ -39,8 +39,22 @@ which adds this ProjectE's Fabric jar to the development run. CI runs each port'
 nether star). Values that `optional_mods` lower are an exception. Item Alchemy reads the cheapest value from
 `default_emcs`, but ProjectE derives values only from the recipes that actually load. So when a port runs without its
 optional mods, ProjectE's live value is higher. In that case `values.json` also records `projecte_standalone`, the value
-derived from the standalone recipes alone, and ICBM's audit expects it when Mekanism is absent. A higher value creates
-no loop, because the guard checks already cover the cheaper alternatives. Two port fixtures changed for this:
+derived from the standalone recipes alone, and ICBM's audit expects it when Mekanism is absent.
+
+ICBM sulfur has a separate runtime rule. Its base ProjectE value is 576 to cover the standalone
+three-gunpowder recipe. With Mekanism and ProjectE present, ICBM automatically enables the
+[`mekanism_emc` data pack](../mods/icbm_port/src/main/resources/resourcepacks/mekanism_emc/).
+The ordinary Mekanism setup disables that recipe, and the Oredictionificator exchanges the two
+dusts one for one. The pack sets ICBM sulfur to 192, matching Mekanism. The generated table
+retains the base value. The live audit compares both the sulfur and steel pairs when Mekanism loads.
+If a custom data pack restores the recipe or changes either price, check both paths together.
+
+Optional Item Alchemy reads its own fixed table and is absent from the standalone ZIP. When adding
+it alongside Mekanism, align the ICBM sulfur and steel values in its active configuration with the
+Mekanism equivalents (192 and 252 respectively with the shipped tables). Otherwise exchanging
+these materials can increase Item Alchemy EMC.
+
+Two port fixtures changed for ProjectE testing.
 
 - Extreme Reactors' Fabric GameTest server normally puts netherite ingots in `c:steel_ingots` to cover the steel
   recipes. ProjectE derives EMC from loaded recipes and would price every reinforced part with netherite, so the build

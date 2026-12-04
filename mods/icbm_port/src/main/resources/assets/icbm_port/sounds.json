@@ -1,0 +1,32 @@
+{
+  "cloud.rumble": {
+    "subtitle": "subtitles.icbm_port.cloud.rumble",
+    "sounds": [
+      {
+        "name": "icbm_port:cloud/rumble",
+        "preload": true,
+        "attenuation_distance": 420
+      }
+    ]
+  },
+  "cloud.rumble.middle": {
+    "subtitle": "subtitles.icbm_port.cloud.rumble",
+    "sounds": [
+      {
+        "name": "icbm_port:cloud/middle",
+        "preload": true,
+        "attenuation_distance": 420
+      }
+    ]
+  },
+  "cloud.rumble.distant": {
+    "subtitle": "subtitles.icbm_port.cloud.rumble",
+    "sounds": [
+      {
+        "name": "icbm_port:cloud/distant",
+        "preload": true,
+        "attenuation_distance": 420
+      }
+    ]
+  }
+}

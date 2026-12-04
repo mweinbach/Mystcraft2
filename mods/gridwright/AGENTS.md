@@ -3,7 +3,7 @@
 Read [DESIGN.md](DESIGN.md) before adding or changing blocks, items, textures, models,
 animations or screens. It records the approved visual direction and how to extend it.
 
-- Use original native 32x32 textures and compact 3D forms where they explain the block's function.
+- Use original native 128x128 textures and compact 3D forms where they explain the block's function.
   Reuse the shared materials and symbols in the design guide when extending a family.
 - A model change must account for selection, collision, support, interaction and light occlusion.
   A resource-pack preview alone does not implement those behaviors.

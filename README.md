@@ -9,7 +9,7 @@ Forge variants and pins Java 17, Forge 43.5.0, ForgeGradle 6.0.54, and Gradle 8.
 | Port | Status | Notes |
 | --- | --- | --- |
 | [Mystcraft](mods/mystcraft/) | In progress | Fabric + Forge development port with linking, descriptive books, generated Ages, writing, portals and an in-game Agewriter's Guide. Full classic parity remains in progress. |
-| [ICBM](mods/icbm_port/) | In progress | Fabric alpha: staged payloads, persistent flight/exposure, energy, delivery, defenses, radar/radio, screens and optional EMI, JEI and REI. |
+| [ICBM](mods/icbm_port/) | In progress | Fabric alpha: staged payloads, persistent flight/exposure, energy, delivery, defenses, radar/radio, screens, 128×128 payload art, a volumetric mushroom cloud, a traveling wave and optional EMI, JEI and REI. |
 | [Fluid Physics](mods/fluidphysics/) | In progress | Fabric-only library that gives registered modded fluids Forge `FluidType`-style swimming, drowning, pushing, fall distance, boating and path types. Bundled by Mystcraft, Extreme Reactors and Mekanism Fabric. |
 | [MetalRender](mods/metalrender/) | In progress | Clean-room Fabric renderer that draws terrain with Apple Metal (Metal 4, Metal 3 mesh shaders or Compute+ICB, plus optional MetalFX upscaling) on macOS clients. Replaces Sodium on macOS. Inactive on other systems and on servers. |
 | [JurassiCraft](mods/jurassicraft/) | In progress | Fabric + Forge alpha with shared gameplay: fossils, dinosaurs, genetics, plants, laboratories, and park equipment. |
@@ -17,7 +17,7 @@ Forge variants and pins Java 17, Forge 43.5.0, ForgeGradle 6.0.54, and Gradle 8.
 | [Advanced Genetics](mods/advancedgenetics/) | In progress | Fabric + Forge port of the 1.0.3 release with shared gameplay: all genes, six machines, Team Reborn Energy or Forge Energy, and server GameTests on both loaders. Survival and multiplayer play-testing remain. |
 | [Extreme Reactors](mods/extremereactors/) | In progress | Fabric + Forge alpha of Extreme Reactors 2 with shared gameplay: reactors, turbines, reprocessor and fluidizer with the upstream simulation and screens, Team Reborn Energy/Forge Energy, ComputerCraft, JEI, EMI, Patchouli and Mekanism integrations, and server GameTests on both loaders. |
 | [Mekanism](mods/mekanism/) | In progress | Fabric + Forge port of Mekanism 10.3.9 (core, Generators, Tools and Additions) from upstream MIT sources with shared gameplay, Jade/WTHIT/TOP, JEI, ComputerCraft, CraftTweaker, Trinkets/Curios, Flux Networks and server GameTests on both loaders. |
-| [Gridwright](mods/gridwright/) | In progress | Clean-room, Extra Utilities 2–style Fabric mod (Forge optional) (no upstream code or art): player/team Grid Power with its producers and fifteen fuel generators making Team Reborn Energy or Forge Energy, the resonator, transfer nodes and pipes, quantum and ender quarries, mechanical miner/user/crafter, utility items and wards, a chunk loading ward and the Deep Dark dimension, with server GameTests on both loaders. Screens and phase 3 art are unverified in a client. |
+| [Gridwright](mods/gridwright/) | In progress | Clean-room, Extra Utilities 2–style Fabric mod (Forge optional) (no upstream code or art): player/team Grid Power with its producers and fifteen fuel generators making Team Reborn Energy or Forge Energy, the resonator, transfer nodes and pipes, quantum and ender quarries, mechanical miner/user/crafter, utility items and wards, a chunk loading ward and the Deep Dark dimension, with server GameTests on both loaders. Includes [128×128 art and compact mills](mods/gridwright/docs/texture-plan.md). Machine screens still need client review. |
 | [ProjectE](mods/projecte/) | In progress | Fabric + Forge port of ProjectE 1.1.0 from upstream's own MIT sources, mod id `projecte`. Every upstream item and mechanic passes server GameTests on both loaders: the EMC mapper and transmutation, collectors, condensers and the chest, matter tools and armour, rings, amulets, the pedestal, explosives and fuels. The Fabric jar boots in the Tekxit 4 client and server, with and without Item Alchemy, and opens its screens there. Every Fabric port's CI GameTests audit its live ProjectE EMC. |
 | [AgriCraft](mods/agricraft/) | In progress | Fabric + Forge backport of AgriCraft 4.0.6 (upstream code, assets and data): crop sticks, plant genetics and the six stats, cross-breeding and JSON mutations, weeds, the seed analyzer and journal, farming tools and data-driven plants and soils, plus irrigation (tanks, channels, valves, sprinklers) ported from AgriCraft 3, EMI, JEI and REI recipe pages, Jade/WTHIT tooltips, config screens and Botania hooks, with server GameTests on both loaders. Client screens are not yet play-tested. |
 
@@ -25,6 +25,35 @@ Mystcraft, JurassiCraft, BuildCraft, Advanced Genetics, Extreme Reactors, Gridwr
 support Fabric and Forge;
 ICBM, Fluid Physics and MetalRender target Fabric. Install the variant matching your game loader;
 a mod's Forge and Fabric JARs cannot be installed together.
+
+## Install the workspace ports together
+
+For a plain Minecraft 1.19.2 instance, use Java 17 and Fabric Loader 0.16.14 or later.
+The full Linux client reached a world with a 7 GiB heap (`-Xmx7G`). A 3.5 GiB
+test stalled. Leave memory for the operating system as well.
+After setup, run `python3 scripts/mystcraft_pack.py` to build the gameplay ports and write
+`build/mystcraft-fabric.zip`. The command checks declared dependencies and compares packaged
+art, data and built-in packs with the checkout. It takes the two required libraries from the workspace Gradle cache.
+Use `--deps DIR` to point to your own copies and `--skip-build` to reuse a current build.
+
+Back up your saves, close the game and server, and move older copies out of `mods/`.
+Extract the ZIP and copy the 15 JARs into `mods/` on every client and the server. The ZIP
+contains 13 gameplay JARs, including Mystcraft, Gridwright, ICBM and all four Mekanism modules,
+plus [Fabric API 0.77.0+1.19.2](https://modrinth.com/mod/fabric-api) and
+[Resourceful Config 1.0.20](https://modrinth.com/mod/resourceful-config). Keep one copy of
+each library. Fluid Physics is bundled. The optional macOS renderer MetalRender conflicts
+with Sodium and stays separate. The ZIP includes checksums. Try a fresh world first, since
+these are development builds and other installed mods can affect compatibility. See the
+[combined Fabric test results](docs/mystcraft-fabric-testing.md). For Tekxit 4, see the
+[pack-specific checks and installation notes](docs/tekxit4-testing.md).
+
+**ICBM has a bright flash and brief camera motion.** Set **Distortion Effects** to zero
+to disable the added scene effects and shake. The cloud stays bright and the traveling
+wave remains visible. To disable just the added light and eye response, use
+`-Dicbm_port.flash=false`. To disable only shake, use `-Dicbm_port.cameraShake=false`.
+Add either or both to the client's JVM arguments and restart. **Particles** controls detail
+and **Blocks** controls the sound that arrives with the wave. See the
+[ICBM client settings](mods/icbm_port/README.md#mushroom-cloud-and-motion-settings).
 
 ## Get started
 

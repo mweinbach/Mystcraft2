@@ -35,6 +35,8 @@ public class GeneratorBlockEntity extends MachineBlockEntity implements EnergyHo
     public static final int LAVA_BUCKETS = 4;
     /** How long after storing energy a generator still counts as running. */
     public static final int RUNNING_GRACE = 20;
+    /** Avoid flickering block light when small loads intermittently free one tick of space. */
+    private static final int LIGHT_GRACE = 5;
 
     private final EnergyBuffer energy = new EnergyBuffer(GeneratorKind.CAPACITY, GeneratorKind.MAX_OUTPUT);
     private int burnLeft;
@@ -44,7 +46,7 @@ public class GeneratorBlockEntity extends MachineBlockEntity implements EnergyHo
     private int overclock;
     /** Lava piped into a lava generator (phase 2d); other generators refuse fluid. */
     private final FluidTank lava = new FluidTank(LAVA_BUCKETS, this::setChanged);
-    /** Game time this generator last stored energy, for the rainbow generator. Not saved. */
+    /** Game time this generator last stored energy, for its light and the rainbow generator. Not saved. */
     private long lastGenerated = Long.MIN_VALUE / 2;
 
     private final ContainerData data = new ContainerData() {
@@ -118,7 +120,7 @@ public class GeneratorBlockEntity extends MachineBlockEntity implements EnergyHo
             setChanged();
         }
         push(level, pos);
-        boolean lit = burnLeft > 0;
+        boolean lit = level.getGameTime() - lastGenerated <= LIGHT_GRACE;
         if (state.hasProperty(MachineBlock.LIT) && state.getValue(MachineBlock.LIT) != lit) {
             level.setBlock(pos, state.setValue(MachineBlock.LIT, lit), 3);
         }

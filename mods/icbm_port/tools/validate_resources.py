@@ -15,6 +15,11 @@ def exists(ref,kind,suffix='.json'):
  namespace,path=ref.split(':') if ':' in ref else ('minecraft',ref)
  key=f'assets/{namespace}/{kind}/{path}{suffix}'
  if not (key in vanilla.namelist() if namespace=='minecraft' else (ROOT/key).is_file()):errors.append('Missing '+key)
+for shader in ('cloud','blast_scene'):
+ program=files.get('assets/icbm_port/shaders/core/'+shader+'.json')
+ if not program:raise SystemExit('Missing shader program '+shader)
+ exists(program['vertex'],'shaders/core','.vsh')
+ exists(program['fragment'],'shaders/core','.fsh')
 for path,data in files.items():
  if '/models/' in path:
   if 'parent' in data:exists(data['parent'],'models')
@@ -160,19 +165,31 @@ for ore, material in materials.items():
   if member.startswith('icbm_port:') and member.split(':')[1] not in items:raise SystemExit('Unregistered material '+member)
 print(f'PASS: {ore_count} OreDictionary inputs and {len(materials)} acyclic material groups with additive common exports.')
 
-# Original texture atlas references and animation strips must have valid PNG dimensions.
+# The cloud shader reads a repeating, linearly filtered data texture. Its
+# metadata describes sampling, while atlas strips require an animation block.
 import struct
 textures=list((ROOT/'assets/icbm_port/textures').rglob('*.png'))
+noise=ROOT/'assets/icbm_port/textures/effect/cloud_noise.png'
+if noise not in textures:raise SystemExit('Missing cloud noise texture '+str(noise))
 for path in textures:
  raw=path.read_bytes()
  if raw[:8]!=b'\x89PNG\r\n\x1a\n':print('Invalid PNG '+str(path));sys.exit(1)
  width,height=struct.unpack('!II',raw[16:24])
  if width<=0 or height<=0:print('Invalid PNG dimensions '+str(path));sys.exit(1)
- animation=path.with_suffix('.png.mcmeta')
- if animation.exists():
-  meta=json.loads(animation.read_text())['animation']
-  if height%width or meta.get('frametime',1)<1:print('Invalid animation strip '+str(path));sys.exit(1)
-print(f'PASS: {len(textures)} original PNG textures and their animation metadata are valid.')
+ metadata=path.with_suffix('.png.mcmeta')
+ meta=json.loads(metadata.read_text()) if metadata.exists() else {}
+ if path==noise:
+  sampling=meta.get('texture',{})
+  if ((width,height)!=(256,256) or raw[24:26]!=bytes((8,6)) or 'animation' in meta
+      or sampling.get('blur') is not True or sampling.get('clamp') is not False):
+   raise SystemExit('Cloud noise requires static 256x256 RGBA8, blur=true and clamp=false: '+str(path))
+ elif metadata.exists() or (path.parent.name in ('block','item') and width!=height):
+  animation=meta.get('animation')
+  if not isinstance(animation,dict) or height%width:
+   raise SystemExit('Missing or invalid animation strip metadata '+str(path))
+  ticks=animation.get('frametime',1)
+  if type(ticks) is not int or ticks<1:raise SystemExit('Invalid animation frame time '+str(path))
+print(f'PASS: {len(textures)} original PNG textures, animation metadata and cloud sampling settings are valid.')
 
 # Component icons require actual cutout silhouettes, not opaque square backgrounds.
 import zlib

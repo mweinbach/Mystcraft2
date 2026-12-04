@@ -19,7 +19,9 @@ def recipe(id,ingredients,count=1):
  unlock=ingredients[0] if ':' in ingredients[0] else 'minecraft:'+ingredients[0]
  put(f'data/{NS}/advancements/recipes/{id}.json',{'parent':'minecraft:recipes/root','criteria':{'has_ingredient':{'trigger':'minecraft:inventory_changed','conditions':{'items':[{'items':[unlock]}]}},'has_the_recipe':{'trigger':'minecraft:recipe_unlocked','conditions':{'recipe':NS+':'+id}}},'requirements':[['has_ingredient','has_the_recipe']],'rewards':{'recipes':[NS+':'+id]}})
 def block(id,texture):
- put(f'assets/{NS}/blockstates/{id}.json',{'variants':{'':{'model':NS+':block/'+id}}})
+ # Keep the authored six facing variants when regenerating the cube artwork.
+ if id != 'breaching_explosive':
+  put(f'assets/{NS}/blockstates/{id}.json',{'variants':{'':{'model':NS+':block/'+id}}})
  put(f'assets/{NS}/models/block/{id}.json',{'parent':'minecraft:block/cube_all','textures':{'all':'minecraft:block/'+texture}})
  put(f'assets/{NS}/models/item/{id}.json',{'parent':NS+':block/'+id});name(id,True)
  put(f'data/{NS}/loot_tables/blocks/{id}.json',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':NS+':'+id}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
@@ -172,3 +174,5 @@ for identifier, entry in mapping.items():
 # Original artwork and geometry are the final visual layer; recipe generation is independent.
 from visual_assets import generate as generate_visual_assets
 generate_visual_assets(ROOT)
+from cloud_noise import generate as generate_cloud_noise
+generate_cloud_noise(ROOT)

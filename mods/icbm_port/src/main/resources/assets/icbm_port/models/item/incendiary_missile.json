@@ -31,7 +31,13 @@
           "texture": "#exhaust"
         },
         "down": {
-          "texture": "#exhaust"
+          "texture": "#exhaust",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "north": {
           "texture": "#exhaust"
@@ -148,22 +154,58 @@
       ],
       "faces": {
         "up": {
-          "texture": "#warning"
+          "texture": "#warning",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "down": {
-          "texture": "#warning"
+          "texture": "#warning",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "north": {
-          "texture": "#warning"
+          "texture": "#warning",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "south": {
-          "texture": "#warning"
+          "texture": "#warning",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "east": {
-          "texture": "#warning"
+          "texture": "#warning",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "west": {
-          "texture": "#warning"
+          "texture": "#warning",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         }
       }
     },
@@ -183,7 +225,13 @@
           "texture": "#exhaust"
         },
         "down": {
-          "texture": "#exhaust"
+          "texture": "#exhaust",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "north": {
           "texture": "#exhaust"

@@ -222,7 +222,13 @@
           "texture": "#exhaust"
         },
         "down": {
-          "texture": "#exhaust"
+          "texture": "#exhaust",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "north": {
           "texture": "#exhaust"
@@ -350,7 +356,13 @@
           "texture": "#exhaust"
         },
         "down": {
-          "texture": "#exhaust"
+          "texture": "#exhaust",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "north": {
           "texture": "#exhaust"

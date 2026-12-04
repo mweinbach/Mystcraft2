@@ -1,15 +1,26 @@
 package ports.gridwright.gametest;
 
+import com.google.gson.JsonParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import ports.gridwright.grid.ProducerBlockEntity;
 import ports.gridwright.grid.ProducerKind;
 import ports.gridwright.registry.ModBlocks;
 
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
@@ -28,6 +39,60 @@ public class ProducerGameTests {
 
     private static void near(double actual, double expected, String what) {
         check(Math.abs(actual - expected) < EPSILON, what + ": expected " + expected + ", got " + actual);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void producerShapesMatchModels(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = GameTestSupport.connectedPlayer(helper, Owner.random("gwShape"));
+        BlockPos local = new BlockPos(3, 2, 3);
+        BlockPos pos = helper.absolutePos(local);
+        for (var block : List.of(ModBlocks.SOLAR_PANEL, ModBlocks.LUNAR_PANEL, ModBlocks.WATER_MILL, ModBlocks.WIND_MILL)) {
+            helper.setBlock(local, block.get());
+            var state = level.getBlockState(pos);
+            String name = Registry.BLOCK.getKey(state.getBlock()).getPath();
+            VoxelShape model = modelShape(name);
+            VoxelShape outline = state.getShape(level, pos);
+            check(!Shapes.joinIsNotEmpty(model, outline, BooleanOp.NOT_SAME), name + " selection differs from its model");
+            check(!Shapes.joinIsNotEmpty(model, state.getCollisionShape(level, pos), BooleanOp.NOT_SAME),
+                    name + " collision differs from its model");
+            check(!state.canOcclude() && state.useShapeForLightOcclusion() && state.propagatesSkylightDown(level, pos),
+                    name + " blocks light like a solid cube");
+            for (Direction side : Direction.values()) {
+                check(!state.isFaceSturdy(level, pos, side), name + " provides full support on " + side);
+            }
+
+            // A click hits the collector or hub. Another passes under the panel or between blades.
+            boolean panel = block == ModBlocks.SOLAR_PANEL || block == ModBlocks.LUNAR_PANEL;
+            Vec3 aim = Vec3.atLowerCornerOf(pos).add(0.5, (panel ? 3 : 8.5) / 16, -0.5);
+            var hit = outline.clip(aim, aim.add(0, 0, 2), pos);
+            check(hit != null && state.use(level, player, InteractionHand.MAIN_HAND, hit).consumesAction(),
+                    name + " cannot be used through its visible front");
+            Vec3 gap = Vec3.atLowerCornerOf(pos).add(5.5 / 16, (panel ? 1 : 11.5) / 16, -0.5);
+            check(outline.clip(gap, gap.add(0, 0, 2), pos) == null, name + " blocks clicks through an opening");
+        }
+        helper.succeed();
+    }
+
+    /** Read the shipped axis-aligned cuboids on the test server without loading any client classes. */
+    private static VoxelShape modelShape(String name) {
+        String path = "/assets/gridwright/models/block/" + name + ".json";
+        try (var stream = ModBlocks.class.getResourceAsStream(path)) {
+            check(stream != null, "Missing model " + path);
+            var model = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
+            VoxelShape shape = Shapes.empty();
+            for (var element : model.getAsJsonArray("elements")) {
+                var box = element.getAsJsonObject();
+                check(!box.has("rotation"), name + " needs a rotated shape check");
+                var from = box.getAsJsonArray("from");
+                var to = box.getAsJsonArray("to");
+                shape = Shapes.or(shape, Block.box(from.get(0).getAsDouble(), from.get(1).getAsDouble(), from.get(2).getAsDouble(),
+                        to.get(0).getAsDouble(), to.get(1).getAsDouble(), to.get(2).getAsDouble()));
+            }
+            return shape;
+        } catch (IOException error) {
+            throw new IllegalStateException("Cannot read " + path, error);
+        }
     }
 
     @GameTest(template = TEMPLATE)

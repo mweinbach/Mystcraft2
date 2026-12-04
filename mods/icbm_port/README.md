@@ -37,15 +37,39 @@ Antimatter no longer sweeps a cube layer by layer: it deletes a solid sphere, ra
 
 Red matter no longer sucks in a square. Its event horizon is a sphere that grows one block per tick, within a 12 ms per-tick budget, up to 300 by default, larger than antimatter. It reaches 300 in about a minute at a mean server tick of about 7 ms. A true-sphere gravity field drags entities in, players included. Anything that reaches the core dies from a dedicated damage source ("was consumed by red matter"). Creative and spectator players are immune, following vanilla convention. Existing `payloads.json` files that still carry the old defaults (55/12/2,400 ticks) migrate automatically; customized values are kept.
 
-Explosive blocks use flat, TNT-style faces: a distinct side, top and shared bottom per payload, with matching item icons. They replace the earlier casings, whose painted bevels faked depth on a plain cube. See [before/after](docs/images/explosives-compare.png) and [payload behavior](src/main/java/dev/icbm/port/payload/PORTING-NOTES.md).
+All 23 explosive families now have [128×128 faces and matching inventory icons](docs/images/explosives-128.png). The [in-game close-up](docs/images/casings-in-game.png) shows the inset panels, hazard stripes and bright stencils. Instrument panels, warning lights and exhaust animate. Primed blocks brighten and pulse faster as the countdown ends.
+
+### Mushroom cloud and motion settings
+
+**Bright flash and camera motion.** Set **Distortion Effects** to zero to turn off the added scene lighting, glare, afterimage, refraction, dust wash and shake. The cloud itself stays bright. The traveling wave and its sound remain.
+
+One pulse lights nearby surfaces, with short shadows where objects meet. If you see the flash, glare gives way to a brief dimming as your eyes recover. A faint afterimage stays in the same spot on the screen as you turn. Above the rising embers, the cap rolls outward, cools and drifts apart over 640 ticks (32 seconds at normal speed).
+
+The wave bends the view along its rim and lifts dust over loaded terrain. Near the ground a brief wash of dust passes the camera. Small pieces of grit tumble past in 3D. Each crossing kicks the camera for up to 1.3 seconds. The motion weakens with distance and stays below 3.5° even when waves overlap.
+
+The sound arrives with the wave, even if you move. The client chooses one of [three original mixes](docs/CLOUD_AUDIO.md) based on your distance at that moment. Up close you hear a sharp crack and rushing air. Farther away the low rolls and echoes stand out. Each cloud plays once, with no separate vanilla thunder.
+
+| Client control | Effect |
+| --- | --- |
+| **Distortion Effects** | Scales the added scene effects and camera shake together. Zero skips both. |
+| `-Dicbm_port.flash=false` | Disables the added lighting, glare and eye response. Wave distortion and shake can still play. |
+| `-Dicbm_port.cameraShake=false` | Disables only the camera rotation. The view can still ripple as the wave passes. |
+| **Particles** | Controls cloud sampling and wave detail. Minimal also omits embers, grit and trailing dust curls. |
+| **Blocks** | Controls the cloud sound at all three distances. |
+
+Add either or both `-D` options to the client's JVM arguments and restart. The [bundled shaders](docs/ASSET_PROVENANCE.md#mushroom-cloud) work without an external shader pack. Players within 320 blocks receive the effect. Visibility depends on terrain and render distance. The lighting and refraction use the visible scene, so edges and partial cover are approximate. Movement, aim, damage, terrain changes and exposure are unchanged.
+
+![The rolling cap, ash column and ground dust in the Mystcraft Fabric client](docs/images/mushroom-cloud.png)
+
+See the [approaching wave](docs/images/shockwave.png) from above and the [view from a snowy ridge](docs/images/ridge.png). At night, compare the [opening flash](docs/images/flash-night.png) with the [cooling cloud](docs/images/cloud-night.png). The [client check](docs/VALIDATION.md) sent the visual event over a snowy forest and left the test world intact.
 
 ## Alpha.4 changes
 
 Redmatter now expands its terrain search beyond cleared inner shells and draws captured blocks into the core instead of letting them settle back into the crater. Its search progress and captured-block binding survive saves. Regression tests cover placed-block activation, distant terrain consumption and antimatter neutralization.
 
-An original industrial visual layer adds glyph payload labels, six missile bodies, explosive casings (flat TNT-style faces since alpha.4), launcher tiers, defense hardware and major tools. Nuclear, chemical, incendiary, and redmatter missiles do not share a silhouette. Detonation color, shape, and vanilla sound come from the same payload record as the label. Primed blocks pulse and flash; missile exhaust follows synchronized flight/EMP state; radar, SAM and EMP hardware animate from server state. Redmatter has an animated dark core and accretion discs. Detonations send bounded client shockwave/particle effects and use vanilla sounds. These renderers use ordinary Minecraft layers without requiring a custom shader. See [asset provenance](docs/ASSET_PROVENANCE.md).
+Alpha.4 introduced glyph payload labels, six missile bodies, explosive casings, launcher tiers, defense hardware and major tools. Nuclear, chemical, incendiary and redmatter missiles have distinct silhouettes. Detonation color, shape and vanilla sound come from the same payload record as the label. Primed blocks pulse and flash. Missile exhaust follows synchronized flight and EMP state. Radar, SAM and EMP hardware animate from server state. Redmatter has an animated dark core and accretion discs. That release used ordinary Minecraft render layers and vanilla sounds. The current cloud shaders and sound mixes came later. See [asset provenance](docs/ASSET_PROVENANCE.md).
 
-Alpha.4 release validation passed 16 JUnit tests, the 92 gameplay GameTests of that time, the five-reload material suite and the resource audit. The current tree runs 35 JUnit tests and 215 gameplay GameTests (one is a benchmark that only measures when run with `-PicbmBenchmark`). The final alpha.4 JAR passed the full Tekxit client checks, six actual-pack integration cases and live EMI checks before and after reload, with direct inspection of redmatter and selected models/animations. Earlier alpha.3 results remain historical evidence. See [validation](docs/VALIDATION.md).
+Alpha.4 release validation passed 16 JUnit tests, the 92 gameplay GameTests of that time, the five-reload material suite and the resource audit. The current tree runs 63 JUnit tests and 215 gameplay GameTests (one is a benchmark that only measures when run with `-PicbmBenchmark`). The final alpha.4 JAR passed the full Tekxit client checks, six actual-pack integration cases and live EMI checks before and after reload, with direct inspection of redmatter and selected models/animations. Earlier alpha.3 results remain historical evidence. See [validation](docs/VALIDATION.md).
 
 ## Configuration
 
@@ -55,7 +79,7 @@ Startup generates payload and battery settings under `config/icbm_port/`, plus `
 
 This remains an alpha while multiplayer and survival balance receive broader testing. Gameplay is adapted to modern Fabric APIs and bounded server work; it is not a binary-compatible Forge port. Legacy worlds, items and configuration files are not converted. Original models and animations replace parts of the presentation, but do not reproduce upstream rendering, shaders or audio. Building blocks and cargo materials may reference vanilla block textures. Material icons and bomb-cart inventory models now use original art. All radio commands, ownership/faction integration and optional Forge-only integrations are not reproduced. Upstream artwork is excluded by its separate license; no upstream artist assets were copied. Visual readability, multiplayer presentation, survival balance and the overall play experience still need broader testing.
 
-Every item has an EMC value derived from its recipe or set explicitly, shipped as data for Item Alchemy (the Fabric EMC mod) and in ProjectE's format. The nuclear, antimatter and red matter tiers are valued at their cheapest recipe, including the atomic-alloy and uranium recipes that load with Mekanism (priced at Mekanism's own shipped values), so crafting and burning them never gains EMC with or without Mekanism. Ordinary recipes are also priced with the items Mekanism adds to ICBM's material tags (its sulfur dust in the battery recipe, for instance), and the cheaper path sets the value. For ProjectE, the data also values the wither skeleton skull at a third of a nether star. `./scripts/gradle.sh :icbm_port:runGametest -PwithItemAlchemy` checks the values against Item Alchemy. See [emc/README.md](emc/README.md) and [docs/emc.md](../../docs/emc.md).
+ICBM ships EMC data for ProjectE and optional Item Alchemy. ProjectE prices sulfur at 576 when ICBM runs alone. With Mekanism installed, a built-in data pack matches its interchangeable dust at 192. The live audit checks sulfur and the wither skeleton skull, and compares item values with [the generated tables](emc/README.md). Run it with `./scripts/gradle.sh :icbm_port:runGametest -PwithItemAlchemy -PwithProjectE`. See [EMC notes](../../docs/emc.md) for the separate Item Alchemy settings when using Mekanism.
 
 [VALIDATION.md](docs/VALIDATION.md) records build, server, resource and client checks. These establish implemented behavior, not exact upstream equivalence.
 

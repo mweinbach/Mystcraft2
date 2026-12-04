@@ -248,5 +248,6 @@
   "message.icbm_port.launcher.status.error_blocked": "Launch path blocked",
   "message.icbm_port.launcher.status.error_emp": "Disabled by EMP",
   "message.icbm_port.launcher.status.error_spawn": "Missile failed to spawn",
-  "message.icbm_port.launcher.status.error_queued": "A launch is already queued"
+  "message.icbm_port.launcher.status.error_queued": "A launch is already queued",
+  "subtitles.icbm_port.cloud.rumble": "A sharp crack gives way to a rolling roar"
 }

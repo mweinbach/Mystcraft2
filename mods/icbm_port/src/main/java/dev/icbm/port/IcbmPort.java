@@ -4,6 +4,7 @@ import dev.icbm.port.block.CondensedExplosiveBlock;
 import dev.icbm.port.block.LauncherBlock;
 import dev.icbm.port.defense.DefenseContent;
 import dev.icbm.port.delivery.DeliveryContent;
+import dev.icbm.port.effects.BlastEffects;
 import dev.icbm.port.entity.MissileEntity;
 import dev.icbm.port.entity.PrimedExplosiveEntity;
 import dev.icbm.port.launcher.LauncherContent;
@@ -14,6 +15,9 @@ import java.util.Map;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.client.itemgroup.FabricItemGroupBuilder;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Material;
 import net.minecraft.entity.EntityDimensions;
@@ -85,6 +89,20 @@ public final class IcbmPort implements ModInitializer {
 
   @Override
   public void onInitialize() {
+    Registry.register(Registry.SOUND_EVENT, BlastEffects.CLOUD_RUMBLE.getId(), BlastEffects.CLOUD_RUMBLE);
+    Registry.register(Registry.SOUND_EVENT, BlastEffects.CLOUD_MIDDLE.getId(), BlastEffects.CLOUD_MIDDLE);
+    Registry.register(Registry.SOUND_EVENT, BlastEffects.CLOUD_DISTANT.getId(), BlastEffects.CLOUD_DISTANT);
+
+    // Mekanism replaces the standalone sulfur recipe and can exchange both dusts one for one.
+    FabricLoader loader = FabricLoader.getInstance();
+    if (loader.isModLoaded("mekanism")
+        && loader.isModLoaded("projecte")
+        && !ResourceManagerHelper.registerBuiltinResourcePack(
+            id("mekanism_emc"),
+            loader.getModContainer(MOD_ID).orElseThrow(),
+            ResourcePackActivationType.ALWAYS_ENABLED))
+      throw new IllegalStateException("Could not register Mekanism sulfur pricing");
+
     for (PayloadType payload : PayloadType.values()) {
       if (!payload.hasContent()) continue;
       CondensedExplosiveBlock block =

@@ -439,14 +439,14 @@ def satisfies(version, constraint):
     return True
 
 
-def check_against_pack(jars, offered):
+def check_against_pack(jars, offered, *, environment=RELEASE_ENVIRONMENT):
     """Unmet hard dependencies, `breaks` hits, and the dependencies the pack supplies, for jars added to a pack."""
     ours = {jar: jar_mods(jar.read_bytes()) for jar in jars}
     available = {name: set(versions) for name, versions in offered.items()}
     for metas in ours.values():
         offer(available, metas)
-    available.update({name: {version} for name, version in RELEASE_ENVIRONMENT.items()})
-    own = set(offer({}, [meta for metas in ours.values() for meta in metas])) | set(RELEASE_ENVIRONMENT)
+    available.update({name: {version} for name, version in environment.items()})
+    own = set(offer({}, [meta for metas in ours.values() for meta in metas])) | set(environment)
     unmet, conflicts, from_pack = [], [], {}
     for jar, metas in ours.items():
         for depth, meta in enumerate(metas):
@@ -459,7 +459,7 @@ def check_against_pack(jars, offered):
                 elif dep not in own and depth == 0:
                     from_pack.setdefault(dep, (chosen, set()))[1].add(str(constraint))
             for dep, constraint in meta.get("breaks", {}).items():
-                hit = [version for version in offered.get(dep, ()) if satisfies(version, constraint)]
+                hit = [version for version in available.get(dep, ()) if satisfies(version, constraint)]
                 if hit:
                     conflicts.append(f"{jar.name}: {meta['id']} breaks {dep} {constraint} (pack has {hit[0]})")
     return unmet, conflicts, from_pack

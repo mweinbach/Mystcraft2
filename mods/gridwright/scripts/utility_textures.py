@@ -1,259 +1,234 @@
-"""Programmer art for Gridwright's phase 2b utility blocks and items.
+"""Machinery and utility block symbol paths for the shared assets."""
+from surfaces import draw
 
-Imported by generate_textures.py; every image is drawn from flat colours and simple shapes with
-fixed seeds, so the output is reproducible and contains nothing from any other mod.
-"""
-import random
+from texture_study_assets import PREFIXES, blank, c, diamond, line, metal, poly, rect, rivet, stone, tier_bands
 
-from PIL import Image, ImageDraw
-
-COMPRESSED = {
-    # kind: (tiers, base colour, noise spread)
-    'cobblestone': (8, (122, 122, 122), 22),
-    'dirt': (4, (134, 96, 67), 16),
-    'gravel': (2, (128, 122, 120), 26),
-    'sand': (2, (219, 207, 163), 10),
-    'netherrack': (6, (112, 52, 50), 18),
+# The two dark binding strips and their countable pips are common to every material.
+MATERIALS = {
+    'dirt': (4, '#57382b', '#885a3d', '#b68254'),
+    'gravel': (2, '#544f56', '#858080', '#b5aaa7'),
+    'sand': (2, '#a48759', '#d7bb84', '#f4dfa3'),
+    'netherrack': (6, '#491f29', '#7b3335', '#a95148'),
 }
-PREFIXES = ['', 'double_', 'triple_', 'quadruple_', 'quintuple_', 'sextuple_', 'septuple_', 'octuple_']
 
-SPIKES = {
-    'wooden': (150, 110, 60),
-    'iron': (205, 205, 210),
-    'golden': (245, 205, 60),
-    'diamond': (100, 225, 215),
-}
+
+def compressed(kind):
+    _, dark, base, light = MATERIALS[kind]
+    im = blank(base)
+    d = draw(im)
+    # Stagger irregular grains, broad gravel chips, or cracks in the pressed nether rock.
+    for i, (x, y) in enumerate([(1, 10), (9, 9), (19, 12), (26, 8), (5, 18),
+                                (15, 17), (26, 18), (10, 24), (22, 24)]):
+        if kind == 'gravel':
+            poly(d, [(x-2, y), (x, y-3), (x+4, y-2), (x+3, y+2), (x, y+2)], dark)
+            line(d, [(x-1, y), (x, y-2), (x+3, y-2)], light)
+        elif kind == 'netherrack':
+            line(d, [(x-2, y-2), (x+1, y), (x, y+2), (x+4, y+3)], dark, 2)
+            line(d, [(x+1, y-2), (x+3, y-1)], light)
+        else:
+            width = 3 if kind == 'sand' else i % 3 + 1
+            rect(d, (x, y, x+width, y+(kind == 'dirt')), dark)
+            line(d, [(x+1, y-1), (x+width, y-1)], light)
+            rect(d, (x+4, y+2, x+4, y+2), light)
+    return im
+
 
 DRUMS = {
-    # tier: (body colour, hoop colour)
-    'stone': ((125, 125, 125), (80, 80, 80)),
-    'iron': ((190, 190, 196), (110, 110, 118)),
-    'reinforced': ((92, 92, 112), (220, 180, 60)),
-    'gargantuan': ((64, 24, 74), (200, 90, 230)),
-}
-
-TRASH = {
-    'trash_can': (150, 150, 150),
-    'fluid_trash_can': (60, 110, 220),
-    'energy_trash_can': (220, 60, 50),
+    'stone': ('stone_dark', 'stone', 'stone_light', 'steel'),
+    'iron': ('steel_dark', 'steel', 'steel_light', 'copper'),
+    'reinforced': ('recess', 'steel_dark', 'steel', 'energy'),
+    'gargantuan': ('#322736', 'violet_dark', '#655675', 'violet_light'),
 }
 
 
-def clamp(value):
-    return max(0, min(255, value))
+def drum(kind, tier, top):
+    dark, base, light, band = DRUMS[kind]
+    im = blank(dark)
+    d = draw(im)
+    if top:
+        rect(d, (1, 1, 30, 30), base, band)
+        rect(d, (4, 4, 27, 27), dark, 'ink')
+        rect(d, (6, 6, 25, 25), base, light)
+        d.ellipse((16, 8, 24, 16), fill=c('ink'), outline=c(band), width=2)
+        line(d, [(19, 11), (21, 13)], 'steel_light')
+        for n in range(tier):
+            x = 9 + n*4
+            rect(d, (x, 20, x+1, 22), band)
+        return im
+    rect(d, (2, 0, 28, 31), base)
+    rect(d, (5, 0, 9, 31), light)
+    line(d, [(10, 0), (10, 31)], 'edge')
+    if kind == 'stone':
+        line(d, [(2, 15), (28, 15)], dark)
+        line(d, [(10, 16), (10, 27)], dark)
+    for y in (3, 25):
+        rect(d, (0, y, 31, y+4), 'ink')
+        rect(d, (0, y+1, 31, y+3), dark)
+        line(d, [(0, y+1), (31, y+1)], band)
+        for x in (4, 24):
+            rivet(d, x, y+1)
+    # Capacity is a fixed tier stamp, never a pretend level gauge.
+    rect(d, (13, 11, 27, 20), 'ink', band)
+    for n in range(tier):
+        x = 15+n*3
+        rect(d, (x, 14, x+1, 17), 'edge')
+    return im
 
 
-def noisy(base, spread, seed, size=16):
-    rng = random.Random(seed)
-    image = Image.new('RGBA', (size, size))
-    pixels = image.load()
-    for y in range(size):
-        for x in range(size):
-            shift = rng.randint(-spread, spread)
-            pixels[x, y] = tuple(clamp(c + shift) for c in base) + (255,)
-    return image
-
-
-def shade(colour, factor):
-    return tuple(clamp(int(c * factor)) for c in colour[:3]) + (255,)
-
-
-def compressed(base, spread, tier, seed):
-    """Darker and more tightly framed with each tier; tier pips run along the bottom edge."""
-    colour = shade(base, 1.0 - 0.06 * tier)
-    image = noisy(colour[:3], spread, seed)
-    draw = ImageDraw.Draw(image)
-    draw.rectangle([0, 0, 15, 15], outline=shade(base, 0.45))
-    draw.rectangle([1, 1, 14, 14], outline=shade(base, 0.75 - 0.03 * tier))
-    for i in range(tier):
-        x = 2 + (i % 4) * 3
-        y = 12 if i < 4 else 2
-        draw.rectangle([x, y, x + 1, y + 1], fill=shade(base, 1.35))
-    return image
-
-
-def spike_side(metal, seed):
-    image = noisy((52, 52, 56), 6, seed)
-    draw = ImageDraw.Draw(image)
-    for left in range(0, 16, 4):
-        draw.polygon([(left, 15), (left + 1, 3), (left + 2, 3), (left + 3, 15)], fill=shade(metal, 0.85))
-        draw.line([(left + 1, 4), (left + 1, 14)], fill=shade(metal, 1.15))
-    draw.line([(0, 15), (15, 15)], fill=(36, 36, 38, 255))
-    return image
-
-
-def spike_top(metal, seed):
-    image = noisy((52, 52, 56), 6, seed)
-    draw = ImageDraw.Draw(image)
-    for y in range(1, 16, 4):
-        for x in range(1, 16, 4):
-            draw.rectangle([x, y, x + 1, y + 1], fill=shade(metal, 0.9))
-            draw.point((x, y), fill=shade(metal, 1.25))
-    return image
-
-
-def muffler(seed):
-    image = noisy((228, 228, 222), 8, seed)
-    draw = ImageDraw.Draw(image)
-    draw.rectangle([0, 0, 15, 15], outline=(170, 170, 165, 255))
-    # A note with a bar through it.
-    draw.rectangle([6, 4, 7, 10], fill=(50, 50, 60, 255))
-    draw.rectangle([7, 4, 10, 5], fill=(50, 50, 60, 255))
-    draw.ellipse([3, 9, 7, 12], fill=(50, 50, 60, 255))
-    draw.line([(2, 13), (13, 2)], fill=(200, 40, 40, 255), width=1)
-    return image
-
-
-def drum_side(body, hoop, seed):
-    image = noisy(body, 8, seed)
-    draw = ImageDraw.Draw(image)
-    for x in range(1, 16, 3):
-        draw.line([(x, 0), (x, 15)], fill=shade(body, 0.8))
-    for y in (2, 13):
-        draw.rectangle([0, y, 15, y + 1], fill=hoop + (255,))
-    return image
-
-
-def drum_top(body, hoop, seed):
-    image = noisy(shade(body, 0.9)[:3], 6, seed)
-    draw = ImageDraw.Draw(image)
-    draw.ellipse([0, 0, 15, 15], outline=hoop + (255,))
-    draw.ellipse([2, 2, 13, 13], outline=shade(body, 0.7))
-    draw.rectangle([10, 4, 11, 5], fill=hoop + (255,))
-    return image
-
-
-def trash_side(accent, seed):
-    image = noisy((70, 72, 76), 5, seed)
-    draw = ImageDraw.Draw(image)
-    for x in (3, 7, 11):
-        draw.line([(x, 2), (x, 13)], fill=(48, 50, 54, 255))
-        draw.line([(x + 1, 2), (x + 1, 13)], fill=(96, 98, 104, 255))
-    draw.rectangle([0, 0, 15, 1], fill=accent + (255,))
-    draw.line([(0, 15), (15, 15)], fill=(40, 40, 44, 255))
-    return image
-
-
-def trash_top(accent, seed):
-    image = noisy((60, 62, 66), 5, seed)
-    draw = ImageDraw.Draw(image)
-    draw.rectangle([0, 0, 15, 15], outline=accent + (255,))
-    for y in range(3, 13, 3):
-        draw.line([(3, y), (12, y)], fill=(20, 20, 22, 255))
-    return image
-
-
-def blank():
-    return Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-
-
-def angel_ring():
-    image = blank()
-    draw = ImageDraw.Draw(image)
-    draw.polygon([(1, 5), (5, 7), (5, 10), (2, 9)], fill=(240, 240, 250, 255), outline=(180, 190, 210, 255))
-    draw.polygon([(14, 5), (10, 7), (10, 10), (13, 9)], fill=(240, 240, 250, 255), outline=(180, 190, 210, 255))
-    draw.ellipse([4, 5, 11, 12], outline=(230, 180, 40, 255), width=2)
-    draw.point((6, 6), fill=(255, 240, 150, 255))
-    return image
-
-
-def golden_lasso():
-    image = blank()
-    draw = ImageDraw.Draw(image)
-    draw.ellipse([3, 1, 13, 9], outline=(230, 180, 40, 255), width=2)
-    draw.line([(5, 8), (3, 12), (5, 15)], fill=(200, 150, 30, 255), width=1)
-    draw.point((7, 2), fill=(255, 240, 150, 255))
-    return image
-
-
-def wand(tip):
-    image = blank()
-    draw = ImageDraw.Draw(image)
-    draw.line([(2, 13), (11, 4)], fill=(110, 80, 40, 255), width=2)
-    draw.rectangle([11, 2, 13, 4], fill=tip + (255,))
-    draw.point((12, 2), fill=(255, 255, 255, 255))
-    return image
-
-
-def watering_can():
-    image = blank()
-    draw = ImageDraw.Draw(image)
-    draw.rectangle([4, 6, 11, 13], fill=(170, 175, 185, 255), outline=(100, 104, 112, 255))
-    draw.line([(11, 8), (15, 4)], fill=(140, 145, 155, 255), width=2)
-    draw.arc([2, 3, 9, 10], 180, 360, fill=(100, 104, 112, 255))
-    draw.rectangle([5, 9, 10, 12], fill=(70, 120, 220, 255))
-    return image
-
-
-def bag():
-    image = blank()
-    draw = ImageDraw.Draw(image)
-    draw.polygon([(4, 5), (11, 5), (14, 14), (1, 14)], fill=(110, 50, 140, 255), outline=(60, 25, 80, 255))
-    draw.rectangle([5, 2, 10, 5], outline=(60, 25, 80, 255))
-    draw.rectangle([7, 7, 8, 9], fill=(240, 200, 60, 255))
-    return image
-
-
-def pocket_workbench():
-    image = blank()
-    draw = ImageDraw.Draw(image)
-    draw.rectangle([2, 4, 13, 14], fill=(150, 105, 60, 255), outline=(90, 60, 30, 255))
-    for x in (5, 9):
-        draw.line([(x, 5), (x, 13)], fill=(90, 60, 30, 255))
-    for y in (7, 11):
-        draw.line([(3, y), (12, y)], fill=(90, 60, 30, 255))
-    draw.arc([4, 0, 11, 7], 180, 360, fill=(70, 50, 30, 255))
-    return image
-
-
-WARDS = {
-    # name: (frame colour, emblem colour)
-    'spawn_ward': ((214, 178, 70), (255, 236, 150)),
-    'greater_spawn_ward': ((150, 110, 220), (255, 236, 150)),
-    'ender_ward': ((30, 26, 40), (60, 200, 150)),
+SPIKES = {
+    'wooden': ('wood_dark', 'wood', 'wood_light'),
+    'iron': ('steel_dark', 'steel_light', 'edge'),
+    'golden': ('energy_dark', 'energy', 'energy_light'),
+    'diamond': ('gp_dark', 'gp', 'gp_light'),
 }
 
 
-def ward(frame, emblem, seed):
-    """A framed tile with a diamond-shaped emblem and a dot in the middle."""
-    image = noisy(shade(frame, 0.55)[:3], 6, seed)
-    draw = ImageDraw.Draw(image)
-    draw.rectangle([0, 0, 15, 15], outline=shade(frame, 1.0))
-    draw.rectangle([1, 1, 14, 14], outline=shade(frame, 0.8))
-    draw.polygon([(7, 3), (12, 8), (8, 12), (3, 7)], outline=shade(emblem, 1.0))
-    draw.rectangle([7, 7, 8, 8], fill=shade(emblem, 1.1))
-    return image
+def spike(kind, top):
+    dark, base, light = SPIKES[kind]
+    im = blank('recess')
+    d = draw(im)
+    for x in range(0, 32, 8):
+        if top:
+            for y in range(0, 32, 8):
+                rect(d, (x, y, x+7, y+7), dark, 'ink')
+                poly(d, [(x+1, y+1), (x+6, y+1), (x+3, y+4), (x+1, y+6)], base)
+                rect(d, (x+3, y+3, x+4, y+4), light)
+        else:
+            poly(d, [(x, 27), (x+3, 4), (x+4, 4), (x+7, 27)], dark)
+            poly(d, [(x+1, 26), (x+3, 5), (x+3, 26)], base)
+            line(d, [(x+3, 4), (x+3, 13)], light)
+            rect(d, (x, 27, x+7, 31), 'steel_dark', 'ink')
+            line(d, [(x+1, 28), (x+6, 28)], 'steel_light')
+    return im
 
 
-def textures(blocks, items):
-    """Every phase 2b texture, keyed by output path."""
-    out = {}
-    seed = 2000
-    for kind, (tiers, base, spread) in COMPRESSED.items():
-        for tier in range(1, tiers + 1):
-            seed += 1
-            out[blocks / f'{PREFIXES[tier - 1]}compressed_{kind}.png'] = compressed(base, spread, tier, seed)
-    for kind, metal in SPIKES.items():
-        seed += 2
-        out[blocks / f'{kind}_spike_side.png'] = spike_side(metal, seed)
-        out[blocks / f'{kind}_spike_top.png'] = spike_top(metal, seed + 1)
-    out[blocks / 'sound_muffler.png'] = muffler(seed + 3)
-    for tier, (body, hoop) in DRUMS.items():
-        seed += 4
-        out[blocks / f'{tier}_drum_side.png'] = drum_side(body, hoop, seed)
-        out[blocks / f'{tier}_drum_top.png'] = drum_top(body, hoop, seed + 1)
-    for name, accent in TRASH.items():
-        seed += 4
-        out[blocks / f'{name}_side.png'] = trash_side(accent, seed)
-        out[blocks / f'{name}_top.png'] = trash_top(accent, seed + 1)
-    out[items / 'angel_ring.png'] = angel_ring()
-    out[items / 'golden_lasso.png'] = golden_lasso()
-    out[items / 'builders_wand.png'] = wand((240, 200, 60))
-    out[items / 'destruction_wand.png'] = wand((100, 225, 215))
-    out[items / 'watering_can.png'] = watering_can()
-    out[items / 'bag_of_holding.png'] = bag()
-    out[items / 'pocket_workbench.png'] = pocket_workbench()
-    for name, (frame, emblem) in WARDS.items():
-        seed += 4
-        out[blocks / f'{name}.png'] = ward(frame, emblem, seed)
-    return out
+def trash(kind, top):
+    accent = {'trash_can': 'copper_light', 'fluid_trash_can': 'fluid', 'energy_trash_can': 'energy'}[kind]
+    im = metal('front')
+    d = draw(im)
+    if top:
+        rect(d, (4, 4, 27, 27), 'ink', accent)
+        for y in (8, 14, 20):
+            rect(d, (5, y, 26, y+2), 'steel_dark')
+            line(d, [(5, y), (26, y)], 'steel_light')
+        return im
+    for x in (5, 10, 15, 20, 25):
+        line(d, [(x, 7), (x, 24)], 'steel_dark', 2)
+    rect(d, (1, 2, 30, 5), 'recess')
+    line(d, [(1, 3), (30, 3)], accent)
+    rect(d, (8, 8, 23, 24), 'ink', 'steel_dark')
+    if kind == 'trash_can':
+        rect(d, (11, 11, 20, 20), 'copper_dark', accent, 2)
+        line(d, [(12, 12), (19, 19)], accent, 2)
+    elif kind == 'fluid_trash_can':
+        poly(d, [(16, 10), (21, 17), (19, 21), (13, 21), (11, 17)], accent)
+        line(d, [(13, 17), (14, 15)], 'fluid_light')
+    else:
+        poly(d, [(17, 10), (11, 17), (16, 17), (13, 22), (21, 14), (16, 14)], accent)
+    return im
+
+
+def ward(kind):
+    im = stone()
+    d = draw(im)
+    rect(d, (4, 4, 27, 27), 'copper_dark', 'copper')
+    rect(d, (6, 6, 25, 25), 'recess')
+    for x, y in [(2, 2), (27, 2), (2, 27), (27, 27)]:
+        rivet(d, x, y)
+    if kind == 'chunk_loading':
+        for x in (7, 13, 19):
+            for y in (7, 13, 19):
+                rect(d, (x, y, x+4, y+4), 'stone_dark', 'steel_dark')
+        diamond(d, (13, 12, 18, 19), 'gp')
+        line(d, [(15, 13), (15, 15)], 'gp_light')
+    elif kind == 'ender':
+        diamond(d, (7, 9, 24, 22), 'violet')
+        diamond(d, (9, 10, 22, 21), 'gp_light')
+        rect(d, (15, 12, 16, 18), 'ink')
+        line(d, [(10, 22), (21, 9)], 'violet_dark', 2)
+    else:
+        poly(d, [(9, 10), (15, 8), (22, 10), (22, 17), (15, 23), (9, 17)], 'energy')
+        poly(d, [(11, 12), (15, 10), (20, 12), (20, 16), (15, 20), (11, 16)], 'energy_dark')
+        if kind == 'greater_spawn':
+            diamond(d, (12, 10, 19, 19), 'gp')
+            line(d, [(15, 12), (15, 15)], 'gp_light')
+            for x in (8, 23):
+                line(d, [(x, 8), (x, 22)], 'gp')
+        else:
+            line(d, [(15, 12), (15, 17)], 'energy_light', 2)
+            line(d, [(13, 14), (18, 14)], 'energy_light', 2)
+    return im
+
+
+def muffler():
+    im = blank('steel_light')
+    d = draw(im)
+    rect(d, (1, 1, 30, 30), 'edge', 'stone')
+    for n in range(4, 29, 4):
+        for x, y in [(n, 3), (n, 27), (3, n), (27, n)]:
+            line(d, [(x, y), (x+1, y+1)], 'steel_light')
+    rect(d, (15, 8, 17, 20), 'ink')
+    poly(d, [(17, 8), (23, 11), (23, 15), (17, 12)], 'ink')
+    d.ellipse((8, 17, 17, 23), fill=c('ink'))
+    line(d, [(6, 25), (25, 6)], 'red', 3)
+    return im
+
+
+def worker(user):
+    im = stone()
+    d = draw(im)
+    rect(d, (4, 4, 27, 27), 'ink', 'steel_dark', 2)
+    if user:
+        rect(d, (10, 14, 20, 21), 'copper')
+        for x, y in [(10, 11), (13, 9), (16, 8), (19, 10)]:
+            rect(d, (x, y, x+1, 15), 'copper_light')
+        line(d, [(20, 18), (24, 14)], 'copper_light', 3)
+        rect(d, (11, 22, 20, 24), 'steel')
+    else:
+        line(d, [(9, 23), (19, 12)], 'wood', 4)
+        line(d, [(8, 22), (18, 12)], 'wood_light')
+        poly(d, [(9, 10), (14, 8), (20, 10), (23, 15), (23, 21), (17, 13)], 'steel')
+        line(d, [(10, 10), (14, 9), (19, 11), (22, 15)], 'edge')
+    return im
+
+
+def actuator(top):
+    im = metal('front')
+    d = draw(im)
+    rect(d, (7, 7, 24, 24), 'ink')
+    if top:
+        for inset in (9, 13):
+            rect(d, (inset, inset, 31-inset, 31-inset), None, 'violet')
+        rect(d, (15, 15, 16, 16), 'violet_light')
+    else:
+        rect(d, (9, 9, 22, 11), 'steel_light')
+        poly(d, [(10, 12), (21, 12), (16, 23)], 'violet')
+        line(d, [(12, 12), (15, 19)], 'violet_light')
+    return im
+
+
+def textures():
+    blocks = {
+        'sound_muffler': muffler(),
+        'mechanical_side': stone(),
+        'mechanical_user_front': worker(True),
+        'mechanical_miner_front': worker(False),
+        'quarry_actuator_side': actuator(False),
+        'quarry_actuator_top': actuator(True),
+    }
+    for kind, (count, *_) in MATERIALS.items():
+        material = compressed(kind)
+        for tier in range(1, count+1):
+            blocks[PREFIXES[tier-1]+'compressed_'+kind] = tier_bands(material.copy(), tier)
+    for kind in ('spawn', 'greater_spawn', 'ender', 'chunk_loading'):
+        blocks[kind+'_ward'] = ward(kind)
+    for tier, kind in enumerate(DRUMS, 1):
+        for top in (False, True):
+            blocks[kind+'_drum_'+('top' if top else 'side')] = drum(kind, tier, top)
+    for kind in SPIKES:
+        for top in (False, True):
+            blocks[kind+'_spike_'+('top' if top else 'side')] = spike(kind, top)
+    for kind in ('trash_can', 'fluid_trash_can', 'energy_trash_can'):
+        for top in (False, True):
+            blocks[kind+'_'+('top' if top else 'side')] = trash(kind, top)
+    return {f'block/{name}.png': image for name, image in blocks.items()}

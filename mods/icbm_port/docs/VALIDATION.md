@@ -1,5 +1,96 @@
 # Validation — 0.2.0-alpha.4
 
+## Mystcraft Fabric development build
+
+The [combined installation](../../../docs/mystcraft-fabric-testing.md) loaded all 15
+installation JARs in a Linux Minecraft client and on a dedicated test server.
+The [approaching wave](images/shockwave.png) and [cloud](images/mushroom-cloud.png)
+come from that client. A temporary fixture sent the normal visual event
+in daylight, so the trees remain standing. The sequence showed the opening
+flash, dust, rolling cap, cooling and fade. The [block screenshot](images/casings-in-game.png)
+shows three of the new casings next to Gridwright machines.
+
+Minecraft decoded all [three original mixes](CLOUD_AUDIO.md) as 18 seconds
+of mono audio at 48 kHz. With a frame for every game tick and the camera
+about 124 blocks away, the close mix started once at tick 62. It also played
+at tick 62 with Distortion Effects set to zero. The captured audio matched
+the installed waveform at the pitch selected by the client. In a slower
+1080p software render, the client skipped from tick 54 to 64 and played
+the cue on that first frame after the crossing.
+
+All 63 JUnit cases passed, including checks on the mesh winding, cloud
+bounds, wave arrival, sound timing, camera motion limits, visibility,
+afterimage recovery, reduced detail and expiry.
+Both the EMC and recipe viewer configurations passed 215 server GameTests
+apiece. The separate material reload test passed. Those suites preceded
+the final adjustment to the camera distance fade. Only the client wave
+class changed in the JAR after those runs. All 19 Python tests
+passed. The resource audit resolved 1,903 references in 677 JSON files
+and checked 98 PNGs. Regenerating the resources in a temporary copy
+reproduced the shipped files byte for byte.
+
+The final combined client check used Mesa software OpenGL 4.5 and GLSL 4.50.
+At about 124 blocks the largest sampled rotation was 1.34° at tick 63.
+With Distortion Effects at zero, all 101 comparison frames kept the same
+view matrix and skipped the scene shader. The cloud and wave remained.
+
+Additional checks, including runs with OpenGL 3.2 and GLSL 1.50, preceded
+the last dust fade adjustment. A camera facing away from a fresh flash
+saw light on the landscape without
+acquiring an afterimage. Turning away after seeing the opening kept the
+imprint at the original screen coordinates as it faded. A foreground wall
+blocked direct light from a fresh event. The [night opening](images/flash-night.png)
+lit the forest before the [glow faded](images/cloud-night.png). The cap
+rendered identically in a held view after a resource reload. All three
+particle settings rendered the cloud. Lower settings reduce smoke detail.
+
+A [standing-height check at dusk](images/ridge.png) exposed large dust
+faces as the camera passed through the crest. The final build fades the
+terrain mesh near the viewer. Repeating the same crossing removed the
+sheet across the center of the view while retaining the smaller grit
+and haze. The outer rim can still show faint facets near the screen edges.
+
+The nine-second dusk clip uses the same ICBM JAR in a separate client.
+It samples twice per tick as the viewer turns away and looks back.
+The recorded game audio lines up with the crossing 4.025 seconds into
+the clip and fades out at the cut. The full daylight clip samples every
+tick in the combined installation and keeps the sound through its decay.
+Both play at normal game speed and leave the terrain intact for comparison.
+
+These captures check appearance and timing. They do not measure
+real-time performance on a gaming GPU. Live multiplayer
+timing, third-party shader packs and other renderers remain unverified.
+Earlier validation below refers to earlier builds.
+
+### Reviewing the current cloud in a client
+
+These are manual checks for the current effect. Use the visual event in a
+test world and keep the camera position fixed between comparisons.
+
+1. Compare a clear view, partial cover and a view facing away at the opening.
+   Look for one pulse of light, short contact shadows and a slower warm fade.
+   After seeing the flash, turn the camera. The brief imprint should stay at
+   the same spot on screen while the scene recovers. Facing away throughout
+   the flash should leave no imprint. Thin cover and screen edges are useful
+   places to inspect the [limits of the shading](ASSET_PROVENANCE.md#scene-lighting-and-eye-response).
+2. Watch the rim bend the view and cross uneven terrain. Near the ground,
+   look for a passing dust wash and tumbling grit. The camera kick should
+   settle within 1.3 seconds at normal speed for a stationary observer.
+   Check that movement and block targeting stay unchanged.
+3. Listen from each [distance band](CLOUD_AUDIO.md). Walk toward and away
+   from the front on separate runs. The sound should start at the crossing,
+   use the camera distance then and play only once per cloud. Check **Blocks**
+   volume and subtitles with shake off as well.
+4. Compare **Particles** on All and Minimal. The latter omits embers, grit and
+   trailing dust curls. The illuminated folds should remain anchored in the
+   world as you move around the cap. The cloud lasts 640 ticks (32 seconds).
+5. Set **Distortion Effects** to zero. Expect a bright cloud, a visible wave
+   and sound, with no extra scene light, eye response, refraction, dust wash
+   or shake. Restore the slider before trying the JVM options separately.
+   Restart with `-Dicbm_port.flash=false` to check that wave distortion and
+   shake remain, then with only `-Dicbm_port.cameraShake=false` to check that
+   the scene effects remain without camera rotation.
+
 ## Review fixes and final stack validation (October 25, 2026)
 
 Codex review findings on the stack, fixed on the layer that introduced each one and re-run on every layer. Dedicated-server and offline checks only; no client was launched.
@@ -203,7 +294,7 @@ Verified locally October 19, 2026 with Java 17, Minecraft 1.19.2 and Fabric. The
 
 A later pass regenerated the payload labels, six missile bodies, the exhaust strip, the redmatter core and disc, and the radioactive mark from `tools/payload_visuals.py`. `python3 tools/check_payload_visuals.py` passed. Resource validation then reported 663 JSON files, 2,095 references, and 50 original PNGs. `:icbm_port:test` and all 92 GameTests of that suite passed again. Those checks do not render the client.
 
-Direct client inspection confirmed the growing redmatter core and rotating rings, terrain consumption and antimatter removal, radar dish motion, EMP coil animation and corrected upright launcher models. The new presentation uses ordinary Minecraft render layers, original geometry/textures and vanilla sound events. Grenades and bomblets use 3D tumbling, cargo canopies sway, and cart flashes use the server countdown. No custom shader is required. The client used software OpenGL with shaders off and a null audio driver. Shader-pack appearance, real audio playback, two-client synchronization and every visual variation remain unverified. No restricted upstream artwork was copied. See [asset provenance](ASSET_PROVENANCE.md).
+Direct client inspection confirmed the growing redmatter core and rotating rings, terrain consumption and antimatter removal, radar dish motion, EMP coil animation and corrected upright launcher models. That build used ordinary Minecraft render layers, original geometry and textures, and vanilla sound events. Grenades and bomblets use 3D tumbling, cargo canopies sway, and cart flashes use the server countdown. This check predates the bundled cloud shader. The client used software OpenGL with shader packs off and a null audio driver. Shader-pack appearance, real audio playback, two-client synchronization and every visual variation remain unverified. No restricted upstream artwork was copied. See [asset provenance](ASSET_PROVENANCE.md).
 
 ## Historical alpha.3 validation
 

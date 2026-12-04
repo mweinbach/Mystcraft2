@@ -1,3 +1,10 @@
 {
-  "parent": "gridwright:block/solar_panel"
+  "parent": "gridwright:block/solar_panel",
+  "display": {
+    "gui": {
+      "rotation": [36, 225, 0],
+      "translation": [0, 2.5, 0],
+      "scale": [0.625, 0.625, 0.625]
+    }
+  }
 }

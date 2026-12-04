@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from payload_visuals import GLYPH_UV, GRENADE_IDS, PARTICLES, PROFILES, SHAPES, SOUNDS, validate_profiles
+from payload_visuals import FACE_SIZE, GLYPH_UV, GRENADE_IDS, PARTICLES, PROFILES, SHAPES, SOUNDS, validate_profiles
 
 ROOT = Path(__file__).resolve().parents[1] / "src/main/resources/assets/icbm_port"
 FOCUS = ("nuclear", "chemical", "incendiary", "redmatter")
@@ -93,12 +93,8 @@ def label_is_clear(path):
 EXPLOSIVE_FACES = ("side", "top")
 
 
-def flat_explosive(payload):
-    """Explosive blocks are plain full cubes with flat side/top/bottom faces, like vanilla TNT.
-
-    Extra geometry over an opaque full block was what made the old faces read as fake depth, so
-    the block model must not add elements, and the item model must inherit the block model.
-    """
+def cube_explosive(payload):
+    """The painted panels share full-cube geometry and an inherited inventory model."""
     path = ROOT / "models/block" / f"{payload}_explosive.json"
     model = json.loads(path.read_text())
     if model.get("parent") != "minecraft:block/cube_bottom_top" or "elements" in model:
@@ -110,8 +106,8 @@ def flat_explosive(payload):
     for texture in expected.values():
         png = ROOT / "textures" / (texture.split(":", 1)[1] + ".png")
         png_bytes(png)
-        if png_size(png) != (16, 16):
-            fail(png.name + " must be a single 16x16 face")
+        if png_size(png) != (FACE_SIZE, FACE_SIZE):
+            fail(f"{png.name} must be a single {FACE_SIZE}x{FACE_SIZE} face")
     item = json.loads((ROOT / "models/item" / f"{payload}_explosive.json").read_text())
     if item != {"parent": f"icbm_port:block/{payload}_explosive"}:
         fail(payload + "_explosive item model must inherit the block model")
@@ -159,12 +155,14 @@ def main():
         if rgb != profile.rgb or entry["shape"] != profile.shape:
             fail("catalog drifted from " + profile.id)
         colors.append(rgb)
-        png_bytes(ROOT / "textures/block" / f"payload_{profile.id}.png")
+        label = ROOT / "textures/block" / f"payload_{profile.id}.png"
+        if png_size(label) != (FACE_SIZE, FACE_SIZE):
+            fail(label.name + " must match the block face resolution")
         missile = ROOT / "models/item" / f"{profile.id}_missile.json"
         label_uvs(missile)
         flight_axis(missile)
         label_is_clear(missile)
-        flat_explosive(profile.id)
+        cube_explosive(profile.id)
         cart = ROOT / "models/item" / f"{profile.id}_bomb_cart.json"
         label_uvs(cart)
         label_is_clear(cart)
@@ -206,12 +204,13 @@ def main():
     for name in ("redmatter_core.png", "redmatter_disc.png"):
         png_bytes(ROOT / "textures/entity" / name)
     png_bytes(ROOT / "textures/block/radiation.png")
-    exhaust = ROOT / "textures/block/exhaust.png"
-    meta = json.loads(exhaust.with_suffix(".png.mcmeta").read_text())
-    width, height = png_size(exhaust)
-    if height != width * 4 or meta["animation"]["frametime"] < 1:
-        fail("exhaust strip is not a four-frame animation")
-    print(f"PASS: {len(PROFILES)} payload visuals, flat explosive cubes, flight axis, and client token parity.")
+    for name, frames in (("panel", 12), ("warning", 6), ("exhaust", 4)):
+        strip = ROOT / "textures/block" / (name + ".png")
+        animation = json.loads(strip.with_suffix(".png.mcmeta").read_text())["animation"]
+        width, height = png_size(strip)
+        if width != FACE_SIZE or height != width * frames or animation["frametime"] < 1:
+            fail(f"{name} must have {frames} square frames and a positive duration")
+    print(f"PASS: {len(PROFILES)} payload visuals, 128 px explosive cubes, flight axis, and client token parity.")
 
 
 def png_size(path):

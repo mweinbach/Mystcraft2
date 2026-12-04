@@ -362,7 +362,13 @@
           "texture": "#casing"
         },
         "west": {
-          "texture": "#panel"
+          "texture": "#panel",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         }
       }
     },

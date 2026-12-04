@@ -343,7 +343,7 @@ def check_depends_floor(fabric_mod: dict, build_dir: Path, *, label: str = 'Fabr
     return compared
 
 
-def check_access_widener(forge_jar: zipfile.ZipFile, fabric_jar: zipfile.ZipFile, fabric_mod: dict, *,
+def check_access_widener(forge_jar: zipfile.ZipFile | None, fabric_jar: zipfile.ZipFile, fabric_mod: dict, *,
                          label: str = 'Fabric', fail=require) -> int:
     """A widener that ships must be declared, valid and widen something; return its entries.
 
@@ -352,8 +352,9 @@ def check_access_widener(forge_jar: zipfile.ZipFile, fabric_jar: zipfile.ZipFile
     """
     declared = fabric_mod.get('accessWidener')
     shipped = {name for name in fabric_jar.namelist() if name.endswith('.accesswidener')}
-    fail(not any(name.endswith('.accesswidener') for name in forge_jar.namelist()),
-         f'{label}: an access widener leaked into the Forge jar')
+    if forge_jar is not None:
+        fail(not any(name.endswith('.accesswidener') for name in forge_jar.namelist()),
+             f'{label}: an access widener leaked into the Forge jar')
     fail(shipped <= ({declared} if declared else set()),
          f'{label}: undeclared access widener in the jar: {sorted(shipped - {declared})}')
     if not declared:
@@ -372,7 +373,7 @@ def check_access_widener(forge_jar: zipfile.ZipFile, fabric_jar: zipfile.ZipFile
     return len(entries)
 
 
-def check_nested_libraries(forge_jar: zipfile.ZipFile, fabric_jar: zipfile.ZipFile,
+def check_nested_libraries(forge_jar: zipfile.ZipFile | None, fabric_jar: zipfile.ZipFile,
                            fabric_mod: dict, expected: tuple[str, ...], *, fail=require) -> int:
     """Verify the Fabric ``include(...)`` libraries and that Forge bundles none."""
     nested = {name for name in fabric_jar.namelist()
@@ -385,8 +386,9 @@ def check_nested_libraries(forge_jar: zipfile.ZipFile, fabric_jar: zipfile.ZipFi
     fail(nested == declared == set(expected),
          f'Bundled libraries differ: JAR {sorted(nested)}, descriptor {sorted(declared)}, '
          f'expected {sorted(expected)}')
-    fail(not any(name.startswith('META-INF/jars/') for name in forge_jar.namelist()),
-         'The Forge JAR nests Fabric libraries')
+    if forge_jar is not None:
+        fail(not any(name.startswith('META-INF/jars/') for name in forge_jar.namelist()),
+             'The Forge JAR nests Fabric libraries')
     return len(expected)
 
 

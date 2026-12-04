@@ -4,7 +4,7 @@
 A small software rasteriser for Minecraft JSON block models: axis-aligned elements, per-face
 textures and UVs, a z-buffer, back-face culling and vanilla-like directional face shading. It
 draws each explosive as its inventory icon (the item models inherit the block model) and as flat
-front, top and bottom views, so drawn bevels or fake depth are easy to spot.
+front, top and bottom views for inspecting the painted panels.
 
     python3 tools/render_contact_sheet.py --assets src/main/resources/assets/icbm_port \\
         --out docs/images/explosives-after.png --title "After"
@@ -201,7 +201,7 @@ def sheet(assets, title, out, ids, columns=4, icon=72, view=48, upscale=2):
     canvas.convert("RGB").save(out, optimize=True)
 
 
-def compare(before, after, out, ids, icon=96, upscale=2):
+def compare(before, after, out, ids, icon=244, upscale=1):
     font = ImageFont.load_default()
     pad = 10
     width = len(ids) * (icon * upscale + pad) + pad + 60

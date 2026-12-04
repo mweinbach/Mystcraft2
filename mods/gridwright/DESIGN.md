@@ -4,10 +4,10 @@ Gridwright should feel like a collection of useful machines built from stone, ti
 and copper, with small crystal components. A player should recognize what a block does from its
 shape and working parts. Keep it comfortable beside vanilla Minecraft's buildings and equipment.
 
-The native 32x32 art and compact 3D direction in the
-[texture and model study](docs/texture-plan.md) was approved on 2026-10-24. Use it as the baseline
-for new work. The study is still an optional preview pack; approval of the direction does not
-mean its models, hitboxes or animations have shipped.
+Use native 128x128 art for every installed sprite and animation frame. The palette, symbols
+and compact models grew out of the [texture and model study](docs/texture-plan.md) approved on
+2026-10-24. Its optional 32px resource pack preserves the original static proposals. Leave it
+disabled when reviewing installed textures and animations.
 
 ## Start with the function
 
@@ -24,10 +24,16 @@ A new material or mechanism can extend these patterns; record the reason and an 
 
 ## Textures and materials
 
-Author block faces and item sprites at **32x32**, with deliberate pixel clusters and crisp edges.
-Use the extra pixels for rivets, short grain, seams, facets and control symbols. Enlarging a 16px
-tile does not make a finished 32px texture. Avoid random speckle across an entire face, tiny labels
-and broad decorative glow. Keep large surfaces quiet enough for the working part to stand out.
+Author block faces and item sprites at **128x128**, with deliberate pixel clusters and crisp edges.
+Draw broad silhouettes first, then cut narrow highlights into bevels and facets. Use slotted screws,
+short grain, seams and engraved marks to show how a part was made. Keep large surfaces quiet enough
+for the working part to stand out. Check at inventory size as well as full resolution.
+
+[Workshop surfaces](scripts/surfaces.py) draws shared symbols directly onto the production canvas
+and adds the material detail at native resolution. The [mills and panels](scripts/producer_art.py),
+[inventory](scripts/inventory_art.py) and [animated faces](scripts/power_textures.py) have dedicated
+drawings. Use `scripts/generate_textures.py` to rebuild the installed resources and `--check` to
+compare them with the drawing source.
 
 The palette below comes from [the study's drawing source](scripts/texture_study_assets.py).
 Reuse these colors for the same materials. Extend the palette when a new material needs it,
@@ -56,7 +62,7 @@ When promoting study assets, update the production generators so regeneration pr
 ## Shape and construction
 
 Keep models within one block unless a feature deliberately needs a larger footprint. Texture
-resolution is 32px; Minecraft model and UV coordinates still use 0..16 units. Start with a small
+resolution is 128px. Minecraft model and UV coordinates still use 0..16 units. Start with a small
 number of cuboids. The study uses at most 16 per model as a practical starting budget, not an
 engine limit. Add geometry where it changes the silhouette or reveals a working component.
 
@@ -71,6 +77,12 @@ interaction faces and light occlusion. A conservative collision shape can simpli
 but it should not leave an invisible full-block barrier around a small machine. Check every facing
 and connected variant. Keep inset faces visible beside solid neighbors and give thin parts usable
 selection areas. Preserve egg support, drum stacking and safe portal arrival when those shapes change.
+
+On transfer nodes, repeat the push or retrieval arrow and material symbol along the exposed
+stem so they remain readable between a container and a pipe. On drums, count the short marks
+on the lid or side to identify the fixed capacity tier. The generator's amber light travels below
+its fuel symbol while generating and for five ticks afterwards to avoid rapid flickering.
+Use vanilla atlas animations for these small loops.
 
 Prefer ordinary baked models for static geometry. Add a client renderer for a mechanism that
 actually needs motion, such as a rotating mill or hand crank. Drive working animation and indicators

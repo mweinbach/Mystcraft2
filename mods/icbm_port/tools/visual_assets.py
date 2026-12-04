@@ -2,13 +2,13 @@
 """Original ICBM industrial visual assets. All pixels/geometry authored here; no upstream art."""
 import json, struct, zlib
 from pathlib import Path
+import industrial_art as art
 from payload_visuals import (
+    FACE_SIZE,
     GLYPH_UV,
     GRENADE_IDS,
     PROFILES,
     catalog,
-    core_pixels,
-    disc_pixels,
     explosive_bottom_pixels,
     paint_explosive_side,
     paint_explosive_top,
@@ -23,25 +23,19 @@ def png(path,w,h,pixels):
  path.parent.mkdir(parents=True,exist_ok=True)
  raw=b''.join(b'\0'+bytes(v for px in pixels[y*w:(y+1)*w] for v in (px if len(px)==4 else (*px,255))) for y in range(h))
  path.write_bytes(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('!2I5B',w,h,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(raw,9))+chunk(b'IEND',b''))
+
 def generate(root):
  assets=root/'assets'/NS
  def put(path,data):
   p=assets/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(data,indent=2)+'\n')
- def texture(id,pixel,frames=1):
-  png(assets/f'textures/block/{id}.png',16,16*frames,[pixel(x,y%16,y//16) for y in range(16*frames) for x in range(16)])
-  if frames>1:put(f'textures/block/{id}.png.mcmeta',{'animation':{'frametime':5,'interpolate':False}})
- metal=rgb('#34434d');edge=rgb('#18242d');light=rgb('#708691');dark=rgb('#101c25');accent=rgb('#e5ad41');screen=rgb('#43dfc3')
- texture('casing',lambda x,y,f:edge if x in (0,15) or y in (0,15) else light if x in (2,13) and y in (2,13) else tuple(min(255,c+((x*11+y*7)%3)*3) for c in metal))
- texture('alloy',lambda x,y,f:rgb('#a9bac0') if (x+y)%7 else rgb('#8299a2'))
- texture('carbon',lambda x,y,f:rgb('#14212a') if (x//2+y//2)%2 else rgb('#24343e'))
- texture('hazard',lambda x,y,f:accent if ((x+y)//3)%2 else edge)
- texture('grille',lambda x,y,f:dark if y%3<2 and 2<x<13 else light)
- texture('coil',lambda x,y,f:rgb('#b76e42') if y%4<3 else rgb('#623c2e'))
- texture('optic',lambda x,y,f:screen if 3<=x<=12 and 3<=y<=12 else edge)
- texture('panel',lambda x,y,f:edge if x in (0,15) or y in (0,15) else screen if ((x==4+f*2 and 3<=y<=12) or (y==8 and 3<=x<=12) or (x==11 and y==4)) else rgb('#103c40'),4)
- texture('warning',lambda x,y,f:accent if (y>=4 and y<=12 and abs(x-8)<=((y-3)//2)) else edge)
- texture('exhaust',lambda x,y,f:(255,236,170) if 6<=x<=9 and 6<=y<=8+f else (243,150,48) if 5<=x<=10 and 5<=y<=10 else edge if 3<=x<=12 and 3<=y<=12 else metal,4)
- textures={k:NS+':block/'+k for k in ['casing','alloy','carbon','hazard','grille','coil','optic','panel','warning','exhaust']}
+ animations={'panel':(12,2,False),'warning':(6,5,True),'exhaust':(4,2,True)}
+ surfaces=['casing','alloy','carbon','hazard','grille','coil','optic','panel','warning','exhaust']
+ for name in surfaces:
+  frames,ticks,interpolate=animations.get(name,(1,1,False))
+  pixels=[pixel for frame in range(frames) for pixel in art.machine(name,frame)]
+  png(assets/f'textures/block/{name}.png',FACE_SIZE,FACE_SIZE*frames,pixels)
+  if frames>1:put(f'textures/block/{name}.png.mcmeta',{'animation':{'frametime':ticks,'interpolate':interpolate}})
+ textures={k:NS+':block/'+k for k in surfaces}
  class Model:
   def __init__(self):self.elements=[];self.tex=dict(textures);self.tex['particle']=textures['casing']
   def box(self,lo,hi,tex='casing',rotation=None,face=None,uv=None):
@@ -50,6 +44,9 @@ def generate(root):
     entry={'texture':'#'+(face.get(side,tex) if face else tex)}
     # A short element without uv samples v = 16 - y and hides the glyph.
     if uv and side in uv:entry['uv']=uv[side]
+    # A small display must sample the complete sprite, even off the model center.
+    elif entry['texture'] in ('#panel','#optic','#warning') or (entry['texture']=='#exhaust' and side=='down'):
+     entry['uv']=[0,0,16,16]
     faces[side]=entry
    e={'from':lo,'to':hi,'faces':faces}
    if rotation:e['rotation']=rotation
@@ -150,10 +147,10 @@ def generate(root):
    m.box([6.5,12,6.5],[9.5,14,9.5],'carbon');m.box([7,14,7],[9,16,9],'alloy');fins(m)
   m.save('item/'+profile.id+'_missile',True)
  for profile in PROFILES:
-  png(assets/f'textures/block/payload_{profile.id}.png',16,16,paint_label(profile))
-  # A plain full cube with flat TNT-style faces, like vanilla TNT; the item model inherits it.
-  png(assets/f'textures/block/{profile.id}_explosive_side.png',16,16,paint_explosive_side(profile))
-  png(assets/f'textures/block/{profile.id}_explosive_top.png',16,16,paint_explosive_top(profile))
+  png(assets/f'textures/block/payload_{profile.id}.png',FACE_SIZE,FACE_SIZE,paint_label(profile))
+  # The block and its inventory model share the same full-cube faces.
+  png(assets/f'textures/block/{profile.id}_explosive_side.png',FACE_SIZE,FACE_SIZE,paint_explosive_side(profile))
+  png(assets/f'textures/block/{profile.id}_explosive_top.png',FACE_SIZE,FACE_SIZE,paint_explosive_top(profile))
   put('models/block/'+profile.id+'_explosive.json',{'parent':'minecraft:block/cube_bottom_top','textures':{'side':NS+':block/'+profile.id+'_explosive_side','top':NS+':block/'+profile.id+'_explosive_top','bottom':NS+':block/explosive_bottom'}})
   missile(profile)
   if profile.id in GRENADE_IDS:
@@ -182,53 +179,12 @@ def generate(root):
   m.save('item/'+id,True)
  # Original transparent component sprites: no vanilla item texture substitutes.
  def component(id):
-  canvas=[(0,0,0,0)]*256
-  def rect(x0,y0,x1,y1,color):
-   c=rgb(color) if isinstance(color,str) else color
-   for y in range(max(0,y0),min(16,y1)):
-    for x in range(max(0,x0),min(16,x1)):canvas[y*16+x]=(*c,255) if len(c)==3 else c
-  def dot(x,y,c):rect(x,y,x+1,y+1,c)
-  if id.endswith('_circuit'):
-   tier=['basic_circuit','advanced_circuit','elite_circuit'].index(id)
-   board=['#234f47','#284967','#54375f'][tier];trace=['#65c69d','#7ec3e1','#d5a8ea'][tier]
-   rect(3,2,13,14,'#152730');rect(4,3,12,13,board)
-   for y in [3,6,9,12]:rect(1,y,4,y+1,'#d7ad57');rect(12,y,15,y+1,'#d7ad57')
-   for x in [5,8,11]:rect(x,1,x+1,3,'#d7ad57');rect(x,13,x+1,15,'#d7ad57')
-   rect(6,5,10,10,'#17232d');rect(7,6,9,9,'#8194a0')
-   for y in range(4,12,3):rect(4,y,6,y+1,trace);rect(10,y+1,12,y+2,trace)
-   for x in range(tier+1):dot(5+x*2,11,trace)
-  elif id.endswith('_wire'):
-   copper=id.startswith('copper');c='#d18d55' if copper else '#e5be55';shine='#f6bc89' if copper else '#fff09a'
-   rect(3,3,13,13,'#162733');rect(2,4,14,12,'#263b46')
-   for y in [4,6,8,10]:rect(3,y,13,y+1,c);rect(4,y,6,y+1,shine)
-   rect(1,3,3,13,'#7a909a');rect(13,3,15,13,'#7a909a');rect(9,12,11,15,c);rect(10,14,14,15,c)
-  elif id in ['steel_plate','iron_plate']:
-   shade='#7b929e' if id=='steel_plate' else '#b9c8ce';shine='#d8e3e6' if id=='iron_plate' else '#afc6cf'
-   rect(2,5,13,13,'#223842');rect(3,3,14,12,shade);rect(4,4,13,5,shine);rect(4,5,5,10,shine)
-   for x,y in [(5,6),(11,6),(5,10),(11,10)]:dot(x,y,'#314652')
-  elif id=='steel_ingot':
-   rect(2,7,14,12,'#2c424e');rect(3,5,13,11,'#7d98a6');rect(4,4,12,6,'#b9cbd2');rect(3,6,5,10,'#a1bbc7');rect(10,6,13,10,'#5a7483');rect(6,7,10,9,'#5c8e96')
-  elif id=='steel_clump':
-   for x,y in [(2,6),(6,3),(9,6),(6,9)]:
-    rect(x,y,x+5,y+4,'#263c47');rect(x+1,y,x+4,y+3,'#667f8b');dot(x+1,y,'#bdd0d6')
-  elif id=='empty_bomblet':
-   rect(5,4,11,14,'#263c47');rect(4,5,12,12,'#718b98');rect(6,5,10,12,'#152630');rect(5,2,11,4,'#a6bbc5');rect(6,1,10,2,'#d2e0e3');rect(5,12,11,14,'#abc0ca');dot(5,6,'#d8e3e6')
-  elif id=='saltpeter_ball':
-   for y in range(3,13):
-    for x in range(3,13):
-     if (x-7.5)**2+(y-7.5)**2<24:dot(x,y,'#d4ddd0' if (x+y)%3 else '#a3b6ac')
-   rect(5,4,8,5,'#f2f2d9');dot(4,6,'#f2f2d9');rect(7,10,10,11,'#809b96')
-  else:
-   color={'sulfur_dust':'#e7c95a','saltpeter_dust':'#d6e5cf','poison_powder':'#94c960'}[id]
-   rect(4,4,12,13,'#253e49');rect(3,6,13,12,'#34535a');rect(5,3,11,5,'#a5bbc0');rect(6,2,10,3,'#e0e7df')
-   rect(5,6,11,11,color);rect(6,7,10,10,'#243943')
-   for x,y in [(3,13),(5,14),(10,14),(12,13)]:dot(x,y,color)
-  png(assets/f'textures/item/{id}.png',16,16,canvas)
+  png(assets/f'textures/item/{id}.png',FACE_SIZE,FACE_SIZE,art.component(id))
   put('models/item/'+id+'.json',{'parent':'minecraft:item/generated','textures':{'layer0':NS+':item/'+id}})
- png(assets/'textures/block/radiation.png',16,16,radiation_pixels())
- png(assets/'textures/block/explosive_bottom.png',16,16,explosive_bottom_pixels())
- png(assets/'textures/entity/redmatter_core.png',16,16,core_pixels())
- png(assets/'textures/entity/redmatter_disc.png',16,16,disc_pixels())
+ png(assets/'textures/block/radiation.png',FACE_SIZE,FACE_SIZE,radiation_pixels())
+ png(assets/'textures/block/explosive_bottom.png',FACE_SIZE,FACE_SIZE,explosive_bottom_pixels())
+ png(assets/'textures/entity/redmatter_core.png',FACE_SIZE,FACE_SIZE,art.redmatter(False))
+ png(assets/'textures/entity/redmatter_disc.png',FACE_SIZE,FACE_SIZE,art.redmatter(True))
  put('payload_visuals.json',catalog())
  for block_id,base in [('radioactive_stone','stone'),('radioactive_dirt','dirt')]:
   put('models/block/'+block_id+'.json',{'parent':'minecraft:block/block','textures':{'particle':'minecraft:block/'+base,'base':'minecraft:block/'+base,'mark':NS+':block/radiation'},'elements':[{'from':[0,0,0],'to':[16,16,16],'faces':{face:{'texture':'#base'} for face in ['up','down','north','south','east','west']}},{'from':[5,16.01,5],'to':[11,16.02,11],'faces':{'up':{'texture':'#mark','uv':GLYPH_UV}}}]})

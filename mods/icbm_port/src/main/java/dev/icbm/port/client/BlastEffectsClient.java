@@ -3,9 +3,12 @@ package dev.icbm.port.client;
 import dev.icbm.port.effects.BlastEffects;
 import dev.icbm.port.payload.PayloadType;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Comparator;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.DustParticleEffect;
@@ -18,14 +21,16 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3f;
 
-/** Bounded, shader-independent shockwaves and rising blast plumes for every delivery form. */
+/** Client presentation shared by all delivery forms. */
 public final class BlastEffectsClient {
   private static final ArrayDeque<Effect> ACTIVE = new ArrayDeque<>();
+  private static final ArrayList<Effect> VISIBLE = new ArrayList<>();
   private static ClientWorld lastWorld;
 
   private BlastEffectsClient() {}
 
   public static void register() {
+    MushroomCloudRenderer.register();
     ResourceManagerHelper.get(ResourceType.CLIENT_RESOURCES)
         .registerReloadListener(new PayloadVisuals());
     ClientPlayNetworking.registerGlobalReceiver(
@@ -44,7 +49,31 @@ public final class BlastEffectsClient {
                 sound(client.world, position, type);
               });
         });
-    ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ACTIVE.clear());
+    WorldRenderEvents.AFTER_ENTITIES.register(
+        context -> {
+          if (context.world() != lastWorld) return;
+          // Composite translucent volumes back to front. Preserve insertion order in ACTIVE
+          // so the oldest effect still expires first when the queue fills.
+          for (Effect effect : ACTIVE) {
+            if (effect.cloud != null) {
+              effect.hearWave(context.world(), context.camera().getPos(), context.tickDelta());
+              VISIBLE.add(effect);
+            }
+          }
+          if (VISIBLE.size() > 1) {
+            Vec3d eye = context.camera().getPos();
+            VISIBLE.sort(Comparator.comparingDouble(e -> -e.center.squaredDistanceTo(eye)));
+          }
+          for (Effect effect : VISIBLE) {
+            MushroomCloudRenderer.render(context, effect.center, effect.cloud, effect.age);
+          }
+          VISIBLE.clear();
+        });
+    ClientPlayConnectionEvents.DISCONNECT.register(
+        (handler, client) -> {
+          ACTIVE.clear();
+          lastWorld = null;
+        });
     ClientTickEvents.END_CLIENT_TICK.register(
         client -> {
           if (client.world == null || client.world != lastWorld) {
@@ -53,12 +82,21 @@ public final class BlastEffectsClient {
             return;
           }
           // Every effect has a fixed particle count per tick and a finite lifetime.
-          ACTIVE.removeIf(effect -> effect.tick(client.world));
+          if (!client.isPaused()) ACTIVE.removeIf(effect -> effect.tick(client.world));
         });
+  }
+
+  public static void sampleCameraShake(
+      ClientWorld world, Vec3d eye, float tickDelta, BlastCameraShake shake) {
+    if (world != lastWorld) return;
+    for (Effect effect : ACTIVE) {
+      if (effect.cloud != null) shake.add(effect.center.distanceTo(eye), effect.age + tickDelta);
+    }
   }
 
   private static void sound(ClientWorld world, Vec3d position, PayloadType type) {
     PayloadVisuals.Profile profile = PayloadVisuals.get(type);
+    if (profile.shape() == PayloadVisuals.Shape.MUSHROOM) return;
     world.playSound(
         position.x,
         position.y,
@@ -100,6 +138,8 @@ public final class BlastEffectsClient {
     private final PayloadType type;
     private final double radius;
     private final DustParticleEffect dust;
+    private final MushroomCloud cloud;
+    private final CloudSound cloudSound;
     private int age;
 
     private Effect(Vec3d center, PayloadType type, double radius) {
@@ -107,15 +147,30 @@ public final class BlastEffectsClient {
       this.type = type;
       this.radius = Math.min(32, Math.max(3, radius));
       PayloadVisuals.Profile profile = PayloadVisuals.get(type);
+      cloud = profile.shape() == PayloadVisuals.Shape.MUSHROOM
+          ? new MushroomCloud(radius, center.hashCode()) : null;
+      cloudSound = cloud == null ? null : new CloudSound();
       dust = new DustParticleEffect(profile.color(), type.tier() >= 3 ? 2.5f : 1.5f);
+    }
+
+    private void hearWave(ClientWorld world, Vec3d eye, float tickDelta) {
+      CloudSound.Cue cue = cloudSound.poll(center.distanceTo(eye), age + tickDelta);
+      if (cue == null) return;
+      SoundEvent event = switch (cue.mix()) {
+        case NEAR -> BlastEffects.CLOUD_RUMBLE;
+        case MIDDLE -> BlastEffects.CLOUD_MIDDLE;
+        case DISTANT -> BlastEffects.CLOUD_DISTANT;
+      };
+      // Already delayed by the moving front. Minecraft still handles panning and attenuation.
+      world.playSound(center.x, center.y, center.z, event, SoundCategory.BLOCKS, .92f, cue.pitch(), false);
     }
 
     private boolean tick(ClientWorld world) {
       PayloadVisuals.Profile profile = PayloadVisuals.get(type);
-      if (++age > (profile.shape() == PayloadVisuals.Shape.MUSHROOM ? 100 : 40)) return true;
+      if (cloud != null) return ++age >= MushroomCloud.LIFETIME;
+      if (++age > 40) return true;
       if (age <= 22) ring(world);
-      if (profile.shape() == PayloadVisuals.Shape.MUSHROOM) mushroom(world);
-      else if (age <= 16) extra(world, profile);
+      if (age <= 16) extra(world, profile);
       return false;
     }
 
@@ -131,40 +186,6 @@ public final class BlastEffectsClient {
             0,
             .015,
             0);
-      }
-    }
-
-    private void mushroom(ClientWorld world) {
-      double height = Math.min(28, age * .45);
-      double cap = Math.min(18, 1 + age * .23);
-      for (int i = 0; i < 8; i++) {
-        double angle = age * .35 + i * Math.PI / 4;
-        double spread = cap * (.5 + world.random.nextDouble() * .5);
-        world.addParticle(
-            ParticleTypes.CAMPFIRE_COSY_SMOKE,
-            center.x + Math.cos(angle) * spread,
-            center.y + height,
-            center.z + Math.sin(angle) * spread,
-            Math.cos(angle) * .04,
-            .08,
-            Math.sin(angle) * .04);
-        world.addParticle(
-            ParticleTypes.CAMPFIRE_COSY_SMOKE,
-            center.x + world.random.nextGaussian() * 1.2,
-            center.y + height * world.random.nextDouble(),
-            center.z + world.random.nextGaussian() * 1.2,
-            0,
-            .15,
-            0);
-        if (age < 30)
-          world.addParticle(
-              ParticleTypes.FLAME,
-              center.x + Math.cos(angle) * cap,
-              center.y + height,
-              center.z + Math.sin(angle) * cap,
-              0,
-              .03,
-              0);
       }
     }
 

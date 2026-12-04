@@ -3,6 +3,7 @@ package dev.icbm.port.client;
 import dev.icbm.port.entity.PrimedExplosiveEntity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRenderer;
@@ -38,23 +39,30 @@ public final class PrimedExplosiveRenderer extends EntityRenderer<PrimedExplosiv
     float danger = 1 - MathHelper.clamp(fuse / 30F, 0, 1);
     float age = entity.age + delta;
     float swell = MathHelper.clamp(1 - fuse / 10F, 0, 1);
-    float scale =
-        .95F + swell * swell * .2F + danger * .025F * MathHelper.sin(age * (.35F + danger * .6F));
-    boolean flash = entity.getFuse() / 5 % 2 == 0;
+    // Integrating the increasing pulse rate keeps the phase continuous. Key it to
+    // the synchronized countdown so late viewers see the same final white peak.
+    float phase = fuse * .28F + 6 * (1 - danger * danger);
+    float pulse = .5F + .5F * MathHelper.cos(phase);
+    float peak = pulse * pulse;
+    float scale = .95F + swell * swell * .2F + danger * .04F * peak;
+    float flash = Math.max((.23F + .25F * danger) * peak, swell * swell);
+    // Light the model in dark rooms without placing a light source in the world.
+    int glow = Math.round(5 + 10 * Math.max(peak, swell));
+    int lit =
+        LightmapTextureManager.pack(
+            Math.max(glow, LightmapTextureManager.getBlockLightCoordinates(light)),
+            LightmapTextureManager.getSkyLightCoordinates(light));
     matrices.push();
     matrices.translate(0, .49, 0);
     matrices.scale(scale, scale, scale);
     matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(age * .6F));
     matrices.multiply(
         Vec3f.POSITIVE_Z.getDegreesQuaternion(MathHelper.sin(age * .7F) * danger * 3));
-    int overlay =
-        flash
-            ? OverlayTexture.packUv(OverlayTexture.getU(.8F), OverlayTexture.getV(false))
-            : OverlayTexture.DEFAULT_UV;
+    int overlay = OverlayTexture.packUv(OverlayTexture.getU(flash), OverlayTexture.getV(false));
     items.renderItem(
         entity.getStack(),
         ModelTransformation.Mode.NONE,
-        light,
+        lit,
         overlay,
         matrices,
         vertices,

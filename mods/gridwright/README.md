@@ -16,13 +16,26 @@ Read [`NOTICE.md`](NOTICE.md) first: Gridwright contains no Extra Utilities 2 co
 language files, and is not affiliated with it. Every number below is Gridwright's own.
 
 - Mod ID `gridwright`, package `ports.gridwright`, licence MIT ([`LICENSE`](LICENSE)).
-- Status: **in progress** — logic and GameTests on both loaders. The Fabric jar (phase 2d) passed the
-  Tekxit 4 client probe (models, textures, names, creative tab, EMI); no machine screen has been
-  opened in a client yet, the Forge client has not been launched, and nothing from phase 3 has been
-  seen in a client.
+- **In progress.** Both loaders build and pass the shared resource parity check. Each passed
+  all 167 server GameTests with the recipe viewers and again with the EMC integrations.
+  See [loader parity](docs/PARITY.md) for the scope of visual and gameplay checks.
 
-Read [DESIGN.md](DESIGN.md) when adding content. It records the approved 32x32 art direction,
+Read [DESIGN.md](DESIGN.md) when adding content. It records the native 128x128 art direction,
 materials, compact model patterns, interaction guidance and visual review expectations.
+
+![Gridwright mills, panels, machines and portal in the Minecraft 1.19.2 Fabric client](docs/installed-blocks.png)
+
+The Fabric screenshot shows twelve blocks in the production pack. The
+[offline model sheet](docs/texture-study/comparison.png) also shows inventory sprites under
+fixed lighting.
+
+Every block and item uses native 128px art by default. Leave the optional 32px study pack disabled.
+The water wheel and windmill have open, static rotors. Solar and lunar panels sit on low rails.
+Selection and collision follow those four models.
+All fifteen fuel generators have distinct symbols and an animated lit face. When storage fills
+mid-burn, the animation and light stop after five ticks and restart when generation resumes.
+The Deep Dark portal swirls across its top and sides. Fabric client captures show changes
+between frames on the furnace generator and portal. The Forge client remains unverified.
 
 ## Features (phase 1)
 
@@ -308,7 +321,7 @@ Fabric is the primary loader (see [AGENTS.md](AGENTS.md)); run its build and Gam
 
 ```sh
 ./scripts/gradle.sh -p mods/gridwright/fabric build
-./scripts/gradle.sh -p mods/gridwright/fabric runGametest -PwithItemAlchemy
+./scripts/gradle.sh -p mods/gridwright/fabric runGametest -PwithItemAlchemy -PwithProjectE
 ./scripts/gradle.sh :gridwright:build
 ./scripts/gradle.sh :gridwright:runGameTestServer -PwithProjectE
 python3 mods/gridwright/scripts/check_loader_parity.py
@@ -318,15 +331,20 @@ python3 mods/gridwright/scripts/check_loader_parity.py
 python3 scripts/emc.py check
 ```
 
-Textures are regenerated with `python3 mods/gridwright/scripts/generate_textures.py` and
-`python3 mods/gridwright/scripts/generate_transfer_textures.py` (need Pillow); `generate_textures.py` also
-draws the phase 2d tiles from `power_textures.py` and the phase 3 tiles from `phase3_textures.py`. Phase 3
-is the first content drawn natively at 32x32, in the approved direction of [DESIGN.md](DESIGN.md), from the
-study's drawing source; the older blocks keep their 16px programmer art until the study is promoted.
+To regenerate or check the production textures from the repository root, run
 
-The [32px texture and compact-model proposal](docs/texture-plan.md) includes before/after sheets,
-an offline review page and an optional preview resource pack. It is a partial art study outside the
-production assets; smaller models still need matching collision and occlusion changes before shipping.
+```sh
+python3 -m pip install -r mods/gridwright/scripts/texture-study-requirements.txt
+python3 mods/gridwright/scripts/generate_textures.py
+python3 mods/gridwright/scripts/generate_textures.py --check
+```
+
+The check compares installed pixels and animation metadata with the drawing source. It validates
+texture references, UV bounds, face rotations and generator states. It also rejects frames that
+exactly duplicate a half-resolution sprite enlarged with nearest-neighbor sampling.
+The older transfer script forwards to the same generator.
+The [model study](docs/texture-plan.md) includes offline renders and an optional static resource pack.
+Leave that pack disabled to see the installed models and animations.
 
 ## Phase 2+ plan
 
@@ -354,7 +372,8 @@ Phase 4 candidates: the **terraformer** (a multiblock that changes biomes, using
 
 ## Known gaps
 
-- Phase 3 models/items and interactive machine screens have not been checked in a graphical client yet (Phase 2d passed the automated Tekxit 4 client probe; see above).
+- The [Fabric visual check](docs/PARITY.md#shared-visuals) sampled twelve placed blocks. Inventory
+  views, interactive machine screens and the Forge client still need review with the 128px assets.
 - There are no creative wands or drum, wing cosmetics or spike enchantments. Wards
   cover natural spawns and enderman teleports only (no per-mob filters or other behaviours).
 - Transfer nodes do not move Mekanism chemicals; there is no energy retrieval node, no round-robin per
@@ -370,9 +389,9 @@ Phase 4 candidates: the **terraformer** (a multiblock that changes biomes, using
   private rule factory.
 - The mechanical user does not attack or interact with entities (no shearing sheep or milking cows).
 - The Deep Dark is datapack-defined, so on worlds created without Gridwright it appears on the next
-  load; the client has not been launched, so its look (fog, darkness, the "experimental settings"
-  warning some versions show for datapack worldgen) is unverified. Fabric's GameTest server builds its
-  world from built-in registries and has no Deep Dark, so the datapack is fully decoded in a private
+  load. Its fog, darkness and possible experimental settings warning still need an in-game check.
+  Fabric's GameTest server builds its world from built-in registries and has no Deep Dark,
+  so the datapack is fully decoded in a private
   registry copy on both loaders; Forge's GameTest server does generate the dimension, where arrival is
   also tested in real terrain. The teleport itself (vanilla `teleportTo`) is not run end to end, since
   test players have no network connection.

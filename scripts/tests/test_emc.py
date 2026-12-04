@@ -894,6 +894,17 @@ class ProjectEModelTests(unittest.TestCase):
 
 
 class RepositoryTests(unittest.TestCase):
+    def test_icbm_mekanism_pack_matches_exchangeable_dust_without_changing_standalone(self):
+        mods = Path(__file__).resolve().parents[2] / "mods"
+        resources = mods / "icbm_port/src/main/resources"
+        conversions = "data/icbm_port/pe_custom_conversions/icbm_port.json"
+        base = emc.read_json(resources / conversions)["values"]["before"]
+        override = emc.read_json(resources / "resourcepacks/mekanism_emc" / conversions)
+        dust = emc.read_json(mods / "mekanism/emc/values.json")["items"]["mekanism:dust_sulfur"]
+        self.assertEqual(base["icbm_port:sulfur_dust"], 576)
+        self.assertEqual(override["values"], {"before": {"icbm_port:sulfur_dust": dust["projecte"]}})
+        self.assertFalse(override.get("replace", False))
+
     def test_every_port_with_a_policy_is_complete_and_current(self):
         out, err = io.StringIO(), io.StringIO()
         with redirect_stdout(out), redirect_stderr(err):

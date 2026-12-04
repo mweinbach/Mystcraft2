@@ -193,7 +193,13 @@
           "texture": "#casing"
         },
         "north": {
-          "texture": "#panel"
+          "texture": "#panel",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "south": {
           "texture": "#casing"

@@ -1,8 +1,8 @@
+from functools import lru_cache
+
+import industrial_art as art
+
 GLYPH_UV = [0, 0, 16, 16]
-EDGE = (24, 36, 45, 255)
-DARK = (12, 18, 24, 255)
-METAL = (52, 67, 77, 255)
-LIGHT = (150, 168, 176, 255)
 
 
 class Profile:
@@ -45,14 +45,14 @@ PROFILES = [
 #..##..#
 """), "rocket", "burst", "flame", "explode"),
     Profile("incendiary", (255, 72, 0), _mark("""
+....#...
 ...##...
-..#++#..
-.#+##+#.
-##+##+##
-.#+##+#.
-..#++#..
-...##...
-....##..
+..###.#.
+.##+#.##
+.##++###
+##++++##
+.##++##.
+..####..
 """), "flame", "column", "flame", "firecharge"),
     Profile("debilitation", (186, 72, 255), _mark("""
 ...##...
@@ -65,14 +65,14 @@ PROFILES = [
 ....#...
 """), "canister", "cloud", "sneeze", "explode"),
     Profile("chemical", (130, 255, 48), _mark("""
+..####..
 .######.
 ##.##.##
-##.##.##
-.######.
-...##...
-.######.
-##....##
-.######.
+#..##..#
+.##..##.
+..####..
+..#..#..
+..####..
 """), "canister", "cloud", "sneeze", "explode"),
     Profile("anvil", (96, 108, 128), _mark("""
 ########
@@ -145,24 +145,24 @@ PROFILES = [
 ...##...
 """), "rocket", "column", "flame", "explode"),
     Profile("thermobaric", (176, 32, 0), _mark("""
-...##...
-...##...
-.######.
-########
-.######.
-...##...
-...##...
-...##...
+...#..#.
+.#.#.#..
+..####.#
+###++##.
+.##++###
+#.####..
+..#.#.#.
+.#..#...
 """), "warhead", "column", "flame", "explode"),
     Profile("nuclear", (196, 255, 48), _mark("""
 .#....#.
-##.##.##
-.#.##.#.
-..#..#..
-.#.##.#.
-##.##.##
-.#....#.
+###..###
+###..###
 ...##...
+...##...
+........
+..####..
+..####..
 """), "warhead", "mushroom", "flame", "explode"),
     Profile("emp", (96, 196, 255), _mark("""
 ....##..
@@ -283,122 +283,28 @@ def validate_profiles():
     focus = [profile.body for profile in PROFILES if profile.id in ("nuclear", "chemical", "incendiary", "redmatter")]
     if len(set(focus)) != 4:
         raise ValueError("nuclear, chemical, incendiary, and redmatter must use different bodies")
-    pixels = {tuple(paint_label(profile)) for profile in PROFILES}
-    if len(pixels) != 23:
-        raise ValueError("payload labels must not be pixel-identical")
-    sides = {tuple(paint_explosive_side(profile)) for profile in PROFILES}
-    tops = {tuple(paint_explosive_top(profile)) for profile in PROFILES}
-    if len(sides) != 23 or len(tops) != 23:
-        raise ValueError("explosive block faces must not be pixel-identical")
 
 
+FACE_SIZE = art.SIZE
+
+
+@lru_cache(None)
 def paint_label(profile):
-    pixels = []
-    for y in range(16):
-        for x in range(16):
-            if x in (0, 15) or y in (0, 15):
-                pixels.append(EDGE)
-            elif (x, y) in ((2, 2), (13, 2), (2, 13), (13, 13)):
-                pixels.append(LIGHT)
-            else:
-                jitter = ((x * 11 + y * 7) % 3) * 4
-                pixels.append(tuple(min(255, channel + jitter) for channel in METAL[:3]) + (255,))
-    color = profile.rgb
-    bright = tuple(min(255, channel + 80) for channel in color)
-    shade = tuple(max(0, channel - 60) for channel in color)
-    if profile.id == "colors":
-        rainbow = ((255, 48, 48), (255, 160, 32), (255, 230, 48), (48, 220, 80), (48, 140, 255), (190, 64, 255))
-        for index, stripe in enumerate(rainbow):
-            for y in range(4, 12):
-                pixels[y * 16 + 4 + index] = stripe + (255,)
-        return pixels
-    for dy, row in enumerate(profile.mark):
-        for dx, cell in enumerate(row):
-            if cell == " ":
-                pixels[(4 + dy) * 16 + 4 + dx] = DARK
-            elif cell == "#":
-                pixels[(4 + dy) * 16 + 4 + dx] = color + (255,)
-            elif cell == "+":
-                pixels[(4 + dy) * 16 + 4 + dx] = bright + (255,)
-            elif cell == ".":
-                pixels[(4 + dy) * 16 + 4 + dx] = shade + (255,)
-    return pixels
+    return art.face(profile, label=True)
 
 
-# Explosive blocks are plain full cubes with flat, TNT-style faces: a side with casing bands,
-# payload-coloured charge sticks and a dark label band carrying the glyph; a top showing four
-# stick ends around a detonator; and one shared bottom plate. Every face uses flat colours only.
-# There are no light/dark edge pairs, so nothing pretends to be depth on a flat cube.
-CASING = (46, 57, 66, 255)
-CASING_SEAM = (31, 40, 47, 255)
-PLATE = (22, 28, 34, 255)
-RAINBOW = ((255, 48, 48), (255, 160, 32), (255, 230, 48), (48, 220, 80), (48, 140, 255), (190, 64, 255))
-
-
-def _scale(color, factor):
-    return tuple(max(0, min(255, round(channel * factor))) for channel in color[:3]) + (255,)
-
-
-def _stick_colors(profile):
-    return _scale(profile.rgb, 0.85), _scale(profile.rgb, 0.55)
-
-
+@lru_cache(None)
 def paint_explosive_side(profile):
-    stick, seam = _stick_colors(profile)
-    bright = tuple(min(255, channel + 80) for channel in profile.rgb) + (255,)
-    pixels = []
-    for y in range(16):
-        for x in range(16):
-            if y < 2 or y > 13:
-                pixels.append(CASING_SEAM if y in (1, 14) else CASING)
-            elif 4 <= y <= 11:
-                pixels.append(PLATE)
-            else:
-                pixels.append(seam if x % 4 == 3 else stick)
-    if profile.id == "colors":
-        for index, stripe in enumerate(RAINBOW):
-            for y in range(5, 11):
-                pixels[y * 16 + 5 + index] = stripe + (255,)
-        return pixels
-    for dy, row in enumerate(profile.mark):
-        for dx, cell in enumerate(row):
-            if cell == "#":
-                pixels[(4 + dy) * 16 + 4 + dx] = profile.rgb + (255,)
-            elif cell == "+":
-                pixels[(4 + dy) * 16 + 4 + dx] = bright
-    return pixels
+    return art.face(profile)
 
 
+@lru_cache(None)
 def paint_explosive_top(profile):
-    stick, seam = _stick_colors(profile)
-    pixels = []
-    for y in range(16):
-        for x in range(16):
-            px, py = x + 0.5, y + 0.5
-            ends = [(4, 4), (12, 4), (4, 12), (12, 12)]
-            distance = min(((px - cx) ** 2 + (py - cy) ** 2) ** 0.5 for cx, cy in ends)
-            if 6 <= x <= 9 and 6 <= y <= 9:
-                pixels.append(profile.rgb + (255,) if 7 <= x <= 8 and 7 <= y <= 8 else PLATE)
-            elif distance <= 1.1:
-                pixels.append(seam)
-            elif distance <= 3.2:
-                pixels.append(stick)
-            else:
-                pixels.append(CASING)
-    return pixels
+    return art.top(profile)
 
 
 def explosive_bottom_pixels():
-    pixels = []
-    for y in range(16):
-        for x in range(16):
-            if (x, y) in ((2, 2), (13, 2), (2, 13), (13, 13)):
-                pixels.append(CASING_SEAM)
-            elif 5 <= x <= 10 and 5 <= y <= 10:
-                pixels.append(CASING_SEAM)
-            else:
-                pixels.append(CASING)
-    return pixels
+    return art.bottom()
 
 
 def catalog():
@@ -414,48 +320,13 @@ def catalog():
 
 
 def radiation_pixels():
-    pixels = [(16, 18, 14, 255)] * 256
-    mark = (
-        "    # #     ",
-        "   ## ##    ",
-        "  # ### #   ",
-        "    # #     ",
-        "  # ### #   ",
-        "   ## ##    ",
-        "    # #     ",
-        "    ###     ",
-    )
-    for dy, row in enumerate(mark):
-        for dx, cell in enumerate(row):
-            if cell == "#":
-                pixels[(4 + dy) * 16 + 2 + dx] = (196, 255, 48, 255)
-    return pixels
-
-
-def core_pixels():
-    pixels = []
-    for y in range(16):
-        for x in range(16):
-            scar = (x * 3 + y) % 11 == 0 or (y * 5 - x) % 13 == 0
-            pixels.append((90, 8, 16, 255) if scar else (6, 0, 2, 255))
-    return pixels
-
-
-def disc_pixels():
-    pixels = []
-    for y in range(16):
-        for x in range(16):
-            spoke = x % 4 == 0
-            inner = y < 6
-            if spoke and inner:
-                pixels.append((255, 220, 220, 230))
-            elif inner:
-                pixels.append((255, 80, 90, 180))
-            elif spoke:
-                pixels.append((180, 20, 30, 90))
-            else:
-                pixels.append((0, 0, 0, 0))
-    return pixels
+    nuclear = next(profile for profile in PROFILES if profile.id == "nuclear")
+    tile = art.Plate()
+    tile.panel(0, 0, 128, 128, art.DARK, 8)
+    for y in (6, 110):
+        tile.stripes(12, y, 104, 12)
+    art.emblem(tile, nuclear)
+    return tile.finish()
 
 
 validate_profiles()

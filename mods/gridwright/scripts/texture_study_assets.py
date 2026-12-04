@@ -1,9 +1,11 @@
-"""Original 32x32 pixel art and cuboid models for the Gridwright design proposal.
+"""Original symbol paths shared by Gridwright and its optional 32px model study.
 
-All pixels are authored at 32px. No resized 16px images, external art or model inputs.
-Textures use 32px; Minecraft model coordinates and UV coordinates remain in 0..16 units.
+Production draws these paths directly at 128px. The study keeps its original 32px raster.
+Minecraft model coordinates and UV coordinates remain in 0..16 units.
 """
-from PIL import Image, ImageDraw
+from PIL import Image
+
+import surfaces
 
 
 P = {
@@ -20,6 +22,7 @@ P = {
     # Phase 3 fuel accents: same shading steps as the materials above.
     'leaf_dark': '#4f6e3c', 'pink_dark': '#8a4a63', 'pink': '#cf7f9c', 'pink_light': '#f0c3d2',
 }
+PREFIXES = ['', 'double_', 'triple_', 'quadruple_', 'quintuple_', 'sextuple_', 'septuple_', 'octuple_']
 GENS = ['survivalist', 'furnace', 'culinary', 'lava', 'potion', 'ender', 'redstone',
         'tnt', 'pink', 'nether_star', 'death', 'enchant', 'slime', 'frosty', 'halitosis']
 
@@ -29,7 +32,7 @@ def c(key):
 
 
 def blank(fill='ink', transparent=False):
-    return Image.new('RGBA', (32, 32), (0, 0, 0, 0) if transparent else c(fill))
+    return Image.new('RGBA', (surfaces.canvas_size.get(),)*2, (0, 0, 0, 0) if transparent else c(fill))
 
 
 def rect(d, box, fill, outline=None, width=1):
@@ -51,13 +54,18 @@ def diamond(d, bounds, fill):
 
 
 def rivet(d, x, y):
+    if isinstance(d, surfaces.SymbolPen):
+        surfaces.screw(d.pen, x*4+6, y*4+6)
+        return
     rect(d, (x, y, x+2, y+2), 'recess')
     line(d, [(x, y), (x+1, y)], 'edge')
     rect(d, (x+1, y+1, x+1, y+1), 'steel_light')
 
 
 def metal(face='side'):
-    im = blank('ink'); d = ImageDraw.Draw(im)
+    if surfaces.canvas_size.get() == surfaces.SIZE:
+        return surfaces.metal(face)
+    im = blank('ink'); d = surfaces.draw(im)
     rect(d, (1, 1, 30, 30), 'steel_dark')
     rect(d, (2, 2, 29, 29), 'steel')
     line(d, [(2, 28), (2, 2), (29, 2)], 'steel_light')
@@ -82,7 +90,9 @@ def metal(face='side'):
 
 
 def stone():
-    im = blank('stone_dark'); d = ImageDraw.Draw(im)
+    if surfaces.canvas_size.get() == surfaces.SIZE:
+        return surfaces.stone()
+    im = blank('stone_dark'); d = surfaces.draw(im)
     for x, y, w, h in [(0, 0, 14, 8), (17, 0, 14, 8), (0, 11, 7, 8),
                         (10, 11, 21, 8), (0, 22, 17, 9), (20, 22, 11, 9)]:
         rect(d, (x, y, x+w, y+h), 'stone')
@@ -94,7 +104,9 @@ def stone():
 
 
 def wood():
-    im = blank('wood'); d = ImageDraw.Draw(im)
+    if surfaces.canvas_size.get() == surfaces.SIZE:
+        return surfaces.wood()
+    im = blank('wood'); d = surfaces.draw(im)
     for y in (0, 8, 16, 24, 31):
         line(d, [(0, y), (31, y)], 'wood_dark')
         if y < 31:
@@ -106,7 +118,7 @@ def wood():
 
 
 def generator(kind, active):
-    im = stone() if kind == 'survivalist' else metal('front'); d = ImageDraw.Draw(im)
+    im = stone() if kind == 'survivalist' else metal('front'); d = surfaces.draw(im)
     rect(d, (7, 7, 24, 25), 'ink')
     line(d, [(7, 26), (24, 26)], 'steel_dark')
     rect(d, (8, 8, 23, 24), 'recess')
@@ -218,7 +230,7 @@ def generator(kind, active):
 
 
 def resonator(top=False):
-    im = metal('front'); d = ImageDraw.Draw(im)
+    im = metal('front'); d = surfaces.draw(im)
     rect(d, (7, 7, 24, 24), 'ink')
     for pts in [[(9, 13), (9, 9), (13, 9)], [(18, 9), (22, 9), (22, 13)],
                 [(9, 18), (9, 22), (13, 22)], [(18, 22), (22, 22), (22, 18)]]:
@@ -234,7 +246,7 @@ def resonator(top=False):
 
 
 def crystal_surface():
-    im = blank('gp_dark'); d = ImageDraw.Draw(im)
+    im = blank('gp_dark'); d = surfaces.draw(im)
     poly(d, [(1, 1), (17, 0), (25, 11), (17, 31), (5, 26)], 'gp')
     poly(d, [(17, 0), (17, 31), (25, 11)], 'gp_light')
     line(d, [(6, 3), (4, 17)], 'edge')
@@ -242,7 +254,7 @@ def crystal_surface():
 
 
 def sail():
-    im = blank('edge'); d = ImageDraw.Draw(im)
+    im = blank('edge'); d = surfaces.draw(im)
     for y in range(2, 32, 4):
         line(d, [(0, y), (31, y)], 'steel_light')
     for x in range(3, 32, 8):
@@ -254,7 +266,7 @@ def sail():
 
 
 def trim():
-    im = blank('steel_dark'); d = ImageDraw.Draw(im)
+    im = blank('steel_dark'); d = surfaces.draw(im)
     for y in (0, 8, 16, 24):
         line(d, [(0, y), (31, y)], 'steel_light')
         line(d, [(0, y+6), (31, y+6)], 'recess')
@@ -262,7 +274,7 @@ def trim():
 
 
 def panel(lunar=False):
-    im = metal('front'); d = ImageDraw.Draw(im)
+    im = metal('front'); d = surfaces.draw(im)
     for x in (4, 12, 20):
         for y in (4, 12, 20):
             rect(d, (x, y, x+6, y+6), 'violet_dark' if lunar else 'fluid_dark')
@@ -281,7 +293,7 @@ def panel(lunar=False):
 
 def mill(kind, top=False):
     timber = kind in ('water', 'wind', 'manual')
-    im = wood() if timber else metal('front'); d = ImageDraw.Draw(im)
+    im = wood() if timber else metal('front'); d = surfaces.draw(im)
     if top:
         rect(d, (8, 8, 23, 23), 'recess', 'steel_light')
         rect(d, (13, 13, 18, 18), 'steel', 'edge')
@@ -328,7 +340,7 @@ def mill(kind, top=False):
 
 
 def node(fluid=False, retrieval=False, energy=False):
-    im = metal('front'); d = ImageDraw.Draw(im)
+    im = metal('front'); d = surfaces.draw(im)
     rect(d, (7, 7, 24, 24), 'ink')
     accent = 'fluid' if fluid else 'energy' if energy else 'copper_light'
     pts = [(13, 10), (19, 16), (13, 22), (13, 18), (9, 18), (9, 14), (13, 14)]
@@ -348,7 +360,7 @@ def node(fluid=False, retrieval=False, energy=False):
 
 def crafter(top=False):
     """Timber body on an iron band; the top is a 3x3 grid of wells with a crate mark for items."""
-    im = wood(); d = ImageDraw.Draw(im)
+    im = wood(); d = surfaces.draw(im)
     if top:
         rect(d, (3, 3, 28, 28), 'ink')
         for row in range(3):
@@ -370,7 +382,7 @@ def crafter(top=False):
 
 
 def pipe():
-    im = blank('steel'); d = ImageDraw.Draw(im)
+    im = blank('steel'); d = surfaces.draw(im)
     for y in (0, 12, 24):
         rect(d, (0, y, 31, y+2), 'steel_dark')
         line(d, [(0, y), (31, y)], 'steel_light')
@@ -380,7 +392,7 @@ def pipe():
 
 
 def converter(to_grid=False, top=False):
-    im = metal('front'); d = ImageDraw.Draw(im)
+    im = metal('front'); d = surfaces.draw(im)
     rect(d, (5, 9, 26, 22), 'ink')
     diamond(d, (7, 12, 13, 19), 'gp')
     line(d, [(10, 12), (10, 15)], 'gp_light')
@@ -395,7 +407,7 @@ def converter(to_grid=False, top=False):
 
 
 def quarry(ender=False, top=False):
-    im = metal('front'); d = ImageDraw.Draw(im)
+    im = metal('front'); d = surfaces.draw(im)
     rect(d, (7, 7, 24, 24), 'ink')
     accent = 'gp' if ender else 'violet'
     if top:
@@ -415,7 +427,7 @@ def quarry(ender=False, top=False):
 
 
 def drum(top=False):
-    im = blank('steel_dark'); d = ImageDraw.Draw(im)
+    im = blank('steel_dark'); d = surfaces.draw(im)
     if top:
         rect(d, (2, 2, 29, 29), 'steel', 'recess')
         rect(d, (6, 6, 25, 25), 'steel_light', 'steel_dark')
@@ -438,7 +450,7 @@ def drum(top=False):
 
 
 def portal(top=False):
-    im = blank('recess'); d = ImageDraw.Draw(im)
+    im = blank('recess'); d = surfaces.draw(im)
     for box in [(0, 0, 31, 4), (0, 27, 31, 31), (0, 5, 4, 26), (27, 5, 31, 26)]:
         rect(d, box, 'stone_dark')
     rect(d, (5, 5, 26, 26), 'ink')
@@ -454,8 +466,8 @@ def portal(top=False):
     return im
 
 
-def compressed(tier):
-    im = stone(); d = ImageDraw.Draw(im)
+def tier_bands(im, tier):
+    d = surfaces.draw(im)
     rect(d, (0, 0, 31, 4), 'recess')
     rect(d, (0, 27, 31, 31), 'recess')
     line(d, [(0, 5), (31, 5)], 'stone_light')
@@ -467,7 +479,7 @@ def compressed(tier):
 
 
 def item(kind):
-    im = blank(transparent=True); d = ImageDraw.Draw(im)
+    im = blank(transparent=True); d = surfaces.draw(im)
     if kind == 'grid_crystal':
         diamond(d, (6, 2, 25, 29), 'ink')
         poly(d, [(15, 3), (23, 13), (15, 27), (8, 14)], 'gp_dark')
@@ -513,7 +525,8 @@ def item(kind):
     return im
 
 
-def samples():
+def shared_tiles():
+    """Tiles drawn for both the installed mod and the static study."""
     out = {}
     def add(name, im, category='block'):
         out[f'{category}/{name}.png'] = im
@@ -525,35 +538,46 @@ def samples():
         for active in (False, True):
             add(f'{kind}_generator_front'+('_on' if active else ''), generator(kind, active))
     add('resonator_front', resonator()); add('resonator_top', resonator(True))
-    add('study_crystal', crystal_surface())
-    add('study_timber', wood())
-    add('study_sail', sail())
-    add('study_trim', trim())
-    add('solar_panel_top', panel()); add('lunar_panel_top', panel(True))
-    side = metal('front'); d = ImageDraw.Draw(side)
-    rect(d, (0, 0, 31, 19), '#00000000')
-    line(d, [(0, 20), (31, 20)], 'steel_light')
-    line(d, [(0, 29), (31, 29)], 'recess')
-    add('panel_side', side); add('panel_bottom', metal('front'))
-    for kind in ['water', 'wind', 'fire', 'lava', 'manual', 'dragon_egg']:
+    for kind in ['fire', 'lava', 'manual', 'dragon_egg']:
         add(f'{kind}_mill_side', mill(kind)); add(f'{kind}_mill_top', mill(kind, True))
     for name in ['transfer_node', 'retrieval_node', 'fluid_transfer_node', 'fluid_retrieval_node']:
         add(f'{name}_front', node(name.startswith('fluid'), 'retrieval' in name))
     add('energy_transfer_node_front', node(energy=True))
     add('mechanical_crafter_side', crafter()); add('mechanical_crafter_top', crafter(True))
-    add('node_side', metal('front')); add('transfer_pipe', pipe())
+    add('node_side', metal('front'))
     add('power_converter_to_grid', converter(True)); add('power_converter_to_energy', converter())
     add('power_converter_top', converter(top=True))
     for ender in (False, True):
         name = 'ender' if ender else 'quantum'
         add(f'{name}_quarry_side', quarry(ender)); add(f'{name}_quarry_top', quarry(ender, True))
-    add('iron_drum_side', drum()); add('iron_drum_top', drum(True))
-    add('deep_dark_portal_side', portal()); add('deep_dark_portal_top', portal(True))
-    for i, prefix in enumerate(['', 'double_', 'triple_', 'quadruple_', 'quintuple_', 'sextuple_', 'septuple_', 'octuple_']):
-        add(f'{prefix}compressed_cobblestone', compressed(i+1))
+    for i, prefix in enumerate(PREFIXES):
+        add(f'{prefix}compressed_cobblestone', tier_bands(stone(), i+1))
+    return out
+
+
+def samples():
+    out = shared_tiles()
+    def add(name, im):
+        out[f'block/{name}.png'] = im
+    add('solar_panel_top', panel()); add('lunar_panel_top', panel(True))
+    add('panel_bottom', metal('front'))
     for name in ['grid_crystal', 'machine_frame', 'angel_ring', 'speed_upgrade', 'stack_upgrade',
                  'world_interaction_upgrade', 'overclock_upgrade']:
-        add(name, item(name), 'item')
+        out[f'item/{name}.png'] = item(name)
+    add('transfer_pipe', pipe())
+    add('study_crystal', crystal_surface())
+    add('study_timber', wood())
+    add('study_sail', sail())
+    add('study_trim', trim())
+    side = metal('front'); d = surfaces.draw(side)
+    rect(d, (0, 0, 31, 19), '#00000000')
+    line(d, [(0, 20), (31, 20)], 'steel_light')
+    line(d, [(0, 29), (31, 29)], 'recess')
+    add('panel_side', side)
+    for kind in ['water', 'wind']:
+        add(f'{kind}_mill_side', mill(kind)); add(f'{kind}_mill_top', mill(kind, True))
+    add('iron_drum_side', drum()); add('iron_drum_top', drum(True))
+    add('deep_dark_portal_side', portal()); add('deep_dark_portal_top', portal(True))
     return out
 
 
