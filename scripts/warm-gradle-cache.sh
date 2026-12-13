@@ -127,5 +127,15 @@ if warm "${projects[0]}"; then
     wait
 fi
 
-./scripts/gradle.sh --stop >/dev/null 2>&1 || true
+# Stop the daemons this run started. The wrapper installs Gradle before it handles --stop, so skip it
+# when no daemon ever ran (the cut-off may have come mid-download), and give it what is left of the
+# budget: between 5 and 20 s.
+# The Gradle home scripts/env.sh gives every build run here.
+gradle_home="${MYSTCRAFT2_GRADLE_HOME:-$repo_root/.local/gradle}"
+if [[ -d "$gradle_home/daemon" ]]; then
+    stop_budget=$(( deadline - $(date +%s) ))
+    (( stop_budget > 20 )) && stop_budget=20
+    (( stop_budget < 5 )) && stop_budget=5
+    timeout --kill-after=5 "$stop_budget" ./scripts/gradle.sh --stop >/dev/null 2>&1 || true
+fi
 exit 0
