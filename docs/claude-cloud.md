@@ -42,6 +42,7 @@ edge.forgecdn.net
 mediafilez.forgecdn.net
 maven.blamejared.com
 maven.terraformersmc.com
+repo.sleeping.town
 maven.shedaniel.me
 maven.architectury.dev
 maven.ladysnake.org
@@ -57,7 +58,9 @@ files.pythonhosted.org
 ```
 
 When a build fails to resolve a dependency, add the host from the error here
-and in the environment.
+and in the environment. `maven.terraformersmc.com` redirects EMI's artifacts to
+`repo.sleeping.town`, so without that host a cold build of any port that
+depends on EMI fails with `403 Forbidden`.
 
 **Environment variables**:
 
@@ -102,7 +105,9 @@ the script finishes in about five minutes, and rebuilds the snapshot when the
 script or the network settings change, or after about two days. So the
 download gets only what is left of 270 seconds after the JDK and Tekxit steps.
 It fetches the base builds first and the GameTest variants after them, and
-stops at the deadline. A cold download of everything takes about seven
+stops at the deadline. It retries downloads that Maven Central rate limits,
+backing off 15 and then 45 seconds, and reports a host the network policy
+blocks instead of retrying it. A cold download of everything takes about ten
 minutes, so a snapshot holds the shared Minecraft and Fabric files and the
 first ports in that order. A build fetches whatever is missing.
 

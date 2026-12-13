@@ -7,15 +7,18 @@
 # Stops starting new work once the time budget (default 180 s) is spent and kills a build that runs
 # past it: the environment snapshot is kept only when setup finishes in about five minutes.
 # The first port runs alone and fetches what every port shares (the Gradle distribution, Minecraft,
-# Loom, Fabric API); the other ports then run in parallel lanes (default 3), each port's builds in
-# one lane so two builds never lock the same project. Each lane does its base builds before the
-# GameTest add-on variants (-PwithX), so a cut-off loses the least. Always exits 0; what was
-# downloaded stays cached either way.
+# Loom, Fabric API). The others follow in priority order, base builds before the GameTest add-on
+# variants (-PwithX), so a cut-off loses the least. Always exits 0; what was downloaded stays cached
+# either way.
+#
+# lanes (default 1) runs the other ports in that many parallel lanes, each port's builds in one lane
+# so two builds never lock the same project. Three lanes ran correctly but drew far more 429s from
+# Maven Central than one, so cloud-setup.sh keeps the default.
 set -uo pipefail
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 budget="${1:-180}"
-lanes="${2:-3}"
+lanes="${2:-1}"
 deadline=$(( $(date +%s) + budget ))
 init_script="$repo_root/scripts/gradle/warm-dependencies.init.gradle"
 log_dir="${TMPDIR:-/tmp}/mystcraft2-warm-gradle"
@@ -53,7 +56,7 @@ warm() {
     local project_dir="$1"; shift
     local target="$project_dir${*:+ $*}"
     local log="$log_dir/$(tr -c 'A-Za-z0-9\n' '_' <<<"$target").log"
-    local attempt remaining start status
+    local attempt remaining start status blocked
     for attempt in 1 2 3; do
         remaining=$(( deadline - $(date +%s) ))
         if (( remaining < 15 )); then
@@ -72,14 +75,22 @@ warm() {
             echo "warm-gradle-cache: time budget spent during: $target"
             return 1
         fi
-        if ! grep -qE ' 429 |Too Many Requests|Could not (GET|HEAD|download)|Connection reset|timed out' "$log"; then
+        # A host the network policy blocks stays blocked: report it instead of retrying.
+        blocked="$(grep -oE "GET 'https://[^/']+[^']*'\. Received status code 403[^(]*\(agent proxy" "$log" |
+            grep -oE 'https://[^/]+' | sort -u | tr '\n' ' ')"
+        if [[ -n "$blocked" ]]; then
+            echo "warm-gradle-cache: $target: the network policy blocks ${blocked}(allow it in the environment's network settings), see $log"
+            return 0
+        fi
+        if ! grep -qE ' 429 |Too Many Requests|Connection reset|timed out|Remote host terminated' "$log"; then
             echo "warm-gradle-cache: $target: failed (exit $status), see $log"
             return 0
         fi
-        echo "warm-gradle-cache: $target: attempt $attempt had download failures, retrying"
-        sleep 10
+        echo "warm-gradle-cache: $target: attempt $attempt was rate limited or dropped, retrying"
+        # Maven Central keeps refusing a throttled address for a while: back off 15 s, then 45 s.
+        sleep $(( attempt == 1 ? 15 : 45 ))
     done
-    echo "warm-gradle-cache: $target: downloads still failing after 3 attempts, see $log"
+    echo "warm-gradle-cache: $target: still rate limited after 3 attempts, see $log"
 }
 
 # lane <index>: the projects at 1 + index, 1 + index + lanes, ...: base builds, then their variants.
