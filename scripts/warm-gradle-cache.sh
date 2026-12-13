@@ -3,79 +3,111 @@
 # cloud environment's setup script (scripts/cloud-setup.sh). Maven Central answers bursts of requests
 # from the shared cloud address with 429 Too Many Requests, so failed downloads are retried.
 #
-# Usage: scripts/warm-gradle-cache.sh [seconds]
+# Usage: scripts/warm-gradle-cache.sh [seconds] [lanes]
 # Stops starting new work once the time budget (default 180 s) is spent and kills a build that runs
 # past it: the environment snapshot is kept only when setup finishes in about five minutes.
-# Base builds come first and the GameTest add-on variants (-PwithX) after them, so a cut-off loses the
-# least. Always exits 0; what was downloaded stays cached either way.
+# The first port runs alone and fetches what every port shares (the Gradle distribution, Minecraft,
+# Loom, Fabric API); the other ports then run in parallel lanes (default 3), each port's builds in
+# one lane so two builds never lock the same project. Each lane does its base builds before the
+# GameTest add-on variants (-PwithX), so a cut-off loses the least. Always exits 0; what was
+# downloaded stays cached either way.
 set -uo pipefail
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 budget="${1:-180}"
+lanes="${2:-3}"
 deadline=$(( $(date +%s) + budget ))
 init_script="$repo_root/scripts/gradle/warm-dependencies.init.gradle"
 log_dir="${TMPDIR:-/tmp}/mystcraft2-warm-gradle"
 mkdir -p "$log_dir"
 
-# "<project dir> <flags>": the Fabric builds and the flag sets AGENTS.md runs GameTests with.
-targets=(
-    "mods/fluidphysics"
-    "mods/mystcraft/fabric"
-    "mods/jurassicraft/fabric"
-    "mods/advancedgenetics/fabric"
-    "mods/agricraft/fabric"
-    "mods/gridwright/fabric"
-    "mods/buildcraft/fabric"
-    "mods/mekanism/fabric"
-    "mods/projecte/fabric"
-    "mods/extremereactors/fabric"
-    "mods/icbm_port"
-    "mods/metalrender"
-    "mods/mystcraft/fabric -PwithItemAlchemy -PwithProjectE"
-    "mods/jurassicraft/fabric -PwithJade -PwithEmi -PwithItemAlchemy -PwithProjectE"
-    "mods/agricraft/fabric -PwithEmi -PwithJei -PwithRei -PwithJade -PwithWthit"
-    "mods/gridwright/fabric -PwithEmi -PwithJei -PwithRei"
-    "mods/mekanism/fabric -PwithJade -PwithWthit -PwithComputerCraft -PwithJei -PwithTrinkets -PwithGender -PwithFluxNetworks"
-    "mods/mekanism/fabric -PwithPortingLib -PwithCraftTweaker"
-    "mods/projecte/fabric -PwithMekanism -PwithPortingLib -PwithTrinkets"
-    "mods/extremereactors/fabric -PwithCompat -PwithMekanism"
-    "mods/icbm_port -PwithEmi -PwithJei -PwithRei"
+# Projects in order of priority, and the flag sets AGENTS.md runs their GameTests with.
+projects=(
+    mods/fluidphysics
+    mods/mystcraft/fabric
+    mods/jurassicraft/fabric
+    mods/advancedgenetics/fabric
+    mods/agricraft/fabric
+    mods/gridwright/fabric
+    mods/buildcraft/fabric
+    mods/mekanism/fabric
+    mods/projecte/fabric
+    mods/extremereactors/fabric
+    mods/icbm_port
+    mods/metalrender
+)
+declare -A variants=(
+    [mods/mystcraft/fabric]="-PwithItemAlchemy -PwithProjectE"
+    [mods/jurassicraft/fabric]="-PwithJade -PwithEmi -PwithItemAlchemy -PwithProjectE"
+    [mods/agricraft/fabric]="-PwithEmi -PwithJei -PwithRei -PwithJade -PwithWthit"
+    [mods/gridwright/fabric]="-PwithEmi -PwithJei -PwithRei"
+    [mods/mekanism/fabric]="-PwithJade -PwithWthit -PwithComputerCraft -PwithJei -PwithTrinkets -PwithGender -PwithFluxNetworks;-PwithPortingLib -PwithCraftTweaker"
+    [mods/projecte/fabric]="-PwithMekanism -PwithPortingLib -PwithTrinkets"
+    [mods/extremereactors/fabric]="-PwithCompat -PwithMekanism"
+    [mods/icbm_port]="-PwithEmi -PwithJei -PwithRei"
 )
 
-index=0
-for target in "${targets[@]}"; do
-    index=$((index + 1))
-    read -r -a words <<<"$target"
-    project_dir="${words[0]}"
-    flags=("${words[@]:1}")
-    log="$log_dir/$index.log"
+# warm <project dir> [flags...]: resolve one build, retrying download failures. Returns 1 once the
+# time budget is spent.
+warm() {
+    local project_dir="$1"; shift
+    local target="$project_dir${*:+ $*}"
+    local log="$log_dir/$(tr -c 'A-Za-z0-9\n' '_' <<<"$target").log"
+    local attempt remaining start status
     for attempt in 1 2 3; do
         remaining=$(( deadline - $(date +%s) ))
         if (( remaining < 15 )); then
-            echo "warm-gradle-cache: time budget spent; stopped before: $target"
-            break 2
+            echo "warm-gradle-cache: time budget spent; skipped: $target"
+            return 1
         fi
         start=$(date +%s)
         timeout --kill-after=15 "$remaining" ./scripts/gradle.sh -p "$project_dir" --daemon --quiet \
-            --init-script "$init_script" "${flags[@]}" warmDependencies >"$log" 2>&1
+            --init-script "$init_script" "$@" warmDependencies >"$log" 2>&1
         status=$?
         if (( status == 0 )) && ! grep -q 'warmDependencies failure' "$log"; then
             echo "warm-gradle-cache: $target: ok ($(( $(date +%s) - start ))s)"
-            continue 2
+            return 0
         fi
         if (( status == 124 || status == 137 )); then
             echo "warm-gradle-cache: time budget spent during: $target"
-            break 2
+            return 1
         fi
         if ! grep -qE ' 429 |Too Many Requests|Could not (GET|HEAD|download)|Connection reset|timed out' "$log"; then
             echo "warm-gradle-cache: $target: failed (exit $status), see $log"
-            continue 2
+            return 0
         fi
         echo "warm-gradle-cache: $target: attempt $attempt had download failures, retrying"
         sleep 10
     done
     echo "warm-gradle-cache: $target: downloads still failing after 3 attempts, see $log"
-done
+}
+
+# lane <index>: the projects at 1 + index, 1 + index + lanes, ...: base builds, then their variants.
+lane() {
+    local i project flags sets
+    local mine=()
+    for (( i = 1 + $1; i < ${#projects[@]}; i += lanes )); do
+        mine+=("${projects[i]}")
+    done
+    for project in "${mine[@]}"; do
+        warm "$project" || return
+    done
+    for project in "${mine[@]}"; do
+        [[ -n "${variants[$project]:-}" ]] || continue
+        IFS=';' read -r -a sets <<<"${variants[$project]}"
+        for flags in "${sets[@]}"; do
+            # shellcheck disable=SC2086 # each set is a list of separate -P flags
+            warm "$project" $flags || return
+        done
+    done
+}
+
+if warm "${projects[0]}"; then
+    for (( lane_index = 0; lane_index < lanes; lane_index++ )); do
+        lane "$lane_index" &
+    done
+    wait
+fi
 
 ./scripts/gradle.sh --stop >/dev/null 2>&1 || true
 exit 0
