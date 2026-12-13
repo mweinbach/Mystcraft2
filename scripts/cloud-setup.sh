@@ -16,4 +16,15 @@ fi
 
 # The official Tekxit 4 server (650 MB) and the Fabric GameTest API, unpacked into the cache.
 python3 "$repo_root/scripts/tekxit4.py" fetch || echo 'Tekxit 4 fetch failed; rerun scripts/tekxit4.py fetch.' >&2
+
+# Every Fabric port's Gradle dependencies, in the cache .claude/hooks/session-start.sh points cloud
+# sessions at. The download gets what is left of about four and a half minutes, so the whole
+# script stays inside the snapshot window; a build fetches anything it missed.
+export MYSTCRAFT2_GRADLE_HOME="$HOME/.cache/mystcraft2/gradle"
+warm_budget=$(( 270 - SECONDS ))
+if (( warm_budget >= 30 )); then
+    "$repo_root/scripts/warm-gradle-cache.sh" "$warm_budget" || echo 'Gradle dependency download failed.' >&2
+else
+    echo 'No time left in the setup window to download Gradle dependencies.' >&2
+fi
 exit 0

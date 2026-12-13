@@ -1,0 +1,20 @@
+// Init script for scripts/warm-gradle-cache.sh. Adds a warmDependencies task that resolves every
+// resolvable configuration, so a build's dependencies land in GRADLE_USER_HOME without compiling.
+// Loom downloads Minecraft and remaps mods while the project is configured, before this task runs.
+allprojects {
+    tasks.register('warmDependencies') {
+        doLast {
+            project.configurations.findAll { it.canBeResolved }.each { configuration ->
+                try {
+                    def artifacts = configuration.incoming.artifactView { lenient = true }.artifacts
+                    artifacts.artifactFiles.files
+                    artifacts.failures.each { failure ->
+                        logger.warn("warmDependencies failure in ${project.path}:${configuration.name}: ${failure.message}")
+                    }
+                } catch (Exception failure) {
+                    logger.warn("warmDependencies failure in ${project.path}:${configuration.name}: ${failure.message}")
+                }
+            }
+        }
+    }
+}
