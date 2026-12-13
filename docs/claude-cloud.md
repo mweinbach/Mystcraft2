@@ -89,10 +89,25 @@ OpenJDK 17 with `ca-certificates-java`, then runs `scripts/tekxit4.py fetch`.
 That downloads the official Tekxit 4 server 20.0.0 (650 MB), checks its
 SHA-256 and unpacks it into `~/.cache/mystcraft2/tekxit4`, outside the
 checkout. It also downloads the Fabric GameTest API jar that the pack lacks.
-Both steps take a minute or two, so the environment snapshot keeps them, and
-later sessions start with JDK 17 and the pack already there. The script always
-exits 0. If a step fails, the session hook reports it and the step can be
-rerun by hand.
+Last, [`scripts/warm-gradle-cache.sh`](../scripts/warm-gradle-cache.sh)
+downloads the Gradle dependencies of every Fabric port, and of the `-PwithX`
+GameTest variants `AGENTS.md` lists, into `~/.cache/mystcraft2/gradle`. It
+resolves them through an init script and compiles nothing. Maven Central answers
+the cloud's shared address with `429 Too Many Requests` when a cold build asks
+for hundreds of files at once, and the cache spares later sessions those
+downloads.
+
+The environment keeps the result of the setup script as a snapshot only when
+the script finishes in about five minutes, and rebuilds the snapshot when the
+script or the network settings change, or after about two days. So the
+download gets only what is left of 270 seconds after the JDK and Tekxit steps.
+It fetches the base builds first and the GameTest variants after them, and
+stops at the deadline. A cold download of everything takes about seven
+minutes, so a snapshot holds the shared Minecraft and Fabric files and the
+first ports in that order. A build fetches whatever is missing.
+
+The script always exits 0. If a step fails, the session hook reports it and
+the step can be rerun by hand.
 
 ## What runs in each session
 
@@ -101,8 +116,8 @@ rerun by hand.
 
 1. uses the system JDK 17 if one is installed, then runs `./scripts/setup.sh`.
    That script falls back to downloading Temurin 17 into `.local/jdk-17`. It
-   also writes the proxy and CA trust settings into
-   `.local/gradle/gradle.properties`, installs `tomli` for Python older than
+   also writes the proxy and CA trust settings into the Gradle home's
+   `gradle.properties`, installs `tomli` for Python older than
    3.11, validates port metadata and downloads the Gradle 8.8 wrapper;
 2. exports `JAVA_HOME`, `GRADLE_USER_HOME` and `PATH` through
    `CLAUDE_ENV_FILE`, so later shell commands see JDK 17;
@@ -157,8 +172,12 @@ python3 scripts/tekxit4.py run              # boot, probe, GameTests, stop; exit
   `/etc/ssl/certs/java/cacerts`, which `ca-certificates-java` provides. If
   Gradle reports TLS or PKIX errors, check `env | grep -i proxy` and that the
   trust store exists.
-- Gradle caches live in `.local/gradle` inside the checkout. Each new session
-  downloads the build dependencies again.
+- Cloud sessions keep Gradle caches in `~/.cache/mystcraft2/gradle`, outside
+  the checkout, which is cloned fresh for each session: the session hook sets
+  `MYSTCRAFT2_GRADLE_HOME`, and `scripts/env.sh` makes it `GRADLE_USER_HOME`.
+  Without it, as on local machines, caches live in `.local/gradle`.
+- If a build still fails with `429 Too Many Requests`, run it again: every
+  attempt keeps the files it got.
 - Set `TEKXIT4_CACHE` to keep the pack somewhere other than
   `~/.cache/mystcraft2/tekxit4`. The setup script cannot see environment
   variables, so it always uses the default.
