@@ -230,6 +230,13 @@ and the `@REIPluginClient` subclass `forge/compat/AgriCraftReiForgePlugin`; Fabr
     `required` product that resolves to nothing are hidden from the creative tab and the recipe viewers and never come
     out of a mutation, as AgriCraft 3 disabled them (4.0.6 ignores the flag); planted ones still grow and drop nothing,
     and `/agricraft_seed` still gives their seeds.
+- **`AgriCrop` block helpers.** `getBlockPos()`, `getBlockState()` and `getLevel()` are default methods that
+  ask the crop's `BlockEntity`, where upstream declares them abstract and lets `BlockEntity` implement them.
+  Upstream's Architectury build carries the production names over to the interface; this port's ForgeGradle
+  reobf renames only `BlockEntity`'s methods (`m_58899_`, `m_58900_`, `m_58904_`), so the Forge jar left the
+  interface methods unimplemented and a call through `AgriCrop` would throw `AbstractMethodError`.
+  `scripts/check_unmapped_overrides.py` reports this in CI. In development and on Fabric, `BlockEntity`'s own
+  methods still take precedence over the defaults.
 - **Datagen.** Upstream's Forge datagen classes are not ported; the generated data is shipped as files
   (see `NOTICE.md`).
 
