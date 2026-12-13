@@ -56,7 +56,7 @@ warm() {
     local project_dir="$1"; shift
     local target="$project_dir${*:+ $*}"
     local log="$log_dir/$(tr -c 'A-Za-z0-9\n' '_' <<<"$target").log"
-    local attempt remaining start status blocked
+    local attempt remaining start status blocked delay
     for attempt in 1 2 3; do
         remaining=$(( deadline - $(date +%s) ))
         if (( remaining < 15 )); then
@@ -86,9 +86,16 @@ warm() {
             echo "warm-gradle-cache: $target: failed (exit $status), see $log"
             return 0
         fi
+        (( attempt < 3 )) || break
+        # Maven Central keeps refusing a throttled address for a while: back off 15 s, then 45 s,
+        # but never past the deadline, and only when time for another attempt is left after it.
+        delay=$(( attempt == 1 ? 15 : 45 ))
+        if (( deadline - $(date +%s) - delay < 15 )); then
+            echo "warm-gradle-cache: time budget spent; no retry for rate limited: $target"
+            return 1
+        fi
         echo "warm-gradle-cache: $target: attempt $attempt was rate limited or dropped, retrying"
-        # Maven Central keeps refusing a throttled address for a while: back off 15 s, then 45 s.
-        sleep $(( attempt == 1 ? 15 : 45 ))
+        sleep "$delay"
     done
     echo "warm-gradle-cache: $target: still rate limited after 3 attempts, see $log"
 }
