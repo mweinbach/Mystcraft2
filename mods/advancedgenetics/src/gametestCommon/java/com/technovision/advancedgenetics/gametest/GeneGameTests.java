@@ -229,6 +229,23 @@ public class GeneGameTests {
         helper.succeed();
     }
 
+    /** Flight another mod granted (an Angel Ring, a flight ring) survives the gene check. */
+    @GameTest(template = TEMPLATE)
+    public static void flightFromOtherModsIsLeftAlone(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "ag_ring");
+        player.getAbilities().mayfly = true;
+        player.getAbilities().flying = true;
+        tickSeconds(player, 8);
+        check(player.getAbilities().mayfly && player.getAbilities().flying, "The gene check took flight it never granted");
+
+        genetics(player).addGene(Genes.FLIGHT);
+        tickSeconds(player, 4);
+        genetics(player).removeGene(Genes.FLIGHT);
+        tickSeconds(player, 4);
+        check(!player.getAbilities().mayfly, "Flight the gene took over remained after removing the gene");
+        helper.succeed();
+    }
+
     @GameTest(template = TEMPLATE)
     public static void spectatorsKeepFlightWithoutTheGene(GameTestHelper helper) {
         ServerPlayer spectator = player(helper, "ag_spectator");
