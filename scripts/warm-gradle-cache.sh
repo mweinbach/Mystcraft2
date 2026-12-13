@@ -67,14 +67,14 @@ for target in "${targets[@]}"; do
             echo "warm-gradle-cache: time budget spent during: $target"
             break 2
         fi
-        if ! grep -qE ' 429 |Too Many Requests|Could not (GET|HEAD)|Connection reset|timed out' "$log"; then
+        if ! grep -qE ' 429 |Too Many Requests|Could not (GET|HEAD|download)|Connection reset|timed out' "$log"; then
             echo "warm-gradle-cache: $target: failed (exit $status), see $log"
             continue 2
         fi
-        echo "warm-gradle-cache: $target: attempt $attempt rate limited or dropped, retrying"
+        echo "warm-gradle-cache: $target: attempt $attempt had download failures, retrying"
         sleep 10
     done
-    echo "warm-gradle-cache: $target: still rate limited after 3 attempts, see $log"
+    echo "warm-gradle-cache: $target: downloads still failing after 3 attempts, see $log"
 done
 
 ./scripts/gradle.sh --stop >/dev/null 2>&1 || true
