@@ -7,6 +7,7 @@ package mekanism.gametest;
 import static mekanism.gametest.CoreMachineGameTests.TEMPLATE;
 import static mekanism.gametest.CoreMachineGameTests.check;
 
+import com.google.gson.JsonParser;
 import mekanism.additions.common.MekanismAdditions;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
@@ -34,6 +35,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -161,6 +163,11 @@ public class FabricForeignInteropGameTests {
         check(material.is(itemTag("forge", "cobblestone/normal")), "forge:cobblestone/normal does not include c:cobblestone");
         check(material.is(itemTag("forge", "glass/red")), "forge:glass/red does not include c:red_glass_blocks");
         check(!material.is(itemTag("forge", "cobblestone/deepslate")), "c:cobblestone reached forge:cobblestone/deepslate");
+        // Mekanism's AE2 crushing recipe names forge:gems/certus_quartz, which AE2 for Fabric fills as c:certus_quartz.
+        check(material.is(itemTag("forge", "gems/certus_quartz")), "forge:gems/certus_quartz does not include c:certus_quartz");
+        // Fabric mods give a plain item or tag ingredient a type of their own and leave it to vanilla, which ignores it.
+        Ingredient foreignType = Ingredient.fromJson(JsonParser.parseString("{\"type\":\"farmersdelight:tool\",\"tag\":\"c:slime_balls\"}"));
+        check(foreignType.test(material), "An ingredient with another mod's type did not read its tag");
         boolean additionsRecipe = helper.getLevel().getRecipeManager().getRecipes().stream()
               .filter(recipe -> recipe.getId().getNamespace().equals(MekanismAdditions.MODID))
               .anyMatch(recipe -> recipe.getIngredients().stream().anyMatch(ingredient -> ingredient.test(material)));

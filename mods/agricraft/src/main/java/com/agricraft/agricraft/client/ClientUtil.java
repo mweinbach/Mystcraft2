@@ -6,7 +6,9 @@ import net.minecraft.core.Registry;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 
+import com.agricraft.agricraft.AgriCraft;
 import com.agricraft.agricraft.client.gui.JournalScreen;
 import com.agricraft.agricraft.compat.RecipeViewers;
 import com.agricraft.agricraft.common.block.CropStickVariant;
@@ -88,21 +90,47 @@ public class ClientUtil {
 	 * creative search and refreshes the installed recipe viewers, which built their lists before the data arrived.
 	 */
 	public static void onRemoteDataApplied() {
-		refreshCreativeSearch();
+		try {
+			refreshCreativeSearch();
+		} catch (RuntimeException e) {
+			AgriCraft.LOGGER.warn("Could not rebuild the creative search after the server's AgriCraft data arrived", e);
+		}
 		RecipeViewers.reloadAfterRemoteData();
 	}
 
 	/**
 	 * Rebuilds the creative search lists once a remote server's plants arrive. 1.19.2 builds them when tags arrive,
 	 * which is before AgriCraft's data registries reach the client, so the seeds would otherwise be missing.
+	 * <p>
+	 * The name list reads every item's tooltip, so it runs other mods' tooltip code, and one item that throws would
+	 * leave the old list without seeds. Items that fail are dropped from the rebuilt lists and logged.
 	 */
 	public static void refreshCreativeSearch() {
 		NonNullList<ItemStack> stacks = NonNullList.create();
 		for (Item item : Registry.ITEM) {
-			item.fillItemCategory(CreativeModeTab.TAB_SEARCH, stacks);
+			try {
+				item.fillItemCategory(CreativeModeTab.TAB_SEARCH, stacks);
+			} catch (RuntimeException e) {
+				AgriCraft.LOGGER.warn("Leaving {} out of the creative search: listing it failed", Registry.ITEM.getKey(item), e);
+			}
 		}
-		Minecraft.getInstance().populateSearchTree(SearchRegistry.CREATIVE_NAMES, stacks);
+		try {
+			Minecraft.getInstance().populateSearchTree(SearchRegistry.CREATIVE_NAMES, stacks);
+		} catch (RuntimeException e) {
+			stacks.removeIf(ClientUtil::tooltipFails);
+			Minecraft.getInstance().populateSearchTree(SearchRegistry.CREATIVE_NAMES, stacks);
+		}
 		Minecraft.getInstance().populateSearchTree(SearchRegistry.CREATIVE_TAGS, stacks);
+	}
+
+	private static boolean tooltipFails(ItemStack stack) {
+		try {
+			stack.getTooltipLines(null, TooltipFlag.Default.NORMAL);
+			return false;
+		} catch (RuntimeException e) {
+			AgriCraft.LOGGER.warn("Leaving {} out of the creative search: its tooltip failed", Registry.ITEM.getKey(stack.getItem()), e);
+			return true;
+		}
 	}
 
 }

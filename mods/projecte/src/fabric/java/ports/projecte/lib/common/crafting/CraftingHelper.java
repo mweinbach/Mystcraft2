@@ -17,6 +17,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -46,6 +47,8 @@ public final class CraftingHelper {
 
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
     private static final ResourceLocation VANILLA_ITEM = new ResourceLocation("minecraft", "item");
+    /** Namespaces whose ingredient types Forge or this port define; an unknown type there is an error. */
+    private static final Set<String> CHECKED_NAMESPACES = Set.of("forge", "projecte");
     private static final Map<ResourceLocation, IConditionSerializer<?>> CONDITIONS = new ConcurrentHashMap<>();
     private static final Map<ResourceLocation, IIngredientSerializer<?>> INGREDIENTS = new ConcurrentHashMap<>();
     private static final Map<IIngredientSerializer<?>, ResourceLocation> INGREDIENT_IDS = new IdentityHashMap<>();
@@ -225,14 +228,19 @@ public final class CraftingHelper {
     }
 
     /**
-     * Throws, as Forge does, when {@code json} names an ingredient type that neither this port nor another mod's
-     * reader turned into its own ingredient: vanilla's reader ignores {@code type} and would read the object as a
-     * plain item ingredient instead.
+     * Throws, as Forge does, when {@code json} names a {@code forge:} or ProjectE ingredient type that neither this port
+     * nor another mod's reader turned into its own ingredient: vanilla's reader ignores {@code type} and would read the
+     * object as a plain item ingredient instead.
+     * <p>
+     * Other namespaces are left to vanilla. Fabric mods rely on it ignoring {@code type}: Farmer's Delight for Fabric
+     * writes its cutting-board tools as {@code {"type": "farmersdelight:tool", "tag": ...}} and reads them with
+     * {@code Ingredient.fromJson}, so rejecting the type dropped every recipe that uses a tool.
      */
     public static void requireClaimedType(@Nullable JsonElement json, Ingredient read) {
         if (json != null && json.isJsonObject() && json.getAsJsonObject().has("type") && read.getClass() == Ingredient.class) {
             String type = GsonHelper.getAsString(json.getAsJsonObject(), "type");
-            if (!VANILLA_ITEM.toString().equals(type) && !VANILLA_ITEM.equals(ResourceLocation.tryParse(type))) {
+            ResourceLocation key = ResourceLocation.tryParse(type);
+            if (!VANILLA_ITEM.equals(key) && (key == null || CHECKED_NAMESPACES.contains(key.getNamespace()))) {
                 throw new JsonSyntaxException("Unknown ingredient type: " + type);
             }
         }

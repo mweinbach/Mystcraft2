@@ -21,7 +21,8 @@ import ports.mekanism.lib.fml.event.config.ModConfigEvent;
 
 /**
  * Every config the port's modules registered. Client and common configs load at startup; server configs load when a
- * server starts and are sent to joining clients, which use the server's values until they disconnect.
+ * server starts and are sent to clients on other machines while they log in, as Forge's handshake does. A client uses
+ * the server's values until it leaves the world.
  */
 public final class ConfigTracker {
 
@@ -56,10 +57,16 @@ public final class ConfigTracker {
     /**
      * Opens one config file. A second call leaves the already loaded file in place, so biome modifications can read
      * server values during {@code MinecraftServer} construction and the later server-starting load does not reopen it.
+     * Values a remote server sent are not a file: if they were somehow not cleared, the file replaces them, so a world
+     * opened afterwards never runs on another server's settings.
      */
     public void loadConfig(ModConfig config, Path configBasePath) {
-        if (config.getConfigData() != null) {
+        if (config.getConfigData() instanceof CommentedFileConfig) {
             return;
+        }
+        if (config.getConfigData() != null) {
+            config.setConfigData(null);
+            config.fireEvent(new ModConfigEvent.Unloading(config));
         }
         CommentedFileConfig configData = config.getHandler().reader(configBasePath).apply(config);
         config.setConfigData(configData);

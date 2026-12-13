@@ -22,12 +22,14 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.fabricmc.fabric.api.networking.v1.PacketSender;
+import net.fabricmc.fabric.api.networking.v1.ServerLoginConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerLoginNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerLoginPacketListenerImpl;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -86,10 +88,11 @@ public final class FabricGameEvents {
         CommonLifecycleEvents.TAGS_LOADED.register((registries, client) ->
               post(new TagsUpdatedEvent(registries, client, client && FabricPlatform.INSTANCE.currentServer() != null)));
 
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-            syncServerConfigs(server, handler.getPlayer());
-            post(new PlayerEvent.PlayerLoggedInEvent(handler.getPlayer()));
+        ServerLoginConnectionEvents.QUERY_START.register((handler, server, sender, synchronizer) -> syncServerConfigs(handler, sender));
+        // The client answers every config query; the login waits for the answers, then goes on.
+        ServerLoginNetworking.registerGlobalReceiver(CONFIG_SYNC, (server, handler, understood, buf, synchronizer, responseSender) -> {
         });
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> post(new PlayerEvent.PlayerLoggedInEvent(handler.getPlayer())));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> post(new PlayerEvent.PlayerLoggedOutEvent(handler.getPlayer())));
         ServerPlayerEvents.COPY_FROM.register((oldPlayer, newPlayer, alive) -> post(new PlayerEvent.Clone(newPlayer, oldPlayer, !alive)));
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> post(new PlayerEvent.PlayerRespawnEvent(newPlayer, alive)));
@@ -147,17 +150,20 @@ public final class FabricGameEvents {
     }
 
     /**
-     * Sends the server configs to a client on another machine; an integrated server's owner shares the same values.
+     * Sends the server configs to a client on another machine during login, as Forge's handshake does, one query per
+     * file. The client applies them before it handles any play packet, so nothing it runs in the world can read a
+     * server config before it arrives. A client in the same process as the server (the integrated server's owner) shares
+     * the server's config objects and gets nothing.
      */
-    private static void syncServerConfigs(MinecraftServer server, ServerPlayer player) {
-        if (server.isSingleplayerOwner(player.getGameProfile())) {
+    private static void syncServerConfigs(ServerLoginPacketListenerImpl handler, PacketSender sender) {
+        if (handler.connection.isMemoryConnection()) {
             return;
         }
         for (Map.Entry<String, byte[]> entry : ConfigTracker.INSTANCE.syncConfigs().entrySet()) {
             FriendlyByteBuf payload = PacketByteBufs.create();
             payload.writeUtf(entry.getKey());
             payload.writeByteArray(entry.getValue());
-            ServerPlayNetworking.send(player, CONFIG_SYNC, payload);
+            sender.sendPacket(CONFIG_SYNC, payload);
         }
     }
 

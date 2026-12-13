@@ -129,6 +129,11 @@ fuels burn for their own times in a vanilla furnace.
 - Fabric: the alchemical fuels are registered in Fabric's `FuelRegistry` with upstream's burn times instead of
   patching furnace fuel lookups. A patch competed with Mekanism Fabric's identical one: only the first ran, so one
   mod's fuels stopped burning.
+- Fabric: JSON ingredients with an unknown `forge:` or `projecte:` type throw, as on Forge. A type in another
+  namespace is left to vanilla, which ignores it and reads the item or tag. Fabric mods depend on that: Farmer's
+  Delight writes its cutting-board tools as `{"type": "farmersdelight:tool", "tag": ...}`, and rejecting every
+  unknown type dropped those recipes on a server with this port installed. The Mekanism port's layer follows the
+  same rule.
 
 ## Known gaps
 

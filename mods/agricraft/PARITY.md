@@ -151,7 +151,9 @@ and the `@REIPluginClient` subclass `forge/compat/AgriCraftReiForgePlugin`; Fabr
 - **Creative tabs.** 1.19.2 tabs are built per item. The main tab lists every item but the debugger:
   upstream shows it only to players with the operator-items permission, and 1.19.2 tabs have no permission
   check, so it is left out (`/give @s agricraft:debugger`); the seeds tab lists one seed per loaded plant, sorted by id, and the
-  creative search is rebuilt when a server sends its plants.
+  creative search is rebuilt when a server sends its plants. That rebuild reads every item's tooltip, so it runs other
+  mods' tooltip code: an item that throws is logged and left out of the search, and the recipe viewers are refreshed
+  whatever happens.
 - **GUI drawing.** 1.20's `GuiGraphics` does not exist; `client/gui/AgriGuiGraphics` is a small facade over
   1.19.2's `PoseStack`/`GuiComponent` calls with the subset the screens, overlay and journal drawers use.
   The public API type `JournalPageDrawer` therefore takes an `AgriGuiGraphics`.

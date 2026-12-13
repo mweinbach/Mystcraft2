@@ -26,6 +26,7 @@ import ports.mekanism.lib.client.event.ScreenEvent;
 import ports.mekanism.lib.common.MinecraftForge;
 import ports.mekanism.lib.event.TickEvent;
 import ports.mekanism.lib.event.level.LevelEvent;
+import ports.mekanism.lib.fml.config.ConfigTracker;
 
 @Mixin(Minecraft.class)
 public abstract class MinecraftMixin {
@@ -110,6 +111,15 @@ public abstract class MinecraftMixin {
           target = "Lnet/minecraft/client/Minecraft;updateScreenAndTick(Lnet/minecraft/client/gui/screens/Screen;)V"))
     private void mekanism$unloadOnDisconnect(Screen screen, CallbackInfo ci) {
         mekanism$unloadLevel();
+    }
+
+    /**
+     * Forgets the server configs a remote server sent, once the level and player are gone. Clearing them earlier, when
+     * the connection drops, left a tick that still had a player and read a server config.
+     */
+    @Inject(method = "clearLevel(Lnet/minecraft/client/gui/screens/Screen;)V", at = @At("TAIL"))
+    private void mekanism$clearSyncedConfigs(Screen screen, CallbackInfo ci) {
+        ConfigTracker.INSTANCE.clearSyncedConfigs();
     }
 
     @Unique

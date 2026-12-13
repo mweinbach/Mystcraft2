@@ -20,6 +20,7 @@ import mekanism.common.network.BasePacketHandler;
 import mekanism.common.recipe.ingredient.IMultiIngredient;
 import mekanism.common.util.StackUtils;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.LiteralContents;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
@@ -52,9 +53,23 @@ public class ItemStackIngredientCreator implements IItemStackIngredientCreator {
     public ItemStackIngredient read(FriendlyByteBuf buffer) {
         Objects.requireNonNull(buffer, "ItemStackIngredients cannot be read from a null packet buffer.");
         return switch (buffer.readEnum(IngredientType.class)) {
-            case SINGLE -> from(Ingredient.fromNetwork(buffer), buffer.readVarInt());
+            case SINGLE -> from(readNetworkIngredient(buffer), buffer.readVarInt());
             case MULTI -> createMulti(BasePacketHandler.readArray(buffer, ItemStackIngredient[]::new, this::read));
         };
+    }
+
+    /**
+     * Forge sends a tag with no items as one barrier named {@code Empty Tag: <tag>}, which {@link
+     * SingleItemStackIngredient#hasNoMatchingInstances()} recognises. Vanilla sends it as no items, and reading no items
+     * returns {@link Ingredient#EMPTY}, which {@link #from(Ingredient, int)} rejects, so one recipe whose tag is empty on
+     * the server would fail the whole recipe packet. Read it as the barrier Forge would have sent instead.
+     */
+    private static Ingredient readNetworkIngredient(FriendlyByteBuf buffer) {
+        Ingredient ingredient = Ingredient.fromNetwork(buffer);
+        if (ingredient == Ingredient.EMPTY) {
+            return Ingredient.of(new ItemStack(Items.BARRIER).setHoverName(Component.literal("Empty Tag: sent empty by the server")));
+        }
+        return ingredient;
     }
 
     @Override

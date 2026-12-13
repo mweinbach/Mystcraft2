@@ -7,6 +7,10 @@ Mekanism's shared data defines that has a c: equivalent, this writes a Fabric fo
 values, Forge's values and the c: tag as an optional entry. Fabric resources replace shared resources at the same path,
 so the shared values are repeated. It also writes c: tags holding Mekanism's own content so Fabric mods see it.
 
+Mekanism's recipes also use forge: tags that other mods define on Forge, such as AE2's forge:gems/certus_quartz in the
+compat recipes. Each one with a c: name gets a bridge too, so a recipe whose mod is installed does not sync an empty
+ingredient.
+
 Every module is scanned: core (src/main), additions, generators and tools (src/<module>/resources). Forge's own tags
 are bridged once, in the core jar, which every module depends on. A module's c: tags go in its own Fabric resources
 (src/<module>/fabric/resources); its forge: tags that Forge does not define get a core bridge holding only the c:
@@ -87,6 +91,8 @@ SPECIAL_NAMES = {
     'bookshelves': 'bookshelves',
     'crops/wheat': 'wheat_crops',
     'fences/wooden': 'wooden_fences',
+    # Other mods' tags Mekanism's compat recipes use. AE2 for Fabric tags its crystals c:certus_quartz.
+    'gems/certus_quartz': 'certus_quartz',
 }
 COLORS = ('white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'gray', 'light_gray', 'cyan', 'purple',
           'blue', 'brown', 'green', 'red', 'black')
@@ -134,6 +140,27 @@ def read_shared(root):
         return {}
     return {path.relative_to(root).with_suffix('').as_posix(): json.loads(path.read_text())['values']
             for path in sorted(root.rglob('*.json'))}
+
+
+def recipe_tags(module):
+    """The forge: tags a module's shared recipes use, keyed by <kind>/<path>. Recipes name item and fluid tags."""
+    resources = MOD / ('src/main/resources' if module == 'main' else f'src/{module}/resources')
+    found = set()
+
+    def walk(node, kind):
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if key == 'tag' and isinstance(value, str) and value.startswith('forge:'):
+                    found.add(f'{kind}/{value.removeprefix("forge:")}')
+                else:
+                    walk(value, 'fluids' if key in ('fluid', 'fluidInput', 'fluid_input') else kind)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value, kind)
+
+    for path in sorted(resources.glob('data/*/recipes/**/*.json')):
+        walk(json.loads(path.read_text()), 'items')
+    return found
 
 
 def entry_id(entry):
@@ -200,7 +227,11 @@ def module_bridges(forge):
     core_data = MODULES['main'][1]
     for module, (shared_root, fabric_data) in MODULES.items():
         reserved = set(TOOLS_C_TAGS.values()) if module == 'tools' else ()
-        for path, values in bridges(forge, read_shared(shared_root), module == 'main', reserved).items():
+        shared = read_shared(shared_root)
+        # A tag only a recipe names is bridged like a shared tag with no values of its own.
+        for key in recipe_tags(module) - set(shared) - set(forge):
+            shared[key] = []
+        for path, values in bridges(forge, shared, module == 'main', reserved).items():
             folder = fabric_data if path.startswith('c/') else core_data
             target = (folder / path).relative_to(MOD).as_posix()
             files[target] = merge(files.get(target, []), values)

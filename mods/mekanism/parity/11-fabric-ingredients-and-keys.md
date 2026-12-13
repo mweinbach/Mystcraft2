@@ -16,12 +16,19 @@ Ingredient JSON:
 - A JSON array that mixes a custom ingredient with vanilla ones becomes a compound ingredient. A single custom entry
   stays that entry. An array of only vanilla ingredients is left to vanilla.
 - An object whose type is `forge:compound` throws. Forge does not accept that type; a compound is an array.
-- An unknown type throws instead of being read as an item.
+- An unknown `forge:` or Mekanism type throws instead of being read as an item. A type in another namespace is
+  left to vanilla, which ignores it and reads the item or tag: Fabric mods depend on that, such as Farmer's Delight's
+  `{"type": "farmersdelight:tool", "tag": ...}` cutting-board tools. Forge would reject those types.
 - `ItemStack.of` reads the stack, including a `ForgeCaps` compound split out of the `nbt` object.
 - On the network a custom ingredient is a varint `-1`, the type id, then the serializer payload. Fabric's recipe API
   uses that same `-1` marker and rejects an id it does not know. The port's reader runs first and keeps only its own
   ids; any other `-1` packet is rewound for Fabric, and a normal item list is rewound for vanilla. Partial NBT items
   travel by name. The format round-trips on one loader. Cross-loader multiplayer is not promised.
+- Forge sends a tag with no items as one barrier named `Empty Tag: <tag>`. Vanilla, and so Fabric, sends no items,
+  which reads back as `Ingredient.EMPTY`, and Mekanism refuses to build an item ingredient from that. One Mekanism
+  recipe whose tag is empty on the server used to fail the whole recipe packet and disconnect the client.
+  `ItemStackIngredientCreator.read` now reads an empty ingredient as the barrier Forge would have sent, so the recipe
+  is listed with no matching inputs, as on Forge.
 - There is no tag-invalidation counter. Recipes are built after tags bind, and the shared tests read them then.
 
 The shared GameTests load the white stained-glass painting recipe and the crossbow and trident nucleosynthesizing

@@ -134,7 +134,16 @@ registration, crafting, block behaviour, baby mobs and balloons) pass on both lo
   that mod's own loader conditions.
 - `scripts/generate_fabric_tags.py` writes the Fabric tag bridges: the `forge:` tags Forge itself defines (from
   `scripts/forge-tags.json`, Forge 43.5.0's data), each Mekanism `forge:` tag with its `c:` equivalent as an optional
-  entry, and `c:` tags holding Mekanism's own items. `--check` fails when they are stale.
+  entry, the `forge:` tags Mekanism's recipes name that another mod defines on Forge (AE2's
+  `forge:gems/certus_quartz` holds `c:certus_quartz`), and `c:` tags holding Mekanism's own items. `--check` fails
+  when they are stale.
+- Server configs. A dedicated server sends its server configs while a client logs in, one login query
+  (`mekanism:fabric_config_sync`) per file, as Forge's handshake does. The client applies them on its game thread
+  before any play packet, so tick handlers and tooltips never read a server config that has not arrived. It forgets
+  them at the end of `clearLevel`, once the level and player are gone, or when the login fails. A world opened
+  afterwards loads its own files even if a server's values were somehow still held. The integrated server's owner
+  shares the server's config objects and is sent nothing. No GameTest joins a dedicated server, so this handshake is
+  checked by joining one from a client.
 - Tags of Mekanism's own registries (gases, infuse types, pigments, slurries) load from Forge's
   `tags/<namespace>/<path>` directories; those registries are synced and saved as Forge's are.
 - Chunk tickets. The digital miner, dimensional stabilizer, teleporter and quantum entangloporter use
