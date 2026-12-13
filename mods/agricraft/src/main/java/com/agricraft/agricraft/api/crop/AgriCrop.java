@@ -182,20 +182,31 @@ public interface AgriCrop extends AgriGenomeProvider, IAgriFertilizable {
 
 	//#region block helper methods
 
+	// Port: these three are default methods that ask the BlockEntity, rather than abstract methods that BlockEntity
+	// implements. A reobfuscated Forge jar renames BlockEntity's methods to SRG names (m_58899_...) but not these, so an
+	// abstract method here would be left unimplemented in production and throw AbstractMethodError. In development
+	// and on Fabric, BlockEntity's own method still wins over the default. See PARITY.md.
+
 	/**
 	 * @return the position of this crop in the world
 	 */
-	BlockPos getBlockPos();
+	default BlockPos getBlockPos() {
+		return this.asBlockEntity().getBlockPos();
+	}
 
 	/**
 	 * @return the block state of this crop in the world
 	 */
-	BlockState getBlockState();
+	default BlockState getBlockState() {
+		return this.asBlockEntity().getBlockState();
+	}
 
 	/**
 	 * @return the World in which this crop exists (may be null if the tile is invalid)
 	 */
-	Level getLevel();
+	default Level getLevel() {
+		return this.asBlockEntity().getLevel();
+	}
 
 	/**
 	 * @return this, but cast to a TileEntity

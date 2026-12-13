@@ -55,6 +55,19 @@ class UnmappedOverrideTests(unittest.TestCase):
             interface("ports/Provider", {("getBlockState", STATE): check.ACC_ABSTRACT | 0x0001}),
             cls("ports/Part", "com/example/LibraryBase", ["ports/Provider"]))), [])
 
+    def test_methods_forge_adds_to_a_minecraft_class_are_fine_on_that_class(self):
+        # Mekanism's IFancyFontRenderer.getXSize() is implemented by Forge's AbstractContainerScreen.getXSize().
+        screen = "net/minecraft/client/gui/screens/inventory/AbstractContainerScreen"
+        renderer = interface("ports/FontRenderer", {("getXSize", "()I"): check.ACC_ABSTRACT | 0x0001})
+        self.assertEqual(check.problems(classes(renderer, cls("ports/Gui", screen, ["ports/FontRenderer"]))), [])
+        # Vanilla has no such method, so Fabric's intermediary-named screen still leaves it unimplemented.
+        self.assertEqual(len(check.problems(classes(
+            renderer, cls("ports/Gui", "net/minecraft/class_465", ["ports/FontRenderer"])))), 1)
+        # Forge adds nothing named getBlockPos to BlockEntity; AgriCraft's AgriCrop relies on the vanilla m_58899_.
+        self.assertEqual(len(check.problems(classes(
+            interface("ports/Crop", {("getBlockPos", "()Lnet/minecraft/core/BlockPos;"): check.ACC_ABSTRACT | 0x0001}),
+            cls("ports/CropEntity", "net/minecraft/world/level/block/entity/BlockEntity", ["ports/Crop"])))), 1)
+
     def test_forge_srg_name_shape(self):
         self.assertTrue(check.keeps_name("m_58900_"))
         self.assertFalse(check.keeps_name("m_custom_"))

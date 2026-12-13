@@ -27,6 +27,17 @@ JDK_NAMES = {
     "isEmpty", "contains", "length", "charAt", "subSequence", "values", "valueOf", "ordinal", "name", "getSerializedName",
 }
 
+# Methods Forge's patches add to Minecraft classes have no SRG name, so a reobfuscated Forge jar finds them under these
+# names in production. Keyed by the Mojang class name, which only Forge production jars use (Fabric's are
+# intermediary), so a Fabric jar relying on one is still reported. From forge-1.19.2-43.5.0-userdev.jar's patches.
+FORGE_ADDED = {
+    "net/minecraft/client/gui/screens/inventory/AbstractContainerScreen": {
+        ("getSlotUnderMouse", "()Lnet/minecraft/world/inventory/Slot;"),
+        ("getGuiLeft", "()I"), ("getGuiTop", "()I"), ("getXSize", "()I"), ("getYSize", "()I"),
+        ("getSlotColor", "(I)I"),
+    },
+}
+
 
 class ClassInfo:
     def __init__(self, data):
@@ -132,7 +143,8 @@ def problems(classes):
                 else:
                     implemented.add(key)
         for (name, desc), iface in sorted(required.items()):
-            if (name, desc) not in implemented and not keeps_name(name):
+            if (name, desc) not in implemented and not keeps_name(name) \
+                    and (name, desc) not in FORGE_ADDED.get(outside, ()):
                 found.append(f"{cls.origin}: {cls.name} leaves {iface}.{name}{desc} to {outside}, "
                              f"which has no method by that name in production")
     return found
