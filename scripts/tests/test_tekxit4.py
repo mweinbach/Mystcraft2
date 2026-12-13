@@ -183,6 +183,23 @@ class Tekxit4Tests(unittest.TestCase):
             self.assertEqual(archive.namelist(), ["port-1.0.jar", "README.txt", "SHA256SUMS"])
             self.assertEqual(archive.read("SHA256SUMS").decode(), f"{tekxit4.sha256(jar)}  port-1.0.jar\n")
 
+    def test_release_jars_are_named_after_their_mod(self):
+        port = self.jar("port-fabric-1.0.jar", {"id": "port", "version": "1.0"})
+        reactors = self.jar("extremereactors-fabric-0.1.jar", {"id": "bigreactors", "version": "0.1"})
+        icbm = self.jar("icbm_port-0.2.jar", {"id": "icbm_port", "version": "0.2"})
+        names = tekxit4.release_names([port, reactors, icbm])
+        self.assertEqual(names, ["port.jar", "extremereactors.jar", "icbm.jar"])
+        target = self.tmp / "release.zip"
+        tekxit4.write_release_zip(target, [port, reactors, icbm], "readme\n", names)
+        with zipfile.ZipFile(target) as archive:
+            self.assertEqual(archive.namelist(), names + ["README.txt", "SHA256SUMS"])
+            self.assertEqual(archive.read("port.jar"), port.read_bytes())
+            self.assertIn(f"{tekxit4.sha256(icbm)}  icbm.jar\n", archive.read("SHA256SUMS").decode())
+        twin = self.jar("port-fabric-1.1.jar", {"id": "port", "version": "1.1"})
+        with self.assertRaises(SystemExit) as raised:
+            tekxit4.release_names([port, twin])
+        self.assertIn("port.jar", str(raised.exception))
+
     def test_two_jars_with_one_top_level_mod_id_are_rejected(self):
         nested = self.jar(None, {"id": "fluidphysics", "version": "0.1.0"})
         old = self.jar("port-1.0.jar", {"id": "port", "version": "1.0"})

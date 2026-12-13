@@ -46,6 +46,11 @@ default label (the short commit, plus `-dirty` for uncommitted trees). The outpu
 | `metalrender-optional-<label>.zip` | MetalRender and its README/`SHA256SUMS`. It is separate because it declares `breaks: sodium` and Tekxit ships Sodium; the README says to remove Sodium and its add-ons first |
 | `SHA256SUMS-<label>` | Hashes of both zips |
 
+Each jar in the zips is named after its mod (`mekanism.jar`, `mystcraft.jar`, `metalrender.jar`), using the
+top-level Fabric mod id, except `bigreactors` (`extremereactors.jar`) and `icbm_port` (`icbm.jar`). An update
+then replaces the old jars by drag and drop; only the first install has to delete the version-named copies.
+`SHA256SUMS` and the README list the short names.
+
 The build runs `assemble` for each `mods/<port>/fabric` project, `:icbm_port:assemble` and `mods/metalrender`.
 Fluid Physics is not listed because it is nested jar-in-jar inside the ports that use it. The zips are deterministic
 (fixed timestamps, stored jars), so rebuilding the same commit gives the same hashes.

@@ -472,9 +472,31 @@ def git_commit():
     return (head.stdout.strip() or "unknown") + ("-dirty" if dirty.stdout.strip() else "")
 
 
-def write_release_zip(path, jars, readme):
-    sums = "".join(f"{sha256(jar)}  {jar.name}\n" for jar in jars)
-    entries = [(jar.name, jar.read_bytes(), zipfile.ZIP_STORED) for jar in jars]
+# Release jars are named after the mod, not the version, so an update replaces them in place by drag and drop.
+# Two ids would make an unclear file name; these use the port's name instead.
+RELEASE_JAR_NAMES = {"bigreactors": "extremereactors", "icbm_port": "icbm"}
+
+
+def release_names(jars):
+    """The short <mod>.jar file name each jar gets in a release zip, in the order of jars."""
+    names = []
+    for jar in jars:
+        metas = jar_mods(jar.read_bytes())
+        if not metas:
+            raise SystemExit(f"{jar.name} has no fabric.mod.json, so it has no mod id to name it by.")
+        mod_id = metas[0]["id"]
+        names.append(f"{RELEASE_JAR_NAMES.get(mod_id, mod_id)}.jar")
+    clashes = sorted({name for name in names if names.count(name) > 1})
+    if clashes:
+        raise SystemExit(f"Two release jars would share the file name {', '.join(clashes)}.")
+    return names
+
+
+def write_release_zip(path, jars, readme, names=None):
+    """Write jars (under names, default their own file names), README.txt and SHA256SUMS to a deterministic zip."""
+    names = names or [jar.name for jar in jars]
+    sums = "".join(f"{sha256(jar)}  {name}\n" for jar, name in zip(jars, names))
+    entries = [(name, jar.read_bytes(), zipfile.ZIP_STORED) for jar, name in zip(jars, names)]
     entries += [("README.txt", readme.encode(), zipfile.ZIP_DEFLATED),
                 ("SHA256SUMS", sums.encode(), zipfile.ZIP_DEFLATED)]
     with zipfile.ZipFile(path, "w") as archive:
@@ -485,13 +507,13 @@ def write_release_zip(path, jars, readme):
             archive.writestr(info, data)
 
 
-def release_readme(label, jars, from_pack, metalrender_zip):
+def release_readme(label, jars, names, from_pack, metalrender_zip):
     rows = []
     nested = {}
-    for jar in jars:
+    for jar, name in zip(jars, names):
         metas = jar_mods(jar.read_bytes())
         top = metas[0]
-        rows.append(f"  {jar.name}\n      {top.get('name', top['id'])} ({top['id']} {top['version']}), "
+        rows.append(f"  {name}\n      {top.get('name', top['id'])} ({top['id']} {top['version']}), "
                     f"licence {top.get('license', 'see repository')}")
         for meta in metas[1:]:
             nested.setdefault(meta["id"], meta.get("version"))
@@ -506,9 +528,12 @@ These are alpha and development builds. Back up your worlds and try them in a ne
 
 INSTALL
 1. Close the game (and the server).
-2. Delete older copies of any of these mods from the pack's mods/ folder.
+2. The first time, delete older copies of any of these mods from the pack's mods/ folder, including ones
+   whose file names carry a version (mekanism-fabric-1.19.2-10.3.9-port.1.jar and so on).
 3. Copy every .jar in this zip into mods/. Install the same jars on the server and on every client.
    README.txt and SHA256SUMS do not need to be copied.
+Each jar is named after its mod (mekanism.jar, mystcraft.jar, ...), so to update later, drag the new jars into
+mods/ and let them replace the old ones.
 
 JARS ({len(jars)})
 {chr(10).join(rows)}
@@ -552,7 +577,7 @@ start: "Mod 'MetalRender' (metalrender) is incompatible with any version of mod 
 To use it, on the client only (macOS):
 1. Move these four jars out of the pack's mods/ folder: Sodium 0.4.4, Indium 1.0.9, Sodium Extra 0.4.16 and
    Reese's Sodium Options 1.6.4.
-2. Copy {jar} into mods/.
+2. Copy {jar} into mods/. A later update has the same file name and replaces it.
 To go back to the stock renderer, remove MetalRender and put the four jars back.
 
 Known: with MetalRender, Distant Horizons logs a few "Failed to get block color" warnings for water.
@@ -608,14 +633,16 @@ def command_release(args):
     out.mkdir(parents=True, exist_ok=True)
     main_zip = out / f"mystcraft2-tekxit4-fabric-ports-{label}.zip"
     metal_zip = out / f"metalrender-optional-{label}.zip"
-    write_release_zip(main_zip, jars, release_readme(label, jars, from_pack, metal_zip.name))
+    names = release_names(jars + metalrender)
+    names, metal_names = names[:len(jars)], names[len(jars):]
+    write_release_zip(main_zip, jars, release_readme(label, jars, names, from_pack, metal_zip.name), names)
     write_release_zip(metal_zip, metalrender,
-                      METALRENDER_README.format(pack=RELEASE_PACK, label=label, jar=metalrender[0].name))
+                      METALRENDER_README.format(pack=RELEASE_PACK, label=label, jar=metal_names[0]), metal_names)
     sums = "".join(f"{sha256(path)}  {path.name}\n" for path in (main_zip, metal_zip))
     (out / f"SHA256SUMS-{label}").write_text(sums)
     print(f"Wrote {main_zip} ({len(jars)} jars) and {metal_zip}:")
-    for jar in jars:
-        print(f"  {jar.name}")
+    for jar, name in zip(jars, names):
+        print(f"  {name}  ({jar.name})")
     print(sums, end="")
     return 0
 
