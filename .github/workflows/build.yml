@@ -3,6 +3,10 @@ name: Build ports
 # The required check is this workflow's `build` job ("Build ports / build").
 # It passes only when tooling and every port job pass. Push runs on main;
 # a pull request runs once via pull_request, not again via push.
+#
+# Each dual-loader port builds and tests Fabric and Forge in separate jobs that run side by side; the `build` job
+# then checks the two JARs against each other. Unchanged compiled classes come from the Gradle build cache, which
+# setup-gradle saves from main and pull requests only read.
 
 on:
   push:
@@ -56,22 +60,43 @@ jobs:
         run: ./gradlew --no-daemon listPorts
 
   port:
-    name: ${{ matrix.id }}
+    name: ${{ matrix.id }} (${{ matrix.loader }})
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
+        # The slowest ports first, so they start before any job waits for a runner.
+        id:
+          - mekanism
+          - extremereactors
+          - gridwright
+          - jurassicraft
+          - agricraft
+          - mystcraft
+          - projecte
+          - icbm_port
+          - buildcraft
+          - advancedgenetics
+          - fluidphysics
+          - metalrender
+        loader: [fabric, forge]
+        # Fabric-only ports.
+        exclude:
+          - id: fluidphysics
+            loader: forge
+          - id: metalrender
+            loader: forge
+          - id: icbm_port
+            loader: forge
         include:
           - id: fluidphysics
             kind: fabric
-            jars: mods/fluidphysics/build/libs/*.jar
             reports: |
               mods/fluidphysics/build/gametest-results.xml
               mods/fluidphysics/build/gametest/logs/latest.log
           - id: metalrender
             kind: fabric
-            jars: mods/metalrender/build/libs/*.jar
             reports: |
               mods/metalrender/build/gametest-results.xml
               mods/metalrender/build/gametest/logs/latest.log
@@ -79,7 +104,6 @@ jobs:
           - id: icbm_port
             kind: icbm
             fabric_compat_props: -PwithEmi -PwithJei -PwithRei
-            jars: mods/icbm_port/build/libs/*.jar
             reports: |
               mods/icbm_port/build/*-results.xml
               mods/icbm_port/build/gametest/logs/latest.log
@@ -88,9 +112,6 @@ jobs:
             kind: dual
             forge_props: -PwithProjectE
             fabric_props: -PwithItemAlchemy -PwithProjectE
-            jars: |
-              mods/advancedgenetics/build/libs/*.jar
-              mods/advancedgenetics/fabric/build/libs/*.jar
             reports: |
               mods/advancedgenetics/run/gameTestServer/logs/latest.log
               mods/advancedgenetics/fabric/build/gametest-results.xml
@@ -102,9 +123,6 @@ jobs:
             # The optional recipe viewers (resonating category), apart from the EMC runs.
             forge_compat_props: -PwithEmi -PwithJei -PwithRei
             fabric_compat_props: -PwithEmi -PwithJei -PwithRei
-            jars: |
-              mods/gridwright/build/libs/*.jar
-              mods/gridwright/fabric/build/libs/*.jar
             reports: |
               mods/gridwright/run/gameTestServer/logs/latest.log
               mods/gridwright/fabric/build/gametest-results.xml
@@ -116,9 +134,6 @@ jobs:
             # The optional recipe viewers and tooltip mods, apart from the EMC runs.
             forge_compat_props: -PwithEmi -PwithJei -PwithRei -PwithJade
             fabric_compat_props: -PwithEmi -PwithJei -PwithRei -PwithJade -PwithWthit
-            jars: |
-              mods/agricraft/build/libs/*.jar
-              mods/agricraft/fabric/build/libs/*.jar
             reports: |
               mods/agricraft/run/gameTestServer/logs/latest.log
               mods/agricraft/fabric/build/gametest-results.xml
@@ -128,9 +143,6 @@ jobs:
             forge_props: -PwithProjectE
             fabric_props: -PwithItemAlchemy -PwithProjectE
             smoke: true
-            jars: |
-              mods/mystcraft/build/libs/*.jar
-              mods/mystcraft/fabric/build/libs/*.jar
             reports: |
               mods/mystcraft/run/gameTestServer/logs/latest.log
               mods/mystcraft/run/smokeGameTestServer/logs/latest.log
@@ -142,9 +154,6 @@ jobs:
             kind: dual
             forge_props: -PwithProjectE
             fabric_props: -PwithItemAlchemy -PwithProjectE
-            jars: |
-              mods/buildcraft/build/libs/*.jar
-              mods/buildcraft/fabric/build/libs/*.jar
             reports: |
               mods/buildcraft/run/gameTestServer/logs/latest.log
               mods/buildcraft/fabric/build/gametest-results.xml
@@ -157,9 +166,6 @@ jobs:
             # On Forge -PwithCompat also adds Mekanism.
             forge_compat_props: -PwithCompat
             fabric_compat_props: -PwithCompat -PwithMekanism
-            jars: |
-              mods/extremereactors/build/libs/*.jar
-              mods/extremereactors/fabric/build/libs/*.jar
             reports: |
               mods/extremereactors/run/gameTestServer/logs/latest.log
               mods/extremereactors/fabric/build/gametest-results.xml
@@ -168,9 +174,6 @@ jobs:
             kind: dual
             forge_props: -PwithProjectE -PwithJade -PwithJei
             fabric_props: -PwithJade -PwithEmi -PwithItemAlchemy -PwithProjectE
-            jars: |
-              mods/jurassicraft/build/libs/*.jar
-              mods/jurassicraft/fabric/build/libs/*.jar
             reports: |
               mods/jurassicraft/run/gameTestServer/logs/latest.log
               mods/jurassicraft/fabric/build/gametest-results.xml
@@ -181,9 +184,6 @@ jobs:
             # Porting Lib (as Create nests it), plus Trinkets for the trinket-slot tests. checkFabricClashes in the Fabric
             # build compares the jars statically.
             fabric_compat_props: -PwithMekanism -PwithPortingLib -PwithTrinkets
-            jars: |
-              mods/projecte/build/libs/*.jar
-              mods/projecte/fabric/build/libs/*.jar
             reports: |
               mods/projecte/run/gameTestServer/logs/latest.log
               mods/projecte/fabric/build/gametest-results.xml
@@ -197,9 +197,6 @@ jobs:
             # CraftTweaker's test scripts change recipes, so it runs on its own, apart from the other integrations.
             crafttweaker_props: -PwithCraftTweaker
             fabric_portinglib_props: -PwithPortingLib -PwithCraftTweaker
-            jars: |
-              mods/mekanism/build/libs/*.jar
-              mods/mekanism/fabric/build/libs/*.jar
             reports: |
               mods/mekanism/run/gameTestServer/logs/latest.log
               mods/mekanism/run/gameTestServer/logs/crafttweaker.log
@@ -208,6 +205,7 @@ jobs:
               mods/mekanism/fabric/build/gametest/logs/crafttweaker.log
     env:
       PORT: ${{ matrix.id }}
+      LOADER: ${{ matrix.loader }}
       KIND: ${{ matrix.kind }}
       FORGE_PROPS: ${{ matrix.forge_props }}
       FABRIC_PROPS: ${{ matrix.fabric_props }}
@@ -215,6 +213,27 @@ jobs:
       FABRIC_COMPAT_PROPS: ${{ matrix.fabric_compat_props }}
       CRAFTTWEAKER_PROPS: ${{ matrix.crafttweaker_props }}
       FABRIC_PORTINGLIB_PROPS: ${{ matrix.fabric_portinglib_props }}
+      # Every step's Gradle calls go through this. `gradle_with_props "<props>" <task>` runs the task in this job's
+      # build: the root build's Forge project, the dual port's Fabric build, or the Fabric-only port's own build.
+      GRADLE_WITH_PROPS: |
+        set -euo pipefail
+        if [[ ! "$PORT" =~ ^[a-z][a-z0-9_]{1,63}$ ]]; then
+          echo "Unexpected port id: $PORT" >&2
+          exit 1
+        fi
+        gradle_with_props() {
+          local -a extra=()
+          read -r -a extra <<< "$1"
+          case "$LOADER/$KIND" in
+            forge/dual) ./gradlew --no-daemon ":${PORT}:$2" "${extra[@]}" ;;
+            fabric/dual) ./gradlew --no-daemon -p "mods/${PORT}/fabric" "$2" "${extra[@]}" ;;
+            fabric/fabric | fabric/icbm) ./gradlew --no-daemon -p "mods/${PORT}" "$2" "${extra[@]}" ;;
+            *)
+              echo "Unknown port kind for the $LOADER job: $KIND" >&2
+              exit 1
+              ;;
+          esac
+        }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
@@ -227,87 +246,56 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
-      - name: Build and run GameTests
+      # Cacheable task outputs (compiled classes above all) go to the local build cache in the Gradle user home,
+      # which setup-gradle saves and restores. Set here rather than in the checked-in gradle.properties so local
+      # builds keep their behaviour; the user-home file also reaches the nested ProjectE Fabric build.
+      - name: Enable the Gradle build cache
+        shell: bash
+        run: echo 'org.gradle.caching=true' >> "${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties"
+      - name: Build
         shell: bash
         run: |
-          set -euo pipefail
-          PORT="${PORT:-}"
-          KIND="${KIND:-}"
-          FORGE_PROPS="${FORGE_PROPS:-}"
-          FABRIC_PROPS="${FABRIC_PROPS:-}"
-          if [[ ! "$PORT" =~ ^[a-z][a-z0-9_]{1,63}$ ]]; then
-            echo "Unexpected port id: $PORT" >&2
-            exit 1
+          eval "$GRADLE_WITH_PROPS"
+          gradle_with_props "" build
+          if [ "$KIND" = icbm ]; then
+            python3 mods/icbm_port/tools/validate_resources.py "${GRADLE_USER_HOME:-$HOME/.gradle}/caches/fabric-loom/1.19.2/minecraft-client.jar"
           fi
-          gradle_with_props() {
-            local props="$1"
-            shift
-            if [ -n "$props" ]; then
-              local -a extra=()
-              read -r -a extra <<< "$props"
-              ./gradlew --no-daemon "$@" "${extra[@]}"
+          if [ "$PORT" = jurassicraft ]; then
+            if [ "$LOADER" = forge ]; then
+              jars=(mods/jurassicraft/build/libs/jurassicraft-forge-1.19.2-*[0-9].jar)
             else
-              ./gradlew --no-daemon "$@"
+              jars=(mods/jurassicraft/fabric/build/libs/jurassicraft-fabric-1.19.2-*[0-9].jar)
             fi
-          }
-          case "$KIND" in
-            fabric)
-              gradle_with_props "" -p "mods/${PORT}" build
-              gradle_with_props "" -p "mods/${PORT}" runGametest
+            for jar in "${jars[@]}"; do
+              JURASSICRAFT_TEST_JAR="$PWD/$jar" python3 -m unittest discover -s mods/jurassicraft/tools/tests -p test_built_jar.py -v
+            done
+          fi
+      - name: Run GameTests
+        shell: bash
+        run: |
+          eval "$GRADLE_WITH_PROPS"
+          case "$LOADER/$KIND" in
+            forge/dual) gradle_with_props "$FORGE_PROPS" runGameTestServer ;;
+            fabric/dual) gradle_with_props "$FABRIC_PROPS" runGametest ;;
+            fabric/icbm)
+              gradle_with_props "-PwithItemAlchemy -PwithProjectE" runGametest
+              gradle_with_props "" runMaterialGametest
               ;;
-            icbm)
-              gradle_with_props "" :icbm_port:build
-              python3 mods/icbm_port/tools/validate_resources.py "${GRADLE_USER_HOME:-$HOME/.gradle}/caches/fabric-loom/1.19.2/minecraft-client.jar"
-              gradle_with_props "-PwithItemAlchemy -PwithProjectE" :icbm_port:runGametest
-              gradle_with_props "" :icbm_port:runMaterialGametest
-              ;;
-            dual)
-              gradle_with_props "" ":${PORT}:build"
-              gradle_with_props "" -p "mods/${PORT}/fabric" build
-              python3 "mods/${PORT}/scripts/check_loader_parity.py"
-              if [ "$PORT" = jurassicraft ]; then
-                for jar in mods/jurassicraft/build/libs/jurassicraft-forge-1.19.2-*[0-9].jar \
-                           mods/jurassicraft/fabric/build/libs/jurassicraft-fabric-1.19.2-*[0-9].jar; do
-                  JURASSICRAFT_TEST_JAR="$PWD/$jar" python3 -m unittest discover -s mods/jurassicraft/tools/tests -p test_built_jar.py -v
-                done
-              fi
-              gradle_with_props "$FORGE_PROPS" ":${PORT}:runGameTestServer"
-              gradle_with_props "$FABRIC_PROPS" -p "mods/${PORT}/fabric" runGametest
-              ;;
-            *)
-              echo "Unknown port kind: $KIND" >&2
-              exit 1
-              ;;
+            fabric/fabric) gradle_with_props "" runGametest ;;
           esac
       # A second GameTest run with the port's optional integrations installed, apart from the EMC runs above.
       - name: Run GameTests with optional integrations
-        if: ${{ matrix.forge_compat_props || matrix.fabric_compat_props }}
+        if: ${{ (matrix.loader == 'forge' && matrix.forge_compat_props) || (matrix.loader == 'fabric' && matrix.fabric_compat_props) }}
         shell: bash
         run: |
-          set -euo pipefail
-          PORT="${PORT:-}"
-          if [[ ! "$PORT" =~ ^[a-z][a-z0-9_]{1,63}$ ]]; then
-            echo "Unexpected port id: $PORT" >&2
-            exit 1
-          fi
-          gradle_with_props() {
-            local -a extra=()
-            read -r -a extra <<< "$1"
-            shift
-            ./gradlew --no-daemon "$@" "${extra[@]}"
-          }
-          if [ "${KIND:-}" = icbm ]; then
-            gradle_with_props "$FABRIC_COMPAT_PROPS" :icbm_port:runGametest
+          eval "$GRADLE_WITH_PROPS"
+          if [ "$LOADER" = forge ]; then
+            gradle_with_props "$FORGE_COMPAT_PROPS" runGameTestServer
           else
-            if [ -n "${FORGE_COMPAT_PROPS:-}" ]; then
-              gradle_with_props "$FORGE_COMPAT_PROPS" ":${PORT}:runGameTestServer"
+            if [ "$PORT" = projecte ]; then
+              gradle_with_props "$FABRIC_COMPAT_PROPS" checkFabricClashes
             fi
-            if [ -n "${FABRIC_COMPAT_PROPS:-}" ]; then
-              if [ "$PORT" = projecte ]; then
-                gradle_with_props "$FABRIC_COMPAT_PROPS" -p "mods/${PORT}/fabric" checkFabricClashes
-              fi
-              gradle_with_props "$FABRIC_COMPAT_PROPS" -p "mods/${PORT}/fabric" runGametest
-            fi
+            gradle_with_props "$FABRIC_COMPAT_PROPS" runGametest
           fi
       # A third GameTest run with CraftTweaker and the port's test scripts on both loaders. The scripts add and remove
       # recipes, which the CraftTweaker GameTests expect only in this run.
@@ -315,52 +303,47 @@ jobs:
         if: ${{ matrix.crafttweaker_props }}
         shell: bash
         run: |
-          set -euo pipefail
-          PORT="${PORT:-}"
-          if [[ ! "$PORT" =~ ^[a-z][a-z0-9_]{1,63}$ ]]; then
-            echo "Unexpected port id: $PORT" >&2
-            exit 1
+          eval "$GRADLE_WITH_PROPS"
+          if [ "$LOADER" = forge ]; then
+            gradle_with_props "$CRAFTTWEAKER_PROPS" runGameTestServer
+          else
+            gradle_with_props "$CRAFTTWEAKER_PROPS" runGametest
           fi
-          read -r -a extra <<< "$CRAFTTWEAKER_PROPS"
-          ./gradlew --no-daemon ":${PORT}:runGameTestServer" "${extra[@]}"
-          ./gradlew --no-daemon -p "mods/${PORT}/fabric" runGametest "${extra[@]}"
       # Fabric GameTests beside Porting Lib (Create Fabric's nested modules), which Fabric packs often carry, with CraftTweaker.
       # The optional-integration run above already covers the older Porting Lib nested in Flux Networks.
       - name: Run Fabric GameTests beside Porting Lib
-        if: ${{ matrix.fabric_portinglib_props }}
+        if: ${{ matrix.loader == 'fabric' && matrix.fabric_portinglib_props }}
         shell: bash
         run: |
-          set -euo pipefail
-          PORT="${PORT:-}"
-          if [[ ! "$PORT" =~ ^[a-z][a-z0-9_]{1,63}$ ]]; then
-            echo "Unexpected port id: $PORT" >&2
-            exit 1
-          fi
-          read -r -a extra <<< "$FABRIC_PORTINGLIB_PROPS"
-          ./gradlew --no-daemon -p "mods/${PORT}/fabric" runGametest "${extra[@]}"
+          eval "$GRADLE_WITH_PROPS"
+          gradle_with_props "$FABRIC_PORTINGLIB_PROPS" runGametest
       # Mystcraft's dedicated-server smoke suite (mystcraft_smoke) runs as one GameTest on each loader's headless
       # GameTest server, the same server the GameTest runs use. It does not read eula.txt, so no EULA is accepted.
       - name: Run the Mystcraft smoke suite
         if: ${{ matrix.smoke }}
         shell: bash
         run: |
-          set -euo pipefail
-          ./gradlew --no-daemon :mystcraft:runSmokeGameTestServer -PenableSmokeTests
-          grep -F 'MYSTCRAFT_SMOKE_GAMETEST MYSTCRAFT_SMOKE_COMPLETE' mods/mystcraft/run/smokeGameTestServer/logs/latest.log
-          ./gradlew --no-daemon -p mods/mystcraft/fabric runSmokeGametest -PenableSmokeTests
-          grep -F 'MYSTCRAFT_SMOKE_GAMETEST MYSTCRAFT_SMOKE_COMPLETE' mods/mystcraft/fabric/build/smokegametest/logs/latest.log
+          eval "$GRADLE_WITH_PROPS"
+          if [ "$LOADER" = forge ]; then
+            gradle_with_props -PenableSmokeTests runSmokeGameTestServer
+            log=mods/mystcraft/run/smokeGameTestServer/logs/latest.log
+          else
+            gradle_with_props -PenableSmokeTests runSmokeGametest
+            log=mods/mystcraft/fabric/build/smokegametest/logs/latest.log
+          fi
+          grep -F 'MYSTCRAFT_SMOKE_GAMETEST MYSTCRAFT_SMOKE_COMPLETE' "$log"
       - name: Upload GameTest reports
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: gametest-reports-${{ matrix.id }}
+          name: gametest-reports-${{ matrix.id }}-${{ matrix.loader }}
           path: ${{ matrix.reports }}
           if-no-files-found: ignore
       - name: Upload port JARs
         uses: actions/upload-artifact@v4
         with:
-          name: port-jars-${{ matrix.id }}
-          path: ${{ matrix.jars }}
+          name: port-jars-${{ matrix.id }}-${{ matrix.loader }}
+          path: mods/${{ matrix.id }}/${{ matrix.kind == 'dual' && matrix.loader == 'fabric' && 'fabric/' || '' }}build/libs/*.jar
           if-no-files-found: error
 
   build:
@@ -379,17 +362,49 @@ jobs:
           echo "port=$PORT"
           test "$TOOLING" = success
           test "$PORT" = success
+      # The loader parity gates read each port's sources beside its two JARs.
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          sparse-checkout: |
-            tools/tekxit4-probe
-            scripts/check_unmapped_overrides.py
-          sparse-checkout-cone-mode: false
+          python-version: '3.12'
+      # One directory per artifact: port-jars/port-jars-<port>-<loader>/*.jar.
       - uses: actions/download-artifact@v4
         with:
           pattern: port-jars-*
-          path: collected-jars
-          merge-multiple: true
+          path: port-jars
+      # Every dual-loader port's gate compares its Forge and Fabric JARs, built in separate jobs, where the builds put them.
+      - name: Check each dual-loader port's Forge and Fabric JARs
+        shell: bash
+        run: |
+          set -euo pipefail
+          checked=0
+          for gate in mods/*/scripts/check_loader_parity.py; do
+            port="$(basename "$(dirname "$(dirname "$gate")")")"
+            for loader in forge fabric; do
+              test -d "port-jars/port-jars-${port}-${loader}" || { echo "::error::No ${loader} JARs for ${port}"; exit 1; }
+            done
+            mkdir -p "mods/${port}/build/libs" "mods/${port}/fabric/build/libs"
+            cp port-jars/port-jars-"${port}"-forge/*.jar "mods/${port}/build/libs/"
+            cp port-jars/port-jars-"${port}"-fabric/*.jar "mods/${port}/fabric/build/libs/"
+            python3 "$gate"
+            checked=$((checked + 1))
+          done
+          test "$checked" -gt 0
+      # Every port's JARs in one flat directory, so the checks below and the bundle see all of them.
+      - name: Collect every port's JARs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir collected-jars
+          for jar in port-jars/*/*.jar; do
+            name="$(basename "$jar")"
+            if [ -e "collected-jars/$name" ]; then
+              echo "::error::Two ports built $name"
+              exit 1
+            fi
+            cp "$jar" collected-jars/
+          done
+          ls collected-jars
       # Redirect/ModifyConstant pairs and wraps inside overwritten methods crash the game at load. The target list is
       # Tekxit 4 20.0.4's own exclusive injectors and overwrites; ports are also checked against each other.
       - name: Check port mixins against Tekxit 4 and each other
