@@ -21,7 +21,7 @@ settings += ["systemProp.http.nonProxyHosts=localhost|127.*|[::1]"]
 trust_store = Path("/etc/ssl/certs/java/cacerts")
 if trust_store.is_file():
     settings.append(f"systemProp.javax.net.ssl.trustStore={trust_store}")
-target = root / ".local/gradle/gradle.properties"
+target = Path(os.environ.get("GRADLE_USER_HOME") or root / ".local/gradle") / "gradle.properties"
 target.parent.mkdir(parents=True, exist_ok=True)
 content = "\n".join(settings) + "\n"
 if not target.exists() or target.read_text() != content:

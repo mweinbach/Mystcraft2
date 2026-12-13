@@ -20,6 +20,7 @@ if [[ -z "${JAVA_HOME:-}" ]] || [[ ! -x "$JAVA_HOME/bin/javac" ]] ||
     fi
 fi
 export PATH="$JAVA_HOME/bin:$PATH"
-# Keep caches and machine-specific proxy configuration outside tracked files.
-export GRADLE_USER_HOME="$ports_root/.local/gradle"
+# Keep caches and machine-specific proxy configuration outside tracked files. Cloud sessions set
+# MYSTCRAFT2_GRADLE_HOME to a cache outside the checkout that the environment setup script fills.
+export GRADLE_USER_HOME="${MYSTCRAFT2_GRADLE_HOME:-$ports_root/.local/gradle}"
 python3 "$ports_root/scripts/java_network.py" || return 1

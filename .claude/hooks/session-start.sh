@@ -20,6 +20,10 @@ if ! "${JAVA_HOME:-/nonexistent}/bin/java" -version 2>&1 | head -n 1 | grep -q '
     done
 fi
 
+# Gradle caches outside the checkout, which is cloned fresh for each session; the environment setup
+# script (scripts/cloud-setup.sh) fills this cache and the environment snapshot keeps it.
+export MYSTCRAFT2_GRADLE_HOME="${MYSTCRAFT2_GRADLE_HOME:-$HOME/.cache/mystcraft2/gradle}"
+
 if ! ./scripts/setup.sh >"$log" 2>&1; then
     echo "Workspace setup failed (scripts/setup.sh). Last lines of $log:"
     tail -n 25 "$log"
@@ -34,13 +38,18 @@ if [[ -n "${CLAUDE_ENV_FILE:-}" ]]; then
     {
         printf 'export JAVA_HOME=%q\n' "$JAVA_HOME"
         printf 'export GRADLE_USER_HOME=%q\n' "$GRADLE_USER_HOME"
+        printf 'export MYSTCRAFT2_GRADLE_HOME=%q\n' "$MYSTCRAFT2_GRADLE_HOME"
         printf 'export PATH=%q:"$PATH"\n' "$JAVA_HOME/bin"
     } >>"$CLAUDE_ENV_FILE"
 fi
 
 java_version="$("$JAVA_HOME/bin/java" -version 2>&1 | head -n 1)"
 echo "Workspace ready: $java_version at $JAVA_HOME; Gradle caches in $GRADLE_USER_HOME."
-echo 'Build through ./scripts/gradle.sh as AGENTS.md describes; the first build of a port downloads Minecraft and loader dependencies.'
+if [[ -d "$GRADLE_USER_HOME/caches/fabric-loom" ]]; then
+    echo 'Build through ./scripts/gradle.sh as AGENTS.md describes; the environment setup cached the Fabric ports'"'"' dependencies.'
+else
+    echo 'Build through ./scripts/gradle.sh as AGENTS.md describes; the first build of a port downloads Minecraft and loader dependencies, and Maven Central may answer 429 Too Many Requests: rerun the build.'
+fi
 tekxit_cache="${TEKXIT4_CACHE:-$HOME/.cache/mystcraft2/tekxit4}"
 if [[ -f "$tekxit_cache/server-20.0.0/.source-sha256" ]]; then
     echo "Tekxit 4 server 20.0.0 is cached in $tekxit_cache; test the ports in it with scripts/tekxit4.py (docs/claude-cloud.md)."

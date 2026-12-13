@@ -1,0 +1,31 @@
+// Init script for scripts/warm-gradle-cache.sh. Adds a warmDependencies task that resolves every
+// resolvable configuration, so a build's dependencies land in GRADLE_USER_HOME without compiling.
+// Loom downloads Minecraft and remaps mods while the project is configured, before this task runs.
+// Failures are logged at QUIET level, so they show under --quiet, with their causes (a 429 from
+// Maven Central is only in a cause), for the script to decide whether to retry.
+def describe = { Throwable failure ->
+    def messages = []
+    for (def cause = failure; cause != null && messages.size() < 8; cause = cause.cause) {
+        messages << cause.message
+    }
+    messages.join(' <- ')
+}
+
+allprojects {
+    tasks.register('warmDependencies') {
+        doLast {
+            project.configurations.findAll { it.canBeResolved }.each { configuration ->
+                def where = "${project.path}:${configuration.name}"
+                try {
+                    def artifacts = configuration.incoming.artifactView { lenient = true }.artifacts
+                    artifacts.artifactFiles.files
+                    artifacts.failures.each { failure ->
+                        logger.quiet("warmDependencies failure in ${where}: ${describe(failure)}")
+                    }
+                } catch (Exception failure) {
+                    logger.quiet("warmDependencies failure in ${where}: ${describe(failure)}")
+                }
+            }
+        }
+    }
+}
