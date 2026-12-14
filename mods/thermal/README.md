@@ -29,7 +29,7 @@ license ([`LICENSE`](LICENSE)), ported with Team CoFH's permission as recorded t
 - **In progress.** The whole suite compiles on Fabric and its data loads through Fabric's systems,
   but it has not been played through. Energy crosses blocks as Team Reborn Energy, items and fluids
   through the Fabric Transfer API. Gaps (worn-slot tools, recipe viewers,
-  fluid fog, machine recipes that gain EMC by design) are in [`PARITY.md`](PARITY.md). EMC values are
+  machine recipes that gain EMC by design) are in [`PARITY.md`](PARITY.md). EMC values are
   in [`emc/README.md`](emc/README.md).
 
 Thermal Dynamics is the classic 1.12 version (tiered Fluxducts, Fluiducts, Itemducts, servos, filters, retrievers,
