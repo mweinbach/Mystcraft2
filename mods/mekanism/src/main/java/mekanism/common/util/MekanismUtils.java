@@ -92,14 +92,11 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.common.UsernameCache;
 import mekanism.api.fluid.FluidStack;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.fml.util.thread.EffectiveSide;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.NotNull;
@@ -147,7 +144,7 @@ public final class MekanismUtils {
     public static Player tryGetClientPlayer() {
         //Note: Ideally we would have some way to get which player is in question on the server
         // as this is mostly used in tooltips, but odds are it won't end up being called
-        return DistExecutor.safeCallWhenOn(Dist.CLIENT, () -> MekanismClient::tryGetClientPlayer);
+        return LogicalSides.isPhysicalClient() ? MekanismClient.tryGetClientPlayer() : null;
     }
 
     /**
@@ -570,7 +567,7 @@ public final class MekanismUtils {
             return "<???>";
         }
         String ret = UsernameCache.getLastKnownUsername(uuid);
-        if (ret == null && !warnedFails.contains(uuid) && EffectiveSide.get().isServer()) { // see if MC/Yggdrasil knows about it?!
+        if (ret == null && !warnedFails.contains(uuid) && LogicalSides.isServerThread()) { // see if MC/Yggdrasil knows about it?!
             // The GameTest server has no profile cache. A missing cache is an unknown name, not a crash.
             MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
             if (server != null && server.getProfileCache() != null) {

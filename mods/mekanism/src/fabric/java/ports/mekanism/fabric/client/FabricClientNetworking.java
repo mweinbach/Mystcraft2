@@ -24,7 +24,7 @@ import ports.mekanism.fabric.FabricGameEvents;
 import ports.mekanism.fabric.FabricNetworking;
 import ports.mekanism.fabric.FabricPlatform;
 import ports.mekanism.lib.entity.IEntityAdditionalSpawnData;
-import ports.mekanism.lib.fml.config.ConfigTracker;
+import mekanism.common.config.MekanismConfigTracker;
 import ports.mekanism.lib.network.IContainerFactory;
 import ports.mekanism.lib.network.NetworkDirection;
 import ports.mekanism.platform.Platform;
@@ -69,12 +69,12 @@ final class FabricClientNetworking implements FabricPlatform.ClientSide {
         ClientLoginNetworking.registerGlobalReceiver(FabricGameEvents.CONFIG_SYNC, (client, handler, buf, listenerAdder) -> {
             String fileName = buf.readUtf();
             byte[] contents = buf.readByteArray();
-            client.execute(() -> ConfigTracker.INSTANCE.receiveSyncedConfig(fileName, contents));
+            client.execute(() -> MekanismConfigTracker.INSTANCE.receiveSyncedConfig(fileName, contents));
             return CompletableFuture.completedFuture(PacketByteBufs.empty());
         });
         // A login that fails after the configs arrived never reaches a world. Leaving a world clears them in
         // MinecraftMixin, once the level and player are gone.
-        ClientLoginConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(ConfigTracker.INSTANCE::clearSyncedConfigs));
+        ClientLoginConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(MekanismConfigTracker.INSTANCE::clearSyncedConfigs));
     }
 
     @Override

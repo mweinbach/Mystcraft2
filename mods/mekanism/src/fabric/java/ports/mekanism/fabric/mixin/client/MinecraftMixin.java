@@ -26,7 +26,7 @@ import ports.mekanism.lib.client.event.ScreenEvent;
 import ports.mekanism.lib.common.MinecraftForge;
 import ports.mekanism.lib.event.TickEvent;
 import ports.mekanism.lib.event.level.LevelEvent;
-import ports.mekanism.lib.fml.config.ConfigTracker;
+import mekanism.common.config.MekanismConfigTracker;
 
 @Mixin(Minecraft.class)
 public abstract class MinecraftMixin {
@@ -119,7 +119,7 @@ public abstract class MinecraftMixin {
      */
     @Inject(method = "clearLevel(Lnet/minecraft/client/gui/screens/Screen;)V", at = @At("TAIL"))
     private void mekanism$clearSyncedConfigs(Screen screen, CallbackInfo ci) {
-        ConfigTracker.INSTANCE.clearSyncedConfigs();
+        MekanismConfigTracker.INSTANCE.clearSyncedConfigs();
     }
 
     @Unique

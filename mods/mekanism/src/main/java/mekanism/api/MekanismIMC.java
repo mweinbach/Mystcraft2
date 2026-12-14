@@ -1,14 +1,51 @@
 package mekanism.api;
 
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 import mekanism.api.providers.IModuleDataProvider;
-import net.minecraftforge.fml.InterModComms;
 
 /**
  * Class containing various helpers for sending IMC messages to Mekanism.
+ * <p>
+ * Port note: Fabric has no inter-mod message bus, so Mekanism queues these messages itself and reads them once every Mekanism
+ * module has sent its own, where Forge fired {@code InterModProcessEvent}.
  */
 public class MekanismIMC {
 
+    /**
+     * A message sent to Mekanism.
+     *
+     * @param senderModId     Namespace of the sender.
+     * @param method          One of the method names in this class.
+     * @param messageSupplier Supplies the message body.
+     */
+    public record Message(String senderModId, String method, Supplier<?> messageSupplier) {
+    }
+
+    private static final List<Message> MESSAGES = new CopyOnWriteArrayList<>();
+
     private MekanismIMC() {
+    }
+
+    /**
+     * Sends a message to Mekanism.
+     *
+     * @param senderModId Namespace of the sender.
+     * @param method      One of the method names in this class.
+     * @param thing       Supplies the message body.
+     */
+    public static void sendTo(String senderModId, String method, Supplier<?> thing) {
+        MESSAGES.add(new Message(senderModId, method, thing));
+    }
+
+    /**
+     * Gets the messages sent to Mekanism whose method matches the filter.
+     */
+    public static Stream<Message> getMessages(Predicate<String> methodFilter) {
+        return MESSAGES.stream().filter(message -> methodFilter.test(message.method()));
     }
 
     /**
@@ -43,7 +80,7 @@ public class MekanismIMC {
      *
      * @param moduleDataProviders Modules to register as supported.
      *
-     * @apiNote Call this method during the {@link net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent}.
+     * @apiNote Call this method from a Mekanism module's IMC enqueue stage, or from a mod initializer.
      */
     public static void addModulesToAll(IModuleDataProvider<?>... moduleDataProviders) {
         addMekaToolModules(moduleDataProviders);
@@ -55,7 +92,7 @@ public class MekanismIMC {
      *
      * @param moduleDataProviders Modules to register as supported.
      *
-     * @apiNote Call this method during the {@link net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent}.
+     * @apiNote Call this method from a Mekanism module's IMC enqueue stage, or from a mod initializer.
      */
     public static void addMekaSuitModules(IModuleDataProvider<?>... moduleDataProviders) {
         addMekaSuitHelmetModules(moduleDataProviders);
@@ -69,7 +106,7 @@ public class MekanismIMC {
      *
      * @param moduleDataProviders Modules to register as supported.
      *
-     * @apiNote Call this method during the {@link net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent}.
+     * @apiNote Call this method from a Mekanism module's IMC enqueue stage, or from a mod initializer.
      */
     public static void addMekaToolModules(IModuleDataProvider<?>... moduleDataProviders) {
         sendModuleIMC(ADD_MEKA_TOOL_MODULES, moduleDataProviders);
@@ -80,7 +117,7 @@ public class MekanismIMC {
      *
      * @param moduleDataProviders Modules to register as supported.
      *
-     * @apiNote Call this method during the {@link net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent}.
+     * @apiNote Call this method from a Mekanism module's IMC enqueue stage, or from a mod initializer.
      */
     public static void addMekaSuitHelmetModules(IModuleDataProvider<?>... moduleDataProviders) {
         sendModuleIMC(ADD_MEKA_SUIT_HELMET_MODULES, moduleDataProviders);
@@ -91,7 +128,7 @@ public class MekanismIMC {
      *
      * @param moduleDataProviders Modules to register as supported.
      *
-     * @apiNote Call this method during the {@link net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent}.
+     * @apiNote Call this method from a Mekanism module's IMC enqueue stage, or from a mod initializer.
      */
     public static void addMekaSuitBodyarmorModules(IModuleDataProvider<?>... moduleDataProviders) {
         sendModuleIMC(ADD_MEKA_SUIT_BODYARMOR_MODULES, moduleDataProviders);
@@ -102,7 +139,7 @@ public class MekanismIMC {
      *
      * @param moduleDataProviders Modules to register as supported.
      *
-     * @apiNote Call this method during the {@link net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent}.
+     * @apiNote Call this method from a Mekanism module's IMC enqueue stage, or from a mod initializer.
      */
     public static void addMekaSuitPantsModules(IModuleDataProvider<?>... moduleDataProviders) {
         sendModuleIMC(ADD_MEKA_SUIT_PANTS_MODULES, moduleDataProviders);
@@ -113,7 +150,7 @@ public class MekanismIMC {
      *
      * @param moduleDataProviders Modules to register as supported.
      *
-     * @apiNote Call this method during the {@link net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent}.
+     * @apiNote Call this method from a Mekanism module's IMC enqueue stage, or from a mod initializer.
      */
     public static void addMekaSuitBootsModules(IModuleDataProvider<?>... moduleDataProviders) {
         sendModuleIMC(ADD_MEKA_SUIT_BOOTS_MODULES, moduleDataProviders);
@@ -123,6 +160,6 @@ public class MekanismIMC {
         if (moduleDataProviders == null || moduleDataProviders.length == 0) {
             throw new IllegalArgumentException("No module data providers given.");
         }
-        InterModComms.sendTo(MekanismAPI.MEKANISM_MODID, method, () -> moduleDataProviders);
+        sendTo(moduleDataProviders[0].getRegistryName().getNamespace(), method, () -> moduleDataProviders);
     }
 }
