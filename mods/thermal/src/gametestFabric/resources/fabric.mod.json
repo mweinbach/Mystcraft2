@@ -18,7 +18,8 @@
       "cofh.gametest.ThermalDynamicsLegacyGameTests",
       "cofh.gametest.ThermalDynamicsGuiGameTests",
       "cofh.gametest.ThermalDynamicsTransportGameTests",
-      "cofh.gametest.ThermalCompatGameTests"
+      "cofh.gametest.ThermalCompatGameTests",
+      "cofh.gametest.ThermalPlatformGameTests"
     ],
     "client": [
       "cofh.gametest.client.ThermalAutotestClient"

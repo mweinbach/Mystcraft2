@@ -33,7 +33,6 @@ come.
 - **Quark and Patchouli** integration: recipes gated on them stay disabled; the guidebook recipe needs Patchouli.
 - **Fluid fog and overlay.** Upstream's fluid fog colors, fog distances and underwater overlays are applied
   (`FluidClientHooks`), but have not been checked in a client.
-- **Boats in modded fluids**: vanilla only floats boats on water.
 - **Initial light of luminous cells and windowed ducts** after a chunk loads comes from their block state; their
   block-entity light applies on the next light update.
 - **`getWeakChanges`** (comparator updates through blocks for gunpowder/TNT blocks) has no vanilla hook.
