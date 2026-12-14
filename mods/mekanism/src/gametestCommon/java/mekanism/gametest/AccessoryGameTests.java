@@ -6,7 +6,6 @@ package mekanism.gametest;
 
 import com.mojang.authlib.GameProfile;
 import io.netty.buffer.Unpooled;
-import java.lang.reflect.Constructor;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -21,6 +20,7 @@ import mekanism.common.integration.gender.GenderCapabilityHelper;
 import mekanism.common.item.gear.ItemJetpack;
 import mekanism.common.item.interfaces.IJetpackItem;
 import mekanism.common.item.interfaces.IJetpackItem.JetpackMode;
+import mekanism.common.network.PacketContext;
 import mekanism.common.network.to_server.PacketModeChangeCurios;
 import mekanism.common.registries.MekanismItems;
 import mekanism.tools.common.integration.gender.ToolsGenderCapabilityHelper;
@@ -40,8 +40,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import mekanism.api.inventory.IItemHandler;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
 
 /**
  * Accessory lookups run without Curios or Trinkets installed. A stand-in inventory is what those mods would return.
@@ -210,25 +208,8 @@ public class AccessoryGameTests {
         decoded.handle(context(player));
     }
 
-    private static NetworkEvent.Context context(ServerPlayer sender) {
-        Class<?> type = NetworkEvent.Context.class;
-        for (Constructor<?> constructor : type.getDeclaredConstructors()) {
-            Class<?>[] params = constructor.getParameterTypes();
-            try {
-                if (params.length == 2 && params[0] == NetworkDirection.class && params[1] == ServerPlayer.class) {
-                    constructor.setAccessible(true);
-                    return (NetworkEvent.Context) constructor.newInstance(NetworkDirection.PLAY_TO_SERVER, sender);
-                }
-                if (params.length == 3 && params[0] == Connection.class && params[1] == NetworkDirection.class && params[2] == int.class) {
-                    constructor.setAccessible(true);
-                    Connection connection = sender == null ? new Connection(PacketFlow.SERVERBOUND) : sender.connection.connection;
-                    return (NetworkEvent.Context) constructor.newInstance(connection, NetworkDirection.PLAY_TO_SERVER, 0);
-                }
-            } catch (ReflectiveOperationException | RuntimeException e) {
-                throw new GameTestAssertException("Could not build an accessory mode-packet context: " + e.getMessage());
-            }
-        }
-        throw new GameTestAssertException("No accessory mode-packet context constructor");
+    private static PacketContext context(ServerPlayer sender) {
+        return new PacketContext(sender);
     }
 
     private static ServerPlayer player(GameTestHelper helper) {

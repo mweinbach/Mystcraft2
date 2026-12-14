@@ -1,5 +1,6 @@
 package mekanism.additions.common.entity.baby;
 
+import mekanism.common.network.EntitySpawnPacket;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -9,7 +10,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 
 public class EntityBabyEnderman extends EnderMan implements IBabyEntity {
@@ -70,6 +70,6 @@ public class EntityBabyEnderman extends EnderMan implements IBabyEntity {
     @NotNull
     @Override
     public Packet<?> getAddEntityPacket() {
-        return NetworkHooks.getEntitySpawningPacket(this);
+        return EntitySpawnPacket.create(this);
     }
 }
