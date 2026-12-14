@@ -52,7 +52,7 @@ public abstract class ModelManagerMixin implements IForgeModelManager {
           at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/block/BlockModelShaper;rebuildCache()V"))
     private void mekanism$bakingCompleted(ModelBakery modelBakery, ResourceManager resourceManager, ProfilerFiller profiler, CallbackInfo ci) {
         Set<String> namespaces = new HashSet<>();
-        FabricLifecycle.forEachMod(container -> namespaces.add(container.getNamespace()));
+        FabricLifecycle.forEachMod(container -> namespaces.add(container.namespace()));
         ExtendedBlockModelJson.applyBlockRenderTypes(bakedRegistry, namespaces);
         FabricLifecycle.postToMods(new ModelEvent.BakingCompleted((ModelManager) (Object) this, bakedRegistry, modelBakery));
     }

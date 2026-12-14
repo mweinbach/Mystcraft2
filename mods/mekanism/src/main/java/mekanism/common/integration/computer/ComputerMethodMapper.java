@@ -32,17 +32,15 @@ import mekanism.common.integration.computer.annotation.SyntheticComputerMethod;
 import mekanism.common.integration.computer.annotation.WrappingComputerMethod;
 import mekanism.common.integration.computer.annotation.WrappingComputerMethod.WrappingComputerMethodIndex;
 import mekanism.common.lib.MekAnnotationScanner.BaseAnnotationScanner;
+import mekanism.common.lib.ModuleScanData;
+import mekanism.common.lib.ModuleScanData.AnnotationData;
 import mekanism.common.tile.interfaces.IComparatorSupport;
 import mekanism.common.tile.interfaces.ITileDirectional;
 import mekanism.common.tile.interfaces.ITileRedstone;
 import mekanism.common.tile.prefab.TileEntityMultiblock;
 import mekanism.common.util.MekanismUtils;
 import net.minecraft.util.GsonHelper;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.forgespi.language.IModFileInfo;
-import net.minecraftforge.forgespi.language.IModInfo;
-import net.minecraftforge.forgespi.language.ModFileScanData.AnnotationData;
-import net.minecraftforge.forgespi.locating.IModFile;
+import net.fabricmc.loader.api.FabricLoader;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.objectweb.asm.Type;
@@ -73,24 +71,21 @@ public class ComputerMethodMapper extends BaseAnnotationScanner {
         return supportedTypes;
     }
 
-    private static JsonObject collectParamNames(Set<IModFileInfo> modFileData) {
+    private static JsonObject collectParamNames(Set<ModuleScanData> modFileData) {
         //Collects all known parameter names from mods with one of our annotations in them so that we can split it across
         // multiple classes, and if some addon decides to access our internals to use our computer system, then they are
         // able to provide parameter names as well
         List<JsonObject> rootNodes = new ArrayList<>();
-        for (IModFileInfo info : modFileData) {
-            IModFile modFile = info.getFile();
-            for (IModInfo mod : info.getMods()) {
-                Path resource = modFile.findResource("data", mod.getModId(), "parameter_names", "computer.json");
-                if (Files.exists(resource)) {
-                    //Check if there is a parameter name mapping for the mod, as it is not required, especially if the
-                    // mod does not expose any methods that have parameters
-                    try (BufferedReader reader = Files.newBufferedReader(resource)) {
-                        rootNodes.add(GsonHelper.parse(reader));
-                    } catch (IOException e) {
-                        Mekanism.logger.warn("Failed to read computer parameter name file for mod '{} ({})', some methods may be missing clean names.",
-                              mod.getDisplayName(), mod.getModId());
-                    }
+        for (ModuleScanData mod : modFileData) {
+            Path resource = mod.findResource("data", mod.modId(), "parameter_names", "computer.json");
+            if (Files.exists(resource)) {
+                //Check if there is a parameter name mapping for the mod, as it is not required, especially if the
+                // mod does not expose any methods that have parameters
+                try (BufferedReader reader = Files.newBufferedReader(resource)) {
+                    rootNodes.add(GsonHelper.parse(reader));
+                } catch (IOException e) {
+                    Mekanism.logger.warn("Failed to read computer parameter name file for mod '{} ({})', some methods may be missing clean names.",
+                          mod.displayName(), mod.modId());
                 }
             }
         }
@@ -108,7 +103,7 @@ public class ComputerMethodMapper extends BaseAnnotationScanner {
     }
 
     @Override
-    protected void collectScanData(Map<String, Class<?>> classNameCache, Map<Class<?>, List<AnnotationData>> knownClasses, Set<IModFileInfo> modFileData) {
+    protected void collectScanData(Map<String, Class<?>> classNameCache, Map<Class<?>, List<AnnotationData>> knownClasses, Set<ModuleScanData> modFileData) {
         JsonObject allParamNames = collectParamNames(modFileData);
         Type wrappingType = Type.getType(WrappingComputerMethod.class);
         Map<Class<?>, List<WrappingMethodHelper>> cachedWrappers = new Object2ObjectOpenHashMap<>();
@@ -119,7 +114,7 @@ public class ComputerMethodMapper extends BaseAnnotationScanner {
             List<MethodDetails> methodDetails = new ArrayList<>();
             rawMethodDetails.put(annotatedClass, methodDetails);
             for (AnnotationData data : entry.getValue()) {
-                if (getAnnotationValue(data, "requiredMods", Collections.<String>emptyList()).stream().anyMatch(s -> !ModList.get().isLoaded(s))) {
+                if (getAnnotationValue(data, "requiredMods", Collections.<String>emptyList()).stream().anyMatch(s -> !FabricLoader.getInstance().isModLoaded(s))) {
                     //If the required mods are not loaded, skip this annotation as the restrictions are not met
                     continue;
                 }
