@@ -6,13 +6,13 @@ import mekanism.common.capabilities.resolver.BasicCapabilityResolver;
 import mekanism.common.capabilities.resolver.ICapabilityResolver;
 import mekanism.common.integration.computer.IComputerTile;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.CapabilityManager;
-import net.minecraftforge.common.capabilities.CapabilityToken;
+import mekanism.api.capabilities.Capability;
+import net.minecraft.resources.ResourceLocation;
 
 public class CCCapabilityHelper {
 
-    private static final Capability<IPeripheral> CAPABILITY = CapabilityManager.get(new CapabilityToken<>() {});
+    //Fabric: the key Mekanism's resolvers cache the peripheral under; FabricPeripheralProvider hands it to CC: Restitched
+    public static final Capability<IPeripheral> CAPABILITY = Capability.create(new ResourceLocation("computercraft", "peripheral"), IPeripheral.class);
 
     public static <TILE extends BlockEntity & IComputerTile> ICapabilityResolver getComputerCraftCapability(TILE tile) {
         if (tile.isComputerCapabilityPersistent()) {

@@ -4,7 +4,7 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.IItemHandler;
+import mekanism.api.inventory.IItemHandler;
 
 /**
  * The equipped accessory slots for one loader. Curios and Trinkets each install their own.

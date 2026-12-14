@@ -1,5 +1,6 @@
 package mekanism.common.tile.multiblock;
 
+import mekanism.common.capabilities.Capabilities;
 import mekanism.api.providers.IBlockProvider;
 import mekanism.common.Mekanism;
 import mekanism.common.content.matrix.MatrixMultiblockData;
@@ -11,7 +12,6 @@ import mekanism.common.registries.MekanismContainerTypes;
 import mekanism.common.tile.prefab.TileEntityMultiblock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import org.jetbrains.annotations.NotNull;
 
 public class TileEntityInductionCasing extends TileEntityMultiblock<MatrixMultiblockData> {
@@ -19,7 +19,7 @@ public class TileEntityInductionCasing extends TileEntityMultiblock<MatrixMultib
     public TileEntityInductionCasing(BlockPos pos, BlockState state) {
         this(MekanismBlocks.INDUCTION_CASING, pos, state);
         //Disable item handler caps if we are the induction casing, don't disable it for the subclassed port though
-        addDisabledCapabilities(ForgeCapabilities.ITEM_HANDLER);
+        addDisabledCapabilities(Capabilities.ITEM_HANDLER);
     }
 
     public TileEntityInductionCasing(IBlockProvider blockProvider, BlockPos pos, BlockState state) {

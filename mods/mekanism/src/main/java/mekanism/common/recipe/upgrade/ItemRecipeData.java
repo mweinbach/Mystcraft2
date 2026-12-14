@@ -1,5 +1,6 @@
 package mekanism.common.recipe.upgrade;
 
+import mekanism.common.capabilities.Capabilities;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -24,9 +25,8 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
+import mekanism.api.inventory.IItemHandler;
+import mekanism.api.inventory.ItemHandlerHelper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -58,7 +58,7 @@ public class ItemRecipeData implements RecipeUpgradeData<ItemRecipeData> {
         }
         Item item = stack.getItem();
         boolean isBin = item instanceof ItemBlockBin;
-        Optional<IItemHandler> capability = stack.getCapability(ForgeCapabilities.ITEM_HANDLER).resolve();
+        Optional<IItemHandler> capability = stack.getCapability(Capabilities.ITEM_HANDLER).resolve();
         List<IInventorySlot> stackSlots = new ArrayList<>();
         if (capability.isPresent()) {
             IItemHandler itemHandler = capability.get();

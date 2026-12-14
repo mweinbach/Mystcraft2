@@ -1,5 +1,6 @@
 package mekanism.common.capabilities.merged;
 
+import mekanism.common.capabilities.Capabilities;
 import mekanism.api.fluid.FluidStack;
 import java.util.Collections;
 import java.util.List;
@@ -24,7 +25,6 @@ import mekanism.common.capabilities.resolver.ICapabilityResolver;
 import mekanism.common.util.ItemDataUtils;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import mekanism.api.fluid.IFluidHandlerItem;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -87,6 +87,6 @@ public class GaugeDropperContentsHandler extends MergedTankContentsHandler<Merge
     @Override
     protected void gatherCapabilityResolvers(Consumer<ICapabilityResolver> consumer) {
         super.gatherCapabilityResolvers(consumer);
-        consumer.accept(BasicCapabilityResolver.constant(ForgeCapabilities.FLUID_HANDLER_ITEM, this));
+        consumer.accept(BasicCapabilityResolver.constant(Capabilities.FLUID_HANDLER_ITEM, this));
     }
 }

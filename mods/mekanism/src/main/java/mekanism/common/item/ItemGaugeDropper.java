@@ -25,7 +25,7 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import mekanism.api.fluid.FluidStack;
-import net.minecraftforge.fluids.FluidUtil;
+import mekanism.common.fluid.FluidUtil;
 import mekanism.api.fluid.IFluidHandlerItem;
 import org.jetbrains.annotations.NotNull;
 

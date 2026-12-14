@@ -14,7 +14,7 @@ import mekanism.common.inventory.slot.FluidInventorySlot;
 import mekanism.common.util.MekanismUtils;
 import net.minecraft.world.item.ItemStack;
 import mekanism.api.fluid.FluidStack;
-import net.minecraftforge.fluids.FluidUtil;
+import mekanism.common.fluid.FluidUtil;
 import mekanism.api.fluid.IFluidHandlerItem;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

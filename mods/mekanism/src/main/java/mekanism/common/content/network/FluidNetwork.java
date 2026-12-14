@@ -23,7 +23,7 @@ import mekanism.common.util.FluidUtils;
 import mekanism.common.util.MekanismUtils;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.common.util.LazyOptional;
+import mekanism.api.capabilities.LazyOptional;
 import mekanism.api.fluid.FluidStack;
 import mekanism.api.fluid.IFluidHandler;
 import org.jetbrains.annotations.NotNull;

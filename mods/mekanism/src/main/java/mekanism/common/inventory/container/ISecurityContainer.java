@@ -1,6 +1,6 @@
 package mekanism.common.inventory.container;
 
-import net.minecraftforge.common.capabilities.ICapabilityProvider;
+import mekanism.api.capabilities.ICapabilityProvider;
 import org.jetbrains.annotations.Nullable;
 
 public interface ISecurityContainer {

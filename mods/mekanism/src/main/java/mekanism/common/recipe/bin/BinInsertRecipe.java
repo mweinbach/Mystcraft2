@@ -21,7 +21,7 @@ import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.items.ItemHandlerHelper;
+import mekanism.api.inventory.ItemHandlerHelper;
 
 //TODO: Test this recipe in various modded crafting tables/auto crafters
 @NothingNullByDefault

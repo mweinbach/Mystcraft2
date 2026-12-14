@@ -1,5 +1,6 @@
 package mekanism.common.util;
 
+import mekanism.common.capabilities.Capabilities;
 import java.util.List;
 import java.util.Optional;
 import mekanism.api.RelativeSide;
@@ -17,8 +18,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.items.IItemHandler;
+import mekanism.api.inventory.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 public final class TransporterUtils {
@@ -102,7 +102,7 @@ public final class TransporterUtils {
                 return false;
             }
         }
-        Optional<IItemHandler> capability = CapabilityUtils.getCapability(tile, ForgeCapabilities.ITEM_HANDLER, side.getOpposite()).resolve();
+        Optional<IItemHandler> capability = CapabilityUtils.getCapability(tile, Capabilities.ITEM_HANDLER, side.getOpposite()).resolve();
         if (capability.isPresent()) {
             IItemHandler inventory = capability.get();
             for (int i = 0; i < inventory.getSlots(); i++) {

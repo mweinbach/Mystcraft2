@@ -4,6 +4,7 @@
  */
 package mekanism.gametest;
 
+import mekanism.common.capabilities.Capabilities;
 import java.util.function.Function;
 import mekanism.api.Action;
 import mekanism.api.chemical.gas.Gas;
@@ -40,11 +41,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
 import ports.mekanism.fabric.api.MekanismChemicalLookups;
-import ports.mekanism.lib.common.capabilities.ForgeCapabilities;
 import ports.mekanism.lib.common.extensions.IForgeBlockEntity;
 import ports.mekanism.lib.common.world.ForgeChunkManager;
 import mekanism.api.fluid.FluidStack;
-import ports.mekanism.lib.items.ItemHandlerHelper;
+import mekanism.api.inventory.ItemHandlerHelper;
 import team.reborn.energy.api.EnergyStorage;
 
 /**
@@ -118,7 +118,7 @@ public final class TestPlatform {
     }
 
     public static int insertThroughItemCapability(BlockEntity blockEntity, Direction side, ItemStack stack) {
-        return blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER, side)
+        return blockEntity.getCapability(Capabilities.ITEM_HANDLER, side)
               .map(handler -> stack.getCount() - ItemHandlerHelper.insertItem(handler, stack.copy(), false).getCount())
               .orElse(0);
     }

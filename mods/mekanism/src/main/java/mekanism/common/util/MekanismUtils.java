@@ -97,7 +97,7 @@ import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.common.UsernameCache;
 import mekanism.api.fluid.FluidStack;
-import net.minecraftforge.items.IItemHandler;
+import mekanism.api.inventory.IItemHandler;
 import ports.mekanism.platform.Platform;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -687,7 +687,7 @@ public final class MekanismUtils {
 
     /**
      * Calculates the redstone level based on the percentage of amount stored. Like
-     * {@link net.minecraftforge.items.ItemHandlerHelper#calcRedstoneFromInventory(IItemHandler)} except without limiting slots to the max stack size of the item to allow
+     * {@link mekanism.api.inventory.ItemHandlerHelper#calcRedstoneFromInventory(IItemHandler)} except without limiting slots to the max stack size of the item to allow
      * for better support for bins
      *
      * @return A redstone level based on the percentage of the amount stored.

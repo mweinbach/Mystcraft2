@@ -37,13 +37,12 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.jetbrains.annotations.Nullable;
 import ports.mekanism.fabric.api.ItemStorageLookup;
 import ports.mekanism.fabric.api.MekanismChemicalLookups;
-import ports.mekanism.lib.common.capabilities.Capability;
-import ports.mekanism.lib.common.capabilities.ForgeCapabilities;
-import ports.mekanism.lib.common.util.LazyOptional;
+import mekanism.api.capabilities.Capability;
+import mekanism.api.capabilities.LazyOptional;
 import mekanism.api.fluid.FluidStack;
 import mekanism.api.fluid.IFluidHandler;
 import mekanism.api.fluid.IFluidHandlerItem;
-import ports.mekanism.lib.items.IItemHandler;
+import mekanism.api.inventory.IItemHandler;
 
 /**
  * Bridges Forge's item and fluid handlers with the Fabric Transfer API, in both directions.
@@ -73,9 +72,9 @@ public final class FabricTransfer {
               .map(Map.Entry::getValue)
               .toArray(BlockEntityType<?>[]::new);
         exported = Set.of(types);
-        ItemStorage.SIDED.registerForBlockEntities((blockEntity, side) -> blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER, side)
+        ItemStorage.SIDED.registerForBlockEntities((blockEntity, side) -> blockEntity.getCapability(Capabilities.ITEM_HANDLER, side)
               .<Storage<ItemVariant>>map(FabricTransfer::asStorage).orElse(null), types);
-        FluidStorage.SIDED.registerForBlockEntities((blockEntity, side) -> blockEntity.getCapability(ForgeCapabilities.FLUID_HANDLER, side)
+        FluidStorage.SIDED.registerForBlockEntities((blockEntity, side) -> blockEntity.getCapability(Capabilities.FLUID_HANDLER, side)
               .<Storage<FluidVariant>>map(HandlerFluidStorage::new).orElse(null), types);
         FabricEnergy.registerBlockEntityLookups(types);
         FabricEnergy.registerItemLookups(ownNamespaces);
@@ -99,8 +98,8 @@ public final class FabricTransfer {
 
     @Nullable
     private static IFluidHandler fluidHandler(ItemStack stack) {
-        IFluidHandler item = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
-        return item != null ? item : stack.getCapability(ForgeCapabilities.FLUID_HANDLER).orElse(null);
+        IFluidHandler item = stack.getCapability(Capabilities.FLUID_HANDLER_ITEM).orElse(null);
+        return item != null ? item : stack.getCapability(Capabilities.FLUID_HANDLER).orElse(null);
     }
 
     /**
@@ -125,13 +124,13 @@ public final class FabricTransfer {
         if (side == null || blockEntity.getLevel() == null || exported.contains(blockEntity.getType())) {
             return LazyOptional.empty();
         }
-        if (capability == ForgeCapabilities.ITEM_HANDLER) {
+        if (capability == Capabilities.ITEM_HANDLER) {
             Storage<ItemVariant> storage = ItemStorage.SIDED.find(blockEntity.getLevel(), blockEntity.getBlockPos(), blockEntity.getBlockState(), blockEntity, side);
             return storage == null ? LazyOptional.empty() : (LazyOptional<T>) LazyOptional.of(() -> new StorageItemHandler(storage));
-        } else if (capability == ForgeCapabilities.FLUID_HANDLER) {
+        } else if (capability == Capabilities.FLUID_HANDLER) {
             Storage<FluidVariant> storage = FluidStorage.SIDED.find(blockEntity.getLevel(), blockEntity.getBlockPos(), blockEntity.getBlockState(), blockEntity, side);
             return storage == null ? LazyOptional.empty() : (LazyOptional<T>) LazyOptional.of(() -> new StorageFluidHandler(storage));
-        } else if (capability == ForgeCapabilities.ENERGY) {
+        } else if (capability == Capabilities.ENERGY) {
             return (LazyOptional<T>) FabricEnergy.foreignEnergy(blockEntity, side);
         } else if (capability == Capabilities.GAS_HANDLER) {
             return chemical(MekanismChemicalLookups.GAS, blockEntity, side);
@@ -171,15 +170,15 @@ public final class FabricTransfer {
         if (ownNamespaces.contains(Registry.ITEM.getKey(stack.getItem()).getNamespace())) {
             return LazyOptional.empty();
         }
-        if (capability == ForgeCapabilities.ITEM_HANDLER) {
+        if (capability == Capabilities.ITEM_HANDLER) {
             ContainerItemContext context = ContainerItemContext.ofSingleSlot(new StackSlot(stack));
             return context.find(ItemStorageLookup.ITEM) == null ? LazyOptional.empty()
                   : (LazyOptional<T>) LazyOptional.of(() -> new StorageItemHandler(new ItemContextStorage(context)));
-        } else if (capability == ForgeCapabilities.FLUID_HANDLER_ITEM || capability == ForgeCapabilities.FLUID_HANDLER) {
+        } else if (capability == Capabilities.FLUID_HANDLER_ITEM || capability == Capabilities.FLUID_HANDLER) {
             StackSlot slot = new StackSlot(stack);
             ContainerItemContext context = ContainerItemContext.ofSingleSlot(slot);
             return context.find(FluidStorage.ITEM) == null ? LazyOptional.empty() : (LazyOptional<T>) LazyOptional.of(() -> new StorageFluidHandlerItem(slot, context));
-        } else if (capability == ForgeCapabilities.ENERGY) {
+        } else if (capability == Capabilities.ENERGY) {
             return (LazyOptional<T>) FabricEnergy.foreignEnergy(ContainerItemContext.ofSingleSlot(new StackSlot(stack)));
         } else if (capability == Capabilities.GAS_HANDLER) {
             return chemical(MekanismChemicalLookups.GAS_ITEM, stack);
