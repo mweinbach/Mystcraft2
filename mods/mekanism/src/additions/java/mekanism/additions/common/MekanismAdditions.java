@@ -35,7 +35,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraftforge.eventbus.api.IEventBus;
 import org.jetbrains.annotations.NotNull;
 
 public class MekanismAdditions implements IModModule, IModLifecycle {
@@ -56,7 +55,7 @@ public class MekanismAdditions implements IModModule, IModLifecycle {
 
     private final AdditionsPacketHandler packetHandler;
 
-    public MekanismAdditions(IEventBus modEventBus) {
+    public MekanismAdditions() {
         Mekanism.addModule(instance = this);
         MekanismAdditionsConfig.registerConfigs();
         ServerLifecycleEvents.SERVER_STARTING.register(this::serverStarting);

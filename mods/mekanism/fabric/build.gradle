@@ -199,113 +199,39 @@ java {
     toolchain.languageVersion = JavaLanguageVersion.of(17)
     withSourcesJar()
 }
-// The shared sources are upstream Forge code. Forge references they still make (the event bus, the fluid deferred
-// register and fluid types, which step 9 of the native rewrite removes) point at the port's mirror in
-// src/fabric/java/ports/mekanism/lib; the rewrite keeps line numbers unchanged. The methods the port adds to vanilla
-// classes are injected interfaces in ports.mekanism.fabric.extensions.vanilla, and the ones Porting Lib also adds are
-// named mekanism$<name> in the sources themselves (parity/20-porting-lib.md; scripts/fabric_clashes.py checks the
-// built jars against the Porting Lib versions Create and Flux Networks nest).
-def forgeOnlyVanillaMembers = [
-    [~/\bnet\.minecraftforge\./, 'ports.mekanism.lib.'],
-]
-def rewriteForFabric = { String path, String line ->
-    forgeOnlyVanillaMembers.inject(line) { String result, rule ->
-        rule.size() > 2 && !(path =~ rule[2]) ? result : result.replaceAll(rule[0], rule[1].toString())
-    }
-}
-// Shared code that needs an API Fabric's build of a library does not have (CraftTweaker for Fabric 1.19.2 has no fluid
-// stacks) sits between '// region forge-only' and '// endregion forge-only' lines. The Fabric copy blanks those lines,
-// markers included, so line numbers still match the shared source. An unclosed or nested region fails the build.
-class StripForgeOnlyRegions extends FilterReader {
-    static final java.util.regex.Pattern BEGIN = ~/^\s*\/\/ region forge-only\b.*/
-    static final java.util.regex.Pattern END = ~/^\s*\/\/ endregion forge-only\b.*/
-
-    StripForgeOnlyRegions(Reader input) {
-        super(new StringReader(strip(input.text)))
-    }
-
-    static String strip(String text) {
-        boolean inRegion = false
-        int lineNumber = 0
-        StringBuilder out = new StringBuilder(text.length())
-        for (String line : text.split('\n', -1)) {
-            lineNumber++
-            boolean begin = BEGIN.matcher(line).matches()
-            boolean end = END.matcher(line).matches()
-            if (begin && inRegion || end && !inRegion) {
-                throw new GradleException("Unbalanced forge-only region at line ${lineNumber}")
-            }
-            boolean blank = inRegion || begin
-            if (begin) inRegion = true
-            if (end) inRegion = false
-            if (out.length() > 0 || lineNumber > 1) out.append('\n')
-            out.append(blank ? (line.endsWith('\r') ? '\r' : '') : line)
-        }
-        if (inRegion) {
-            throw new GradleException('Unclosed forge-only region')
-        }
-        return out.toString()
-    }
-}
-def rewrittenMain = layout.buildDirectory.dir('generated/sources/fabricShared/main')
-def rewrittenTest = layout.buildDirectory.dir('generated/sources/fabricShared/test')
-def rewrittenGametest = layout.buildDirectory.dir('generated/sources/fabricShared/gametest')
-def rewriteRules = forgeOnlyVanillaMembers.collect { it.join(' -> ') }
-def rewriteShared = { Sync task, Object sources, Object into, boolean stripForgeOnly = true ->
-    task.inputs.property 'rewriteRules', rewriteRules
-    task.from sources
-    task.into into
-    if (stripForgeOnly) {
-        task.filter StripForgeOnlyRegions
-    }
-    task.eachFile { FileCopyDetails details ->
-        String path = details.path
-        details.filter { String line -> rewriteForFabric(path, line) }
-    }
-}
-def rewriteMain = tasks.register('rewriteSharedSources', Sync) { rewriteShared(it, '../src/main/java', rewrittenMain) }
-def rewriteTest = tasks.register('rewriteSharedTestSources', Sync) { rewriteShared(it, '../src/test/java', rewrittenTest, false) }
-// Generators, Tools and Additions are separate mod jars. Their shared sources are rewritten like the core module.
-def rewriteModule = { String name ->
-    tasks.register("rewrite${name.capitalize()}Sources", Sync) {
-        rewriteShared(it, "../src/${name}/java", layout.buildDirectory.dir("generated/sources/fabricShared/${name}"))
-    }
-}
-def rewriteGenerators = rewriteModule('generators')
-def rewriteTools = rewriteModule('tools')
-def rewriteAdditions = rewriteModule('additions')
-def rewriteGametest = tasks.register('rewriteSharedGametestSources', Sync) {
-    rewriteShared(it, '../src/gametestCommon/java', rewrittenGametest)
-}
+// The shared sources are upstream Mekanism compiled as checked in: the port's native Fabric rewrite replaced every Forge API
+// they called. The methods the port adds to vanilla classes are injected interfaces in ports.mekanism.fabric.extensions.vanilla,
+// and the ones Porting Lib also adds are named mekanism$<name> in the sources themselves (parity/20-porting-lib.md;
+// scripts/fabric_clashes.py checks the built jars against the Porting Lib versions Create and Flux Networks nest).
 sourceSets {
     main {
-        java.setSrcDirs([rewriteMain, '../src/fabric/java'])
+        java.setSrcDirs(['../src/main/java', '../src/fabric/java'])
         // Listed first so its forge: tag bridges replace the shared tags at the same paths (see processResources).
         resources.setSrcDirs(['../src/fabric/resources', '../src/main/resources'])
     }
-    test.java.setSrcDirs([rewriteTest])
+    test.java.setSrcDirs(['../src/test/java'])
     test.resources.setSrcDirs([])
     generators {
-        java.setSrcDirs([rewriteGenerators, '../src/generators/fabric/java'])
+        java.setSrcDirs(['../src/generators/java', '../src/generators/fabric/java'])
         resources.setSrcDirs(['../src/generators/fabric/resources', '../src/generators/resources'])
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
     }
     tools {
-        java.setSrcDirs([rewriteTools, '../src/tools/fabric/java'])
+        java.setSrcDirs(['../src/tools/java', '../src/tools/fabric/java'])
         resources.setSrcDirs(['../src/tools/fabric/resources', '../src/tools/resources'])
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
     }
     additions {
-        java.setSrcDirs([rewriteAdditions, '../src/additions/fabric/java'])
+        java.setSrcDirs(['../src/additions/java', '../src/additions/fabric/java'])
         resources.setSrcDirs(['../src/additions/fabric/resources', '../src/additions/resources'])
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
     }
     // In-world tests are a separate development-only mod; they never enter the production JAR.
     gametest {
-        java.setSrcDirs([rewriteGametest, '../src/gametestFabric/java'])
+        java.setSrcDirs(['../src/gametestCommon/java', '../src/gametestFabric/java'])
         resources.setSrcDirs(['../src/gametestFabric/resources'])
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath

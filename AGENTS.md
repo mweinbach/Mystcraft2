@@ -5,9 +5,8 @@ Use Java 17 and the checked-in Gradle wrapper. Do not upgrade Minecraft as part 
 
 **Fabric only.** Every port in this workspace is a Fabric mod; Forge support was removed. Do not add
 Forge source sets, builds, descriptors or adapters. Ports whose upstream was a Forge mod still carry
-upstream code in `src/main`; where it calls Forge APIs, the port either rewrites it onto Fabric APIs or
-(Mekanism, until its native rewrite lands) maps it onto the port's own `ports.mekanism.lib` layer at
-build time. New code uses Fabric APIs directly. Tekxit 4 runs on Fabric Loader.
+upstream code in `src/main`, rewritten onto Fabric APIs, vanilla or port-owned hooks; no port keeps a
+`ports.<mod>.lib` Forge API layer or a build-time source rewrite. New code uses Fabric APIs directly. Tekxit 4 runs on Fabric Loader.
 
 Ports use Loader 0.16.14 and Fabric API 0.77.0+1.19.2 in independent Loom builds: `mods/<mod>/fabric`
 for ports that keep upstream's `src/main` + `src/fabric` layout, otherwise `mods/<mod>` (such as
@@ -140,11 +139,11 @@ BuildCraft changes, run:
 
 Mekanism uses the same layout: upstream's gameplay, registries, recipes, assets and
 EMC data in `mods/mekanism/src/main`; Fabric adapters in `src/fabric`, and the Loom
-build in `mods/mekanism/fabric`. Until the native rewrite lands, the build rewrites
-`net.minecraftforge` references in `src/main` onto the port's `ports.mekanism.lib`
-layer. Layer methods that Porting Lib also adds to vanilla classes are named
-`mekanism$<name>` (`mods/mekanism/parity/20-porting-lib.md`); the `build` fails if a
-new one clashes.
+build in `mods/mekanism/fabric`. The shared sources compile as checked in (no Forge
+API layer or source rewrite); Forge hooks without a Fabric API or vanilla equivalent are
+Mekanism-owned Fabric events or `IMek*` injected interfaces in `src/fabric`. Injected
+methods that Porting Lib also adds to vanilla classes are named `mekanism$<name>`
+(`mods/mekanism/parity/20-porting-lib.md`); the `build` fails if a new one clashes.
 After Mekanism changes, run:
 
 - `./scripts/gradle.sh -p mods/mekanism/fabric build`

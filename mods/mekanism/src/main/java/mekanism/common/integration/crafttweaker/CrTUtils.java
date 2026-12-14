@@ -1,10 +1,5 @@
 package mekanism.common.integration.crafttweaker;
 
-// region forge-only: CraftTweaker for Fabric 1.19.2 has no fluid stack API
-import com.blamejared.crafttweaker.api.fluid.IFluidStack;
-import com.blamejared.crafttweaker.api.fluid.MCFluidStack;
-import mekanism.api.fluid.FluidStack;
-// endregion forge-only
 import com.blamejared.crafttweaker.api.item.IItemStack;
 import com.blamejared.crafttweaker.api.item.MCItemStack;
 import com.blamejared.crafttweaker.api.recipe.component.IDecomposedRecipe;
@@ -264,15 +259,6 @@ public class CrTUtils {
     public static List<IItemStack> convertItems(List<ItemStack> elements) {
         return convert(elements, MCItemStack::new);
     }
-
-    // region forge-only: CraftTweaker for Fabric 1.19.2 has no fluid stack API
-    /**
-     * Helper to convert a list of items to a list of crafttweaker items.
-     */
-    public static List<IFluidStack> convertFluids(List<FluidStack> elements) {
-        return convert(elements, MCFluidStack::new);
-    }
-    // endregion forge-only
 
     /**
      * Helper to get CraftTweaker's item tag manager.

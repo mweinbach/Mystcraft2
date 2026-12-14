@@ -22,7 +22,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerLoginPacketListenerImpl;
 import net.minecraft.world.level.storage.LevelResource;
-import ports.mekanism.lib.common.MinecraftForge;
 import ports.mekanism.fabric.common.world.MekanismChunkManager;
 import mekanism.common.config.MekanismConfigTracker;
 import mekanism.common.config.MekanismModConfig;
@@ -56,13 +55,6 @@ public final class FabricGameEvents {
         // The client answers every config query; the login waits for the answers, then goes on.
         ServerLoginNetworking.registerGlobalReceiver(CONFIG_SYNC, (server, handler, understood, buf, synchronizer, responseSender) -> {
         });
-    }
-
-    /**
-     * Posts a game event on the port's Forge event bus. Only client events and capability attachment still go through it.
-     */
-    public static boolean post(ports.mekanism.lib.eventbus.api.Event event) {
-        return MinecraftForge.EVENT_BUS.post(event);
     }
 
     private static void serverStarting(MinecraftServer server) {

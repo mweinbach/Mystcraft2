@@ -21,10 +21,9 @@ The core module is in this port. Generators, Tools and Additions are extra mod i
 depends on the core jar. Per-feature behaviour and test coverage are in [`parity/`](parity/).
 Do not list features in this README; add that coverage under [`parity/`](parity/).
 
-- **Fabric.** Upstream's sources compile on Fabric. Their Forge API references are rewritten at build time to the
-  port's Forge API mirror in `src/fabric/java/ports/mekanism/lib`; a native Fabric rewrite that removes the mirror
-  is in progress, and the methods Forge adds to vanilla classes are
-  supplied by injected interfaces and mixins. The JAR loads on a server and in a development client.
+- **Fabric.** Upstream's sources compile on Fabric. They call Fabric Loader, Fabric API and vanilla directly and compile
+  as checked in (the native Fabric rewrite removed the port's Forge API mirror and the build-time source rewrite); the
+  methods Forge adds to vanilla classes are supplied by the port's injected interfaces and mixins. The JAR loads on a server and in a development client.
   What each machine does there, and the tests that cover it, is in [`parity/`](parity/). Energy, items and fluids reach
   other mods through Team Reborn Energy and the Transfer API, and other mods can charge Mekanism's energy items and
   fill its fluid items the same way. Gas, infusion, pigment,
@@ -53,7 +52,7 @@ Do not install the JARs in a world you care about.
 | `src/generators` | Upstream Generators code, assets and generated data, plus its descriptor. Its own jars |
 | `src/tools` | Upstream Tools code, assets and generated data, plus its descriptor. Its own jars |
 | `src/additions` | Upstream Additions code, assets and generated data, plus its descriptor. Its own jars |
-| `src/fabric` | Fabric metadata, access widener, mixins and the Forge API mirror (`ports.mekanism.lib`) |
+| `src/fabric` | Fabric metadata, access widener, entrypoints, injected interfaces and mixins |
 | `fabric/` | The isolated Loom build. |
 | `src/test` | Upstream JUnit tests |
 | `src/gametestCommon`, `src/gametestFabric` | Shared GameTests and the Fabric `TestPlatform`; development only |

@@ -1,8 +1,8 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - Fabric support code for Mekanism.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.fluids;
+package ports.mekanism.fabric.fluid;
 
 import mekanism.api.fluid.FluidStack;
 
@@ -30,7 +30,6 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import org.jetbrains.annotations.Nullable;
 import ports.mekanism.fabric.client.extensions.IClientFluidTypeExtensions;
-import ports.mekanism.lib.common.SoundActions;
 
 /**
  * The shared physical properties of a still fluid and its flowing form. Fluids from vanilla and other Fabric mods get

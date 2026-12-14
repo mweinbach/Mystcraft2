@@ -24,7 +24,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import ports.mekanism.fabric.FabricLifecycle;
-import ports.mekanism.lib.eventbus.api.IEventBus;
 import mekanism.api.inventory.IItemHandler;
 
 /**
@@ -36,7 +35,7 @@ public final class FabricTrinkets {
     private FabricTrinkets() {
     }
 
-    public static void addListeners(IEventBus bus) {
+    public static void addListeners() {
         // The renderer references client types. Link it only on the client so a dedicated server never loads it.
         if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
             FabricLifecycle.afterClientSetup(FabricTrinkets::registerRenderers);

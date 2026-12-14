@@ -52,8 +52,7 @@ public abstract class ModelManagerMixin implements IMekModelManager {
     @Inject(method = "apply(Lnet/minecraft/client/resources/model/ModelBakery;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V",
           at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/block/BlockModelShaper;rebuildCache()V"))
     private void mekanism$bakingCompleted(ModelBakery modelBakery, ResourceManager resourceManager, ProfilerFiller profiler, CallbackInfo ci) {
-        Set<String> namespaces = new HashSet<>();
-        FabricLifecycle.forEachMod(container -> namespaces.add(container.namespace()));
+        Set<String> namespaces = new HashSet<>(FabricLifecycle.loadedMods());
         ExtendedBlockModelJson.applyBlockRenderTypes(bakedRegistry, namespaces);
         MekanismClientEvents.MODELS_BAKED.invoker().onModelsBaked(new ModelEvent.BakingCompleted((ModelManager) (Object) this, bakedRegistry, modelBakery));
     }

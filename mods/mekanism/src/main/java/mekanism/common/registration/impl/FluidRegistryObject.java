@@ -3,12 +3,12 @@ package mekanism.common.registration.impl;
 import java.util.Objects;
 import mekanism.api.annotations.ParametersAreNotNullByDefault;
 import mekanism.api.providers.IFluidProvider;
+import mekanism.common.registration.MekanismRegistryEntry;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.material.Fluid;
 import mekanism.common.registration.impl.FluidDeferredRegister.MekanismFluidType;
-import net.minecraftforge.registries.RegistryObject;
 
 @ParametersAreNotNullByDefault
 @MethodsReturnNonnullByDefault
@@ -16,10 +16,10 @@ public class FluidRegistryObject<TYPE extends MekanismFluidType, STILL extends F
       implements IFluidProvider {
 
     private TYPE fluidType;
-    private RegistryObject<STILL> stillRO;
-    private RegistryObject<FLOWING> flowingRO;
-    private RegistryObject<BLOCK> blockRO;
-    private RegistryObject<BUCKET> bucketRO;
+    private MekanismRegistryEntry<STILL> stillRO;
+    private MekanismRegistryEntry<FLOWING> flowingRO;
+    private MekanismRegistryEntry<BLOCK> blockRO;
+    private MekanismRegistryEntry<BUCKET> bucketRO;
 
     public TYPE getFluidType() {
         return fluidType;
@@ -46,19 +46,19 @@ public class FluidRegistryObject<TYPE extends MekanismFluidType, STILL extends F
         this.fluidType = Objects.requireNonNull(fluidType);
     }
 
-    void updateStill(RegistryObject<STILL> stillRO) {
+    void updateStill(MekanismRegistryEntry<STILL> stillRO) {
         this.stillRO = Objects.requireNonNull(stillRO);
     }
 
-    void updateFlowing(RegistryObject<FLOWING> flowingRO) {
+    void updateFlowing(MekanismRegistryEntry<FLOWING> flowingRO) {
         this.flowingRO = Objects.requireNonNull(flowingRO);
     }
 
-    void updateBlock(RegistryObject<BLOCK> blockRO) {
+    void updateBlock(MekanismRegistryEntry<BLOCK> blockRO) {
         this.blockRO = Objects.requireNonNull(blockRO);
     }
 
-    void updateBucket(RegistryObject<BUCKET> bucketRO) {
+    void updateBucket(MekanismRegistryEntry<BUCKET> bucketRO) {
         this.bucketRO = Objects.requireNonNull(bucketRO);
     }
 

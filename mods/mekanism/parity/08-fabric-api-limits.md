@@ -1,4 +1,4 @@
-## Fabric: deliberate limits of the Forge API mirror
+## Fabric: deliberate limits of the port's Forge replacements
 
 - Capabilities attached to item stacks, entities and block entities are kept in a lazily created store per object,
   saved under Forge's `ForgeCaps` tag and invalidated and revived where Forge does it.

@@ -9,7 +9,7 @@ Each JAR carries this file as `META-INF/Mekanism-UPSTREAM.md` and the files in [
 | Mekanism Generators | same tag | same revision | same MIT license | `src/generators/java`, `src/generators/resources` |
 | Mekanism Tools | same tag | same revision | same MIT license | `src/tools/java`, `src/tools/resources` |
 | Mekanism Additions | same tag | same revision | same MIT license | `src/additions/java`, `src/additions/resources` |
-| Forge API mirror, loader adapters, tests, tooling | Written for this port | this repository | MIT, [licenses/PORT-LICENSE.txt](licenses/PORT-LICENSE.txt) | `src/fabric`, `fabric/` |
+| Loader adapters, tests, tooling | Written for this port | this repository | MIT, [licenses/PORT-LICENSE.txt](licenses/PORT-LICENSE.txt) | `src/fabric`, `fabric/` |
 | Forge bucket models and fluid masks (Fabric jar only, unmodified) | Minecraft Forge universal jar | `1.19.2-43.5.0` | LGPL 2.1, [licenses/Forge-LICENSE.txt](licenses/Forge-LICENSE.txt) | `src/fabric/resources/assets/forge` |
 | Forge's own `forge:` tag values (Fabric jar only), merged into the Fabric tag bridges | Minecraft Forge universal jar | `1.19.2-43.5.0` | LGPL 2.1, [licenses/Forge-LICENSE.txt](licenses/Forge-LICENSE.txt) | `scripts/forge-tags.json`, `src/fabric/resources/data/forge/tags` |
 
@@ -58,28 +58,24 @@ compat (`mekanism.common.integration.energy.fluxnetworks`) is imported unchanged
 checks in the QIO crafting window are restored through the port's `RecipeStagesCompat`, with the Recipe Stages types in
 `src/forge` (removed with the Forge build).
 
-## The Forge API mirror
+## Native Fabric code
 
-Upstream Mekanism is a Forge mod, and the shared sources keep their `net.minecraftforge` references; the Forge
-build compiles them against Forge itself. The Fabric build (`fabric/build.gradle`) copies them to
-`fabric/build/generated/sources/fabricShared` and rewrites, line for line, every `net.minecraftforge.` reference to
-`ports.mekanism.lib.` (`forgeOnlyVanillaMembers` in that build file). Since native rewrite step 8c the other rules
-(Forge-only constructors and static methods on vanilla classes, and the Porting Lib clash renames) are written into the
-sources themselves; see row 8c below.
+Upstream Mekanism is a Forge mod. The port's shared sources no longer reference `net.minecraftforge`: the Fabric build
+(`fabric/build.gradle`) compiles `src/main`, `src/generators`, `src/tools`, `src/additions` and `src/gametestCommon` as
+checked in, with no Forge API layer and no build-time source rewrite. Until native rewrite step 9 the build rewrote every
+`net.minecraftforge.` reference onto `ports.mekanism.lib`, the port's Forge API mirror in `src/fabric/java`; that mirror
+is deleted.
 
-`ports.mekanism.lib` (in `src/fabric/java`) reimplements the subset of Forge API shapes Mekanism uses (fluids, capabilities, item
-handlers and energy have moved to Mekanism's own types or Fabric APIs; see "Native Fabric rewrite" below): the deferred register fluids still use, the
-event bus and the events Mekanism listens to, including `ServerStartingEvent` and `ServerStoppingEvent` for the
-walkie-talkie voice server, and Forge's fluid types. The methods Forge adds to common vanilla classes are the port's own
-injected interfaces in `ports.mekanism.fabric.extensions.vanilla` (`IMekItem`, `IMekBlockEntity`, ...), applied by the
-mixins in `ports.mekanism.fabric.mixin`. It was written from the API shapes Mekanism calls, not copied from
-Forge. Fabric loader services sit behind `ports.mekanism.platform.Platform`.
+The methods Forge adds to common vanilla classes are the port's own injected interfaces in
+`ports.mekanism.fabric.extensions.vanilla` (`IMekItem`, `IMekBlockEntity`, ...), applied by the mixins in
+`ports.mekanism.fabric.mixin`. Where Forge had a hook with no Fabric API or vanilla equivalent, the port has a
+Mekanism-owned Fabric event fired by its mixins (`MekanismCommonEvents`, `MekanismClientEvents`,
+`CapabilityAttachEvents`). Fabric loader services sit behind `ports.mekanism.platform.Platform`.
 
 ### Native Fabric rewrite
 
-The Forge API mirror is being removed one subsystem at a time (Forge support is gone, see AGENTS.md). Each step moves the
-shared sources onto Fabric Loader, Fabric API or vanilla directly and edits upstream files to do it; the build-time
-rewrite keeps mapping whatever Forge references remain onto `ports.mekanism.lib`.
+The Forge API mirror was removed one subsystem at a time (Forge support is gone, see AGENTS.md). Each step moved the
+shared sources onto Fabric Loader, Fabric API or vanilla directly and edited upstream files to do it.
 
 | Step | Upstream files changed | Change |
 | --- | --- | --- |
@@ -90,14 +86,14 @@ rewrite keeps mapping whatever Forge references remain onto `ports.mekanism.lib`
 
 ## Hand edits to upstream files
 
-Every edit beyond the scripted import rewrite:
+Every edit beyond the native rewrite's import changes:
 
 | File | Edit | Reason |
 | --- | --- | --- |
 | `mekanism/api/MekanismAPI.java` | `getJeiHelper()` looks up `MekanismJEIHelper` only after `ModList` reports JEI. The helper interface references JEI's ingredient API | JEI is optional; the API class must not load JEI until something asks for the helper |
-| `mekanism/common/Mekanism.java` | Removed the CraftTweaker content registration block. `MekanismHooks.hookConstructor` sets `CraftTweakerLoaded` and, when it is true, calls `ForgeCrTContentRegistration.register` by name; that Forge-only class is the removed block | The block names Forge's `FMLModContainer`, which the shared class cannot mention |
-| `mekanism/common/integration/crafttweaker/CrTUtils.java`, `CrTRecipeComponents.java`, `MekCraftTweakerPlugin.java`, `CrTIngredientExpansion.java`, `ingredient/CrTFluidStackIngredient.java`, `recipe/manager/MekanismRecipeManager.java`, `recipe/manager/RotaryRecipeManager.java`, `recipe/handler/MekanismRecipeHandler.java` | CraftTweaker fluid-stack imports, fields, overloads, expansions and branches are inside `// region forge-only` ... `// endregion forge-only`. The Fabric build blanks those lines (`StripForgeOnlyRegions` in `fabric/build.gradle`), keeping line numbers. `MekanismRecipeHandler` builds its output `TypeData` with `FluidStack` instead of `IFluidStack` and converts it with `CrTUtils.convertFluids` inside the Forge region | CraftTweaker for Fabric 1.19.2 has no `IFluidStack`, `MCFluidStack` or `CTFluidIngredient` |
-| `mekanism/common/integration/crafttweaker/CrTRecipeComponents.java` | The two `new TypeToken<>() {}` are `TypeToken.get(...)` | The anonymous classes were numbered differently once the Fabric build blanks the fluid one, which breaks the shared class set |
+| `mekanism/common/Mekanism.java` | Removed the CraftTweaker content registration block. `MekanismHooks.hookConstructor` sets `CraftTweakerLoaded` and, when it is true, no longer registers CraftTweaker content (step 9 removed the reflective call to the Forge-only `ForgeCrTContentRegistration`) | The block names Forge's `FMLModContainer`, which the shared class cannot mention |
+| `mekanism/common/integration/crafttweaker/CrTUtils.java`, `CrTRecipeComponents.java`, `MekCraftTweakerPlugin.java`, `CrTIngredientExpansion.java`, `ingredient/CrTFluidStackIngredient.java`, `recipe/manager/MekanismRecipeManager.java`, `recipe/manager/RotaryRecipeManager.java`, `recipe/handler/MekanismRecipeHandler.java` | CraftTweaker fluid-stack imports, fields, overloads, expansions and branches are removed (they were `// region forge-only` blocks the Fabric build blanked until native rewrite step 9). `MekanismRecipeHandler` builds its output `TypeData` with `FluidStack` instead of `IFluidStack` and converts it with `CrTUtils.convertFluids` inside the Forge region | CraftTweaker for Fabric 1.19.2 has no `IFluidStack`, `MCFluidStack` or `CTFluidIngredient` |
+| `mekanism/common/integration/crafttweaker/CrTRecipeComponents.java` | The two `new TypeToken<>() {}` are `TypeToken.get(...)` | The anonymous classes were numbered differently once the fluid one was removed, which broke the shared class set |
 | `mekanism/common/integration/crafttweaker/bracket/CrTBracketValidators.java` | `isRegistryUnlocked` is true while the vanilla registry is not frozen, instead of asking Forge's `ForgeRegistry.isLocked` | Mekanism's registries are vanilla registries on Fabric (native rewrite step 3) |
 | `mekanism/common/integration/MekanismHooks.java` | `CuriosLoaded` is set when `curios` or `trinkets` is loaded. The accessory adapter is loaded by name. `WildfireGenderModLoaded` loads the gender adapter by name. `ProjectELoaded` is set when `projecte` is loaded, and `NSSHelper.init` is called by name. `FluxNetworksLoaded`, `RecipeStagesLoaded` and `CraftTweakerLoaded` are set as upstream; Recipe Stages also loads `RecipeStagesCompat`'s Forge bridge by name. OC2 stays undetected and `OC2Loaded` stays `false`. ComputerCraft and The One Probe are unchanged | Curios, Trinkets, Gender Mod and ProjectE types stay in the loader source sets. The shared hook cannot mention them |
 | `mekanism/common/integration/lookingat/wthit/MekanismWTHITPlugin.java` | `addBlockData` and `addEntityData` are cast to `IServerDataProvider` | WTHIT 5.36 also overloads those methods with `IDataProvider`. The cast keeps upstream's server-data provider |
@@ -130,8 +126,8 @@ Every edit beyond the scripted import rewrite:
 
 ## Native Fabric rewrite
 
-Upstream code is moving off the Forge API mirror (`ports.mekanism.lib` and the build rewrite) one subsystem at a time.
-Code still on the mirror keeps building through the rewrite. One row per step:
+Upstream code moved off the Forge API mirror (`ports.mekanism.lib` and the build rewrite) one subsystem at a time; step 9
+deleted both. One row per step:
 
 | Step | Upstream files edited | Change |
 | --- | --- | --- |
@@ -143,3 +139,4 @@ Code still on the mirror keeps building through the rewrite. One row per step:
 | 8a common utilities and world hooks | Import lines only in every file importing `net.minecraftforge.common.util.Lazy`, `NonNullLazy`, `NonNullSupplier`, `NonNullConsumer`, `TriPredicate`, `INBTSerializable`, `RecipeMatcher`, `ITeleporter`, `FakePlayer`, `common.ToolAction(s)`, `common.Tags`, `IForgeShearable`, `ForgeSpawnEggItem`, `ForgeHooks`, `ForgeMod`, `UsernameCache`, `entity.IEntityAdditionalSpawnData`, `entity.PartEntity`, `common.data.*` or `common.world.*` (`api/**` tanks, slots and suppliers, `api/datagen/tag/ChemicalTagsProvider`, `common/util/MekanismUtils`, `MultipartUtils`, `base/PlayerState`, `common/tile/component/TileComponentChunkLoader`, the biome and structure modifiers, ...); `IForgeShearable`, `ForgeSpawnEggItem`, `ForgeHooks`, `ForgeMod` and `ForgeChunkManager` are renamed in those files; `tools/common/MekanismTools` drops `registerTiers` | The port's Fabric implementations move out of `ports.mekanism.lib` into `ports.mekanism.fabric.common` (`util`, `tool`, `entity`, `data`, `world`), Forge-branded ones under Mekanism names: `IMekShearable`, `DeferredSpawnEggItem`, `MekanismGameHooks`, `MekanismAttributes`, `MekanismChunkManager`, `RegistryTagsProvider`. `TierSortingRegistry` (it only recorded the order; Fabric mining compares `Tier.getLevel()`) and the unused `BlockSnapshot` are deleted. Behavior is unchanged. |
 | 8b recipe conditions and crafting types | `common/Mekanism.java` (registers `mekanism:mod_version_loaded` with Fabric's `ResourceConditions`); import lines in every file importing `net.minecraftforge.common.crafting.*` (`api/datagen/recipe/MekanismRecipeBuilder`, `api/recipes/ingredients/creator/IItemStackIngredientCreator`, `common/recipe/condition/ModVersionLoadedCondition`, `common/recipe/WrappedShapedRecipe`, `common/recipe/lookup/cache/type/ItemInputCache`, `common/content/qio/QIOCraftingWindow`, the CraftTweaker recipe handler); the 2,638 recipe files with a top-level `conditions` (`data/*/recipes/**`) | Recipe files use `fabric:load_conditions` (`forge:mod_loaded` and `forge:and` folded into `fabric:all_mods_loaded`); the port's global Forge condition emulation (`SimpleJsonResourceReloadListenerMixin`) is deleted. Ingredient types keep their `forge:` ids; their readers move from `ports.mekanism.lib.common.crafting` to `ports.mekanism.fabric.common.crafting`. |
 | 8c vanilla-class hooks and clash renames | Every file the build's other rewrite rules touched, now edited in place (74 files): Porting Lib clash names written `mekanism$<name>` (`serializeNBT`, `deserializeNBT`, `onLoad`, `invalidateCaps`, `getCreatorModId`, `getDefaultTooltipHideFlags`, `onBlockStartBreak`, `getSlotIndex`, `isCurativeItem`, `getExpDrop`, `isShearable`, `onSheared`, `rotateTransform`, `isIdentity`, `updateSprite`; `putBulkData` with alpha, `setBackground` in `ArmorSlot`/`OffhandSlot`, `setX/Y/Z` in `RenderResizableCuboid`, `getTag()` in Tools' materials); `additions/common/block/plastic/BlockPlasticStairs` extends `SupplierStairBlock`; `common/Mekanism` registers item predicates through `MekanismItemPredicates`; `client/model/BaseModelCache` calls `getCustomData()` | Forge's vanilla extension interfaces become the port's own `IMek*` injected interfaces in `ports.mekanism.fabric.extensions.vanilla` (same method names, so overrides in upstream code are untouched), `lib.patched` becomes `SupplierStairBlock` and `MekanismItemPredicates`, and the build rewrite keeps only `net.minecraftforge.` -> `ports.mekanism.lib.` for step 9. The compiled jar is unchanged apart from class names. |
+| 9 delete the Forge API layer and the build rewrite | `common/Mekanism.java`, `generators/common/MekanismGenerators.java`, `tools/common/MekanismTools.java`, `additions/common/MekanismAdditions.java` (constructors take no event bus), `common/integration/MekanismHooks.java` (no event bus; the reflective CraftTweaker content hook is gone), `common/integration/curios/CuriosIntegration.java`, `common/CommonPlayerTracker.java`, `common/registration/impl/FluidDeferredRegister.java`, `FluidRegistryObject.java`, `common/capabilities/AttachedCapabilities.java` (comment); the CraftTweaker files listed under "Hand edits" (forge-only regions deleted); new `common/capabilities/CapabilityAttachEvents.java` | Fluids, buckets and liquid blocks register through `MekanismDeferredRegister`, so nothing posts Forge's `RegisterEvent` and module constructors take no mod event bus. Capability attachment is the Fabric events `CapabilityAttachEvents.ENTITY` and `BLOCK_ENTITY`, fired by the entity and block entity mixins. Forge's `EntityAttributeCreationEvent` had no listener left (entity attributes use `FabricDefaultAttributeRegistry`). The fluid type view the port's fluid physics and fluid rendering read (`getFluidType()` on `Fluid`/`FluidState`) moved to `ports.mekanism.fabric.fluid` and no longer has a registry; the unused registry-id methods on `FriendlyByteBuf` are gone. `ports.mekanism.lib`, the line rewrite and `StripForgeOnlyRegions` are deleted: the shared sources compile as checked in, and the jar gate fails if the layer or a `net/minecraftforge` reference ships |

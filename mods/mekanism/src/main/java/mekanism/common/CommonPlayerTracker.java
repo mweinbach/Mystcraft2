@@ -1,5 +1,6 @@
 package mekanism.common;
 
+import mekanism.common.capabilities.CapabilityAttachEvents;
 import mekanism.common.advancements.MekanismCriteriaTriggers;
 import mekanism.common.block.BlockCardboardBox;
 import mekanism.common.capabilities.Capabilities;
@@ -23,9 +24,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.AttachCapabilitiesEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 public class CommonPlayerTracker {
 
@@ -40,8 +38,7 @@ public class CommonPlayerTracker {
             return;
         }
         registered = true;
-        //Capabilities are still attached through the port's capability layer
-        MinecraftForge.EVENT_BUS.register(this);
+        CapabilityAttachEvents.ENTITY.register(this::attachCaps);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> onPlayerLoginEvent(handler.getPlayer()));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> onPlayerLogoutEvent(handler.getPlayer()));
         ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register(this::onPlayerDimChangedEvent);
@@ -78,9 +75,8 @@ public class CommonPlayerTracker {
         }
     }
 
-    @SubscribeEvent
-    public void attachCaps(AttachCapabilitiesEvent<Entity> event) {
-        if (event.getObject() instanceof LivingEntity) {
+    private void attachCaps(Entity entity, CapabilityAttachEvents.Attacher event) {
+        if (entity instanceof LivingEntity) {
             DefaultRadiationEntity.Provider radiationProvider = new DefaultRadiationEntity.Provider();
             event.addCapability(DefaultRadiationEntity.Provider.NAME, radiationProvider);
             event.addListener(radiationProvider::invalidate);

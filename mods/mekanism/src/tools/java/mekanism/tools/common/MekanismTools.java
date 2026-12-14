@@ -25,7 +25,6 @@ import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraftforge.eventbus.api.IEventBus;
 
 public class MekanismTools implements IModModule, IModLifecycle {
 
@@ -38,7 +37,7 @@ public class MekanismTools implements IModModule, IModLifecycle {
      */
     public final Version versionNumber;
 
-    public MekanismTools(IEventBus modEventBus) {
+    public MekanismTools() {
         Mekanism.addModule(instance = this);
         MekanismToolsConfig.registerConfigs();
         //Register the listener for special mob spawning (mobs with Mekanism armor/tools)

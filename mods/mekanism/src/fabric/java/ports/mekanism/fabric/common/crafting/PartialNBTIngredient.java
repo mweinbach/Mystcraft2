@@ -24,7 +24,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import ports.mekanism.lib.registries.ForgeRegistries;
+import net.minecraft.core.Registry;
 
 /**
  * Matches any of the given items when the stack's tag contains the required tags ({@code forge:partial_nbt}). Extra
@@ -82,10 +82,10 @@ public class PartialNBTIngredient extends AbstractIngredient {
         JsonObject json = new JsonObject();
         json.addProperty("type", CraftingHelper.getID(Serializer.INSTANCE).toString());
         if (items.size() == 1) {
-            json.addProperty("item", ForgeRegistries.ITEMS.getKey(items.iterator().next()).toString());
+            json.addProperty("item", Registry.ITEM.getKey(items.iterator().next()).toString());
         } else {
             JsonArray array = new JsonArray();
-            items.stream().map(ForgeRegistries.ITEMS::getKey).sorted().forEach(name -> array.add(name.toString()));
+            items.stream().map(Registry.ITEM::getKey).sorted().forEach(name -> array.add(name.toString()));
             json.add("items", array);
         }
         json.addProperty("nbt", nbt.toString());
@@ -124,8 +124,8 @@ public class PartialNBTIngredient extends AbstractIngredient {
             Set<Item> items = new LinkedHashSet<>();
             for (int i = 0; i < count; i++) {
                 ResourceLocation name = buffer.readResourceLocation();
-                Item item = ForgeRegistries.ITEMS.getValue(name);
-                if (item == null || !ForgeRegistries.ITEMS.containsKey(name)) {
+                Item item = Registry.ITEM.get(name);
+                if (item == null || !Registry.ITEM.containsKey(name)) {
                     throw new IllegalArgumentException("Unknown item in partial NBT ingredient: " + name);
                 }
                 items.add(item);
@@ -137,7 +137,7 @@ public class PartialNBTIngredient extends AbstractIngredient {
         public void write(FriendlyByteBuf buffer, PartialNBTIngredient ingredient) {
             buffer.writeVarInt(ingredient.items.size());
             for (Item item : ingredient.items) {
-                buffer.writeResourceLocation(Objects.requireNonNull(ForgeRegistries.ITEMS.getKey(item), () -> "Unregistered item " + item));
+                buffer.writeResourceLocation(Objects.requireNonNull(Registry.ITEM.getKey(item), () -> "Unregistered item " + item));
             }
             buffer.writeNbt(ingredient.nbt);
         }

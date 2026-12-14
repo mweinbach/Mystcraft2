@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import ports.mekanism.lib.registries.ForgeRegistries;
+import net.minecraft.core.Registry;
 
 /**
  * Matches one item whose share tag equals the given stack's tag exactly ({@code forge:nbt}). The share tag is the
@@ -69,7 +69,7 @@ public class StrictNBTIngredient extends AbstractIngredient {
     public JsonElement toJson() {
         JsonObject json = new JsonObject();
         json.addProperty("type", CraftingHelper.getID(Serializer.INSTANCE).toString());
-        json.addProperty("item", ForgeRegistries.ITEMS.getKey(stack.getItem()).toString());
+        json.addProperty("item", Registry.ITEM.getKey(stack.getItem()).toString());
         json.addProperty("count", stack.getCount());
         if (stack.hasTag()) {
             json.addProperty("nbt", stack.getTag().toString());

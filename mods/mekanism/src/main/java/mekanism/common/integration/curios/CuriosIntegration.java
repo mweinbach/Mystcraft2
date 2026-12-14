@@ -15,7 +15,6 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import ports.mekanism.fabric.client.extensions.IClientItemExtensions;
-import net.minecraftforge.eventbus.api.IEventBus;
 import mekanism.api.inventory.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 
@@ -41,8 +40,8 @@ public final class CuriosIntegration {
         inventory = installed == null ? AccessoryInventory.NONE : installed;
     }
 
-    public static void addListeners(IEventBus bus) {
-        invoke("addListeners", new Class<?>[]{IEventBus.class}, bus);
+    public static void addListeners() {
+        invoke("addListeners", new Class<?>[0]);
     }
 
     public static void sendIMC() {

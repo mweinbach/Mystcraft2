@@ -36,7 +36,6 @@ import org.jetbrains.annotations.Nullable;
 import ports.mekanism.fabric.common.crafting.conditions.ICondition;
 import ports.mekanism.fabric.common.crafting.conditions.IConditionSerializer;
 import ports.mekanism.fabric.extensions.vanilla.IMekIngredient;
-import ports.mekanism.lib.registries.ForgeRegistries;
 import ports.mekanism.platform.Platform;
 
 /**
@@ -279,10 +278,10 @@ public final class CraftingHelper {
 
     public static Item getItem(String itemName, boolean disallowsAir) {
         ResourceLocation itemKey = new ResourceLocation(itemName);
-        if (!ForgeRegistries.ITEMS.containsKey(itemKey)) {
+        if (!Registry.ITEM.containsKey(itemKey)) {
             throw new JsonSyntaxException("Unknown item '" + itemName + "'");
         }
-        Item item = Objects.requireNonNull(ForgeRegistries.ITEMS.getValue(itemKey));
+        Item item = Objects.requireNonNull(Registry.ITEM.get(itemKey));
         if (disallowsAir && item == Items.AIR) {
             throw new JsonSyntaxException("Invalid item: " + itemName);
         }

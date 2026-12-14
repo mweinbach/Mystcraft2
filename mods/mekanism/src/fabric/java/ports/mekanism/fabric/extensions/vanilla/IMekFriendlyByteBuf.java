@@ -4,56 +4,16 @@
  */
 package ports.mekanism.fabric.extensions.vanilla;
 
-import java.util.Objects;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
-import org.jetbrains.annotations.NotNull;
 import mekanism.api.fluid.FluidStack;
-import ports.mekanism.lib.registries.IForgeRegistry;
-import ports.mekanism.lib.registries.RegistryManager;
 
 /**
- * Methods Forge adds to {@link FriendlyByteBuf}, injected into it on Fabric. Registry entries travel by name rather
- * than by Forge's synced numeric ids; only Fabric peers read them.
+ * Methods Forge adds to {@link FriendlyByteBuf}, injected into it on Fabric.
  */
 public interface IMekFriendlyByteBuf {
 
     private FriendlyByteBuf self() {
         return (FriendlyByteBuf) this;
-    }
-
-    default <T> void writeRegistryIdUnsafe(@NotNull IForgeRegistry<T> registry, @NotNull T entry) {
-        writeRegistryIdUnsafe(registry, Objects.requireNonNull(registry.getKey(entry), () -> "Unregistered entry " + entry));
-    }
-
-    default void writeRegistryIdUnsafe(@NotNull IForgeRegistry<?> registry, @NotNull ResourceLocation entryKey) {
-        self().writeResourceLocation(entryKey);
-    }
-
-    default <T> T readRegistryIdUnsafe(@NotNull IForgeRegistry<T> registry) {
-        return registry.getValue(self().readResourceLocation());
-    }
-
-    default <T> void writeRegistryId(@NotNull IForgeRegistry<T> registry, @NotNull T entry) {
-        self().writeResourceLocation(registry.getRegistryName());
-        writeRegistryIdUnsafe(registry, entry);
-    }
-
-    default <T> T readRegistryId() {
-        ResourceLocation registryName = self().readResourceLocation();
-        IForgeRegistry<T> registry = RegistryManager.ACTIVE.getRegistry(registryName);
-        if (registry == null) {
-            throw new IllegalArgumentException("Unknown registry " + registryName);
-        }
-        return readRegistryIdUnsafe(registry);
-    }
-
-    default <T> T readRegistryIdSafe(Class<? super T> registrySuperType) {
-        T value = readRegistryId();
-        if (!registrySuperType.isInstance(value)) {
-            throw new IllegalArgumentException("Attempted to read a registry entry of the wrong type, expected " + registrySuperType + " got " + value);
-        }
-        return value;
     }
 
     default void writeFluidStack(FluidStack stack) {

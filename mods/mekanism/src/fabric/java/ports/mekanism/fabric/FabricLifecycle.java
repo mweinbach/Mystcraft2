@@ -6,17 +6,19 @@ package ports.mekanism.fabric;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Consumer;
-import java.util.function.Function;
+import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import mekanism.common.base.IModLifecycle;
 import mekanism.common.config.MekanismConfigTracker;
 import mekanism.common.config.MekanismModConfig;
-import net.fabricmc.api.EnvType;
+import mekanism.common.registration.ForgeOnlyRegistries;
 import mekanism.common.registration.MekanismDeferredRegister;
+import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
@@ -24,17 +26,7 @@ import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.resources.ResourceKey;
-import ports.mekanism.lib.eventbus.api.Event;
-import ports.mekanism.lib.eventbus.api.IEventBus;
-import ports.mekanism.lib.fluids.FluidTypes;
-import ports.mekanism.lib.eventbus.api.EventBus;
-import ports.mekanism.lib.event.entity.EntityAttributeCreationEvent;
-import ports.mekanism.lib.registries.ForgeRegistries;
-import ports.mekanism.lib.registries.IForgeRegistry;
-import ports.mekanism.lib.registries.RegisterEvent;
-import ports.mekanism.lib.registries.RegistryManager;
-import ports.mekanism.lib.registries.SimpleForgeRegistry;
-import ports.mekanism.lib.registries.VanillaForgeRegistry;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * Drives the port's mods through their loading stages: construction, registry creation, registration, config loading,
@@ -42,16 +34,7 @@ import ports.mekanism.lib.registries.VanillaForgeRegistry;
  */
 public final class FabricLifecycle {
 
-    private record OwnMod(String modId, Function<IEventBus, IModLifecycle> constructor) {
-    }
-
-    /**
-     * One of the port's loaded modules and its mod event bus.
-     *
-     * @param namespace The module's mod id.
-     * @param eventBus  The module's mod event bus, until the registration and client events move to Fabric APIs.
-     */
-    public record ModBus(String namespace, IEventBus eventBus) {
+    private record OwnMod(String modId, Supplier<IModLifecycle> constructor) {
     }
 
     /**
@@ -60,7 +43,7 @@ public final class FabricLifecycle {
     public static final List<String> OWN_MODS = List.of("mekanism", "mekanismgenerators", "mekanismtools", "mekanismadditions");
 
     private static final List<OwnMod> MODS = new ArrayList<>();
-    private static final List<ModBus> CONTAINERS = new ArrayList<>();
+    private static final List<String> LOADED = new ArrayList<>();
     private static final List<IModLifecycle> INSTANCES = new ArrayList<>();
     private static final List<Runnable> AFTER_CLIENT_SETUP = new ArrayList<>();
     private static boolean started;
@@ -69,10 +52,9 @@ public final class FabricLifecycle {
     }
 
     /**
-     * Adds one of the port's mods. Mods are constructed in module order, once every loaded module has registered. The
-     * constructor receives the module's mod event bus.
+     * Adds one of the port's mods. Mods are constructed in module order, once every loaded module has registered.
      */
-    public static void addMod(String modId, Function<IEventBus, IModLifecycle> constructor) {
+    public static void addMod(String modId, Supplier<IModLifecycle> constructor) {
         if (started) {
             throw new IllegalStateException("Mod " + modId + " registered after loading started");
         }
@@ -104,14 +86,12 @@ public final class FabricLifecycle {
 
     private static void startCommon() {
         for (OwnMod mod : MODS) {
-            ModBus container = new ModBus(mod.modId(), new EventBus(mod.modId()));
-            INSTANCES.add(mod.constructor().apply(container.eventBus()));
-            CONTAINERS.add(container);
+            INSTANCES.add(mod.constructor().get());
+            LOADED.add(mod.modId());
         }
         registerContent();
         FabricFluids.registerAll(MODS.stream().map(OwnMod::modId).collect(Collectors.toSet()));
         FabricTransfer.registerBlockEntityLookups(MODS.stream().map(OwnMod::modId).collect(Collectors.toSet()));
-        postToMods(new EntityAttributeCreationEvent());
         boolean client = FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT;
         if (client) {
             MekanismConfigTracker.INSTANCE.loadConfigs(MekanismModConfig.Type.CLIENT, FabricLoader.getInstance().getConfigDir());
@@ -137,23 +117,11 @@ public final class FabricLifecycle {
         AFTER_CLIENT_SETUP.add(task);
     }
 
-    public static void postToMods(Event event) {
-        for (ModBus container : CONTAINERS) {
-            container.eventBus().post(event);
-        }
-    }
-
-    public static void forEachMod(Consumer<ModBus> action) {
-        CONTAINERS.forEach(action);
-    }
-
     /**
-     * The mod event bus of one of the port's loaded modules.
+     * The ids of the port's modules that are loaded, in module order.
      */
-    public static IEventBus modBus(String modId) {
-        return CONTAINERS.stream().filter(container -> container.namespace().equals(modId)).findFirst()
-              .orElseThrow(() -> new IllegalStateException("Mod " + modId + " is not loaded"))
-              .eventBus();
+    public static List<String> loadedMods() {
+        return List.copyOf(LOADED);
     }
 
     private static void finishLoading() {
@@ -162,35 +130,34 @@ public final class FabricLifecycle {
     }
 
     /**
-     * Fires one {@link RegisterEvent} per registry. Fluid types, fluids, blocks and items go first, in that order,
-     * because the port's buckets and liquid blocks look their fluid up when they are created; the rest follow sorted
-     * by name, as on Forge. Configured and placed features live in {@link BuiltinRegistries}; they are filled after the
-     * static registries and opened only if something already froze them.
+     * Fills the registries Mekanism's registers add to. Fluids, blocks and items go first, in that order, because the port's
+     * buckets and liquid blocks look their fluid up when they are created; the rest follow sorted by name, as Forge fired its
+     * registration events. Configured and placed features live in {@link BuiltinRegistries}; they are filled after the static
+     * registries and opened only if something already froze them.
      */
     private static void registerContent() {
-        Map<ResourceKey<? extends Registry<?>>, RegisterEvent.Registrar> registrars = new LinkedHashMap<>();
-        registrars.put(ForgeRegistries.Keys.FLUID_TYPES, (name, value) -> FluidTypes.REGISTRY.register(name, cast(value)));
+        Map<ResourceKey<? extends Registry<?>>, BiConsumer<ResourceLocation, Object>> registrars = new LinkedHashMap<>();
         registrars.put(Registry.FLUID_REGISTRY, vanilla(Registry.FLUID));
         registrars.put(Registry.BLOCK_REGISTRY, vanilla(Registry.BLOCK));
         registrars.put(Registry.ITEM_REGISTRY, vanilla(Registry.ITEM));
 
-        Map<ResourceKey<? extends Registry<?>>, RegisterEvent.Registrar> rest = new LinkedHashMap<>();
+        Map<ResourceKey<? extends Registry<?>>, BiConsumer<ResourceLocation, Object>> rest = new LinkedHashMap<>();
         for (Registry<?> registry : Registry.REGISTRY) {
             rest.putIfAbsent(registry.key(), vanilla(registry));
         }
-        RegisterEvent.Registrar serializers = forgeOnly(ForgeRegistries.Keys.ENTITY_DATA_SERIALIZERS);
-        rest.put(ForgeRegistries.Keys.ENTITY_DATA_SERIALIZERS, (name, value) -> {
-            serializers.register(name, value);
+        BiConsumer<ResourceLocation, Object> serializers = forgeOnly(ForgeOnlyRegistries.ENTITY_DATA_SERIALIZERS);
+        rest.put(ForgeOnlyRegistries.ENTITY_DATA_SERIALIZERS, (name, value) -> {
+            serializers.accept(name, value);
             EntityDataSerializers.registerSerializer((EntityDataSerializer<?>) value);
         });
-        rest.put(ForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, forgeOnly(ForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS));
-        rest.put(ForgeRegistries.Keys.STRUCTURE_MODIFIER_SERIALIZERS, forgeOnly(ForgeRegistries.Keys.STRUCTURE_MODIFIER_SERIALIZERS));
+        rest.put(ForgeOnlyRegistries.BIOME_MODIFIER_SERIALIZERS, forgeOnly(ForgeOnlyRegistries.BIOME_MODIFIER_SERIALIZERS));
+        rest.put(ForgeOnlyRegistries.STRUCTURE_MODIFIER_SERIALIZERS, forgeOnly(ForgeOnlyRegistries.STRUCTURE_MODIFIER_SERIALIZERS));
         rest.keySet().removeAll(registrars.keySet());
         rest.entrySet().stream()
               .sorted(Comparator.comparing(entry -> entry.getKey().location().toString()))
               .forEachOrdered(entry -> registrars.put(entry.getKey(), entry.getValue()));
 
-        registrars.forEach(FabricLifecycle::register);
+        registrars.forEach(MekanismDeferredRegister::registerAll);
         registerWorldgen();
         List<ResourceKey<? extends Registry<?>>> missed = MekanismDeferredRegister.unregisteredRegistries();
         if (!missed.isEmpty()) {
@@ -199,7 +166,7 @@ public final class FabricLifecycle {
     }
 
     /**
-     * Configured and placed features are not in {@link Registry#REGISTRY}. Forge still fires their registration events.
+     * Configured and placed features are not in {@link Registry#REGISTRY}. Forge still fired their registration events.
      * Configured features are registered first: a placed feature holds the configured feature's registry holder.
      */
     private static void registerWorldgen() {
@@ -208,18 +175,7 @@ public final class FabricLifecycle {
     }
 
     private static void registerWorldgen(Registry<?> registry) {
-        RegistryManager.ACTIVE.add(new VanillaForgeRegistry<>(registry));
-        whileWritable(registry, () -> register(registry.key(), vanilla(registry)));
-    }
-
-    /**
-     * Fills one registry: first Mekanism's own registers in the order the mods queued them, then the {@link RegisterEvent}
-     * for the Forge-style registers and listeners still on the port's mirror. Listeners such as screen registration read
-     * the entries Mekanism just registered, as Forge's low-priority listeners did.
-     */
-    private static void register(ResourceKey<? extends Registry<?>> key, RegisterEvent.Registrar registrar) {
-        MekanismDeferredRegister.registerAll(key, registrar::register);
-        postToMods(new RegisterEvent(key, registrar));
+        whileWritable(registry, () -> MekanismDeferredRegister.registerAll(registry.key(), vanilla(registry)));
     }
 
     /**
@@ -240,21 +196,21 @@ public final class FabricLifecycle {
         }
     }
 
-    private static RegisterEvent.Registrar vanilla(Registry<?> registry) {
+    private static BiConsumer<ResourceLocation, Object> vanilla(Registry<?> registry) {
         return (name, value) -> Registry.register(FabricLifecycle.<Registry<Object>>cast(registry), name, value);
     }
 
     /**
-     * Registries Forge adds that have no vanilla counterpart; the port keeps their entries for its own adapters.
+     * Registries Forge adds that have no vanilla counterpart. Their entries are only checked for duplicates: Mekanism reads
+     * them through its own registry entries.
      */
-    private static <T> RegisterEvent.Registrar forgeOnly(ResourceKey<Registry<T>> key) {
-        IForgeRegistry<T> registry = RegistryManager.ACTIVE.getRegistry(key);
-        if (registry == null) {
-            registry = new SimpleForgeRegistry<>(key, null, null);
-            RegistryManager.ACTIVE.add(registry);
-        }
-        SimpleForgeRegistry<T> simple = (SimpleForgeRegistry<T>) registry;
-        return (name, value) -> simple.register(name, cast(value));
+    private static BiConsumer<ResourceLocation, Object> forgeOnly(ResourceKey<? extends Registry<?>> key) {
+        Map<ResourceLocation, Object> entries = new HashMap<>();
+        return (name, value) -> {
+            if (entries.putIfAbsent(name, value) != null) {
+                throw new IllegalStateException("Duplicate registration " + name + " in " + key.location());
+            }
+        };
     }
 
     @SuppressWarnings("unchecked")

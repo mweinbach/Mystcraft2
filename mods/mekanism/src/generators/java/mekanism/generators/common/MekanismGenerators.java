@@ -36,7 +36,6 @@ import mekanism.generators.common.registries.GeneratorsModules;
 import mekanism.generators.common.registries.GeneratorsSounds;
 import mekanism.generators.common.registries.GeneratorsTileEntityTypes;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.eventbus.api.IEventBus;
 
 public class MekanismGenerators implements IModModule, IModLifecycle {
 
@@ -62,13 +61,13 @@ public class MekanismGenerators implements IModModule, IModLifecycle {
     public static final MultiblockManager<FissionReactorMultiblockData> fissionReactorManager = new MultiblockManager<>("fissionReactor", FissionReactorCache::new, FissionReactorValidator::new);
     public static final MultiblockManager<FusionReactorMultiblockData> fusionReactorManager = new MultiblockManager<>("fusionReactor", FusionReactorCache::new, FusionReactorValidator::new);
 
-    public MekanismGenerators(IEventBus modEventBus) {
+    public MekanismGenerators() {
         Mekanism.addModule(instance = this);
         MekanismGeneratorsConfig.registerConfigs();
 
         GeneratorsItems.ITEMS.register();
         GeneratorsBlocks.BLOCKS.register();
-        GeneratorsFluids.FLUIDS.register(modEventBus);
+        GeneratorsFluids.FLUIDS.register();
         GeneratorsSounds.SOUND_EVENTS.register();
         GeneratorsContainerTypes.CONTAINER_TYPES.register();
         GeneratorsTileEntityTypes.TILE_ENTITY_TYPES.register();

@@ -13,13 +13,12 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import ports.mekanism.lib.common.MinecraftForge;
 import mekanism.common.capabilities.AttachedCapabilities;
 import ports.mekanism.fabric.extensions.vanilla.IMekBlockEntity;
-import ports.mekanism.lib.event.AttachCapabilitiesEvent;
+import mekanism.common.capabilities.CapabilityAttachEvents;
 
 /**
- * Gives block entities the capabilities attached through {@link AttachCapabilitiesEvent}, saved under Forge's key and
+ * Gives block entities the capabilities attached through {@link CapabilityAttachEvents#BLOCK_ENTITY}, saved under Forge's key and
  * invalidated while the block entity is removed. The block entity's model data is its render attachment, which is how
  * Fabric's renderer hands it to the port's models.
  */
@@ -33,9 +32,7 @@ public abstract class BlockEntityMixin implements IMekBlockEntity, AttachedCapab
     @Override
     public AttachedCapabilities mekanism$capabilities() {
         if (mekanism$capabilities == null) {
-            AttachCapabilitiesEvent<BlockEntity> event = new AttachCapabilitiesEvent<>(BlockEntity.class, (BlockEntity) (Object) this);
-            MinecraftForge.EVENT_BUS.post(event);
-            mekanism$capabilities = new AttachedCapabilities(event.getCapabilities(), event.getListeners());
+            mekanism$capabilities = CapabilityAttachEvents.attach(CapabilityAttachEvents.BLOCK_ENTITY, (BlockEntity) (Object) this);
         }
         return mekanism$capabilities;
     }

@@ -119,7 +119,6 @@ import ports.mekanism.fabric.common.crafting.CraftingHelper;
 import ports.mekanism.fabric.common.crafting.conditions.ICondition;
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 import ports.mekanism.fabric.common.world.MekanismChunkManager;
-import net.minecraftforge.eventbus.api.IEventBus;
 import org.slf4j.Logger;
 
 public class Mekanism implements IModLifecycle {
@@ -174,7 +173,7 @@ public class Mekanism implements IModLifecycle {
 
     private ReloadListener recipeCacheManager;
 
-    public Mekanism(IEventBus modEventBus) {
+    public Mekanism() {
         instance = this;
         MekanismConfig.registerConfigs();
 
@@ -188,7 +187,7 @@ public class Mekanism implements IModLifecycle {
         CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> onTagsReload());
         MekanismItems.ITEMS.register();
         MekanismBlocks.BLOCKS.register();
-        MekanismFluids.FLUIDS.register(modEventBus);
+        MekanismFluids.FLUIDS.register();
         MekanismContainerTypes.CONTAINER_TYPES.register();
         MekanismEntityTypes.ENTITY_TYPES.register();
         MekanismTileEntityTypes.TILE_ENTITY_TYPES.register();
@@ -220,7 +219,7 @@ public class Mekanism implements IModLifecycle {
         versionNumber = new Version(MODID);
         packetHandler = new PacketHandler();
         //Super early hooks, only reliable thing is for checking dependencies that we declare we are after
-        hooks.hookConstructor(modEventBus);
+        hooks.hookConstructor();
     }
 
     public static synchronized void addModule(IModModule modModule) {

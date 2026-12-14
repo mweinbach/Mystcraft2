@@ -17,15 +17,14 @@ import org.jetbrains.annotations.Nullable;
 import mekanism.api.capabilities.Capability;
 import mekanism.api.capabilities.ICapabilityProvider;
 import mekanism.api.capabilities.LazyOptional;
-import ports.mekanism.lib.event.AttachCapabilitiesEvent;
-import ports.mekanism.lib.eventbus.api.SubscribeEvent;
+import mekanism.common.capabilities.CapabilityAttachEvents;
 import mekanism.api.inventory.IItemHandler;
 import mekanism.api.inventory.ItemHandlerHelper;
 
 /**
  * Forge exposes a player's inventory as an item handler. The chargepad reads that handler. The stacks are the live
  * inventory slots, so an energy write stays on the item the player is holding, and the handler is not serialized:
- * the inventory already is. {@link FabricMod} registers it on the game event bus.
+ * the inventory already is. {@link FabricMod} registers it with {@link CapabilityAttachEvents#ENTITY}.
  */
 public final class FabricPlayerInventory {
 
@@ -34,9 +33,8 @@ public final class FabricPlayerInventory {
     private FabricPlayerInventory() {
     }
 
-    @SubscribeEvent
-    public static void attach(AttachCapabilitiesEvent<Entity> event) {
-        if (!(event.getObject() instanceof Player player)) {
+    public static void attach(Entity entity, CapabilityAttachEvents.Attacher event) {
+        if (!(entity instanceof Player player)) {
             return;
         }
         Provider provider = new Provider(player);
