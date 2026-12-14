@@ -41,7 +41,7 @@ public abstract class ServerPlayerGameModeMixin {
         }
     }
 
-    @ModifyExpressionValue (method = "handleBlockBreakAction", at = @At (value = "FIELD", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;MAX_INTERACTION_DISTANCE:D"))
+    @ModifyExpressionValue (method = "handleBlockBreakAction", require = 0, at = @At (value = "FIELD", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;MAX_INTERACTION_DISTANCE:D"))
     private double ensorcellation$reach(double distanceSqr) {
 
         return CommonEvents.extendReachSqr(player, distanceSqr);
