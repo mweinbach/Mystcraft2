@@ -88,6 +88,43 @@ public class ThermalGameTests implements FabricGameTest {
     }
 
     @GameTest (template = EMPTY_STRUCTURE)
+    public void abortedTransfersLeaveHandlersUntouched(GameTestHelper helper) {
+
+        cofh.lib.fluid.FluidStorageCoFH tank = new cofh.lib.fluid.FluidStorageCoFH(4000);
+        net.fabricmc.fabric.api.transfer.v1.storage.Storage<net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant> fluids =
+                cofh.lib.transfer.FabricTransfer.wrap(new cofh.lib.fluid.SimpleFluidHandler(null, java.util.List.of(tank)));
+        net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant water =
+                net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant.of(net.minecraft.world.level.material.Fluids.WATER);
+        long bucket = net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants.BUCKET;
+
+        try (net.fabricmc.fabric.api.transfer.v1.transaction.Transaction tx =
+                     net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.openOuter()) {
+            assertTrue(fluids.insert(water, bucket * 3, tx) == bucket * 3, "First fill was not accepted");
+            assertTrue(fluids.insert(water, bucket * 3, tx) == bucket, "Second fill ignored the first one's promise");
+        }
+        assertTrue(tank.getAmount() == 0, "An aborted fill changed the tank to " + tank.getAmount() + " mB");
+
+        try (net.fabricmc.fabric.api.transfer.v1.transaction.Transaction tx =
+                     net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.openOuter()) {
+            fluids.insert(water, bucket * 2, tx);
+            try (net.fabricmc.fabric.api.transfer.v1.transaction.Transaction nested = tx.openNested()) {
+                fluids.insert(water, bucket, nested);
+            }
+            tx.commit();
+        }
+        assertTrue(tank.getAmount() == 2000, "Expected 2000 mB after a commit with an aborted nested fill, got " + tank.getAmount());
+
+        cofh.lib.energy.EnergyStorageCoFH cell = new cofh.lib.energy.EnergyStorageCoFH(1000);
+        team.reborn.energy.api.EnergyStorage energy = cofh.lib.transfer.FabricTransfer.wrap(cell);
+        try (net.fabricmc.fabric.api.transfer.v1.transaction.Transaction tx =
+                     net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.openOuter()) {
+            energy.insert(500, tx);
+        }
+        assertTrue(cell.getEnergyStored() == 0, "An aborted energy insert changed the storage");
+        helper.succeed();
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
     public void adjacentDuctsShareAGrid(GameTestHelper helper) {
 
         Block duct = Registry.BLOCK.get(id("thermal:energy_duct"));

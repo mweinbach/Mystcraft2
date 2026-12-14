@@ -277,6 +277,10 @@ public final class FabricTransfer {
         return handler == null ? null : new EnergyStorageAdapter(handler);
     }
 
+    // region BLOCK ADAPTERS
+    // CoFH handlers cannot roll back, so every mutation below is promised through HandlerJournal and executed only
+    // when the outermost transaction commits.
+
     static class ItemHandlerStorage implements Storage<ItemVariant> {
 
         final IItemHandler handler;
@@ -291,7 +295,7 @@ public final class FabricTransfer {
 
             long inserted = 0;
             for (int slot = 0; slot < handler.getSlots() && inserted < maxAmount; ++slot) {
-                inserted += insertSlot(handler, slot, resource, maxAmount - inserted);
+                inserted += insertSlot(handler, slot, resource, maxAmount - inserted, tx);
             }
             return inserted;
         }
@@ -301,7 +305,7 @@ public final class FabricTransfer {
 
             long extracted = 0;
             for (int slot = 0; slot < handler.getSlots() && extracted < maxAmount; ++slot) {
-                extracted += extractSlot(handler, slot, resource, maxAmount - extracted);
+                extracted += extractSlot(handler, slot, resource, maxAmount - extracted, tx);
             }
             return extracted;
         }
@@ -318,41 +322,65 @@ public final class FabricTransfer {
 
     }
 
-    static long insertSlot(IItemHandler handler, int slot, ItemVariant resource, long maxAmount) {
+    private record Promise(String direction, Object resource) {
 
-        long inserted = 0;
-        int max = resource.getItem().getMaxStackSize();
-        while (inserted < maxAmount) {
-            int attempt = (int) Math.min(max, maxAmount - inserted);
-            ItemStack remainder = handler.insertItem(slot, resource.toStack(attempt), false);
-            int done = attempt - remainder.getCount();
-            inserted += done;
-            if (done < attempt || done <= 0) {
-                break;
-            }
-        }
-        return inserted;
     }
 
-    static long extractSlot(IItemHandler handler, int slot, ItemVariant resource, long maxAmount) {
+    static long insertSlot(IItemHandler handler, int slot, ItemVariant resource, long maxAmount, TransactionContext tx) {
 
-        long extracted = 0;
-        while (extracted < maxAmount) {
-            ItemStack current = handler.getStackInSlot(slot);
-            if (current.isEmpty() || !resource.matches(current)) {
-                break;
-            }
-            int attempt = (int) Math.min(current.getMaxStackSize(), maxAmount - extracted);
-            ItemStack taken = handler.extractItem(slot, attempt, false);
-            if (taken.isEmpty()) {
-                break;
-            }
-            extracted += taken.getCount();
-            if (taken.getCount() < attempt) {
-                break;
-            }
+        if (resource.isBlank() || maxAmount <= 0) {
+            return 0;
         }
-        return extracted;
+        HandlerJournal journal = HandlerJournal.of(handler, tx);
+        Promise key = new Promise("insert", resource);
+        long pending = journal.pending(slot, key);
+        if (pending < 0) {
+            return 0;
+        }
+        int total = (int) Math.min(Integer.MAX_VALUE, pending + maxAmount);
+        ItemStack remainder = handler.insertItem(slot, resource.toStack(total), true);
+        long accepted = Math.max(0, Math.min(maxAmount, total - remainder.getCount() - pending));
+        journal.record(slot, key, accepted, () -> {
+            long left = accepted;
+            int max = Math.max(1, resource.getItem().getMaxStackSize());
+            while (left > 0) {
+                int attempt = (int) Math.min(max, left);
+                int done = attempt - handler.insertItem(slot, resource.toStack(attempt), false).getCount();
+                left -= done;
+                if (done <= 0) {
+                    break;
+                }
+            }
+        });
+        return accepted;
+    }
+
+    static long extractSlot(IItemHandler handler, int slot, ItemVariant resource, long maxAmount, TransactionContext tx) {
+
+        ItemStack current = handler.getStackInSlot(slot);
+        if (resource.isBlank() || maxAmount <= 0 || current.isEmpty() || !resource.matches(current)) {
+            return 0;
+        }
+        HandlerJournal journal = HandlerJournal.of(handler, tx);
+        Promise key = new Promise("extract", resource);
+        long pending = journal.pending(slot, key);
+        if (pending < 0) {
+            return 0;
+        }
+        int total = (int) Math.min(Integer.MAX_VALUE, pending + maxAmount);
+        ItemStack taken = handler.extractItem(slot, total, true);
+        long accepted = resource.matches(taken) ? Math.max(0, Math.min(maxAmount, taken.getCount() - pending)) : 0;
+        journal.record(slot, key, accepted, () -> {
+            long left = accepted;
+            while (left > 0) {
+                ItemStack done = handler.extractItem(slot, (int) Math.min(Integer.MAX_VALUE, left), false);
+                left -= done.getCount();
+                if (done.isEmpty()) {
+                    break;
+                }
+            }
+        });
+        return accepted;
     }
 
     static class SlotView implements SingleSlotStorage<ItemVariant> {
@@ -369,13 +397,13 @@ public final class FabricTransfer {
         @Override
         public long insert(ItemVariant resource, long maxAmount, TransactionContext tx) {
 
-            return insertSlot(handler, slot, resource, maxAmount);
+            return insertSlot(handler, slot, resource, maxAmount, tx);
         }
 
         @Override
         public long extract(ItemVariant resource, long maxAmount, TransactionContext tx) {
 
-            return extractSlot(handler, slot, resource, maxAmount);
+            return extractSlot(handler, slot, resource, maxAmount, tx);
         }
 
         @Override
@@ -405,6 +433,29 @@ public final class FabricTransfer {
 
     }
 
+    /** Fills or drains whole millibuckets; tanks share one promise group because handlers fill across tanks. */
+    static long changeFluid(IFluidHandler handler, FluidVariant resource, long maxDroplets, boolean fill, TransactionContext tx) {
+
+        int mb = FluidStack.fromDroplets(maxDroplets);
+        if (mb <= 0 || resource.isBlank()) {
+            return 0;
+        }
+        HandlerJournal journal = HandlerJournal.of(handler, tx);
+        Promise key = new Promise(fill ? "fill" : "drain", resource);
+        long pending = journal.pending(handler, key);
+        if (pending < 0) {
+            return 0;
+        }
+        int total = (int) Math.min(Integer.MAX_VALUE, pending + mb);
+        int possible = fill ? handler.fill(new FluidStack(resource, total), SIMULATE)
+                : handler.drain(new FluidStack(resource, total), SIMULATE).getAmount();
+        int accepted = (int) Math.max(0, Math.min(mb, possible - pending));
+        journal.record(handler, key, accepted, fill
+                ? () -> handler.fill(new FluidStack(resource, accepted), EXECUTE)
+                : () -> handler.drain(new FluidStack(resource, accepted), EXECUTE));
+        return FluidStack.toDroplets(accepted);
+    }
+
     static class FluidHandlerStorage implements Storage<FluidVariant> {
 
         final IFluidHandler handler;
@@ -417,21 +468,13 @@ public final class FabricTransfer {
         @Override
         public long insert(FluidVariant resource, long maxAmount, TransactionContext tx) {
 
-            int mb = FluidStack.fromDroplets(maxAmount);
-            if (mb <= 0 || resource.isBlank()) {
-                return 0;
-            }
-            return FluidStack.toDroplets(handler.fill(new FluidStack(resource, mb), EXECUTE));
+            return changeFluid(handler, resource, maxAmount, true, tx);
         }
 
         @Override
         public long extract(FluidVariant resource, long maxAmount, TransactionContext tx) {
 
-            int mb = FluidStack.fromDroplets(maxAmount);
-            if (mb <= 0 || resource.isBlank()) {
-                return 0;
-            }
-            return FluidStack.toDroplets(handler.drain(new FluidStack(resource, mb), EXECUTE).getAmount());
+            return changeFluid(handler, resource, maxAmount, false, tx);
         }
 
         @Override
@@ -461,11 +504,10 @@ public final class FabricTransfer {
         public long extract(FluidVariant resource, long maxAmount, TransactionContext tx) {
 
             FluidStack current = handler.getFluidInTank(tank);
-            int mb = FluidStack.fromDroplets(maxAmount);
-            if (mb <= 0 || current.isEmpty() || !resource.isOf(current.getFluid()) || !resource.nbtMatches(current.getTag())) {
+            if (current.isEmpty() || !resource.isOf(current.getFluid()) || !resource.nbtMatches(current.getTag())) {
                 return 0;
             }
-            return FluidStack.toDroplets(handler.drain(new FluidStack(resource, mb), EXECUTE).getAmount());
+            return changeFluid(handler, resource, Math.min(maxAmount, FluidStack.toDroplets(current.getAmount())), false, tx);
         }
 
         @Override
@@ -496,11 +538,34 @@ public final class FabricTransfer {
 
     static class EnergyStorageAdapter implements EnergyStorage {
 
+        private static final Promise RECEIVE = new Promise("receive", "energy");
+        private static final Promise EXTRACT = new Promise("extract", "energy");
+
         final IEnergyStorage handler;
 
         EnergyStorageAdapter(IEnergyStorage handler) {
 
             this.handler = handler;
+        }
+
+        private long change(long maxAmount, boolean receive, TransactionContext tx) {
+
+            if (maxAmount <= 0) {
+                return 0;
+            }
+            HandlerJournal journal = HandlerJournal.of(handler, tx);
+            Promise key = receive ? RECEIVE : EXTRACT;
+            long pending = journal.pending(handler, key);
+            if (pending < 0) {
+                return 0;
+            }
+            int total = (int) Math.min(Integer.MAX_VALUE, pending + maxAmount);
+            int possible = receive ? handler.receiveEnergy(total, true) : handler.extractEnergy(total, true);
+            int accepted = (int) Math.max(0, Math.min(maxAmount, possible - pending));
+            journal.record(handler, key, accepted, receive
+                    ? () -> handler.receiveEnergy(accepted, false)
+                    : () -> handler.extractEnergy(accepted, false));
+            return accepted;
         }
 
         @Override
@@ -512,7 +577,7 @@ public final class FabricTransfer {
         @Override
         public long insert(long maxAmount, TransactionContext tx) {
 
-            return handler.receiveEnergy((int) Math.min(Integer.MAX_VALUE, maxAmount), false);
+            return change(maxAmount, true, tx);
         }
 
         @Override
@@ -524,7 +589,7 @@ public final class FabricTransfer {
         @Override
         public long extract(long maxAmount, TransactionContext tx) {
 
-            return handler.extractEnergy((int) Math.min(Integer.MAX_VALUE, maxAmount), false);
+            return change(maxAmount, false, tx);
         }
 
         @Override
@@ -540,6 +605,7 @@ public final class FabricTransfer {
         }
 
     }
+    // endregion
 
     /** A CoFH energy item, seen through an item context: each change replaces the context's stack. */
     static class ItemContextEnergy implements EnergyStorage {
