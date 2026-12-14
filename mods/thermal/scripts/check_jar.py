@@ -18,6 +18,7 @@ NOTICE = 'META-INF/Thermal-NOTICE.md'
 MIXINS = {'cofh_core.mixins.json': 'cofh.core.mixin', 'thermal.mixins.json': 'cofh.thermal.core.mixin'}
 PROVIDES = {'cofh_core', 'thermal_foundation', 'thermal_expansion', 'thermal_dynamics', 'thermal_innovation',
             'thermal_cultivation', 'thermal_locomotion'}
+PROVIDES |= {'tools_complement'}
 
 GAMETEST_SOURCES = [MOD / 'src' / name / 'java' for name in ('gametestCommon', 'gametestFabric')]
 

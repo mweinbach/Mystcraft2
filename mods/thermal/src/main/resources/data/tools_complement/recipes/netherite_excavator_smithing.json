@@ -1,0 +1,22 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "tools_complement:flag",
+      "flag": "netherite_tools"
+    },
+    {
+      "condition": "cofh_core:tag_exists",
+      "tag": "forge:ingots/netherite"
+    }
+  ],
+  "type": "minecraft:smithing",
+  "base": {
+    "item": "tools_complement:diamond_excavator"
+  },
+  "addition": {
+    "item": "minecraft:netherite_ingot"
+  },
+  "result": {
+    "item": "tools_complement:netherite_excavator"
+  }
+}

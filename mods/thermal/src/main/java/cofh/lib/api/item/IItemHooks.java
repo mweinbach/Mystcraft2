@@ -82,6 +82,15 @@ public interface IItemHooks extends FabricItem {
         return false;
     }
 
+    /**
+     * Whether this item, held by {@code attacker}, disables {@code entity}'s raised shield (Forge:
+     * IForgeItem#canDisableShield), read by {@code cofh.core.mixin.PlayerMixin}. Vanilla axes always do.
+     */
+    default boolean canDisableShield(ItemStack stack, ItemStack shield, LivingEntity entity, LivingEntity attacker) {
+
+        return this instanceof net.minecraft.world.item.AxeItem;
+    }
+
     default int getEnchantmentValue(ItemStack stack) {
 
         return ((Item) this).getEnchantmentValue();

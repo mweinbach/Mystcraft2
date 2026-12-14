@@ -5,6 +5,10 @@
     "minecraft:diamond_hoe",
     "minecraft:diamond_pickaxe",
     "minecraft:diamond_shovel",
-    "minecraft:diamond_sword"
+    "minecraft:diamond_sword",
+    "tools_complement:diamond_excavator",
+    "tools_complement:diamond_hammer",
+    "tools_complement:diamond_sickle",
+    "tools_complement:diamond_knife"
   ]
 }

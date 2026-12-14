@@ -4,7 +4,7 @@
 Upstream's data uses Forge's condition format; Fabric API 0.77's resource conditions read
 ``fabric:load_conditions`` instead. This converts every data JSON in place:
 
-* ``thermal:flag`` and ``cofh_core:tag_exists`` keep their ids (the port registers both with Fabric);
+* ``thermal:flag``, ``cofh_core:tag_exists`` and the add-ons' ``<modid>:flag`` keep their ids (the port registers them with Fabric);
 * ``forge:not`` becomes ``fabric:not`` and ``forge:mod_loaded`` becomes ``fabric:all_mods_loaded``;
 * ``quark:flag`` becomes ``fabric:all_mods_loaded`` for ``quark`` (Quark has no 1.19.2 Fabric release).
 
@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[1] / 'src/main/resources/data'
-OWN = {'thermal:flag', 'cofh_core:tag_exists'}
+OWN = {'thermal:flag', 'cofh_core:tag_exists', 'tools_complement:flag'}
 
 
 def convert(condition: dict) -> dict:

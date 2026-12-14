@@ -5,6 +5,10 @@
     "minecraft:netherite_hoe",
     "minecraft:netherite_pickaxe",
     "minecraft:netherite_shovel",
-    "minecraft:netherite_sword"
+    "minecraft:netherite_sword",
+    "tools_complement:netherite_excavator",
+    "tools_complement:netherite_hammer",
+    "tools_complement:netherite_sickle",
+    "tools_complement:netherite_knife"
   ]
 }
