@@ -61,12 +61,11 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import net.minecraftforge.common.SoundActions;
-import net.minecraftforge.fluids.FluidStack;
+import mekanism.api.fluid.FluidStack;
 import net.minecraftforge.fluids.FluidType;
 import net.minecraftforge.fluids.FluidUtil;
-import net.minecraftforge.fluids.IFluidBlock;
-import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
-import net.minecraftforge.fluids.capability.IFluidHandlerItem;
+import mekanism.api.fluid.IFluidHandler.FluidAction;
+import mekanism.api.fluid.IFluidHandlerItem;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -154,15 +153,7 @@ public class ItemBlockFluidTank extends ItemBlockMachine implements IModeItem {
                         Fluid fluid = fluidState.getType();
                         FluidStack fluidStack = new FluidStack(fluid, FluidType.BUCKET_VOLUME);
                         Block block = blockState.getBlock();
-                        if (block instanceof IFluidBlock fluidBlock) {
-                            fluidStack = fluidBlock.drain(world, pos, FluidAction.SIMULATE);
-                            if (!validFluid(fluidTank, fluidStack)) {
-                                //If the fluid is not valid, pass on doing anything
-                                return InteractionResultHolder.pass(stack);
-                            }
-                            //Actually drain it
-                            fluidStack = fluidBlock.drain(world, pos, FluidAction.EXECUTE);
-                        } else if (block instanceof BucketPickup bucketPickup && validFluid(fluidTank, fluidStack)) {
+                        if (block instanceof BucketPickup bucketPickup && validFluid(fluidTank, fluidStack)) {
                             //If it can be picked up by a bucket, and we actually want to pick it up, do so to update the fluid type we are doing
                             // otherwise we assume the type from the fluid state is correct
                             ItemStack pickedUpStack = bucketPickup.pickupBlock(world, pos, blockState);
@@ -305,15 +296,7 @@ public class ItemBlockFluidTank extends ItemBlockMachine implements IModeItem {
                     Fluid fluid = fluidState.getType();
                     FluidStack fluidStack = new FluidStack(fluid, FluidType.BUCKET_VOLUME);
                     Block block = blockState.getBlock();
-                    if (block instanceof IFluidBlock fluidBlock) {
-                        fluidStack = fluidBlock.drain(world, pos, FluidAction.SIMULATE);
-                        if (!validFluid(fluidTank, fluidStack)) {
-                            //If the fluid is not valid, then eject the stack similar to how vanilla does for buckets
-                            return super.execute(source, stack);
-                        }
-                        //Actually drain it
-                        fluidStack = fluidBlock.drain(world, pos, FluidAction.EXECUTE);
-                    } else if (block instanceof BucketPickup bucketPickup && validFluid(fluidTank, fluidStack)) {
+                    if (block instanceof BucketPickup bucketPickup && validFluid(fluidTank, fluidStack)) {
                         //If it can be picked up by a bucket, and we actually want to pick it up, do so to update the fluid type we are doing
                         // otherwise we assume the type from the fluid state is correct
                         ItemStack pickedUpStack = bucketPickup.pickupBlock(world, pos, blockState);

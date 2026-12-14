@@ -4,6 +4,8 @@
  */
 package ports.mekanism.lib.fluids;
 
+import mekanism.api.fluid.FluidStack;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;

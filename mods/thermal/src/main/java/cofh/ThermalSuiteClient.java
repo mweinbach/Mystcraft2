@@ -22,6 +22,9 @@ public class ThermalSuiteClient implements ClientModInitializer {
         ThermalSuite.foundationModule.clientSetup();
         ThermalSuite.expansionModule.clientSetup();
         ThermalSuite.dynamicsModule.clientSetup();
+        ThermalSuite.innovationModule.clientSetup();
+        ThermalSuite.cultivationModule.clientSetup();
+        ThermalSuite.locomotionModule.clientSetup();
     }
 
 }
