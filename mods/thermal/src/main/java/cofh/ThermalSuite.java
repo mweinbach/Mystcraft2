@@ -1,6 +1,7 @@
 package cofh;
 
 import cofh.core.CoFHCore;
+import cofh.ensorcellation.Ensorcellation;
 import cofh.lib.fluid.FluidCoFH;
 import cofh.lib.transfer.FabricTransfer;
 import cofh.lib.util.DeferredRegisterCoFH;
@@ -30,6 +31,7 @@ public class ThermalSuite implements ModInitializer {
     static ThermalInnovation innovationModule;
     static ThermalCultivation cultivationModule;
     static ThermalLocomotion locomotionModule;
+    static Ensorcellation ensorcellationModule;
 
     @Override
     public void onInitialize() {
@@ -44,6 +46,7 @@ public class ThermalSuite implements ModInitializer {
         innovationModule = new ThermalInnovation();
         cultivationModule = new ThermalCultivation();
         locomotionModule = new ThermalLocomotion();
+        ensorcellationModule = new Ensorcellation();
 
         CoFHCore.CONFIG_MANAGER.setupCommon();
         ThermalCore.CONFIG_MANAGER.setupCommon();
@@ -54,9 +57,11 @@ public class ThermalSuite implements ModInitializer {
         FluidCoFH.bindAll();
         FabricTransfer.register();
         FabricTransfer.registerItems();
+        ensorcellationModule.registerOverrides();
 
         CoFHCore.CONFIG_MANAGER.setupServer();
         ThermalCore.CONFIG_MANAGER.setupServer();
+        Ensorcellation.CONFIG_MANAGER.setupServer();
 
         coreModule.commonSetup();
         thermalModule.commonSetup();
@@ -66,6 +71,7 @@ public class ThermalSuite implements ModInitializer {
         innovationModule.commonSetup();
         cultivationModule.commonSetup();
         locomotionModule.commonSetup();
+        ensorcellationModule.commonSetup();
     }
 
 }

@@ -106,3 +106,8 @@ accessible field net/minecraft/client/renderer/entity/BoatRenderer boatResources
 mutable field net/minecraft/client/renderer/entity/BoatRenderer boatResources Ljava/util/Map;
 accessible field net/minecraft/world/entity/ExperienceOrb count I
 mutable field net/minecraft/world/entity/ExperienceOrb count I
+# Ensorcellation
+accessible field net/minecraft/world/item/enchantment/Enchantment descriptionId Ljava/lang/String;
+accessible method net/minecraft/world/damagesource/DamageSource bypassArmor ()Lnet/minecraft/world/damagesource/DamageSource;
+accessible method net/minecraft/world/damagesource/DamageSource setMagic ()Lnet/minecraft/world/damagesource/DamageSource;
+accessible field net/minecraft/world/entity/projectile/FishingHook luck I

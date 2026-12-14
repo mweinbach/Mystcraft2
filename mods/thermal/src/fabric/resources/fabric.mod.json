@@ -30,7 +30,8 @@
   },
   "mixins": [
     "cofh_core.mixins.json",
-    "thermal.mixins.json"
+    "thermal.mixins.json",
+    "ensorcellation.mixins.json"
   ],
   "accessWidener": "thermal.accesswidener",
   "provides": [
@@ -40,7 +41,8 @@
     "thermal_dynamics",
     "thermal_innovation",
     "thermal_cultivation",
-    "thermal_locomotion"
+    "thermal_locomotion",
+    "ensorcellation"
   ],
   "depends": {
     "fabricloader": ">=0.16.14",

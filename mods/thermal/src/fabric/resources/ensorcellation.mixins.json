@@ -1,0 +1,32 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "cofh.ensorcellation.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "thermal.refmap.json",
+  "mixins": [
+    "AnvilMenuMixin",
+    "BlockMixin",
+    "BowItemMixin",
+    "CompatibilityEnchantmentsMixin",
+    "EnchantmentInvoker",
+    "EnchantmentMixin",
+    "ExperienceOrbMixin",
+    "FishingHookMixin",
+    "LivingEntityMixin",
+    "PlayerMixin",
+    "ProtectionEnchantmentMixin",
+    "ServerGamePacketListenerImplMixin",
+    "ServerPlayerGameModeMixin",
+    "ThornsEnchantmentMixin",
+    "TreasureEnchantmentsMixin",
+    "VanillaEnchantmentsMixin"
+  ],
+  "client": [
+    "client.AbstractClientPlayerMixin",
+    "client.MultiPlayerGameModeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

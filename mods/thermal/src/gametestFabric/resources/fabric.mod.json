@@ -9,7 +9,8 @@
   "entrypoints": {
     "fabric-gametest": [
       "cofh.gametest.ThermalGameTests",
-      "cofh.gametest.ThermalAddonGameTests"
+      "cofh.gametest.ThermalAddonGameTests",
+      "cofh.gametest.EnsorcellationGameTests"
     ]
   },
   "depends": {
