@@ -18,8 +18,10 @@ come.
   - Upstream left the Flux Pump, Flux Grapple and wireless charger unregistered; they are not ported.
   - The quiver, capacitor, magnet and reservoir work from the inventory only; upstream's Curios (worn slot) support is
     gone, as for the satchel.
-  - Energy, fluid and TNT minecarts expose no Fabric storages to other mods (upstream offered entity capabilities); a
-    cart's own interface and its pickup item work.
+  - Energy and fluid minecarts expose their storages through Thermal's own entity lookups, `thermal:energy_storage`
+    (Team Reborn Energy) and `thermal:fluid_storage` (Fabric fluid storage). Fabric's Transfer API and Team Reborn
+    Energy define no shared entity lookup, so only mods that query these two lookups see the storages; upstream's
+    capabilities were Forge's shared ones. TNT minecarts offered no capabilities upstream.
   - The Flux Drill and Saw no longer answer Forge `ToolAction` queries (other mods asking "can this dig or strip?").
   - Glimmercap and Fluxtooth mushroom light can no longer be turned off by config: Fabric reads block light from the
     block state, fixed at registration. Fluxtooth's redstone signal option still works.

@@ -1,6 +1,14 @@
 package cofh.gametest;
 
+import cofh.lib.transfer.EntityTransfer;
+import cofh.thermal.locomotion.entity.EnergyMinecart;
+import cofh.thermal.locomotion.entity.FluidMinecart;
+import cofh.thermal.locomotion.init.TLocEntities;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.gametest.framework.GameTest;
@@ -9,10 +17,13 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
+import team.reborn.energy.api.EnergyStorage;
 
 /**
  * Server checks for the Fabric replacements of Forge platform hooks the Thermal modules relied on.
@@ -61,6 +72,45 @@ public class ThermalPlatformGameTests implements FabricGameTest {
                     assertTrue(onOil.getY() > onCreosote.getY() + 1.0D, "Boats float as high on creosote as on crude oil");
                 })
                 .thenSucceed();
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void cartsExposeEntityStorages(GameTestHelper helper) {
+
+        EnergyMinecart energyCart = helper.spawn(TLocEntities.ENERGY_CART.get(), new BlockPos(1, 2, 1));
+        FluidMinecart fluidCart = helper.spawn(TLocEntities.FLUID_CART.get(), new BlockPos(4, 2, 1));
+        Minecart vanillaCart = helper.spawn(EntityType.MINECART, new BlockPos(1, 2, 4));
+
+        EnergyStorage energy = EntityTransfer.ENERGY.find(energyCart, null);
+        assertTrue(energy != null, "The energy minecart has no thermal:energy_storage");
+        long inserted;
+        try (Transaction tx = Transaction.openOuter()) {
+            inserted = energy.insert(5000, tx);
+            tx.commit();
+        }
+        assertTrue(inserted > 0 && energyCart.getEnergyStorage().getEnergyStored() == inserted,
+                "Energy inserted through the lookup (" + inserted + ") did not reach the cart (" + energyCart.getEnergyStorage().getEnergyStored() + ")");
+        try (Transaction tx = Transaction.openOuter()) {
+            energy.extract(inserted, tx);
+            // Aborted: the cart keeps its energy.
+        }
+        assertTrue(energyCart.getEnergyStorage().getEnergyStored() == inserted, "An aborted extraction drained the energy minecart");
+
+        Storage<FluidVariant> fluid = EntityTransfer.FLUID.find(fluidCart, null);
+        assertTrue(fluid != null, "The fluid minecart has no thermal:fluid_storage");
+        long filled;
+        try (Transaction tx = Transaction.openOuter()) {
+            filled = fluid.insert(FluidVariant.of(Fluids.WATER), FluidConstants.BUCKET, tx);
+            tx.commit();
+        }
+        assertTrue(filled == FluidConstants.BUCKET && fluidCart.getTank().getAmount() == 1000,
+                "A bucket of water through the lookup filled " + filled + " droplets, tank " + fluidCart.getTank().getAmount() + " mB");
+
+        assertTrue(EntityTransfer.ENERGY.find(fluidCart, null) == null, "The fluid minecart answered thermal:energy_storage");
+        assertTrue(EntityTransfer.FLUID.find(energyCart, null) == null, "The energy minecart answered thermal:fluid_storage");
+        assertTrue(EntityTransfer.ENERGY.find(vanillaCart, null) == null && EntityTransfer.FLUID.find(vanillaCart, null) == null,
+                "A vanilla minecart answered a Thermal entity lookup");
+        helper.succeed();
     }
 
     private static void assertTrue(boolean condition, String message) {
