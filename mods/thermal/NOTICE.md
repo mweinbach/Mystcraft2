@@ -13,6 +13,9 @@ All code and assets come from Team CoFH's public repositories, branch `1.19.x`:
 | Thermal Foundation | https://github.com/CoFH/ThermalFoundation | `55fdee67b26b` | 10.3.x |
 | Thermal Expansion | https://github.com/CoFH/ThermalExpansion | `dd34d744a219` | 10.3.1 |
 | Thermal Dynamics | https://github.com/CoFH/ThermalDynamics | `1cb824003705` | 10.3.1 |
+| Thermal Innovation | https://github.com/CoFH/ThermalInnovation | `4ba5918df437` | 10.3.0 |
+| Thermal Cultivation | https://github.com/CoFH/ThermalCultivation | `5205a6fd464d` | 10.3.0 |
+| Thermal Locomotion | https://github.com/CoFH/ThermalLocomotion | `5c2c76f4c892` | 10.3.0 |
 
 ©2012-2021 Cult of the Full Hub / Team CoFH / CoFH. Original authors: King Lemming, covers1624 and the Team CoFH
 contributors.
@@ -24,7 +27,7 @@ upstream). That license reserves all rights and does not on its own allow redist
 
 This port is distributed with Team CoFH's permission. On 2026-12-14 the repository owner (Max) asked Team CoFH on the
 CoFH Discord (https://discord.gg/uRKrnbH) whether the Thermal Series could be ported to Fabric in this repository and
-reported that Team CoFH agreed. A copy or link of that message should be added here when available.
+reported that Team CoFH agreed.
 
 Per the license, this port's source stays public in this repository, Team CoFH keeps every right to its code and art,
 and this port claims no ownership of either. Only the Fabric adaptation work (the changes listed in `UPSTREAM.md`)

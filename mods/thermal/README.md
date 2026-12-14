@@ -6,7 +6,7 @@ used Forge capabilities, events or registries was rewritten onto the Fabric Tran
 Energy, Fabric events, mixins and the Fabric biome API. [`UPSTREAM.md`](UPSTREAM.md) lists every
 replacement.
 
-One jar carries five upstream projects and provides their mod ids:
+One jar carries eight upstream projects and provides their mod ids:
 
 | Upstream | Mod id provided | Package |
 | --- | --- | --- |
@@ -15,6 +15,9 @@ One jar carries five upstream projects and provides their mod ids:
 | Thermal Foundation | `thermal_foundation` | `cofh.thermal.foundation` |
 | Thermal Expansion | `thermal_expansion` | `cofh.thermal.expansion` |
 | Thermal Dynamics | `thermal_dynamics` | `cofh.thermal.dynamics` |
+| Thermal Innovation | `thermal_innovation` | `cofh.thermal.innovation` |
+| Thermal Cultivation | `thermal_cultivation` | `cofh.thermal.cultivation` |
+| Thermal Locomotion | `thermal_locomotion` | `cofh.thermal.locomotion` |
 
 Read [`NOTICE.md`](NOTICE.md) first. The code and art are Team CoFH's under the "Don't Be A Jerk"
 license ([`LICENSE`](LICENSE)), ported with Team CoFH's permission as recorded there.
@@ -22,7 +25,7 @@ license ([`LICENSE`](LICENSE)), ported with Team CoFH's permission as recorded t
 - Mod id `thermal`, version `10.3.1-alpha.1`, license `LicenseRef-CoFH-DBAJ-2`.
 - **In progress.** The whole suite compiles on Fabric and its data loads through Fabric's systems,
   but it has not been played through. Energy crosses blocks as Team Reborn Energy, items and fluids
-  through the Fabric Transfer API. Gaps (Innovation/Cultivation/Locomotion, recipe viewers,
+  through the Fabric Transfer API. Gaps (worn-slot tools, recipe viewers,
   fluid fog, machine recipes that gain EMC by design) are in [`PARITY.md`](PARITY.md). EMC values are
   in [`emc/README.md`](emc/README.md).
 
