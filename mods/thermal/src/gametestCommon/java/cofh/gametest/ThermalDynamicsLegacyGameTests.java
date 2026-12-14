@@ -668,4 +668,53 @@ public class ThermalDynamicsLegacyGameTests implements FabricGameTest {
     }
     // endregion
 
+    // region RELAYS AND CRYO-STABILIZED FLUXDUCTS
+    @GameTest (template = EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void redstoneRelaysCarryASignalAlongStructuralducts(GameTestHelper helper) {
+
+        BlockPos source = new BlockPos(0, 2, 1);
+        BlockPos lamp = new BlockPos(4, 2, 1);
+        BlockPos[] ducts = {new BlockPos(1, 2, 1), new BlockPos(2, 2, 1), new BlockPos(3, 2, 1)};
+        for (BlockPos pos : ducts) {
+            helper.setBlock(pos, block("structure_duct"));
+        }
+        helper.setBlock(lamp, Blocks.REDSTONE_LAMP);
+        helper.runAfterDelay(3, () -> {
+            Attachment input = attach(helper, ducts[0], Direction.WEST, TDItems.itemRelay);
+            Attachment output = attach(helper, ducts[2], Direction.EAST, TDItems.itemRelay);
+            assertTrue(input instanceof cofh.thermaldynamics.duct.attachments.relay.Relay relayIn && relayIn.isInput(), "The first relay is not an input");
+            ((cofh.thermaldynamics.duct.attachments.relay.Relay) output).type = 1;
+            output.onNeighborChange();
+            helper.setBlock(source, Blocks.REDSTONE_BLOCK);
+        });
+        helper.succeedWhen(() -> {
+            helper.assertBlockProperty(lamp, net.minecraft.world.level.block.RedstoneLampBlock.LIT, true);
+        });
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void cryoStabilizedFluxductDeliversEnergy(GameTestHelper helper) {
+
+        BlockPos machine = new BlockPos(0, 2, 1);
+        BlockPos[] ducts = {new BlockPos(1, 2, 1), new BlockPos(2, 2, 1), new BlockPos(3, 2, 1)};
+        helper.setBlock(machine, Registry.BLOCK.get(new ResourceLocation("thermal", "machine_pulverizer")));
+        for (BlockPos pos : ducts) {
+            helper.setBlock(pos, block("energy_duct_super"));
+        }
+        helper.runAfterDelay(5, () -> {
+            EnergyStorage input = EnergyStorage.SIDED.find(helper.getLevel(), helper.absolutePos(ducts[2]), Direction.WEST);
+            assertTrue(input != null, "The Cryo-Stabilized Fluxduct exposes no energy storage on its connected side");
+            try (Transaction tx = Transaction.openOuter()) {
+                long inserted = input.insert(1000, tx);
+                assertTrue(inserted > 0, "The Cryo-Stabilized Fluxduct grid accepted no energy");
+                tx.commit();
+            }
+        });
+        helper.succeedWhen(() -> {
+            EnergyStorage target = EnergyStorage.SIDED.find(helper.getLevel(), helper.absolutePos(machine), Direction.EAST);
+            assertTrue(target != null && target.getAmount() > 0, "No energy reached the pulverizer");
+        });
+    }
+    // endregion
+
 }

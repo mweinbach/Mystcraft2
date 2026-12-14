@@ -600,6 +600,10 @@ thermaldynamics:servo_reinforced
 thermaldynamics:servo_resonant
 thermaldynamics:servo_signalum
 thermaldynamics:structure_duct
+thermaldynamics:transport_duct_basic
+thermaldynamics:transport_duct_frame
+thermaldynamics:transport_duct_linking
+thermaldynamics:transport_duct_long_range
 tools_complement:bronze_axe
 tools_complement:bronze_boots
 tools_complement:bronze_chestplate

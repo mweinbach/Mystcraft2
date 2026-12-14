@@ -2991,6 +2991,26 @@
       "itemalchemy": 51,
       "source": "recipe"
     },
+    "thermaldynamics:transport_duct_basic": {
+      "projecte": 1192,
+      "itemalchemy": 1123,
+      "source": "recipe"
+    },
+    "thermaldynamics:transport_duct_frame": {
+      "projecte": 424,
+      "itemalchemy": 355,
+      "source": "recipe"
+    },
+    "thermaldynamics:transport_duct_linking": {
+      "projecte": 5288,
+      "itemalchemy": 5219,
+      "source": "explicit"
+    },
+    "thermaldynamics:transport_duct_long_range": {
+      "projecte": 288,
+      "itemalchemy": 254,
+      "source": "recipe"
+    },
     "tools_complement:bronze_axe": {
       "projecte": 305,
       "itemalchemy": 305,

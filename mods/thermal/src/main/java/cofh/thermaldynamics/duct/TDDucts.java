@@ -7,6 +7,7 @@ import cofh.thermaldynamics.duct.tiles.TileDuctEnergySuper;
 import cofh.thermaldynamics.duct.tiles.TileDuctFluid;
 import cofh.thermaldynamics.duct.tiles.TileDuctItem;
 import cofh.thermaldynamics.duct.tiles.TileStructuralDuct;
+import cofh.thermaldynamics.duct.tiles.TileTransportDuct;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -72,6 +73,12 @@ public class TDDucts {
 
     /* STRUCTURE */
     public static Duct structure;
+
+    /* TRANSPORT */
+    public static DuctTransport transportBasic;
+    public static DuctTransport transportLongRange;
+    public static DuctTransport transportLinking;
+    public static DuctTransport transportFrame;
 
     private TDDucts() {
 
@@ -153,6 +160,7 @@ public class TDDucts {
         addFluidDucts();
         addItemDucts();
         addSupportDucts();
+        addTransportDucts();
     }
 
     static void addEnergyDucts() {
@@ -233,6 +241,19 @@ public class TDDucts {
     static void addSupportDucts() {
 
         structure = addDuct(OFFSET_STRUCTURE, "structure_duct", true, 1, -1, "structure", Type.STRUCTURAL, STRUCTURAL, "structure", null, null, 0, null, null, 0);
+    }
+
+    static void addTransportDucts() {
+
+        transportBasic = addDuctTransport(OFFSET_TRANSPORT, "transport_duct_basic", false, 1, 0, "transportBasic", Type.TRANSPORT, TileTransportDuct::new, null, null, null, 255, "copper", GREEN_GLASS, 96);
+        transportLongRange = addDuctTransport(OFFSET_TRANSPORT + 1, "transport_duct_long_range", false, 1, 1, "transportLongRange", Type.TRANSPORT, TileTransportDuct.LongRange::new, null, null, null, 255, "lead", GREEN_GLASS, 80);
+        transportLinking = addDuctTransport(OFFSET_TRANSPORT + 2, "transport_duct_linking", false, 1, 2, "transportLinking", Type.TRANSPORT, TileTransportDuct.Linking::new, null, null, null, 255, "enderium", GREEN_GLASS, 128);
+        transportFrame = addDuctTransport(OFFSET_TRANSPORT + 3, "transport_duct_frame", false, 1, 0, "transportFrame", Type.TRANSPORT, STRUCTURAL, null, null, null, 255, "copper", null, 128);
+
+        transportBasic.setRarity(1);
+        transportLongRange.setRarity(1);
+        transportLinking.setRarity(1);
+        transportFrame.setRarity(1);
     }
 
 }

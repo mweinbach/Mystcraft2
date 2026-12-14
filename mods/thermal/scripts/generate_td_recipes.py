@@ -158,7 +158,18 @@ def structure():
     shaped('structure_duct', stack('structure_duct', 6), ['iIi'], {'i': tag('nuggets/iron'), 'I': tag('ingots/lead')})
 
 
-GROUPS = [energy, fluid, items, attachments, structure]
+def transport():
+    shaped('transport_duct_frame', stack('transport_duct_frame', 4), ['IGI', 'G G', 'IGI'],
+           {'I': tag('ingots/bronze'), 'G': GLASS_HARDENED})
+    shaped('transport_duct_long_range', stack('transport_duct_long_range', 8), ['IGI', 'G G', 'IGI'],
+           {'I': tag('ingots/lead'), 'G': GLASS_HARDENED})
+    # 1.19's Thermal has no aerotheum fluid: 100 mB of aerotheum (800 RF in the Fluid Transposer) becomes blitz powder,
+    # aerotheum's main ingredient, in a crafting recipe.
+    shapeless('transport_duct_basic', stack('transport_duct_basic'), item('transport_duct_frame'), item('thermal:blitz_powder'))
+    bottler('transport_duct_linking', item('transport_duct_basic'), 'thermal:ender', 1000, stack('transport_duct_linking'), 8000)
+
+
+GROUPS = [energy, fluid, items, attachments, structure, transport]
 
 
 def main():

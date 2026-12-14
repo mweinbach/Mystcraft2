@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:transport_duct_frame"
+    },
+    {
+      "item": "thermal:blitz_powder"
+    }
+  ],
+  "result": {
+    "item": "thermaldynamics:transport_duct_basic"
+  }
+}

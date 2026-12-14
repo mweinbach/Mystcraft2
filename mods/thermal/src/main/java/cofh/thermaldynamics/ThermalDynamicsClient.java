@@ -5,6 +5,7 @@ import cofh.thermaldynamics.duct.Duct;
 import cofh.thermaldynamics.duct.TDDucts;
 import cofh.thermaldynamics.render.DuctUnbakedModel;
 import cofh.thermaldynamics.render.RenderDuctFluids;
+import cofh.thermaldynamics.render.RenderTransportHandler;
 import cofh.thermaldynamics.render.RenderDuctItems;
 import cofh.thermaldynamics.util.TickHandlerClient;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
@@ -51,6 +52,7 @@ public final class ThermalDynamicsClient {
         });
         TickHandlerClient.register();
         TDScreens.register();
+        RenderTransportHandler.register();
     }
 
 

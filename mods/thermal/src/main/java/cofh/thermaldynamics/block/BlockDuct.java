@@ -8,6 +8,7 @@ import cofh.thermaldynamics.duct.Duct;
 import cofh.thermaldynamics.duct.attachments.cover.Cover;
 import cofh.thermaldynamics.duct.tiles.DuctUnit;
 import cofh.thermaldynamics.duct.tiles.TileGrid;
+import cofh.thermaldynamics.duct.tiles.TileTransportDuct;
 import cofh.thermaldynamics.util.TickHandler;
 import net.fabricmc.fabric.api.block.BlockPickInteractionAware;
 import net.minecraft.core.BlockPos;
@@ -77,6 +78,10 @@ public class BlockDuct extends Block implements EntityBlock, IDismantleable, ILi
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 
+        // 1.12's TileTransportDuct#addTraceableCuboids: Viaducts cannot be targeted from inside a Viaduct.
+        if (TileGridHooks.ignoresCollision(context) && level.getBlockEntity(pos) instanceof TileTransportDuct) {
+            return Shapes.empty();
+        }
         if (level.getBlockEntity(pos) instanceof TileGrid tile) {
             return tile.getShape();
         }

@@ -8,7 +8,8 @@
       "thermaldynamics:item_duct_energy_fast": 940,
       "thermaldynamics:item_duct_energy_fast_opaque": 928,
       "thermaldynamics:item_duct_fast": 424,
-      "thermaldynamics:item_duct_fast_opaque": 412
+      "thermaldynamics:item_duct_fast_opaque": 412,
+      "thermaldynamics:transport_duct_linking": 5288
     },
     "conversion": [
       {

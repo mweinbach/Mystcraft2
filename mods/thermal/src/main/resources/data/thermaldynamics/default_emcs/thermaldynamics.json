@@ -42,5 +42,9 @@
   "thermaldynamics:servo_reinforced": 1329,
   "thermaldynamics:servo_resonant": 2481,
   "thermaldynamics:servo_signalum": 339,
-  "thermaldynamics:structure_duct": 51
+  "thermaldynamics:structure_duct": 51,
+  "thermaldynamics:transport_duct_basic": 1123,
+  "thermaldynamics:transport_duct_frame": 355,
+  "thermaldynamics:transport_duct_linking": 5219,
+  "thermaldynamics:transport_duct_long_range": 254
 }

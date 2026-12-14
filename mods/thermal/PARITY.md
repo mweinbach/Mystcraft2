@@ -131,15 +131,15 @@ dedicated server and cannot see models, and no client run has been inspected.
 | 1.12 content | Id | Status |
 | --- | --- | --- |
 | Leadstone, Hardened, Redstone Energy, Signalum, Resonant Fluxducts | `energy_duct_leadstone`, `_hardened`, `_reinforced`, `_signalum`, `_resonant` | Done: grids, tiers do not mix, 1,000/4,000/9,000/16,000/25,000 RF/t, energy saved per node |
-| Cryo-Stabilized Fluxduct | `energy_duct_super` | Ported (no buffer, direct delivery); transfer not yet tested |
+| Cryo-Stabilized Fluxduct | `energy_duct_super` | Done: delivers energy straight to its outputs (no buffer) |
 | Empty Fluxduct crafting stages | `energy_duct_reinforced_empty`, `_signalum_empty`, `_resonant_empty`, `_super_empty` | Done (structural block entity) |
 | Structuralduct | `structure_duct` | Done (grid) |
 | Fluiduct, Hardened, Signalum-Plated (with Hardened-tier energy), Super-Laminar; windowed and opaque | `fluid_duct_basic`, `_hardened`, `_energy`, `_super` and `_opaque` variants | Done: tiers join one grid (Super-Laminar its own), transfer through the Fabric Transfer API, saved contents, basic duct bursts from hot fluids. Fill rendering (block entity renderer) unverified |
 | Itemducts (basic, impulse, signalum-plated, both; windowed and opaque; dense/vacuum) | `item_duct_basic`, `_fast`, `_energy`, `_energy_fast` and `_opaque` variants; dense/vacuum keep 1.12's `DenseType` tag | Done: one grid across kinds, impulse ducts faster, routing to inventories, Fabric item insertion, travelling items and dense weight saved. Travelling-item and center-line rendering (block entity renderer) unverified |
 | Servos, filters, retrievers (five tiers), GUIs | `servo_<tier>`, `filter_<tier>`, `retriever_<tier>` (`basic`, `hardened`, `reinforced`, `signalum`, `resonant`) | Done: item servo chest to chest, whitelist filter, item retriever, fluid servo, placing by using the item, saved with their settings; connection menu (filter slots, data slots, shift-click) tested server-side. Screens and attachment models unverified |
-| Redstone Relay | `relay` | Item, recipe and GUI menu ported (menu tested server-side); signal behaviour not yet tested |
+| Redstone Relay | `relay` | Done: an input relay's redstone signal reaches an output relay along Structuralducts; menu tested server-side, screen unverified |
 | Covers | `cover` (covers creative tab) | Done: cover crafting recipe (Structuralduct + block, invalid cover to stone), placing, saving, drops. Cover rendering (model clipped to a slab with a hole) unverified |
-| Viaducts (basic, long range, linking, untreated frame), player transport | `transport_duct_*` | Phase 5 |
+| Viaducts (basic, long range, linking, untreated frame), player transport | `transport_duct_basic`, `_long_range`, `_linking`, `_frame`; vehicle entity `thermaldynamics:transport` | Done: grids, end points and routes, directory, a (mock) player riding to the destination and dropped there, Linking Viaducts joining networks over Long Range lines with the charge pause, naming/icon menus, saving of names, links and vehicles. Rider rendering, first-person view, woosh sound and the directory/config screens unverified |
 | Luxduct, Warp and Ender itemducts | | Not ported: upstream 1.12 never registered them |
 
 ### Recipe substitutions
@@ -149,6 +149,8 @@ dedicated server and cannot see models, and no client run has been inspected.
 | Fluid Transposer: empty Redstone Energy / Signalum / Resonant Fluxduct + 200 mB Destabilized Redstone, 800 RF | Fluid Encapsulator (`thermal:bottler`) with 200 mB `thermal:redstone`, 800 RF |
 | Fluid Transposer: empty Cryo-Stabilized Fluxduct + 500 mB Gelid Cryotheum | Crafting: empty duct + 2 Blizz Powder + Snowball + Redstone (1.19 Thermal has no cryotheum fluid; 500 mB was two cryotheum dust) |
 | `blockGlassHardened` | `#thermal:glass/hardened` |
+| Fluid Transposer: Viaduct Frame + 100 mB Aerotheum, 800 RF | Crafting: frame + Blitz Powder (1.19 Thermal has no aerotheum fluid) |
+| Fluid Transposer: Viaduct + 1,000 mB Resonant Ender, 8,000 RF | Fluid Encapsulator with 1,000 mB `thermal:ender`, 8,000 RF |
 | Fluid Transposer: Itemduct / Signalum-Plated Itemduct + 200 mB Energized Glowstone, 800 RF | Fluid Encapsulator with 200 mB `thermal:glowstone`, 800 RF |
 | Dense / Vacuum itemducts (shapeless with NBT result) | Same ingredients; results carry `DenseType` through the port's `thermaldynamics:crafting_shapeless_nbt` serializer (vanilla 1.19 recipes cannot set NBT) |
 | `RecipeCover` (dynamic recipe) | `thermaldynamics:cover` special recipe |
@@ -172,5 +174,10 @@ dedicated server and cannot see models, and no client run has been inspected.
   retriever's own side for every node, which only worked for unsided tanks.
 - **Covers** use the covering block's default state (1.12 metadata variants are separate blocks on 1.19), and their
   creative tab lists every valid block.
+- **Viaduct riders** keep their normal size and are seated with their eyes at the duct centre; 1.12 shrank them and
+  used a separate camera entity. Other players see riders lying in the duct through one client mixin
+  (`EntityRenderDispatcherMixin`, an inject at the head of `shouldRender`), where 1.12 cancelled a Forge render event.
+  Held items and render layers are not hidden as 1.12 did. The charging message is on the action bar.
+- **Viaduct dimension travel** (`EntityTransport.teleport`) was never called in 1.12 and is not ported.
 - **Large ducts' hit boxes** are large on servers too (1.12 sized them from client-only sprite registration, so
   dedicated servers used small boxes).

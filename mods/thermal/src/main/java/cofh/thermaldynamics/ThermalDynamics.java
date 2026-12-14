@@ -15,6 +15,8 @@ import cofh.thermaldynamics.duct.TDDucts;
 import cofh.thermaldynamics.duct.attachments.cover.Cover;
 import cofh.thermaldynamics.duct.attachments.relay.Relay;
 import cofh.thermaldynamics.gui.TDContainers;
+import cofh.thermaldynamics.duct.entity.TransportHandler;
+import cofh.thermaldynamics.init.TDSounds;
 import cofh.thermaldynamics.duct.fluid.PacketFluid;
 import cofh.thermaldynamics.init.TDBlocks;
 import cofh.thermaldynamics.init.TDItems;
@@ -47,6 +49,8 @@ public class ThermalDynamics {
         registerAttachments();
         registerPackets();
         TDContainers.register();
+        TDSounds.register();
+        TransportHandler.register();
 
         TickHandler.register();
     }

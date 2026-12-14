@@ -258,6 +258,16 @@ design table in [`PARITY.md`](PARITY.md#thermal-dynamics-112-classic-ducts) list
 - **Covers.** Cover items name the block (`Block`), without 1.12's `Meta`. `RecipeCover` is a vanilla special recipe.
   `CoverRenderer` clips the covering block's baked quads to the cover slab (four slabs around a hole where the duct or
   an attachment passes) and re-interpolates UVs, in place of 1.12's `CoverRenderer`/`CoverHoleRender`/`CoverBlockAccess`.
+- **Viaducts.** `EntityTransport` is a Fabric entity (`thermaldynamics:transport`, 64-block tracking, not summonable)
+  that syncs its duct position as one `BlockPos` and predicts the next duct on the client from the synced connection
+  look. Riders keep their size and sit with their eyes at the duct centre instead of 1.12's shrunken player and camera
+  entity; vanilla's previous-position tracking smooths the view instead of 1.12's per-tick reset. Riders are drawn by
+  the vehicle's renderer with 1.12's `RenderPlayerRiding` rotations; a client mixin
+  (`cofh.thermal.core.mixin.client.EntityRenderDispatcherMixin`) keeps them out of the normal entity pass. Directory and
+  naming menus are `ContainerCoFH` menus; the server now accepts travel, config and naming requests only from a
+  player with that duct's menu open, caps names at 64 characters and marks named or linked ducts as changed so they
+  save. Linking fixes: clients clear removed links and the far-end list skips unlinked sides (1.12 failed there).
+  `BlockDuct#getShape` is empty for Viaducts while the looker rides one (1.12's `addTraceableCuboids`).
 - **Network.** Tile info packets keep 1.12's byte layout on a Fabric channel; description packets ride in the update
   tag.
 - **Placed covers** store a block state (`NbtUtils`) instead of a block id and metadata.

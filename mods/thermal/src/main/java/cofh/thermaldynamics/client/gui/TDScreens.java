@@ -19,6 +19,8 @@ public final class TDScreens {
 
         MenuScreens.register(TDContainers.DUCT_CONNECTION, GuiDuctConnection::new);
         MenuScreens.register(TDContainers.RELAY, GuiRelay::new);
+        MenuScreens.register(TDContainers.TRANSPORT, GuiTransport::new);
+        MenuScreens.register(TDContainers.TRANSPORT_CONFIG, GuiTransportConfig::new);
     }
 
 }

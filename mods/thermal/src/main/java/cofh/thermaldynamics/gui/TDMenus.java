@@ -2,6 +2,7 @@ package cofh.thermaldynamics.gui;
 
 import cofh.thermaldynamics.duct.attachments.ConnectionBase;
 import cofh.thermaldynamics.duct.attachments.relay.Relay;
+import cofh.thermaldynamics.duct.entity.DuctUnitTransport;
 import net.minecraft.server.level.ServerPlayer;
 
 import javax.annotation.Nullable;
@@ -16,6 +17,10 @@ public final class TDMenus {
     public static Opener<ConnectionBase> connection;
     @Nullable
     public static Opener<Relay> relay;
+    @Nullable
+    public static Opener<DuctUnitTransport> transport;
+    @Nullable
+    public static Opener<DuctUnitTransport> transportConfig;
 
     private TDMenus() {
 
@@ -36,6 +41,26 @@ public final class TDMenus {
             return false;
         }
         relay.open(player, attachment);
+        return true;
+    }
+
+    /** The Viaduct destination directory (1.12's {@code GuiHandler.TILE_ID} for a Viaduct). */
+    public static boolean open(ServerPlayer player, DuctUnitTransport duct) {
+
+        if (transport == null) {
+            return false;
+        }
+        transport.open(player, duct);
+        return true;
+    }
+
+    /** The Viaduct naming menu (1.12's {@code GuiHandler.TILE_CONFIG_ID}). */
+    public static boolean openConfig(ServerPlayer player, DuctUnitTransport duct) {
+
+        if (transportConfig == null) {
+            return false;
+        }
+        transportConfig.open(player, duct);
         return true;
     }
 

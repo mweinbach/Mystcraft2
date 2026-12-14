@@ -372,6 +372,11 @@
       "projecte": 928,
       "itemalchemy": 928,
       "why": "The Fluid Encapsulator fills the opaque Signalum-Plated Itemduct (621/621) with 200 mB of energized glowstone (four fifths of a glowstone dust, 307.2, rounded down to 307); the impulse duct is priced at that cost, rounded down so the encapsulator never gains."
+    },
+    "thermaldynamics:transport_duct_linking": {
+      "projecte": 5288,
+      "itemalchemy": 5219,
+      "why": "Long Range Linking Viaduct: The Fluid Encapsulator fills the Viaduct (1192/1123) with 1,000 mB of resonant ender (four ender pearls, 4,096, which the crucible melts at 250 mB each), the only way to make it; the duct is priced at that cost so the encapsulator never gains."
     }
   },
   "exclude": {

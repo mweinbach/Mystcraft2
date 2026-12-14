@@ -61,6 +61,7 @@
   "item.thermaldynamics.retriever_reinforced": "Reinforced Retriever",
   "item.thermaldynamics.retriever_signalum": "Signalum Retriever",
   "item.thermaldynamics.retriever_resonant": "Resonant Retriever",
+  "entity.thermaldynamics.transport": "Viaduct",
   "gui.thermaldynamics.transport.config": "Config",
   "gui.thermaldynamics.transport.name": "Viaduct Network",
   "gui.thermaldynamics.transport.noDest": "No Destinations",

@@ -74,6 +74,14 @@ final class DuctTooltips {
                     tooltip.add(ItemBlockDuct.info("info.thermaldynamics.duct.cover"));
                 }
             }
+            case TRANSPORT -> {
+                tooltip.add(plain("info.thermaldynamics.duct.transport"));
+                if (duct == TDDucts.transportLongRange) {
+                    tooltip.add(ItemBlockDuct.info("info.thermaldynamics.duct.transportLongRange"));
+                } else if (duct == TDDucts.transportLinking) {
+                    tooltip.add(ItemBlockDuct.info("info.thermaldynamics.duct.transportCrossover"));
+                }
+            }
             case CRAFTING -> tooltip.add(plain("info.thermaldynamics.duct.crafting"));
             default -> {
             }
