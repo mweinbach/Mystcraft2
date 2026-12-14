@@ -260,14 +260,31 @@ design table in [`PARITY.md`](PARITY.md#thermal-dynamics-112-classic-ducts) list
   an attachment passes) and re-interpolates UVs, in place of 1.12's `CoverRenderer`/`CoverHoleRender`/`CoverBlockAccess`.
 - **Viaducts.** `EntityTransport` is a Fabric entity (`thermaldynamics:transport`, 64-block tracking, not summonable)
   that syncs its duct position as one `BlockPos` and predicts the next duct on the client from the synced connection
-  look. Riders keep their size and sit with their eyes at the duct centre instead of 1.12's shrunken player and camera
-  entity; vanilla's previous-position tracking smooths the view instead of 1.12's per-tick reset. Riders are drawn by
-  the vehicle's renderer with 1.12's `RenderPlayerRiding` rotations; a client mixin
-  (`cofh.thermal.core.mixin.client.EntityRenderDispatcherMixin`) keeps them out of the normal entity pass. Directory and
+  look. Riders are shrunk to 0.25 blocks with a 0.35 eye height (`cofh.thermal.core.mixin.ViaductRiderMixin` on
+  `Entity#refreshDimensions`, 1.12's `updateRider`) and seated with their eyes at the duct centre instead of 1.12's
+  camera entity; vanilla's previous-position tracking smooths the view instead of 1.12's per-tick reset. Riders are
+  drawn by the vehicle's own riding player renderers (armour, head and ear layers only, 1.12's `RenderPlayerRiding`
+  rotations); a client mixin (`cofh.thermal.core.mixin.client.EntityRenderDispatcherMixin`) keeps them out of the
+  normal entity pass. Dimensional links (new; 1.12's `EntityTransport#teleport` was never called) pair Linking
+  Viaducts across dimensions (`DimensionalLink` NBT) and cross with `teleport`. Directory and
   naming menus are `ContainerCoFH` menus; the server now accepts travel, config and naming requests only from a
   player with that duct's menu open, caps names at 64 characters and marks named or linked ducts as changed so they
   save. Linking fixes: clients clear removed links and the far-end list skips unlinked sides (1.12 failed there).
   `BlockDuct#getShape` is empty for Viaducts while the looker rides one (1.12's `addTraceableCuboids`).
+- **Config.** `TDProps`, `GridEnergy`, `ServoBase` and `TDCrafting` read 1.12's config entries from
+  `init/TDConfig` (CoFH Core `ConfigManager`, TOML) instead of Forge `Configuration`; the module loads it before
+  registering, as 1.12's pre-init did. `GridEnergy.setBaseTransfer` replaces the one-time static scaling.
+- **Neighbour block entity changes.** `BlockDuct#onNeighborChange` (Forge) is `TileGridHooks.onNeighbourBlockEntityChanged`,
+  called by `cofh.thermal.core.mixin.LevelNeighbourTileMixin` at the end of `Level#updateNeighbourForOutputSignal`.
+- **Light.** `TileGrid#checkInitialLight` re-checks block-entity light once after a loaded duct forms its grid.
+- **Warp Itemduct, Omniduct, Luxduct.** 1.12's commented-out registrations are enabled (`TDDucts.itemEnder`,
+  `itemOmni`, `lightDuct`, ids `OFFSET_ITEM + 8..11` and `OFFSET_STRUCTURE + 1`; `DuctToken.LIGHT`). The Warp
+  energy part (`DuctUnitEnergyWarp`, `GridEnergyWarp`) follows 1.7.10's `EnergySubGridEnder`; `DuctUnitItemWarp`
+  queues Fabric insertions made inside an open transaction for the next tick and keeps the dense type in its tile
+  packet; `RenderDuctItemsEnder` uses vanilla's end portal render type for Thermal Foundation's starfield shader.
+  `TileDuctOmni` (`DuctUnitFluidOmni`, `DuctUnitEnergyOmni`, `RenderDuctOmni`) is new. `DuctUnitLight`/`GridLight`
+  finish 1.12's `TODO rs` with 1.7.10's redstone lighting and send `PacketLight` (Thermal Dynamics channel id 8).
+- **Cover items** render through `render/CoverItemModel` (1.12's `RenderItemCover`).
 - **Network.** Tile info packets keep 1.12's byte layout on a Fabric channel; description packets ride in the update
   tag.
 - **Placed covers** store a block state (`NbtUtils`) instead of a block id and metadata.

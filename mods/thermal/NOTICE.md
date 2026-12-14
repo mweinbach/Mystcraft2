@@ -64,6 +64,9 @@ is a port of Team CoFH's Thermal Dynamics for Minecraft 1.12:
 | --- | --- | --- | --- |
 | Thermal Dynamics (1.12 legacy) | https://github.com/CoFH/ThermalDynamics-1.12-Legacy | `c9b70757b1a6` (branch `1.12`) | 2.5.6 |
 
+The Warp Itemduct, Omniduct and Luxduct, which 1.12 left unregistered, were finished with reference to the `1.7.10`,
+`1.10.2` and `1.11.2` branches of the same repository (behaviour only; see `PARITY.md`).
+
 Its code is © Team CoFH under the same "Don't Be a Jerk" license; its art and sounds (duct, attachment, GUI and item
 textures, `woosh.ogg`) are © Team CoFH under Creative Commons Attribution-NonCommercial-ShareAlike 4.0
 (https://creativecommons.org/licenses/by-nc-sa/4.0/), and the generated duct textures in

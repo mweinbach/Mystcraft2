@@ -106,8 +106,10 @@ Team CoFH's ThermalDynamics-1.12-Legacy (`1.12` branch, rev `c9b70757b1a6`) is p
 1.12 namespace `thermaldynamics` (package `cofh.thermaldynamics`). Status per item is kept current below; "done" means
 covered by `ThermalDynamicsLegacyGameTests`, never "played through". It replaces the 1.19 Thermal Dynamics module, which was removed (with
 its `thermal_dynamics` mod id): worlds made with the earlier jar lose its Fluxducts, Fluiducts, attachments and item
-buffers, and there is no conversion to the 1.12 ducts. **Rendering is unverified**: GameTests run on a
-dedicated server and cannot see models, and no client run has been inspected.
+buffers, and there is no conversion to the 1.12 ducts. GameTests run on a dedicated server and cannot see models;
+rendering is checked in a client with `./scripts/gradle.sh -p mods/thermal/fabric runAutotestClient`, which builds a
+scene of every duct, attachment, cover, fluid, moving item and menu plus a Viaduct ride and screenshots it to
+`fabric/build/autotest-client/autotest/` (looked at by a person; see "In-game check" below).
 
 ### Design
 
@@ -134,13 +136,41 @@ dedicated server and cannot see models, and no client run has been inspected.
 | Cryo-Stabilized Fluxduct | `energy_duct_super` | Done: delivers energy straight to its outputs (no buffer) |
 | Empty Fluxduct crafting stages | `energy_duct_reinforced_empty`, `_signalum_empty`, `_resonant_empty`, `_super_empty` | Done (structural block entity) |
 | Structuralduct | `structure_duct` | Done (grid) |
-| Fluiduct, Hardened, Signalum-Plated (with Hardened-tier energy), Super-Laminar; windowed and opaque | `fluid_duct_basic`, `_hardened`, `_energy`, `_super` and `_opaque` variants | Done: tiers join one grid (Super-Laminar its own), transfer through the Fabric Transfer API, saved contents, basic duct bursts from hot fluids. Fill rendering (block entity renderer) unverified |
-| Itemducts (basic, impulse, signalum-plated, both; windowed and opaque; dense/vacuum) | `item_duct_basic`, `_fast`, `_energy`, `_energy_fast` and `_opaque` variants; dense/vacuum keep 1.12's `DenseType` tag | Done: one grid across kinds, impulse ducts faster, routing to inventories, Fabric item insertion, travelling items and dense weight saved. Travelling-item and center-line rendering (block entity renderer) unverified |
-| Servos, filters, retrievers (five tiers), GUIs | `servo_<tier>`, `filter_<tier>`, `retriever_<tier>` (`basic`, `hardened`, `reinforced`, `signalum`, `resonant`) | Done: item servo chest to chest, whitelist filter, item retriever, fluid servo, placing by using the item, saved with their settings; connection menu (filter slots, data slots, shift-click) tested server-side. Screens and attachment models unverified |
-| Redstone Relay | `relay` | Done: an input relay's redstone signal reaches an output relay along Structuralducts; menu tested server-side, screen unverified |
-| Covers | `cover` (covers creative tab) | Done: cover crafting recipe (Structuralduct + block, invalid cover to stone), placing, saving, drops. Cover rendering (model clipped to a slab with a hole) unverified |
-| Viaducts (basic, long range, linking, untreated frame), player transport | `transport_duct_basic`, `_long_range`, `_linking`, `_frame`; vehicle entity `thermaldynamics:transport` | Done: grids, end points and routes, directory, a (mock) player riding to the destination and dropped there, Linking Viaducts joining networks over Long Range lines with the charge pause, naming/icon menus, saving of names, links and vehicles. Rider rendering, first-person view, woosh sound and the directory/config screens unverified |
-| Luxduct, Warp and Ender itemducts | | Not ported: upstream 1.12 never registered them |
+| Fluiduct, Hardened, Signalum-Plated (with Hardened-tier energy), Super-Laminar; windowed and opaque | `fluid_duct_basic`, `_hardened`, `_energy`, `_super` and `_opaque` variants | Done: tiers join one grid (Super-Laminar its own), transfer through the Fabric Transfer API, saved contents, basic duct bursts from hot fluids. Fill rendering checked in-game |
+| Itemducts (basic, impulse, signalum-plated, both; windowed and opaque; dense/vacuum) | `item_duct_basic`, `_fast`, `_energy`, `_energy_fast` and `_opaque` variants; dense/vacuum keep 1.12's `DenseType` tag | Done: one grid across kinds, impulse ducts faster, routing to inventories, Fabric item insertion, travelling items and dense weight saved. Travelling items and the dense/vacuum overlays checked in-game; the routing center-line pulse was not captured |
+| Servos, filters, retrievers (five tiers), GUIs | `servo_<tier>`, `filter_<tier>`, `retriever_<tier>` (`basic`, `hardened`, `reinforced`, `signalum`, `resonant`) | Done: item servo chest to chest, whitelist filter, item retriever, fluid servo, placing by using the item, saved with their settings; connection menu (filter slots, data slots, shift-click) tested server-side. Screens and attachment models checked in-game |
+| Redstone Relay | `relay` | Done: an input relay's redstone signal reaches an output relay along Structuralducts; menu tested server-side, screen and a lamp lit by the output relay checked in-game |
+| Covers | `cover` (covers creative tab) | Done: cover crafting recipe (Structuralduct + block, invalid cover to stone), placing, saving, drops. Cover rendering (model clipped to a slab with a hole) and the cover item checked in-game |
+| Viaducts (basic, long range, linking, untreated frame), player transport | `transport_duct_basic`, `_long_range`, `_linking`, `_frame`; vehicle entity `thermaldynamics:transport` | Done: grids, end points and routes, directory, a (mock) player riding to the destination and dropped there, Linking Viaducts joining networks over Long Range lines with the charge pause, naming/icon menus, saving of names, links and vehicles. Rider rendering, first-person view and the directory/naming screens checked in-game; the woosh sound and dimensional travel were not checked in a client. Dimensional links and shrunken riders are tested on the server |
+| Warp Itemduct (windowed, opaque; dense/vacuum) | `item_duct_ender`, `item_duct_ender_opaque` | Done (designed, see below): items warp instantly for 50 RF each while the duct's own energy grid holds power, and travel like a slow itemduct without it; energy saved. Duct looks, the overlays and the powered starfield checked in-game |
+| Omniduct (windowed, opaque) | `item_duct_omni`, `item_duct_omni_opaque` | Done (designed, see below): items, fluid (Hardened tier, no temperature limit) and energy (1,000 RF/t) between Omniducts only; contents saved. Large enderium frame and fluid inside checked in-game |
+| Luxduct | `light_duct` | Done (designed, see below): a redstone signal beside any Luxduct, or a relay on it, lights the whole grid (light 15). Look and light on/off checked in-game |
+
+### Ducts 1.12 never registered
+
+1.12 kept the Warp Itemduct, Omniduct and Luxduct code but commented out their registration ("TODO: Readd Omni/Warp
+Ducts"); its classes are partly unfinished. The port finishes them from the 1.7.10 and 1.10.2/1.11.2 branches of the
+same repository, and the parts no version had are the port's design:
+- **Warp Itemduct.** Energy (1.7.10 `EnergySubGridEnder`): each Warp Itemduct is also an energy duct on a separate
+  grid (`GridEnergyWarp`, 400 RF/t, 1,000 RF per duct) that accepts Fluxduct and machine energy. As with Fluxducts,
+  only ducts touching an energy source count towards the grid's storage, so a Warp line with no energy input never
+  powers up. Powered (at least
+  50 RF stored) an inserted item goes straight to its destination in the same tick (1.12's `multiAdvance`) for 50 RF;
+  unpowered it travels at a path length of 60 per duct. Fabric Transfer API insertions that arrive inside an open
+  transaction are queued and warped on the next tick. The tile packet carries the dense/vacuum type as well as 1.12's
+  power flag. Windowed ducts show a starfield when powered (vanilla's end portal render type standing in for Thermal
+  Foundation 1.12's shader).
+- **Omniduct.** No version finished it. It carries items like an Itemduct, fluid like a Hardened Fluiduct without the
+  temperature limit, and energy at 1,000 RF/t; each joins only other Omniducts. Name and tooltip ("Transfers Items,
+  Fluids and Redstone Flux (RF).") are the port's.
+- **Luxduct.** 1.12's `DuctLight` had a `TODO rs`; as in 1.7.10, a redstone signal next to any duct of the grid, or a
+  relay channel, lights every duct of the grid at light 15. Clients get the state through `PacketLight`; Luxducts are
+  structural, so relays attach.
+- **Recipes.** Warp: 1.7.10's (2 Itemducts + 3 enderium nuggets → 2; 6 Itemducts + enderium ingot → 6), for windowed
+  and opaque. Omni (designed): Itemduct + Hardened Fluiduct + Leadstone Fluxduct + 3 enderium nuggets → 2; two of
+  each + enderium ingot → 6. Luxduct: 1.7.10's `LIL` (lumium, lead ingots) → 6. Both itemducts have the windowed /
+  opaque conversions and dense/vacuum recipes of the other itemducts. Textures are composited from the 1.12 enderium
+  and lumium duct art by `generate_duct_textures.py`.
 
 ### Recipe substitutions
 
@@ -156,12 +186,43 @@ dedicated server and cannot see models, and no client run has been inspected.
 | `RecipeCover` (dynamic recipe) | `thermaldynamics:cover` special recipe |
 | `cover_blacklist.json` config (1.12 block ids with metadata) | Block tag `thermaldynamics:cover_blacklist` with the 1.19 equivalents of 1.12's default list; blocks with block entities or without an item stay invalid |
 
+### In-game check
+
+The autotest client (`runAutotestClient`, `src/gametestFabric/java/cofh/gametest/client/ThermalDynamicsAutotest.java`)
+was run on macOS and its screenshots looked at. They show:
+- every Fluxduct tier, the empty stages (as Structuralducts), the Cryo-Stabilized and Super-Laminar large ducts;
+- water and lava inside windowed Fluiducts, opaque Fluiducts without;
+- items travelling through windowed Itemducts, the dense and vacuum overlays;
+- servos, filters and retrievers of every tier, a relay pair lighting a lamp, a fluid servo on a Fluid Cell;
+- covers of several blocks on every side, with holes where a duct passes;
+- Viaducts, Long Range, Linking and frame ducts;
+- duct, attachment and cover items in the hotbar and hand;
+- the servo, filter, retriever, fluid servo, relay, Viaduct directory and Viaduct naming screens;
+- riding a Viaduct in first person (view along the duct) and third person (rider lying in the duct);
+- Warp Itemducts (windowed, opaque, dense, vacuum) fed by a Leadstone Fluxduct, showing the starfield inside while
+  powered; windowed and opaque Omniducts with water inside; Luxducts at night lighting the floor around them, going
+  dark when the redstone block is removed and lighting again when it is put back; the new duct items in the hotbar.
+The scene does not cover the woosh sound, dimensional travel, item tooltips, or the starfield switching off when a
+Warp grid runs out of energy.
+
 ### Known gaps
 
-- **Config.** 1.12's `ShowDebugInfo`, `BaseTransfer`, model scaling, servo redstone control and cover options keep
-  their defaults; there is no config file yet.
-- **Neighbour tile changes** without a block update (Forge's `onNeighborTileChange`) are not seen.
-- **Placed empty Fluxducts** render as their own duct; 1.12 rendered every structural block entity as a Structuralduct.
+- **Config.** 1.12's `common.cfg`/`client.cfg` are `config/thermaldynamics-server.toml` (`General.ShowDebugInfo`,
+  `Duct.Energy.BaseTransfer`, `Duct.Recipes.UseFluidTransposer`, `Attachment.Servo.<Tier>.RedstoneControl`,
+  `Attachment.Cover.Recipe`) and `config/thermaldynamics-client.toml` (`Render.InnerModelScaling`,
+  `Render.LargeInnerModelScaling`, `Interface.ItemsInCommonTab`). 1.12's `CoversInJEI` has no counterpart (no recipe
+  viewer plugin), and the unified Thermal Series tabs option is gone with Thermal Foundation 1.12. `UseFluidTransposer`
+  was read but unused in 1.12; here it switches the duct fills between Fluid Encapsulator recipes (true, default) and
+  1.12's no-Transposer fallback (crafting with a bucket of the fluid), through a `thermaldynamics:config` resource
+  condition. Server options load at startup (no per-world sync, as everywhere in this port).
+- **Neighbour block entity changes** reach ducts through one inject-only mixin at the end of
+  `Level#updateNeighbourForOutputSignal` (`LevelNeighbourTileMixin`), which vanilla calls from every
+  `BlockEntity#setChanged`, as Forge's `onNeighborChange` did; only Thermal Dynamics ducts are told.
+- **Placed empty Fluxducts** look, connect and select like Structuralducts and drop themselves, as in 1.12. The
+  untreated Viaduct frame keeps its own large frame (1.12 also showed it as a Structuralduct, which the port treats as
+  an oversight).
+- **Block entity light** (luminous fluids in windowed Fluiducts, Luxducts) is re-checked once a duct joins its grid
+  after loading, so chunk light no longer waits for the next change.
 - **Fluid properties** (viscosity for flow rate, temperature for basic Fluiducts, luminance, gas) come from Fabric's
   fluid variant attributes; Fabric's viscosity scale (water 5) is converted to Forge's (water 1,000).
 - **Fluid input sides.** As in 1.12, a Fluiduct accepts fluid only on sides facing a block it outputs to or a servo.
@@ -174,10 +235,20 @@ dedicated server and cannot see models, and no client run has been inspected.
   retriever's own side for every node, which only worked for unsided tanks.
 - **Covers** use the covering block's default state (1.12 metadata variants are separate blocks on 1.19), and their
   creative tab lists every valid block.
-- **Viaduct riders** keep their normal size and are seated with their eyes at the duct centre; 1.12 shrank them and
-  used a separate camera entity. Other players see riders lying in the duct through one client mixin
-  (`EntityRenderDispatcherMixin`, an inject at the head of `shouldRender`), where 1.12 cancelled a Forge render event.
-  Held items and render layers are not hidden as 1.12 did. The charging message is on the action bar.
-- **Viaduct dimension travel** (`EntityTransport.teleport`) was never called in 1.12 and is not ported.
-- **Large ducts' hit boxes** are large on servers too (1.12 sized them from client-only sprite registration, so
-  dedicated servers used small boxes).
+- **Viaduct riders** are shrunk to 0.25 blocks with a 0.35 eye height as in 1.12 (`ViaductRiderMixin`, an inject at
+  the end of `Entity#refreshDimensions`). The view sits at the duct centre because the rider is seated with its eyes
+  there, instead of 1.12's separate camera entity (same view; swapping the camera entity on 1.19 would need a
+  client-only living entity and break vanilla first-person handling). Other players see riders lying in the duct,
+  drawn by a riding player renderer with only armour, head and ear layers and 1.12's `RenderPlayerRiding` rotations,
+  through one client mixin (`EntityRenderDispatcherMixin`, an inject at the head of `shouldRender`) where 1.12
+  cancelled a Forge render event. The charging message is on the action bar.
+- **Viaduct dimension travel.** No Thermal Dynamics version linked dimensions; 1.7.10-1.12 shipped
+  `EntityTransport#teleport` but never called it. The port adds dimensional links: use a Linking Viaduct with no Long
+  Range Viaduct beside it, then a Linking Viaduct in another dimension, to pair them (saved in both). Paired Linking
+  Viaducts are end points; the directory lists the far network's end points with their dimension; travellers charge
+  for 20 ticks at the link, then cross with `teleport`, still seated (players through `ServerPlayer#teleportTo`, other
+  entities recreated with the same UUID), with a 15-second portal chunk ticket at the far end. Pending pairings are
+  not saved, and listing far destinations loads the far chunk.
+- **Large ducts' hit boxes** are large on clients and servers alike. 1.12 sized them from texture registration, which
+  only happened on clients, so its dedicated servers used small boxes that disagreed with what players saw; the port
+  keeps the client-side (intended) size everywhere.
