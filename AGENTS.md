@@ -6,8 +6,8 @@ Use Java 17 and the checked-in Gradle wrapper. Do not upgrade Minecraft as part 
 **Fabric only.** Every port in this workspace is a Fabric mod; Forge support was removed. Do not add
 Forge source sets, builds, descriptors or adapters. Ports whose upstream was a Forge mod still carry
 upstream code in `src/main`; where it calls Forge APIs, the port either rewrites it onto Fabric APIs or
-(Mekanism and ProjectE, until their native rewrites land) maps it onto the port's own `ports.<mod>.lib`
-layer at build time. New code uses Fabric APIs directly. Tekxit 4 runs on Fabric Loader.
+(Mekanism, until its native rewrite lands) maps it onto the port's own `ports.mekanism.lib` layer at
+build time. New code uses Fabric APIs directly. Tekxit 4 runs on Fabric Loader.
 
 Ports use Loader 0.16.14 and Fabric API 0.77.0+1.19.2 in independent Loom builds: `mods/<mod>/fabric`
 for ports that keep upstream's `src/main` + `src/fabric` layout, otherwise `mods/<mod>` (such as
@@ -160,13 +160,14 @@ After Mekanism changes, run:
 ProjectE (`mods/projecte`) is upstream sinkillerj/ProjectE `mc1.19.x` (PE1.1.0,
 MIT) on Fabric, with mod id `projecte`. Use only the official repository; never
 read or copy Fabricated Exchange or other remakes. It uses the Mekanism layout:
-upstream sources in `src/main`, the port's Forge API layer (`ports.projecte.lib`,
-until the native rewrite lands), mixins and Trinkets replacement in `src/fabric`,
-and the Loom build in `mods/projecte/fabric`. Every layer method injected into a vanilla
-class whose descriptor has only vanilla or JDK types is named `projecte$<name>`
-(`src/fabric/vanilla-extensions.txt`); mixins must not `@Redirect` or
-`@Overwrite`, and wrapped calls run ProjectE hooks only for ProjectE objects
-(`PEHooks.ours`), so the layer coexists with the Mekanism port and Porting Lib.
+upstream sources in `src/main`, compiled as checked in (no Forge API layer or
+source rewrite); entrypoints, mixins, slot inventories and the Trinkets replacement
+in `src/fabric`; the Loom build in `mods/projecte/fabric`. Forge hooks without a
+Fabric API or vanilla equivalent are ProjectE interfaces with names Forge does not
+use (`IBlockBreakHook`, `IPlayerRemovalHook`, ...), asked by ProjectE's mixins.
+Mixins must not `@Redirect` or `@Overwrite`, and wrapped calls run ProjectE hooks
+only for objects implementing them, so ProjectE coexists with the Mekanism port and
+Porting Lib.
 Record upstream edits in `mods/projecte/UPSTREAM.md` and verification status in
 `mods/projecte/PARITY.md`. After ProjectE changes, run:
 

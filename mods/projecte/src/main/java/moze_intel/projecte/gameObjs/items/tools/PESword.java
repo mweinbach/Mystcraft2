@@ -13,6 +13,7 @@ import moze_intel.projecte.gameObjs.PETags;
 import moze_intel.projecte.gameObjs.items.IBarHelper;
 import moze_intel.projecte.gameObjs.items.IDurabilityHook;
 import moze_intel.projecte.gameObjs.items.IEnchantmentRules;
+import moze_intel.projecte.gameObjs.items.ISweepArea;
 import moze_intel.projecte.utils.PlayerHelper;
 import moze_intel.projecte.utils.ToolHelper.ChargeAttributeCache;
 import moze_intel.projecte.utils.ToolHelper;
@@ -31,7 +32,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 
-public class PESword extends SwordItem implements IEnchantmentRules, IDurabilityHook, ItemCapabilities.Provider, IExtraFunction, IItemCharge, IBarHelper {
+public class PESword extends SwordItem implements IEnchantmentRules, IDurabilityHook, ISweepArea, ItemCapabilities.Provider, IExtraFunction, IItemCharge, IBarHelper {
 
 	private final List<ItemApiLookup<?, Void>> supportedCapabilities = new ArrayList<>();
 	private final ChargeAttributeCache attributeCache = new ChargeAttributeCache();
@@ -125,7 +126,7 @@ public class PESword extends SwordItem implements IEnchantmentRules, IDurability
 
 	@NotNull
 	@Override
-	public AABB getSweepHitBox(@NotNull ItemStack stack, @NotNull Player player, @NotNull Entity target) {
+	public AABB getSweepArea(@NotNull ItemStack stack, @NotNull Player player, @NotNull Entity target) {
 		int charge = getCharge(stack);
 		return target.getBoundingBox().inflate(charge, charge / 4D, charge);
 	}

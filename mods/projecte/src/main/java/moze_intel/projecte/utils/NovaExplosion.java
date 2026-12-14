@@ -14,6 +14,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -83,14 +85,14 @@ public class NovaExplosion extends Explosion {
 					//Ensure we are immutable so that changing blocks doesn't act weird
 					pos = pos.immutable();
 					level.getProfiler().push("explosion_blocks");
-					if (level instanceof ServerLevel serverLevel && state.canDropFromExplosion(level, pos, this)) {
+					if (level instanceof ServerLevel serverLevel && state.getBlock().dropFromExplosion(this)) {
 						BlockEntity blockEntity = state.hasBlockEntity() ? WorldHelper.getBlockEntity(serverLevel, pos) : null;
 						LootContext.Builder builder = new LootContext.Builder(serverLevel)
 								.withRandom(serverLevel.random)
 								.withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
 								.withParameter(LootContextParams.TOOL, ItemStack.EMPTY)
 								.withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockEntity)
-								.withOptionalParameter(LootContextParams.THIS_ENTITY, getExploder());
+								.withOptionalParameter(LootContextParams.THIS_ENTITY, source);
 						if (mode == Explosion.BlockInteraction.DESTROY) {
 							builder.withParameter(LootContextParams.EXPLOSION_RADIUS, size);
 						}
@@ -98,7 +100,9 @@ public class NovaExplosion extends Explosion {
 						// PE: Collect the drops we can, spawn the stuff we can't
 						allDrops.addAll(state.getDrops(builder));
 					}
-					state.onBlockExploded(level, pos, this);
+					//Fabric: Forge's default onBlockExploded
+					level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+					state.getBlock().wasExploded(level, pos, this);
 					level.getProfiler().pop();
 				}
 			}

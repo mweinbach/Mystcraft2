@@ -1,9 +1,6 @@
 package moze_intel.projecte.integration.crafttweaker.nss;
 
 import com.blamejared.crafttweaker.api.annotation.ZenRegister;
-// region forge-only CraftTweaker for Fabric 1.19.2 has no fluid stack API
-import com.blamejared.crafttweaker.api.fluid.IFluidStack;
-// endregion forge-only
 import com.blamejared.crafttweaker.api.item.IItemStack;
 import com.blamejared.crafttweaker.api.tag.type.KnownTag;
 import com.blamejared.crafttweaker_annotations.annotations.Document;
@@ -86,23 +83,6 @@ public class CrTNSSResolver {
 		}
 		throw new IllegalArgumentException("Item tag " + tag.getCommandString() + " does not exist.");
 	}
-
-	// region forge-only CraftTweaker for Fabric 1.19.2 has no fluid stack API
-	/**
-	 * Creates a {@link NormalizedSimpleStack} that matches the given stack's fluid and NBT.
-	 *
-	 * @param stack Stack to match the fluid and NBT of
-	 *
-	 * @return A {@link NormalizedSimpleStack} that matches the given stack's fluid and NBT.
-	 */
-	@ZenCodeType.Method
-	public static NormalizedSimpleStack fromFluid(IFluidStack stack) {
-		if (stack.isEmpty()) {
-			throw new IllegalArgumentException("Cannot make an NSS Representation from an empty fluid stack.");
-		}
-		return NSSFluid.createFluid(stack.getInternal());
-	}
-	// endregion forge-only
 
 	/**
 	 * Create a {@link NormalizedSimpleStack} representing a given {@link Fluid}.

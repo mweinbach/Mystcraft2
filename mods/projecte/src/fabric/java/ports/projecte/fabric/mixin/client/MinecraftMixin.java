@@ -4,15 +4,11 @@
  */
 package ports.projecte.fabric.mixin.client;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import moze_intel.projecte.events.PEClientEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.main.GameConfig;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,7 +17,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.projecte.fabric.PEHooks;
 import ports.projecte.fabric.client.FabricClientMod;
 
 @Mixin(Minecraft.class)
@@ -59,12 +54,5 @@ public abstract class MinecraftMixin {
           target = "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;createReload(Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;Ljava/util/concurrent/CompletableFuture;Ljava/util/List;)Lnet/minecraft/server/packs/resources/ReloadInstance;"))
     private void projecte$beforeInitialReload(GameConfig gameConfig, CallbackInfo ci) {
         FabricClientMod.beforeInitialResourceReload();
-    }
-
-    /** Forge asks an entity for its pick result with the hit; ProjectE's primed Nova entities answer with their block. */
-    @WrapOperation(method = "pickBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getPickResult()Lnet/minecraft/world/item/ItemStack;"))
-    private ItemStack projecte$pickEntity(Entity entity, Operation<ItemStack> original) {
-        Minecraft minecraft = (Minecraft) (Object) this;
-        return PEHooks.ours(entity) ? entity.projecte$getPickedResult(minecraft.hitResult) : original.call(entity);
     }
 }

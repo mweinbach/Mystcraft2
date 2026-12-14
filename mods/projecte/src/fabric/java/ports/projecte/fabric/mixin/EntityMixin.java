@@ -12,13 +12,12 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import ports.projecte.lib.common.extensions.IForgeEntity;
 
 /**
- * Gives entities the methods Forge adds to them, and ProjectE's step-height attribute.
+ * Applies ProjectE's step-height attribute.
  */
 @Mixin(Entity.class)
-public abstract class EntityMixin implements IForgeEntity {
+public abstract class EntityMixin {
 
     /**
      * Entities step up by {@code maxUpStep} plus ProjectE's step-height attribute, which the step assist writes;

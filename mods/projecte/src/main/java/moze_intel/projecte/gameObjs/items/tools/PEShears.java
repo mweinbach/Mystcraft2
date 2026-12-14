@@ -8,6 +8,7 @@ import moze_intel.projecte.capability.ItemCapabilities;
 import moze_intel.projecte.gameObjs.EnumMatterType;
 import moze_intel.projecte.gameObjs.PETags;
 import moze_intel.projecte.gameObjs.items.IBarHelper;
+import moze_intel.projecte.gameObjs.items.IBlockBreakHook;
 import moze_intel.projecte.gameObjs.items.IDurabilityHook;
 import moze_intel.projecte.gameObjs.items.IEnchantmentRules;
 import moze_intel.projecte.utils.ItemHelper;
@@ -28,7 +29,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
-public class PEShears extends ShearsItem implements IEnchantmentRules, IDurabilityHook, ItemCapabilities.Provider, IItemCharge, IBarHelper {
+public class PEShears extends ShearsItem implements IEnchantmentRules, IDurabilityHook, IBlockBreakHook, ItemCapabilities.Provider, IItemCharge, IBarHelper {
 
 	private final EnumMatterType matterType;
 	private final int numCharges;
@@ -108,7 +109,7 @@ public class PEShears extends ShearsItem implements IEnchantmentRules, IDurabili
 	}
 
 	@Override
-	public boolean onBlockStartBreak(ItemStack stack, BlockPos pos, Player player) {
+	public boolean interceptBlockBreak(ItemStack stack, BlockPos pos, Player player) {
 		//Shear the block instead of breaking it if it supports shearing (and has drops to give) instead of actually breaking it normally
 		return ToolHelper.shearBlock(stack, pos, player).consumesAction();
 	}

@@ -48,7 +48,7 @@ import ports.projecte.inventory.ItemHandlerHelper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class GemEternalDensity extends ItemPE implements IAlchBagItem, IAlchChestItem, IItemMode {
+public class GemEternalDensity extends ItemPE implements IAlchBagItem, IAlchChestItem, IItemMode, ISyncedTag {
 
 	private static final ILangEntry[] modes = new ILangEntry[]{
 			Items.IRON_INGOT::getDescriptionId,
@@ -230,7 +230,7 @@ public class GemEternalDensity extends ItemPE implements IAlchBagItem, IAlchChes
 
 	@Nullable
 	@Override
-	public CompoundTag getShareTag(ItemStack stack) {
+	public CompoundTag getSyncedTag(ItemStack stack) {
 		if (stack.getItem() instanceof GemEternalDensity) {
 			//Double check it is actually a stack of the correct type
 			CompoundTag nbt = stack.getTag();
@@ -241,7 +241,7 @@ public class GemEternalDensity extends ItemPE implements IAlchBagItem, IAlchChes
 			//Don't sync the list of consumed stacks to the client to make sure it doesn't overflow the packet
 			return ItemHelper.copyNBTSkipKey(nbt, Constants.NBT_KEY_GEM_CONSUMED);
 		}
-		return super.getShareTag(stack);
+		return stack.getTag();
 	}
 
 	private static List<ItemStack> getWhitelist(ItemStack stack) {

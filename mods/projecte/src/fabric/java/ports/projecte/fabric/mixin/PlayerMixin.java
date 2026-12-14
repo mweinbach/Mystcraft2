@@ -6,6 +6,8 @@ package ports.projecte.fabric.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import moze_intel.projecte.events.PEEvents;
+import moze_intel.projecte.gameObjs.items.IEntitySwingHook;
+import moze_intel.projecte.gameObjs.items.ISweepArea;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -19,12 +21,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.projecte.lib.common.extensions.IForgeItem;
 
 /**
  * The player hooks ProjectE needs: the held item's left-click and sweep box, player ticks, and the attack and hurt
  * events (players override {@code hurt} and {@code actuallyHurt}, so {@link LivingEntityMixin} does not see them).
- * Only injections and argument modifiers are used, so another Forge API layer patching the same methods coexists.
+ * Only injections and argument modifiers are used, so another mod patching the same methods coexists.
  */
 @Mixin(Player.class)
 public abstract class PlayerMixin {
@@ -35,23 +36,23 @@ public abstract class PlayerMixin {
     @Unique
     private boolean projecte$playerHurtReentry;
 
-    /** Forge asks the held item before a player attacks; {@code true} from the item cancels the attack. */
+    /** Forge asks the held item before a player attacks ({@link IEntitySwingHook}); {@code true} from the item cancels the attack. */
     @Inject(method = "attack", at = @At("HEAD"), cancellable = true)
     private void projecte$leftClickEntity(Entity target, CallbackInfo ci) {
         Player self = (Player) (Object) this;
         ItemStack stack = self.getMainHandItem();
-        if (!stack.isEmpty() && ((IForgeItem) stack.getItem()).projecte$onLeftClickEntity(stack, self, target)) {
+        if (stack.getItem() instanceof IEntitySwingHook hook && hook.swingAtEntity(stack, self, target)) {
             ci.cancel();
         }
     }
 
-    /** Forge lets the held item choose the box a sweep attack hits. */
+    /** Forge lets the held item choose the box a sweep attack hits ({@link ISweepArea}); other items keep vanilla's box. */
     @ModifyArg(method = "attack", at = @At(value = "INVOKE",
           target = "Lnet/minecraft/world/level/Level;getEntitiesOfClass(Ljava/lang/Class;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;"), index = 1)
     private AABB projecte$sweepBox(AABB original, @Local(argsOnly = true) Entity target) {
         Player self = (Player) (Object) this;
         ItemStack stack = self.getMainHandItem();
-        return stack.isEmpty() ? original : ((IForgeItem) stack.getItem()).projecte$getSweepHitBox(stack, self, target);
+        return stack.getItem() instanceof ISweepArea area ? area.getSweepArea(stack, self, target) : original;
     }
 
     @Inject(method = "tick", at = @At("TAIL"))

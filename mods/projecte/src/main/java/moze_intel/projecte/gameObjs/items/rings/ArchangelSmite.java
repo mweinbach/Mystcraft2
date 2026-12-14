@@ -9,6 +9,7 @@ import moze_intel.projecte.api.capabilities.item.IPedestalItem;
 import moze_intel.projecte.config.ProjectEConfig;
 import moze_intel.projecte.events.PEClientEvents;
 import moze_intel.projecte.gameObjs.entity.EntityHomingArrow;
+import moze_intel.projecte.gameObjs.items.IEntitySwingHook;
 import moze_intel.projecte.network.PacketHandler;
 import moze_intel.projecte.network.packets.to_server.LeftClickArchangelPKT;
 import moze_intel.projecte.utils.EMCHelper;
@@ -34,10 +35,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import ports.projecte.fakeplayer.FakePlayerFactory;
 import org.jetbrains.annotations.NotNull;
+import ports.projecte.fakeplayer.FakePlayerFactory;
 
-public class ArchangelSmite extends PEToggleItem implements IPedestalItem {
+public class ArchangelSmite extends PEToggleItem implements IPedestalItem, IEntitySwingHook {
 
 	public ArchangelSmite(Properties props) {
 		super(props);
@@ -76,11 +77,11 @@ public class ArchangelSmite extends PEToggleItem implements IPedestalItem {
 	}
 
 	@Override
-	public boolean onLeftClickEntity(ItemStack stack, Player player, Entity entity) {
+	public boolean swingAtEntity(ItemStack stack, Player player, Entity entity) {
 		if (!player.level.isClientSide) {
 			fireVolley(stack, player);
 		}
-		return super.onLeftClickEntity(stack, player, entity);
+		return false;
 	}
 
 	@Override

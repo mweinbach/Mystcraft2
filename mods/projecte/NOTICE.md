@@ -31,8 +31,8 @@ scripts, data packs and other mods' ProjectE integrations keep working.
 
 ## Port code
 
-The Forge API mirror (`src/fabric/java/ports/projecte/lib`), the Fabric adapters, mixins, GameTests and build tooling
-were written for this repository and are MIT licensed ([licenses/PORT-LICENSE.txt](licenses/PORT-LICENSE.txt)).
+The Fabric adapters, mixins, GameTests and build tooling, and the Forge API mirror earlier versions shipped
+(`src/fabric/java/ports/projecte/lib`, removed in December 2026), were written for this repository and are MIT licensed ([licenses/PORT-LICENSE.txt](licenses/PORT-LICENSE.txt)).
 The Forge API mirror was adapted from the Mekanism 1.19.2 port in this repository (`mods/mekanism`, also MIT).
 No code was taken from Minecraft Forge, Porting Lib, Fabricated Exchange or any other ProjectE remake.
 

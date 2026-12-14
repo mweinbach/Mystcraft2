@@ -9,6 +9,7 @@ import moze_intel.projecte.gameObjs.registries.PEBlocks;
 import moze_intel.projecte.gameObjs.registries.PEItems;
 import moze_intel.projecte.utils.LogicalSides;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.fabricmc.fabric.api.registry.FuelRegistry;
 import ports.projecte.platform.Platform;
 
@@ -24,6 +25,18 @@ public final class FabricMod implements ModInitializer {
         FabricGameEvents.register();
         FabricLifecycle.startCommon();
         registerFuels();
+        registerFlammability();
+    }
+
+    /**
+     * Upstream's explosives return a Forge flammability of 100, which is the fire block's burn odds; Fabric's flammable
+     * block registry feeds the same odds to every fire block, so fire consumes (and primes) them as on Forge. Their fire
+     * spread speed stays Forge's default of 0.
+     */
+    private static void registerFlammability() {
+        FlammableBlockRegistry flammable = FlammableBlockRegistry.getDefaultInstance();
+        flammable.add(PEBlocks.NOVA_CATALYST.getBlock(), 0, 100);
+        flammable.add(PEBlocks.NOVA_CATACLYSM.getBlock(), 0, 100);
     }
 
     /**
