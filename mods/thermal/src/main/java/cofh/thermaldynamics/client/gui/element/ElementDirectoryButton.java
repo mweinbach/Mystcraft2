@@ -7,9 +7,11 @@ import cofh.thermaldynamics.gui.DirectoryEntry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -41,10 +43,20 @@ public class ElementDirectoryButton extends ElementBase {
         this.onClick = onClick;
         setTexture(texture, 256, 256);
         setVisible(() -> entry != null);
-        setTooltipFactory((element, mouseX, mouseY) -> entry == null ? List.of() : List.of(entry.getName(),
-                Component.literal(String.format("x: %d", entry.x)),
-                Component.literal(String.format("y: %d", entry.y)),
-                Component.literal(String.format("z: %d", entry.z))));
+        setTooltipFactory((element, mouseX, mouseY) -> {
+            if (entry == null) {
+                return List.of();
+            }
+            List<Component> list = new ArrayList<>(List.of(entry.getName(),
+                    Component.literal(String.format("x: %d", entry.x)),
+                    Component.literal(String.format("y: %d", entry.y)),
+                    Component.literal(String.format("z: %d", entry.z))));
+            // Destinations through a dimensional link name their dimension.
+            if (gui.player() != null && !gui.player().level.dimension().location().equals(entry.dimension)) {
+                list.add(Component.literal(entry.dimension.toString()).withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
+            return list;
+        });
     }
 
     public void setEntry(@Nullable DirectoryEntry entry) {

@@ -132,7 +132,7 @@ public class GuiTransport extends ContainerScreenCoFH<ContainerTransport> {
     public void goToDest(DirectoryEntry directoryEntry) {
 
         if (menu.transportDuct != null) {
-            menu.transportDuct.sendRequest(directoryEntry.x, directoryEntry.y, directoryEntry.z);
+            menu.transportDuct.sendRequest(directoryEntry);
         }
     }
 
