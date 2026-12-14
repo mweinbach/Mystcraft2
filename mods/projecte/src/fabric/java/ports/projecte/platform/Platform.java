@@ -14,9 +14,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jetbrains.annotations.Nullable;
-import ports.projecte.lib.api.distmarker.Dist;
-import ports.projecte.lib.registries.IForgeRegistry;
-import ports.projecte.lib.registries.RegistryBuilder;
 
 /**
  * The loader services the shared code needs. Each loader entrypoint installs a {@link Backend} before any
@@ -27,8 +24,6 @@ public final class Platform {
     public interface Backend {
 
         String loaderName();
-
-        Dist dist();
 
         boolean isDevelopmentEnvironment();
 
@@ -46,8 +41,6 @@ public final class Platform {
         List<ServerPlayer> trackingPlayers(Entity entity, boolean includeSelf);
 
         List<ServerPlayer> trackingPlayers(LevelChunk chunk);
-
-        <V> IForgeRegistry<V> createRegistry(RegistryBuilder<V> builder);
     }
 
     private static Backend backend;
@@ -64,10 +57,6 @@ public final class Platform {
 
     public static Backend backend() {
         return Objects.requireNonNull(backend, "The platform backend is not installed yet");
-    }
-
-    public static Dist dist() {
-        return backend().dist();
     }
 
     public static boolean isModLoaded(String modId) {

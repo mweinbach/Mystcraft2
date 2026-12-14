@@ -188,8 +188,8 @@ public class PECore {
 					level.setBlockAndUpdate(pos, BaseFireBlock.getState(level, pos));
 				} else if (CampfireBlock.canLight(state)) {
 					level.setBlockAndUpdate(pos, state.setValue(BlockStateProperties.LIT, true));
-				} else if (state.isFlammable(level, pos, direction.getOpposite())) {
-					state.onCaughtFire(level, pos, direction.getOpposite(), null);
+				} else if (WorldHelper.isFlammable(state)) {
+					WorldHelper.catchFire(state, level, pos, direction.getOpposite(), null);
 					if (state.getBlock() instanceof TntBlock) {
 						level.removeBlock(pos, false);
 					}

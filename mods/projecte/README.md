@@ -2,8 +2,8 @@
 
 An unofficial, in-progress port of [ProjectE](https://github.com/sinkillerj/ProjectE) 1.1.0 (the last 1.19.2 release,
 tag `PE1.1.0`) to **Fabric** from upstream's own sources, for Tekxit 4. Upstream ProjectE is Forge-only; this
-repository's Forge build was removed in December 2026, and a native Fabric rewrite of the port's Forge API layer is in
-progress. The mod id stays `projecte`, so pack configs, KubeJS scripts, data
+repository's Forge build was removed in December 2026, and the port's Forge API layer was replaced by native Fabric
+code the same month. The mod id stays `projecte`, so pack configs, KubeJS scripts, data
 packs (`pe_custom_conversions`) and other mods' ProjectE integrations see the same names as upstream.
 
 Upstream attribution and every edit to upstream files are in [UPSTREAM.md](UPSTREAM.md), credits in
@@ -40,15 +40,15 @@ python3 mods/projecte/scripts/check_jar.py           # after the build
 python3 mods/projecte/scripts/generate_fabric_tags.py --check
 ```
 
-The Fabric `build` includes `checkFabricClashes`, which fails if the port's Forge API layer adds a method to a
-vanilla class that Porting Lib also adds, or patches a call Porting Lib patches (see [UPSTREAM.md](UPSTREAM.md)).
+The Fabric `build` includes `checkFabricClashes`, which fails if ProjectE's mixins add a method to a vanilla class
+that Porting Lib also adds, or patch a call Porting Lib patches (see [UPSTREAM.md](UPSTREAM.md)).
 
 ## Layout
 
 | Path | Contents |
 | --- | --- |
 | `src/main` | Upstream ProjectE API, code, assets and generated data |
-| `src/fabric` | Fabric metadata, access widener, mixins, the Forge API mirror (`ports.projecte.lib`), the Trinkets-backed Curios replacement and the tag bridges |
+| `src/fabric` | Fabric metadata, access widener, entrypoints, mixins, the slot inventories (`ports.projecte.inventory`) and fake players, the Trinkets-backed Curios replacement and the tag bridges |
 | `src/test` | Upstream's JUnit tests |
 | `src/gametestCommon`, `src/gametestFabric` | The port's GameTests, a development-only mod |
 | `fabric/` | The isolated Loom build. |

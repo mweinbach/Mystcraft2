@@ -8,7 +8,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.NotNull;
 
 public class EntityNovaCataclysmPrimed extends PrimedTnt {
@@ -37,7 +36,7 @@ public class EntityNovaCataclysmPrimed extends PrimedTnt {
 
 
 	@Override
-	public ItemStack getPickedResult(HitResult target) {
+	public ItemStack getPickResult() {
 		return new ItemStack(PEBlocks.NOVA_CATACLYSM);
 	}
 }

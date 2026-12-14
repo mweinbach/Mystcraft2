@@ -25,8 +25,8 @@ public class DamageProcessor implements INBTProcessor {
 		Item item = info.getItem();
 		if (item.canBeDepleted()) {
 			ItemStack fakeStack = info.createStack();
-			int maxDamage = item.getMaxDamage(fakeStack);
-			int damage = item.getDamage(fakeStack);
+			int maxDamage = fakeStack.getMaxDamage();
+			int damage = fakeStack.getDamageValue();
 			if (damage > maxDamage) {
 				//This may happen if mods implement their custom damage values incorrectly
 				throw new ArithmeticException();

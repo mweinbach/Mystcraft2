@@ -7,29 +7,15 @@ package ports.projecte.fabric;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder;
-import net.fabricmc.fabric.api.event.registry.RegistryAttribute;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.core.MappedRegistry;
-import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jetbrains.annotations.Nullable;
-import ports.projecte.lib.api.distmarker.Dist;
-import ports.projecte.lib.registries.IForgeRegistry;
-import ports.projecte.lib.registries.RegistryBuilder;
-import ports.projecte.lib.registries.VanillaForgeRegistry;
 import ports.projecte.platform.ModMetadata;
 import ports.projecte.platform.Platform;
 
@@ -39,14 +25,12 @@ import ports.projecte.platform.Platform;
 public final class FabricPlatform implements Platform.Backend {
 
     static final FabricPlatform INSTANCE = new FabricPlatform();
-    private static final Set<ResourceKey<? extends Registry<?>>> FORGE_TAG_DIRECTORIES = ConcurrentHashMap.newKeySet();
 
     @Nullable
     private volatile MinecraftServer server;
 
     private FabricPlatform() {
     }
-
 
     void setServer(@Nullable MinecraftServer server) {
         this.server = server;
@@ -55,11 +39,6 @@ public final class FabricPlatform implements Platform.Backend {
     @Override
     public String loaderName() {
         return "fabric";
-    }
-
-    @Override
-    public Dist dist() {
-        return FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT ? Dist.CLIENT : Dist.DEDICATED_SERVER;
     }
 
     @Override
@@ -94,7 +73,6 @@ public final class FabricPlatform implements Platform.Backend {
         return FabricLoader.getInstance().getConfigDir();
     }
 
-
     @Override
     public List<ServerPlayer> trackingPlayers(Entity entity, boolean includeSelf) {
         List<ServerPlayer> players = new ArrayList<>(PlayerLookup.tracking(entity));
@@ -107,41 +85,5 @@ public final class FabricPlatform implements Platform.Backend {
     @Override
     public List<ServerPlayer> trackingPlayers(LevelChunk chunk) {
         return List.copyOf(PlayerLookup.tracking((ServerLevel) chunk.getLevel(), chunk.getPos()));
-    }
-
-
-
-
-
-
-    /**
-     * Forge registries a mod creates are real vanilla registries on Fabric, so datapack tags load into them.
-     */
-    @Override
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    public <V> IForgeRegistry<V> createRegistry(RegistryBuilder<V> builder) {
-        ResourceLocation name = Objects.requireNonNull(builder.getName(), "Registry name");
-        FabricRegistryBuilder<V, MappedRegistry<V>> fabricBuilder = builder.getDefault() == null
-              ? FabricRegistryBuilder.createSimple((Class) Object.class, name)
-              : (FabricRegistryBuilder) FabricRegistryBuilder.createDefaulted((Class) Object.class, name, builder.getDefault());
-        if (builder.getSync()) {
-            fabricBuilder.attribute(RegistryAttribute.SYNCED);
-        }
-        if (builder.getSaveToDisc()) {
-            fabricBuilder.attribute(RegistryAttribute.PERSISTED);
-        }
-        Registry<V> registry = fabricBuilder.buildAndRegister();
-        if (builder.getHasTags()) {
-            FORGE_TAG_DIRECTORIES.add(registry.key());
-        }
-        return new VanillaForgeRegistry<>(registry);
-    }
-
-    /**
-     * Forge reads the tags of a modded registry from {@code tags/<namespace>/<path>}, vanilla from {@code tags/<path>}.
-     * Registries ProjectE creates keep Forge's layout so the shared data's tags load.
-     */
-    public static boolean usesForgeTagDirectory(ResourceKey<? extends Registry<?>> registry) {
-        return FORGE_TAG_DIRECTORIES.contains(registry);
     }
 }

@@ -8,6 +8,7 @@ import moze_intel.projecte.PECore;
 import moze_intel.projecte.capability.ItemHandlers;
 import moze_intel.projecte.config.ProjectEConfig;
 import moze_intel.projecte.gameObjs.PETags;
+import moze_intel.projecte.gameObjs.blocks.ProjectETNT;
 import moze_intel.projecte.gameObjs.registries.PESoundEvents;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
@@ -15,6 +16,8 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.SugarCaneBlock;
 import net.minecraft.world.level.block.CactusBlock;
 import net.minecraft.world.level.block.BushBlock;
@@ -118,6 +121,26 @@ public final class WorldHelper {
 	/**
 	 * Equivalent of World.newExplosion
 	 */
+	/**
+	 * Fabric: Forge's {@code IForgeBlockState#isFlammable}. Forge's default asks the fire block's burn odds, which on Fabric
+	 * include every block registered with Fabric's flammable block registry (ProjectE's explosives among them).
+	 */
+	public static boolean isFlammable(BlockState state) {
+		return ((FireBlock) Blocks.FIRE).getBurnOdds(state) > 0;
+	}
+
+	/**
+	 * Fabric: Forge's {@code IForgeBlockState#onCaughtFire}. Only TNT acts on it: ProjectE's explosives prime their own
+	 * entity, vanilla TNT primes as vanilla does when lit.
+	 */
+	public static void catchFire(BlockState state, Level level, BlockPos pos, @Nullable Direction side, @Nullable LivingEntity igniter) {
+		if (state.getBlock() instanceof ProjectETNT tnt) {
+			tnt.catchFire(state, level, pos, side, igniter);
+		} else if (state.getBlock() instanceof TntBlock) {
+			TntBlock.explode(level, pos, igniter);
+		}
+	}
+
 	public static void createNovaExplosion(Level level, Entity exploder, double x, double y, double z, float power) {
 		NovaExplosion explosion = new NovaExplosion(level, exploder, x, y, z, power, true, Explosion.BlockInteraction.BREAK);
 		explosion.explode();
@@ -620,10 +643,10 @@ public final class WorldHelper {
 				level.setBlockAndUpdate(pos, state.setValue(BlockStateProperties.LIT, true));
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), PESoundEvents.POWER.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
 			}
-		} else if (state.isFlammable(level, pos, side)) {
+		} else if (isFlammable(state)) {
 			if (!level.isClientSide && PlayerHelper.hasBreakPermission((ServerPlayer) player, pos)) {
 				// Ignite the block
-				state.onCaughtFire(level, pos, side, player);
+				catchFire(state, level, pos, side, player);
 				if (state.getBlock() instanceof TntBlock) {
 					level.removeBlock(pos, false);
 				}

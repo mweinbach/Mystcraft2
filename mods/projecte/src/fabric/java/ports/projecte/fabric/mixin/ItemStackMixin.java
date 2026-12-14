@@ -9,7 +9,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import java.util.function.Consumer;
 import moze_intel.projecte.gameObjs.items.IDurabilityHook;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,17 +16,12 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.projecte.fabric.PEHooks;
-import ports.projecte.lib.common.extensions.IForgeItem;
-import ports.projecte.lib.common.extensions.IForgeItemStack;
 
 /**
- * Routes max damage and tooltip hide flags through the item hooks Forge calls from {@code ItemStack}.
+ * Lets ProjectE's items change the durability damage they take ({@link IDurabilityHook}), where Forge called {@code damageItem}.
  */
 @Mixin(ItemStack.class)
-public abstract class ItemStackMixin implements IForgeItemStack {
+public abstract class ItemStackMixin {
 
     @WrapOperation(method = "hurtAndBreak(ILnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Consumer;)V",
           at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;hurt(ILnet/minecraft/util/RandomSource;Lnet/minecraft/server/level/ServerPlayer;)Z"))
@@ -36,24 +30,5 @@ public abstract class ItemStackMixin implements IForgeItemStack {
         // The generic signature of hurtAndBreak makes ModifyVariable see an extra int, so the damage hook wraps hurt.
         int modified = stack.getItem() instanceof IDurabilityHook hook ? hook.adjustDurabilityDamage(stack, amount, entity, onBroken) : amount;
         return original.call(stack, modified, random, player);
-    }
-
-    @Inject(method = "getMaxDamage", at = @At("HEAD"), cancellable = true)
-    private void projecte$maxDamage(CallbackInfoReturnable<Integer> cir) {
-        ItemStack self = (ItemStack) (Object) this;
-        if (!PEHooks.ours(self.getItem())) {
-            return;
-        }
-        cir.setReturnValue(((IForgeItem) self.getItem()).projecte$getMaxDamage(self));
-    }
-
-    @Inject(method = "getHideFlags", at = @At("HEAD"), cancellable = true)
-    private void projecte$hideFlags(CallbackInfoReturnable<Integer> cir) {
-        ItemStack self = (ItemStack) (Object) this;
-        CompoundTag tag = self.getTag();
-        if (!PEHooks.ours(self.getItem()) || tag != null && tag.contains("HideFlags", 99)) {
-            return;
-        }
-        cir.setReturnValue(((IForgeItem) self.getItem()).projecte$getDefaultTooltipHideFlags(self));
     }
 }

@@ -7,18 +7,18 @@ import moze_intel.projecte.api.capabilities.item.IExtraFunction;
 import moze_intel.projecte.config.ProjectEConfig;
 import moze_intel.projecte.gameObjs.EnumMatterType;
 import moze_intel.projecte.gameObjs.PETags;
+import moze_intel.projecte.gameObjs.items.IBlockBreakHook;
 import moze_intel.projecte.gameObjs.items.IItemMode;
+import moze_intel.projecte.gameObjs.items.ISweepArea;
 import moze_intel.projecte.utils.ItemHelper;
 import moze_intel.projecte.utils.PlayerHelper;
-import moze_intel.projecte.utils.ToolHelper;
 import moze_intel.projecte.utils.ToolHelper.ChargeAttributeCache;
+import moze_intel.projecte.utils.ToolHelper;
 import moze_intel.projecte.utils.text.ILangEntry;
 import moze_intel.projecte.utils.text.PELang;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.Shearable;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -26,6 +26,7 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Shearable;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
@@ -35,12 +36,13 @@ import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class PEKatar extends PETool implements IItemMode, IExtraFunction {
+public class PEKatar extends PETool implements IItemMode, IExtraFunction, ISweepArea, IBlockBreakHook {
 
 	private final ChargeAttributeCache attributeCache = new ChargeAttributeCache();
 	private final ILangEntry[] modeDesc;
@@ -66,7 +68,7 @@ public class PEKatar extends PETool implements IItemMode, IExtraFunction {
 
 	@NotNull
 	@Override
-	public AABB getSweepHitBox(@NotNull ItemStack stack, @NotNull Player player, @NotNull Entity target) {
+	public AABB getSweepArea(@NotNull ItemStack stack, @NotNull Player player, @NotNull Entity target) {
 		int charge = getCharge(stack);
 		return target.getBoundingBox().inflate(charge, charge / 4D, charge);
 	}
@@ -125,7 +127,7 @@ public class PEKatar extends PETool implements IItemMode, IExtraFunction {
 	}
 
 	@Override
-	public boolean onBlockStartBreak(ItemStack stack, BlockPos pos, Player player) {
+	public boolean interceptBlockBreak(ItemStack stack, BlockPos pos, Player player) {
 		//Shear the block instead of breaking it if it supports shearing (and has drops to give) instead of actually breaking it normally
 		return ToolHelper.shearBlock(stack, pos, player).consumesAction();
 	}

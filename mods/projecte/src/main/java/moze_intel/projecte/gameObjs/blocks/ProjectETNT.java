@@ -10,7 +10,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
@@ -29,13 +28,12 @@ public class ProjectETNT extends TntBlock {
 		this.tntEntityCreator = tntEntityCreator;
 	}
 
-	@Override
-	public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction face) {
-		return 100;
-	}
-
-	@Override
-	public void onCaughtFire(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @Nullable Direction side, @Nullable LivingEntity igniter) {
+	/**
+	 * Fabric: upstream overrode Forge's {@code onCaughtFire}; {@link moze_intel.projecte.utils.WorldHelper#catchFire} and
+	 * ProjectE's fire and TNT mixins call this instead. Upstream's {@code getFlammability} of 100 is registered with Fabric's
+	 * flammable block registry.
+	 */
+	public void catchFire(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @Nullable Direction side, @Nullable LivingEntity igniter) {
 		if (!level.isClientSide) {
 			createAndAddEntity(level, pos, igniter);
 			level.gameEvent(igniter, GameEvent.PRIME_FUSE, pos);

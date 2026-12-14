@@ -10,13 +10,12 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
-import ports.projecte.lib.common.util.INBTSerializable;
 
 /**
  * A fixed-size item handler backed by a list of stacks, with the NBT layout upstream ProjectE saves ({@code Items} entries holding a
  * {@code Slot} index, and {@code Size}), so saved block entities and items read the same on both loaders.
  */
-public class ItemStackHandler implements IItemHandler, IItemHandlerModifiable, INBTSerializable<CompoundTag> {
+public class ItemStackHandler implements IItemHandler, IItemHandlerModifiable {
 
     protected NonNullList<ItemStack> stacks;
 
@@ -126,8 +125,7 @@ public class ItemStackHandler implements IItemHandler, IItemHandlerModifiable, I
         return true;
     }
 
-    @Override
-    public CompoundTag projecte$serializeNBT() {
+    public CompoundTag serializeNBT() {
         ListTag items = new ListTag();
         for (int i = 0; i < stacks.size(); i++) {
             if (!stacks.get(i).isEmpty()) {
@@ -143,8 +141,7 @@ public class ItemStackHandler implements IItemHandler, IItemHandlerModifiable, I
         return nbt;
     }
 
-    @Override
-    public void projecte$deserializeNBT(CompoundTag nbt) {
+    public void deserializeNBT(CompoundTag nbt) {
         setSize(nbt.contains("Size", Tag.TAG_INT) ? nbt.getInt("Size") : stacks.size());
         ListTag items = nbt.getList("Items", Tag.TAG_COMPOUND);
         for (int i = 0; i < items.size(); i++) {
@@ -154,7 +151,7 @@ public class ItemStackHandler implements IItemHandler, IItemHandlerModifiable, I
                 stacks.set(slot, ItemStack.of(item));
             }
         }
-        projecte$onLoad();
+        onLoad();
     }
 
     protected void validateSlotIndex(int slot) {
@@ -163,7 +160,7 @@ public class ItemStackHandler implements IItemHandler, IItemHandlerModifiable, I
         }
     }
 
-    protected void projecte$onLoad() {
+    protected void onLoad() {
     }
 
     protected void onContentsChanged(int slot) {

@@ -169,7 +169,8 @@ public final class ItemHelper {
 	}
 
 	public static boolean isRepairableDamagedItem(ItemStack stack) {
-		return stack.isDamageableItem() && stack.isRepairable() && stack.getDamageValue() > 0;
+		//Fabric: items have no Forge repair opt-out, so every damageable item is repairable
+		return stack.isDamageableItem() && stack.getDamageValue() > 0;
 	}
 
 	/**

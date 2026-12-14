@@ -164,98 +164,16 @@ java {
     withSourcesJar()
 }
 
-// The shared sources are upstream Forge code. On Fabric their Forge API references point at the port's mirror in
-// src/fabric/java/ports/projecte/lib; the rewrite keeps line numbers unchanged. Methods Forge adds to vanilla classes
-// are injected interfaces.
-def forgeOnlyVanillaMembers = [
-    [~/\bnet\.minecraftforge\./, 'ports.projecte.lib.'],
-]
-// Every method the port's Forge API layer adds to a vanilla class is named projecte$<name> on Fabric, so it can never
-// clash with the same Forge-shaped method another mod's layer adds to that class: Mekanism's port, Porting Lib (which
-// Create and many other Fabric mods nest) or any other. Two default methods with one name and descriptor on a vanilla
-// class make the JVM refuse the call ("Conflicting default methods"). The shared sources reach those methods through
-// these rules; the list is the one in src/fabric/vanilla-extensions.txt.
-def projecteName = 'projecte\\$'
-def extensionNames = file('../src/fabric/vanilla-extensions.txt').readLines()
-      .collect { it.replaceAll(/#.*/, '').trim() }.findAll { !it.isEmpty() }
-extensionNames.each { String line ->
-    // "name" renames every use; "name path-regex" only in matching files.
-    def parts = line.split(/\s+/, 2)
-    def rule = [java.util.regex.Pattern.compile('(?<![\\w$])' + java.util.regex.Pattern.quote(parts[0]) + '(?=\\s*\\()'), "${projecteName}${parts[0]}"]
-    if (parts.length > 1) {
-        rule << java.util.regex.Pattern.compile(parts[1])
-    }
-    forgeOnlyVanillaMembers << rule
-}
-def rewriteForFabric = { String path, String line ->
-    forgeOnlyVanillaMembers.inject(line) { String result, rule ->
-        rule.size() > 2 && !(path =~ rule[2]) ? result : result.replaceAll(rule[0], rule[1].toString())
-    }
-}
-// Shared code that needs an API only Forge has sits between '// region forge-only' and '// endregion forge-only'
-// lines. The Fabric copy blanks those lines, markers included, so line numbers still match the shared source.
-class StripForgeOnlyRegions extends FilterReader {
-    static final java.util.regex.Pattern BEGIN = ~/^\s*\/\/ region forge-only\b.*/
-    static final java.util.regex.Pattern END = ~/^\s*\/\/ endregion forge-only\b.*/
-
-    StripForgeOnlyRegions(Reader input) {
-        super(new StringReader(strip(input.text)))
-    }
-
-    static String strip(String text) {
-        boolean inRegion = false
-        int lineNumber = 0
-        StringBuilder out = new StringBuilder(text.length())
-        for (String line : text.split('\n', -1)) {
-            lineNumber++
-            boolean begin = BEGIN.matcher(line).matches()
-            boolean end = END.matcher(line).matches()
-            if (begin && inRegion || end && !inRegion) {
-                throw new GradleException("Unbalanced forge-only region at line ${lineNumber}")
-            }
-            boolean blank = inRegion || begin
-            if (begin) inRegion = true
-            if (end) inRegion = false
-            if (out.length() > 0 || lineNumber > 1) out.append('\n')
-            out.append(blank ? (line.endsWith('\r') ? '\r' : '') : line)
-        }
-        if (inRegion) {
-            throw new GradleException('Unclosed forge-only region')
-        }
-        return out.toString()
-    }
-}
-def rewrittenMain = layout.buildDirectory.dir('generated/sources/fabricShared/main')
-def rewrittenTest = layout.buildDirectory.dir('generated/sources/fabricShared/test')
-def rewrittenGametest = layout.buildDirectory.dir('generated/sources/fabricShared/gametest')
-def rewriteRules = forgeOnlyVanillaMembers.collect { it.join(' -> ') }
-def rewriteShared = { Sync task, Object sources, Object into, boolean stripForgeOnly = true ->
-    task.inputs.property 'rewriteRules', rewriteRules
-    task.from sources
-    task.into into
-    if (stripForgeOnly) {
-        task.filter StripForgeOnlyRegions
-    }
-    task.eachFile { FileCopyDetails details ->
-        String path = details.path
-        details.filter { String line -> rewriteForFabric(path, line) }
-    }
-}
-def rewriteMain = tasks.register('rewriteSharedSources', Sync) { rewriteShared(it, '../src/main/java', rewrittenMain) }
-def rewriteTest = tasks.register('rewriteSharedTestSources', Sync) { rewriteShared(it, '../src/test/java', rewrittenTest, false) }
-def rewriteGametest = tasks.register('rewriteSharedGametestSources', Sync) {
-    rewriteShared(it, '../src/gametestCommon/java', rewrittenGametest)
-}
 sourceSets {
     main {
-        java.setSrcDirs([rewriteMain, '../src/fabric/java'])
+        java.setSrcDirs(['../src/main/java', '../src/fabric/java'])
         resources.setSrcDirs(['../src/fabric/resources', '../src/main/resources'])
     }
-    test.java.setSrcDirs([rewriteTest])
+    test.java.setSrcDirs(['../src/test/java'])
     test.resources.setSrcDirs([])
     // In-world tests are a separate development-only mod; they never enter the production JAR.
     gametest {
-        java.setSrcDirs([rewriteGametest, '../src/gametestFabric/java'])
+        java.setSrcDirs(['../src/gametestCommon/java', '../src/gametestFabric/java'])
         resources.setSrcDirs(['../src/gametestFabric/resources'])
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
@@ -277,7 +195,7 @@ tasks.named('processResources', ProcessResources) {
     inputs.properties metadata
     // The Fabric tag bridges repeat the shared values of the forge: tags ProjectE defines; the Fabric copy wins.
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    // Literal replacement rather than expand(): injected interface keys contain '$' (nested intermediary classes).
+    // Literal replacement rather than expand(), so a '$' in the metadata never needs escaping.
     def version = project.version.toString()
     filesMatching('fabric.mod.json') {
         filter { String line -> line.replace('${version}', version).replace('${mod_description}', metadata.mod_description) }
@@ -289,9 +207,9 @@ tasks.withType(Jar).configureEach {
     from('../licenses') { into 'META-INF/licenses/projecte' }
 }
 tasks.named('jar', Jar) { from('../LICENSE') }
-// The Forge API layer must coexist with every other Forge-to-Fabric layer in a pack: Porting Lib (nested by Create, Flux
-// Networks and many more) and the Mekanism port's layer. scripts/fabric_clashes.py fails on a method both add to a
-// vanilla class, a call both redirect, or an overwrite of a method the other patches. The reference jars are the
+// ProjectE's mixins must coexist with the Forge-to-Fabric layers in a pack: Porting Lib (nested by Create, Flux Networks
+// and many more) and the Mekanism port's layer. scripts/fabric_clashes.py fails on a method both add to a vanilla class,
+// a call both redirect, or an overwrite of a method the other patches. The reference jars are the
 // Porting Lib versions Flux Networks 1.19.2-7.2.1.16 and Create 0.5.1-i build 1630 nest. -PclashJars=<a.jar>,<b.jar>
 // adds more, for example the Mekanism port's built Fabric jars (UPSTREAM.md records that comparison).
 def portingLibReference = configurations.detachedConfiguration(
@@ -303,7 +221,7 @@ def extraClashJars = files(
 )
 def checkFabricClashes = tasks.register('checkFabricClashes', Exec) {
     group = 'verification'
-    description = "Checks the jar against other Forge API layers' methods on vanilla classes and their patches."
+    description = "Checks the jar's mixins against other Forge API layers' methods on vanilla classes and their patches."
     def ours = files(tasks.named('remapJar').flatMap { it.archiveFile })
     def script = file('../../../scripts/fabric_clashes.py')
     inputs.files(ours, portingLibReference, extraClashJars, script)

@@ -7,6 +7,7 @@ package ports.projecte.fabric.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import moze_intel.projecte.gameObjs.blocks.ProjectETNT;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,12 +17,11 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import ports.projecte.fabric.PEHooks;
 
 /**
- * Forge primes TNT through {@code onCaughtFire}, which ProjectE's Nova Catalyst and Nova Cataclysm override to spawn
+ * Forge primes TNT through {@code onCaughtFire}, which ProjectE's Nova Catalyst and Nova Cataclysm overrode to spawn
  * their own primed entity. Vanilla calls {@code TntBlock.explode} directly; for ProjectE's blocks that call goes to
- * {@code onCaughtFire} instead. Other TNT blocks keep the vanilla call.
+ * {@link ProjectETNT#catchFire} instead. Other TNT blocks keep the vanilla call.
  */
 @Mixin(TntBlock.class)
 public abstract class TntBlockMixin {
@@ -48,10 +48,10 @@ public abstract class TntBlockMixin {
     }
 
     private boolean projecte$primeOurs(Level level, BlockPos pos, @Nullable Direction face, @Nullable LivingEntity igniter) {
-        if (!PEHooks.ours(this)) {
+        if (!((Object) this instanceof ProjectETNT tnt)) {
             return false;
         }
-        level.getBlockState(pos).projecte$onCaughtFire(level, pos, face, igniter);
+        tnt.catchFire(level.getBlockState(pos), level, pos, face, igniter);
         return true;
     }
 }

@@ -28,7 +28,7 @@ Shared code stays upstream's. The edits, each listed here:
 | File | Change | Why |
 | --- | --- | --- |
 | `integration/IntegrationHelper`, `integration/curios/*`, `integration/top/*` | Moved unchanged from `src/main` to `src/forge` (removed with the Forge build); Fabric has its own `IntegrationHelper` and Trinkets-backed `curios` classes in `src/fabric` | Curios and The One Probe have no Fabric 1.19.2 builds |
-| `integration/crafttweaker/nss/CrTNSSResolver`, `ExpandCrTTypes` | The `IFluidStack` import, `fromFluid(IFluidStack)` and the `IFluidStackExpansion` sit in `// region forge-only` blocks | CraftTweaker for Fabric 1.19.2 has no fluid stack API |
+| `integration/crafttweaker/nss/CrTNSSResolver`, `ExpandCrTTypes` | The `IFluidStack` import, `fromFluid(IFluidStack)` and the `IFluidStackExpansion` are removed (they were `// region forge-only` blocks while the Forge build existed) | CraftTweaker for Fabric 1.19.2 has no fluid stack API |
 | `integration/jei/world_transmute/WorldTransmuteRecipeCategory` | `addIngredient(ForgeTypes.FLUID_STACK, stack)` became `addFluidStack(fluid, amount, tag)` | JEI's common API, which both loaders have; same slot contents |
 | `integration/jei/PEJeiPlugin` | Skips registering categories, recipes, catalysts and collector click areas when `emi` is loaded | `PEEmiPlugin` registers the same categories and workstations; without this guard EMI's JEI bridge lists them twice |
 | `emc/mappers/PackEMCMapper`, `emc/PackValueFiller`, `emc/collector/RecordingCollector` (new files, with `PackEMCMapperTest` and `PackValueFillerTest`) | Added: gives items of mods without ProjectE data that ProjectE cannot value itself the value in the pack's EMC table (Item Alchemy's `emc_config.json` by default), with `data/<ns>/pe_pack_emc` corrections | Fabric mods in Tekxit 4 never shipped ProjectE data, so ProjectE could only price what their vanilla-type recipes make |
@@ -37,8 +37,9 @@ Shared code stays upstream's. The edits, each listed here:
 
 ### Native Fabric rewrite
 
-The port's Forge API mirror (`ports.projecte.lib`) is being removed one subsystem at a time; each step moves the
-shared sources onto Fabric Loader, Fabric API or vanilla directly, and edits upstream files to do it.
+The port's Forge API mirror (`ports.projecte.lib`) was removed one subsystem at a time; each step moved the
+shared sources onto Fabric Loader, Fabric API or vanilla directly, and edited upstream files to do it. The last step
+deleted the mirror, the build-time source rewrite and the interfaces it injected into vanilla classes.
 
 | Step | Upstream files changed | Change |
 | --- | --- | --- |
@@ -54,22 +55,12 @@ shared sources onto Fabric Loader, Fabric API or vanilla directly, and edits ups
 | Brewing and fake players | `emc/mappers/BrewingMapper`, `gameObjs/items/rings/ArchangelSmite`, `network/PacketHandler`, `events/PlayerEvents` | `BrewingMapper` reads vanilla's `PotionBrewing` directly: Fabric has no brewing recipe registry like Forge's, and the port's copy only ever held the vanilla entry. Forge's `FakePlayer` and `FakePlayerFactory` moved to ProjectE's own `ports.projecte.fakeplayer` package (Fabric API 0.77 has none), and the factory now drops a level's fake players when the level unloads; before, each one kept its unloaded level in memory. |
 | Fuels, step height, keys and client helpers | `api/capabilities/IAlchBagProvider`, `IKnowledgeProvider`, `gameObjs/PETags`, `gameObjs/items/AlchemicalFuel`, `gameObjs/items/blocks/ItemFuelBlock`, `gameObjs/block_entities/DMFurnaceBlockEntity`, `gameObjs/gui/GUITransmutation`, `handlers/InternalAbilities`, `utils/ClientKeyHelper`, `rendering/TransmutationRenderingOverlay`, `integration/jei/world_transmute/WorldTransmuteEntry`, `ClientRegistration`, `config/NBTProcessorConfig`; new `gameObjs/registries/PEAttributes`, `utils/PEKeyMapping` | No upstream file imports Forge any more. The fuels' `getBurnTime` overrides are gone (their burn times were already in Fabric's `FuelRegistry`), and the matter furnaces read that registry. Forge's step-height attribute became ProjectE's `projecte:step_height_addition` (`PEAttributes`). Forge's key modifiers and conflict contexts became `PEKeyMapping`, an in-game mapping that may require Shift. The transmutation overlay reads a fluid's sprite and tint from its Fabric fluid render handler. Tags are made with `TagKey.create`, item properties go into vanilla's `ItemProperties` map, and the transmutation screen reads vanilla's `hoveredSlot`. The capability APIs declare `serializeNBT`/`deserializeNBT` themselves instead of extending `INBTSerializable`. `ports.projecte.lib.patched` and the layer's key-binding classes and `ForgeMod` are removed. |
 | Item hooks | `gameObjs/items/ItemPE`, `EvertideAmulet`, `VolcaniteAmulet`, `PhilosophersStone`, `rings/Arcana`, `rings/Zero`, `armor/PEArmor`, `armor/GemArmorBase`, `armor/GemChest`, `GemFeet`, `GemHelmet`, `GemLegs`, `tools/PETool`, `PEPickaxe`, `PEShovel`, `PEHoe`, `PEAxe`, `PESword`, `PEShears`, `PEHammer`, `PEKatar`, `PEMorningStar`, `block_entities/DMFurnaceBlockEntity`, `emc/mappers/recipe/BaseRecipeTypeMapper`; new `gameObjs/items/IEnchantmentRules`, `IDurabilityHook`, `IArmorTicker` | Forge item hooks with a Fabric API equivalent became `FabricItem` overrides: `shouldCauseReequipAnimation` is `allowNbtUpdateAnimation`, `getAttributeModifiers(slot, stack)` is `getAttributeModifiers(stack, slot)`, the stack-aware `isCorrectToolForDrops` is `isSuitableFor`, and `hasCraftingRemainingItem`/`getCraftingRemainingItem` are one `getRecipeRemainder` (which the EMC mapper and matter furnaces also read for other mods' items). Hooks without one became ProjectE interfaces that ProjectE's mixins ask: `canApplyAtEnchantingTable`/`isBookEnchantable` are `IEnchantmentRules`, `damageItem` is `IDurabilityHook`, `onArmorTick` is `IArmorTicker`. `ItemPEMixin`, `ChargeAttributesMixin` and `CraftingRemainderMixin` are removed. |
+| Block, entity and remaining item hooks; layer removed | `PECore`, `utils/WorldHelper`, `utils/NovaExplosion`, `utils/ItemHelper`, `emc/nbt/processor/DamageProcessor`, `gameObjs/blocks/ProjectETNT`, `Pedestal`, `gameObjs/entity/EntityNovaCatalystPrimed`, `EntityNovaCataclysmPrimed`, `gameObjs/items/GemEternalDensity`, `rings/ArchangelSmite`, `rings/BlackHoleBand`, `tools/PESword`, `PEKatar`, `PEShears`, `gameObjs/container/slots/transmutation/SlotInput`, `SlotLock`, `integration/jei/world_transmute/WorldTransmuteEntry`, `integration/crafttweaker/nss/*`; new `gameObjs/blocks/IPlayerRemovalHook`, `gameObjs/items/IBlockBreakHook`, `IEntitySwingHook`, `ISweepArea`, `ISyncedTag` | Forge hooks with a vanilla equivalent use it: `getPickedResult` is vanilla's `getPickResult`, `getSlotIndex` is `getContainerSlot`, the stack-aware `getMaxDamage`/`getDamage` are the stack's own, `getPickupSound(state)` and `getCloneItemStack` are vanilla's overloads, and the Nova explosion runs Forge's default `canDropFromExplosion`/`onBlockExploded` (vanilla's `dropFromExplosion`, then air and `wasExploded`) and reads the explosion's `source`. The explosives' flammability of 100 is registered in Fabric's `FlammableBlockRegistry`; `WorldHelper.isFlammable` reads the fire block's burn odds and `WorldHelper.catchFire` primes ProjectE's explosives through `ProjectETNT.catchFire` (upstream's `onCaughtFire`) and vanilla TNT as vanilla does. The rest became ProjectE interfaces that ProjectE's mixins ask: `onDestroyedByPlayer` is `IPlayerRemovalHook`, `onBlockStartBreak` is `IBlockBreakHook`, `onLeftClickEntity` is `IEntitySwingHook`, `getSweepHitBox` is `ISweepArea`, `getShareTag` is `ISyncedTag`. Items lost Forge's repair opt-out, which no ProjectE item used. `ports.projecte.lib`, `src/fabric/vanilla-extensions.txt`, the build's source rewrite and 29 mixins that only served the layer are gone. |
 
-`// region forge-only` ... `// endregion forge-only` blocks are blanked (markers included) in the Fabric copy, so line
-numbers still match the shared source.
+## How the Fabric build compiles the sources
 
-## How the Fabric build compiles the same sources
-
-`fabric/build.gradle` copies `src/main/java`, `src/test/java` and `src/gametestCommon/java` into
-`build/generated/sources/fabricShared` and rewrites them line for line; the checked-in sources are never changed.
-
-- `net.minecraftforge.*` becomes `ports.projecte.lib.*`, the port's Forge API mirror.
-- Every method Forge adds to a vanilla class is supplied on Fabric by an injected interface default named
-  `projecte$<name>`, and the shared sources' uses are renamed to match. The names are in
-  [src/fabric/vanilla-extensions.txt](src/fabric/vanilla-extensions.txt) (a path regex limits a name to the files
-  that mean Forge's method). Methods whose descriptors contain the mirror's own types (`canPerformAction`,
-  `getToolModifiedState`, `getFluidType`, ...) keep their Forge names, since
-  no other layer can declare the same descriptor.
+`fabric/build.gradle` compiles `src/main/java` and `src/fabric/java` (and the test and GameTest sources) as checked
+in. There is no Forge API layer, no build-time rewrite and no interface injected into a vanilla class.
 
 ### Coexisting with other Forge-to-Fabric layers
 
@@ -77,12 +68,14 @@ A Fabric pack such as Tekxit 4 also carries the Mekanism port's Forge API layer 
 many other mods). Two layers that add the same method to a vanilla class make the JVM refuse the call; two
 `@Redirect`s of one call, or an `@Overwrite` of a patched method, fail when mixins apply. So:
 
-- Every injected default with a vanilla- or JDK-only descriptor is `projecte$`-prefixed (above).
+- ProjectE adds no methods to vanilla classes for other code to call; members its mixins add are `@Unique` and
+  `projecte$`-prefixed.
 - ProjectE's items override Fabric API's `FabricItem` hooks (`allowNbtUpdateAnimation`, `getAttributeModifiers`,
-  `isSuitableFor`, `getRecipeRemainder`) directly, and its own item hooks (`IEnchantmentRules`, `IDurabilityHook`,
-  `IArmorTicker`) have names Forge does not use, so they never meet another layer's defaults on `Item`.
+  `isSuitableFor`, `getRecipeRemainder`) directly, and its own block and item hooks (`IEnchantmentRules`,
+  `IDurabilityHook`, `IArmorTicker`, `IBlockBreakHook`, `IEntitySwingHook`, `ISweepArea`, `ISyncedTag`,
+  `IPlayerRemovalHook`) have names Forge does not use, so they never meet another layer's defaults on `Item` or `Block`.
 - The mixins use injects and `WrapOperation`s, never `@Redirect` or `@Overwrite`. Wrapped calls run ProjectE's hook
-  only for ProjectE's own objects (`PEHooks.ours`) and call the original for everything else.
+  only for objects implementing ProjectE's hook interfaces and call the original for everything else.
 - Only the hooks ProjectE overrides or listens to are wired. Forge hooks no ProjectE class uses (model loaders,
   arrow, bow and elytra hooks, piglin and enderman checks, portal and light hooks, key-binding conflict GUI, ...) are
   not ported.
@@ -103,7 +96,7 @@ installed in the Tekxit test instance) and Create 0.5.1-i build 1630 it reports 
 
 | Fabric jar only | Why |
 | --- | --- |
-| `ports/projecte/**` | The Forge API mirror, Fabric entrypoints, networking, events and mixins |
+| `ports/projecte/**` | Fabric entrypoints, platform services, slot inventories, fake players and mixins |
 | Inner classes of `integration/curios/*` | The Trinkets-backed replacements |
 
 ## Tests not taken from upstream

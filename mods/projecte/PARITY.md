@@ -5,9 +5,10 @@
 > past validation, kept as history and as the reference the Fabric port matches.
 
 Gameplay, registries, recipes, assets and data are shared in `src/main` and are upstream ProjectE 1.1.0. Forge runs
-them on Forge itself. Fabric runs them on the port's Forge API mirror (`src/fabric/java/ports/projecte/lib`), injected
-`projecte$` interfaces on vanilla classes and the mixins in `ports.projecte.fabric.mixin` (see
-[UPSTREAM.md](UPSTREAM.md)). Every upstream item, block, menu, command, config and data file is registered on both
+them on Forge itself. Fabric runs them natively: upstream's Forge calls were rewritten onto Fabric Loader, Fabric API
+and vanilla, with ProjectE's own hook interfaces and the mixins in `ports.projecte.fabric.mixin` where Fabric has no
+hook (see [UPSTREAM.md](UPSTREAM.md)). The Forge API mirror (`ports.projecte.lib`) that earlier Fabric builds ran on is
+gone. Every upstream item, block, menu, command, config and data file is registered on both
 loaders. This file says which of them have been verified, and how.
 
 "Verified" below means a GameTest on a dedicated GameTest server, on the loaders named. The Fabric jar has also been
@@ -60,6 +61,7 @@ The port lands in phases, one pull request each:
 | The Gem Helmet's night vision and the Gem Boots' fall protection act on the armour tick | `MatterGameTests.gemArmourActsOnTheArmourTick` |
 | Gem Boots add movement speed through their attribute modifiers | `MatterGameTests.gemBootsAddMovementSpeed` |
 | Dark Matter tools and armour refuse enchantments from the table, `Enchantment.canEnchant` and books, and armour turns durability damage away (also with the Mekanism port loaded) | `MatterGameTests.matterGearRefusesEnchantingAndDamage` |
+| Fire burns the Nova explosives at Forge's odds of 100, lighting one primes its own entity and lighting vanilla TNT primes vanilla TNT, a primed Nova Catalyst picks as its block, and the Gem of Eternal Density sends its stack without the consumed-items list | `ItemGameTests.nativeBlockAndItemHooks` |
 | Gem Boots' step assist raises the player's step height by 0.4, and taking them off lowers it again | `MatterGameTests.gemBootsStepAssistRaisesStepHeight` |
 | Active Soul, Body and Life Stones heal and feed their holder for EMC | `RingGameTests.soulStoneHealsItsHolder`, `bodyStoneFeedsItsHolder`, `lifeStoneHealsAndFeeds` |
 | The Mind Stone stores its holder's experience and gives it back | `RingGameTests.mindStoneStoresAndReturnsExperience` |

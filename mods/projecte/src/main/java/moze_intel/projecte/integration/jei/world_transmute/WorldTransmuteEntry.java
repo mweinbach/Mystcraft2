@@ -68,7 +68,7 @@ public class WorldTransmuteEntry {
 	private ItemStack itemFromBlock(Block block, BlockState state) {
 		try {
 			//We don't have a world or position, but try pick block anyways
-			return block.getCloneItemStack(state, null, null, null, null);
+			return block.getCloneItemStack(null, null, state);
 		} catch (Exception e) {
 			//It failed, probably because of the null world and pos
 			return new ItemStack(block);

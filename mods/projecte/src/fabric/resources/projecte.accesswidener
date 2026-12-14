@@ -19,57 +19,21 @@ accessible field net/minecraft/world/item/alchemy/PotionBrewing$Mix from Ljava/l
 accessible field net/minecraft/world/item/alchemy/PotionBrewing$Mix ingredient Lnet/minecraft/world/item/crafting/Ingredient;
 accessible field net/minecraft/world/item/alchemy/PotionBrewing$Mix to Ljava/lang/Object;
 
-# ProjectE: Mind Stone drains orbs; argument infos are recorded by class as Forge does.
+# ProjectE: Mind Stone drains orbs.
 accessible field net/minecraft/world/entity/ExperienceOrb value I
 
-# Read by the port's Forge API mirror (ports.projecte.lib) and Fabric mixins.
-accessible field net/minecraft/client/KeyMapping isDown Z
-accessible method net/minecraft/client/gui/screens/Screen init (Lnet/minecraft/client/Minecraft;II)V
-extendable method net/minecraft/client/gui/screens/Screen init (Lnet/minecraft/client/Minecraft;II)V
-accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen leftPos I
-accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen topPos I
-accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageWidth I
-accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageHeight I
-accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen hoveredSlot Lnet/minecraft/world/inventory/Slot;
-accessible field net/minecraft/client/renderer/LevelRenderer ticks I
-accessible field net/minecraft/client/renderer/entity/LivingEntityRenderer layers Ljava/util/List;
-accessible method net/minecraft/client/renderer/entity/LivingEntityRenderer addLayer (Lnet/minecraft/client/renderer/entity/layers/RenderLayer;)Z
-accessible field net/minecraft/client/renderer/entity/EntityRenderDispatcher renderers Ljava/util/Map;
-accessible field net/minecraft/client/renderer/entity/ItemRenderer blockEntityRenderer Lnet/minecraft/client/renderer/BlockEntityWithoutLevelRenderer;
+# Read by ProjectE's Fabric code: client registration and render types, registries, tool conversions, the Nova explosives
+# and fire hooks.
 accessible field net/minecraft/client/renderer/item/ItemProperties PROPERTIES Ljava/util/Map;
-accessible class net/minecraft/client/renderer/block/model/ItemOverrides$BakedOverride
-accessible field net/minecraft/client/renderer/block/model/ItemOverrides overrides [Lnet/minecraft/client/renderer/block/model/ItemOverrides$BakedOverride;
-accessible method net/minecraft/client/renderer/block/model/ItemOverrides <init> ()V
 accessible method net/minecraft/client/renderer/RenderType create (Ljava/lang/String;Lcom/mojang/blaze3d/vertex/VertexFormat;Lcom/mojang/blaze3d/vertex/VertexFormat$Mode;IZZLnet/minecraft/client/renderer/RenderType$CompositeState;)Lnet/minecraft/client/renderer/RenderType$CompositeRenderType;
 accessible class net/minecraft/client/renderer/RenderType$CompositeRenderType
 accessible class net/minecraft/client/renderer/RenderType$CompositeState
-accessible class net/minecraft/client/particle/ParticleEngine$SpriteParticleRegistration
-accessible method net/minecraft/client/particle/TextureSheetParticle setSprite (Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;)V
 accessible field net/minecraft/commands/CommandSourceStack source Lnet/minecraft/commands/CommandSource;
 accessible field net/minecraft/core/MappedRegistry frozen Z
-accessible method net/minecraft/server/level/ServerPlayer nextContainerCounter ()V
-accessible field net/minecraft/server/level/ServerPlayer containerCounter I
-accessible method net/minecraft/server/level/ServerPlayer initMenu (Lnet/minecraft/world/inventory/AbstractContainerMenu;)V
-accessible field net/minecraft/world/inventory/MenuType constructor Lnet/minecraft/world/inventory/MenuType$MenuSupplier;
-accessible method net/minecraft/client/gui/screens/MenuScreens getConstructor (Lnet/minecraft/world/inventory/MenuType;)Lnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;
-accessible field net/minecraft/world/entity/item/ItemEntity age I
 extendable method net/minecraft/world/entity/item/PrimedTnt explode ()V
-accessible method net/minecraft/world/entity/Entity findDimensionEntryPoint (Lnet/minecraft/server/level/ServerLevel;)Lnet/minecraft/world/level/portal/PortalInfo;
-accessible method net/minecraft/world/entity/Entity getEncodeId ()Ljava/lang/String;
-accessible method net/minecraft/world/entity/player/Player closeContainer ()V
-accessible field net/minecraft/world/item/BucketItem content Lnet/minecraft/world/level/material/Fluid;
 accessible field net/minecraft/world/item/AxeItem STRIPPABLES Ljava/util/Map;
 accessible field net/minecraft/world/item/ShovelItem FLATTENABLES Ljava/util/Map;
 mutable field net/minecraft/world/item/CreativeModeTab TABS [Lnet/minecraft/world/item/CreativeModeTab;
-accessible method net/minecraft/world/item/crafting/Ingredient <init> (Ljava/util/stream/Stream;)V
-extendable class net/minecraft/world/item/crafting/Ingredient
-accessible field net/minecraft/world/level/Explosion radius F
 accessible field net/minecraft/world/level/Explosion source Lnet/minecraft/world/entity/Entity;
-accessible method net/minecraft/world/level/biome/Biome getTemperature (Lnet/minecraft/core/BlockPos;)F
-accessible method net/minecraft/world/level/biome/MobSpawnSettings$MobSpawnCost <init> (DD)V
-accessible field net/minecraft/world/level/block/entity/BlockEntity blockState Lnet/minecraft/world/level/block/state/BlockState;
-accessible field net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase destroySpeed F
 accessible method net/minecraft/world/level/block/FireBlock getBurnOdds (Lnet/minecraft/world/level/block/state/BlockState;)I
-accessible method net/minecraft/world/level/block/FireBlock getIgniteOdds (Lnet/minecraft/world/level/block/state/BlockState;)I
-accessible field net/minecraft/world/level/block/LiquidBlock fluid Lnet/minecraft/world/level/material/FlowingFluid;
-accessible method net/minecraft/world/phys/AABB getDirection (Lnet/minecraft/world/phys/AABB;Lnet/minecraft/world/phys/Vec3;[DLnet/minecraft/core/Direction;DDD)Lnet/minecraft/core/Direction;
+accessible method net/minecraft/world/level/block/TntBlock explode (Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/LivingEntity;)V

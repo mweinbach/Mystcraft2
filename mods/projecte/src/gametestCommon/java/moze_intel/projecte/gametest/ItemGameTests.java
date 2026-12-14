@@ -8,6 +8,8 @@ import static moze_intel.projecte.gametest.PEGameTestSupport.TEMPLATE;
 import static moze_intel.projecte.gametest.PEGameTestSupport.check;
 import static moze_intel.projecte.gametest.RingGameTests.useOn;
 
+import io.netty.buffer.Unpooled;
+import java.util.List;
 import moze_intel.projecte.api.capabilities.IKnowledgeProvider;
 import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.api.capabilities.item.IItemEmcHolder;
@@ -20,20 +22,29 @@ import moze_intel.projecte.gameObjs.items.IItemMode;
 import moze_intel.projecte.gameObjs.items.ItemPE;
 import moze_intel.projecte.gameObjs.registries.PEBlocks;
 import moze_intel.projecte.gameObjs.registries.PEItems;
+import moze_intel.projecte.utils.Constants;
+import moze_intel.projecte.utils.WorldHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -171,11 +182,53 @@ public class ItemGameTests {
         helper.setBlock(stone, Blocks.STONE);
         helper.setBlock(CENTER, PEBlocks.NOVA_CATALYST.getBlock());
         BlockPos pos = helper.absolutePos(CENTER);
-        PEBlocks.NOVA_CATALYST.getBlock().onCaughtFire(helper.getBlockState(CENTER), helper.getLevel(), pos, null, null);
+        PEBlocks.NOVA_CATALYST.getBlock().catchFire(helper.getBlockState(CENTER), helper.getLevel(), pos, null, null);
         helper.getLevel().removeBlock(pos, false);
         check(helper, !helper.getLevel().getEntitiesOfClass(EntityNovaCatalystPrimed.class, new net.minecraft.world.phys.AABB(pos).inflate(1)).isEmpty(),
               "No primed Nova Catalyst");
         helper.succeedWhen(() -> helper.assertBlockPresent(Blocks.AIR, stone));
+    }
+
+    /**
+     * The block and item hooks upstream took from Forge: fire burns ProjectE's explosives at Forge's odds and lighting them
+     * primes their own entity, vanilla TNT still primes when lit, a primed Nova Catalyst picks as its block, and the Gem of
+     * Eternal Density leaves its consumed items out of the stack it sends to clients.
+     */
+    @GameTest(template = TEMPLATE, batch = "projecte_explosives")
+    public static void nativeBlockAndItemHooks(GameTestHelper helper) {
+        BlockState nova = PEBlocks.NOVA_CATALYST.getBlock().defaultBlockState();
+        check(helper, ((FireBlock) Blocks.FIRE).getBurnOdds(nova) == 100, "Nova Catalyst burn odds: " + ((FireBlock) Blocks.FIRE).getBurnOdds(nova));
+        check(helper, WorldHelper.isFlammable(nova) && WorldHelper.isFlammable(Blocks.TNT.defaultBlockState()), "Explosives are not flammable");
+        check(helper, !WorldHelper.isFlammable(Blocks.STONE.defaultBlockState()), "Stone is flammable");
+
+        helper.setBlock(CENTER, PEBlocks.NOVA_CATALYST.getBlock());
+        BlockPos pos = helper.absolutePos(CENTER);
+        WorldHelper.catchFire(helper.getBlockState(CENTER), helper.getLevel(), pos, Direction.UP, null);
+        List<EntityNovaCatalystPrimed> primedNova = helper.getLevel().getEntitiesOfClass(EntityNovaCatalystPrimed.class, new AABB(pos).inflate(1));
+        check(helper, primedNova.size() == 1, "Lighting a Nova Catalyst primed " + primedNova.size() + " entities");
+        check(helper, primedNova.get(0).getPickResult().is(PEBlocks.NOVA_CATALYST.asItem()), "Primed Nova Catalyst picks " + primedNova.get(0).getPickResult());
+        primedNova.forEach(Entity::discard);
+
+        BlockPos tntPos = helper.absolutePos(CENTER.east());
+        WorldHelper.catchFire(Blocks.TNT.defaultBlockState(), helper.getLevel(), tntPos, null, null);
+        List<PrimedTnt> primedTnt = helper.getLevel().getEntitiesOfClass(PrimedTnt.class, new AABB(tntPos).inflate(1),
+              tnt -> !(tnt instanceof EntityNovaCatalystPrimed));
+        check(helper, primedTnt.size() == 1, "Lighting vanilla TNT primed " + primedTnt.size() + " entities");
+        primedTnt.forEach(Entity::discard);
+        helper.getLevel().removeBlock(pos, false);
+
+        ItemStack gem = new ItemStack(PEItems.GEM_OF_ETERNAL_DENSITY.get());
+        ListTag consumed = new ListTag();
+        consumed.add(new ItemStack(Items.COBBLESTONE).save(new CompoundTag()));
+        gem.getOrCreateTag().put(Constants.NBT_KEY_GEM_CONSUMED, consumed);
+        gem.getOrCreateTag().putBoolean("Kept", true);
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        buf.writeItem(gem);
+        ItemStack sent = buf.readItem();
+        check(helper, sent.getTag() != null && sent.getTag().getBoolean("Kept") && !sent.getTag().contains(Constants.NBT_KEY_GEM_CONSUMED),
+              "Gem of Eternal Density sent " + sent.getTag());
+        check(helper, gem.getTag().contains(Constants.NBT_KEY_GEM_CONSUMED), "Sending the gem changed the stack itself");
+        helper.succeed();
     }
 
     /** Alchemical Coal, Mobius Fuel and Aeternalis Fuel, and their blocks, burn in a vanilla furnace. */

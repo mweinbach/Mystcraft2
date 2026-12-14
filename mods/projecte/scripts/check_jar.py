@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Validate the built ProjectE jar.
 
-Classes keep upstream's `moze_intel.projecte` packages. The Fabric build rewrites Forge calls onto `ports.projecte.lib`
-at build time. Fabric tag bridges replace some shared `forge:` tag files and add the rest; everything else under
+Classes keep upstream's `moze_intel.projecte` packages and are compiled as checked in: the port has no Forge API layer
+(`ports.projecte.lib`) and no build-time source rewrite. Fabric tag bridges replace some shared `forge:` tag files and add the rest; everything else under
 assets/ and data/ is the bytes of src/main. Adapted from the Mekanism port's gate (mods/mekanism/scripts/check_jar.py),
 MIT.
 """
@@ -88,8 +88,8 @@ with zipfile.ZipFile(fabric) as jar:
     for name in ('CuriosIntegration',):
         entry = f'moze_intel/projecte/integration/curios/{name}.class'
         require(entry in names and b'dev/emi/trinkets' in jar.read(entry), f'{name} should use Trinkets')
-    for package in ('ports/projecte/lib/', 'ports/projecte/fabric/'):
-        require(any(name.startswith(package) for name in names), f'missing {package}')
+    require(any(name.startswith('ports/projecte/fabric/') for name in names), 'missing ports/projecte/fabric/')
+    require(not any(name.startswith('ports/projecte/lib/') for name in names), 'the removed Forge API layer shipped')
 
     config = json.loads(jar.read(MIXIN_CONFIG))
     require(config.get('required') is True, 'mixin config must be required')

@@ -36,7 +36,7 @@ public class SlotInput extends InventoryContainerSlot {
 		//Decrease the size of the stack
 		if (!stack.isEmpty() && inv.isServer()) {
 			//Sync the change to the client
-			inv.syncChangedSlots(Collections.singletonList(getSlotIndex()), TargetUpdateType.IF_NEEDED);
+			inv.syncChangedSlots(Collections.singletonList(getContainerSlot()), TargetUpdateType.IF_NEEDED);
 		}
 		return stack;
 	}
@@ -52,7 +52,7 @@ public class SlotInput extends InventoryContainerSlot {
 		super.set(stack);
 		if (inv.isServer()) {
 			if (stack.isEmpty()) {
-				inv.syncChangedSlots(Collections.singletonList(getSlotIndex()), TargetUpdateType.ALL);
+				inv.syncChangedSlots(Collections.singletonList(getContainerSlot()), TargetUpdateType.ALL);
 			} else {
 				if (EMCHelper.doesItemHaveEmc(stack)) {
 					inv.handleKnowledge(stack);
@@ -67,20 +67,20 @@ public class SlotInput extends InventoryContainerSlot {
 					if (actualInserted > 0) {
 						//if we actually managed to insert some sync the slots changed, but don't update targets
 						// as that will be done by removing the emc and syncing how much is stored there
-						inv.syncChangedSlots(Collections.singletonList(getSlotIndex()), TargetUpdateType.NONE);
+						inv.syncChangedSlots(Collections.singletonList(getContainerSlot()), TargetUpdateType.NONE);
 						inv.removeEmc(BigInteger.valueOf(actualInserted));
 					} else if (emcHolder.getStoredEmc(stack) > 0) {
 						//If we didn't manage to insert any into our star, and we do have emc stored
 						// update the targets
-						inv.syncChangedSlots(Collections.singletonList(getSlotIndex()), TargetUpdateType.ALL);
+						inv.syncChangedSlots(Collections.singletonList(getContainerSlot()), TargetUpdateType.ALL);
 					} else {
 						//If we didn't manage to insert any into our star, and we don't have any emc stored
 						// don't bother updating the targets
-						inv.syncChangedSlots(Collections.singletonList(getSlotIndex()), TargetUpdateType.NONE);
+						inv.syncChangedSlots(Collections.singletonList(getContainerSlot()), TargetUpdateType.NONE);
 					}
 				} else {
 					//Update the fact the slots changed but don't bother updating targets
-					inv.syncChangedSlots(Collections.singletonList(getSlotIndex()), TargetUpdateType.NONE);
+					inv.syncChangedSlots(Collections.singletonList(getContainerSlot()), TargetUpdateType.NONE);
 				}
 			}
 		}
