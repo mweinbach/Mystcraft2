@@ -1,5 +1,7 @@
 package cofh.lib.network;
 
+import io.netty.buffer.Unpooled;
+
 import cofh.lib.network.packet.IPacket;
 import cofh.lib.network.packet.IPacketClient;
 import cofh.lib.network.packet.IPacketServer;
@@ -82,7 +84,9 @@ public class PacketHandler {
             return null;
         }
         IPacket packet = supplier.get();
-        packet.read(buf);
+        // Some packets keep the buffer and parse it in their handler, which runs on the game thread after Fabric has
+        // released the network buffer. Hand them a garbage-collected heap copy of the rest of the payload instead.
+        packet.read(new FriendlyByteBuf(Unpooled.copiedBuffer(buf)));
         return packet;
     }
 
