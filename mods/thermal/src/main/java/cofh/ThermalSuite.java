@@ -12,6 +12,7 @@ import cofh.thermal.cultivation.ThermalCultivation;
 import cofh.thermal.foundation.ThermalFoundation;
 import cofh.thermal.innovation.ThermalInnovation;
 import cofh.thermal.locomotion.ThermalLocomotion;
+import cofh.redstonearsenal.RedstoneArsenal;
 import cofh.toolscomplement.ToolsComplement;
 import net.fabricmc.api.ModInitializer;
 
@@ -32,6 +33,7 @@ public class ThermalSuite implements ModInitializer {
     static ThermalCultivation cultivationModule;
     static ThermalLocomotion locomotionModule;
     static ToolsComplement toolsComplementModule;
+    static RedstoneArsenal redstoneArsenalModule;
 
     @Override
     public void onInitialize() {
@@ -47,6 +49,7 @@ public class ThermalSuite implements ModInitializer {
         cultivationModule = new ThermalCultivation();
         locomotionModule = new ThermalLocomotion();
         toolsComplementModule = new ToolsComplement();
+        redstoneArsenalModule = new RedstoneArsenal();
 
         CoFHCore.CONFIG_MANAGER.setupCommon();
         ThermalCore.CONFIG_MANAGER.setupCommon();
@@ -60,6 +63,7 @@ public class ThermalSuite implements ModInitializer {
 
         CoFHCore.CONFIG_MANAGER.setupServer();
         ThermalCore.CONFIG_MANAGER.setupServer();
+        RedstoneArsenal.CONFIG_MANAGER.setupServer();
 
         coreModule.commonSetup();
         thermalModule.commonSetup();
@@ -70,6 +74,7 @@ public class ThermalSuite implements ModInitializer {
         cultivationModule.commonSetup();
         locomotionModule.commonSetup();
         toolsComplementModule.commonSetup();
+        redstoneArsenalModule.commonSetup();
     }
 
 }

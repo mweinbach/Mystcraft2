@@ -1,6 +1,7 @@
 package cofh.core.util.helpers;
 
 import cofh.lib.api.item.IArcheryAmmoItem;
+import cofh.lib.api.item.IArcheryBowItem;
 import cofh.lib.util.Utils;
 import cofh.lib.util.helpers.MathHelper;
 import net.minecraft.sounds.SoundEvents;
@@ -33,7 +34,7 @@ import static net.minecraft.world.item.enchantment.Enchantments.*;
 
 /**
  * Port: upstream read bow and ammo behaviour from Forge item capabilities. On Fabric, ammo items implement
- * {@link IArcheryAmmoItem}; bows have no CoFH capability here, so every valid bow uses the default behaviour (no
+ * {@link IArcheryAmmoItem} and CoFH bows {@link IArcheryBowItem}; other valid bows use the default behaviour (no
  * accuracy, damage or velocity modifiers). {@code cofh.core.mixin.BowItemMixin} calls in where Forge fired
  * {@code ArrowNockEvent} and {@code ArrowLooseEvent}.
  */
@@ -52,7 +53,7 @@ public final class ArcheryHelper {
 
     public static boolean validBow(ItemStack stack) {
 
-        return VALID_BOWS.contains(stack.getItem());
+        return VALID_BOWS.contains(stack.getItem()) || stack.getItem() instanceof IArcheryBowItem;
     }
 
     public static boolean isArrow(ItemStack stack) {
@@ -86,9 +87,11 @@ public final class ArcheryHelper {
 
             if (arrowVelocity >= 0.1F) {
                 if (Utils.isServerWorld(world)) {
-                    float accuracyMod = 1.0F;
-                    float damageMod = 1.0F;
-                    float velocityMod = 1.0F;
+                    // Port: upstream's bow capability modifiers; bows that are not IArcheryBowItems use 1.0.
+                    IArcheryBowItem bowItem = bow.getItem() instanceof IArcheryBowItem item ? item : null;
+                    float accuracyMod = bowItem != null ? bowItem.getAccuracyModifier(bow, shooter) : 1.0F;
+                    float damageMod = bowItem != null ? bowItem.getDamageModifier(bow, shooter) : 1.0F;
+                    float velocityMod = bowItem != null ? bowItem.getVelocityModifier(bow, shooter) : 1.0F;
 
                     int encVolley = getItemEnchantmentLevel(getEnchantment(ID_ENSORCELLATION, ID_VOLLEY), bow);
                     int encTrueshot = getItemEnchantmentLevel(getEnchantment(ID_ENSORCELLATION, ID_TRUESHOT), bow);
@@ -130,8 +133,12 @@ public final class ArcheryHelper {
                         }
                         world.addFreshEntity(arrow);
                     }
-                    // Upstream: the bow capability's onArrowLoosed, one durability per shot.
-                    bow.hurtAndBreak(1, shooter, entity -> entity.broadcastBreakEvent(shooter.getUsedItemHand()));
+                    // Upstream: the bow capability's onArrowLoosed, by default one durability per shot.
+                    if (bowItem != null) {
+                        bowItem.onArrowLoosed(bow, shooter);
+                    } else {
+                        bow.hurtAndBreak(1, shooter, entity -> entity.broadcastBreakEvent(shooter.getUsedItemHand()));
+                    }
                 }
                 world.playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(), SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 1.0F, 1.0F / (world.random.nextFloat() * 0.4F + 1.2F) + arrowVelocity * 0.5F);
 

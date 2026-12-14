@@ -1,0 +1,18 @@
+{
+  "loader": "forge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "parent": "redstone_arsenal:item/flux_trident_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "redstone_arsenal:item/flux_trident_gui_empowered"
+    },
+    "ground": {
+      "parent": "redstone_arsenal:item/flux_trident_gui_empowered"
+    },
+    "fixed": {
+      "parent": "redstone_arsenal:item/flux_trident_gui_empowered"
+    }
+  }
+}

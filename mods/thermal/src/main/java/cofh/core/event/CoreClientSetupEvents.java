@@ -42,6 +42,8 @@ public class CoreClientSetupEvents {
         GeometryLoaders.addNamespace(ID_COFH_CORE);
         GeometryLoaders.register(new ResourceLocation(ID_COFH_CORE, "fluid_container"), new FluidContainerItemModel.Loader());
         GeometryLoaders.register(new ResourceLocation(ID_COFH_CORE, "dynamic_fluid"), new FluidContainerItemModel.Loader());
+        // Port: Forge's separate_transforms model loader (Redstone Arsenal's Flux Trident).
+        GeometryLoaders.register(new ResourceLocation("forge", "separate_transforms"), new cofh.lib.client.model.SeparateTransformsModel.Loader());
         registerParticleFactories(ParticleFactoryRegistry.getInstance());
     }
 

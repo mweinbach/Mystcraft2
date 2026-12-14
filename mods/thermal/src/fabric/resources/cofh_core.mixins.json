@@ -35,11 +35,14 @@
   ],
   "client": [
     "client.ClientPacketListenerMixin",
+    "client.ItemInHandRendererBowMixin",
     "client.ItemInHandRendererMixin",
+    "client.ItemRendererMixin",
     "client.LevelRendererMixin",
     "client.LivingEntityRendererMixin",
     "client.MouseHandlerMixin",
     "client.MultiPlayerGameModeMixin",
+    "client.PlayerRendererMixin",
     "client.ScreenMixin",
     "client.TextureAtlasMixin"
   ],

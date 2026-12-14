@@ -21,6 +21,8 @@
     "thermal:invar_block",
     "thermal:constantan_block",
     "thermal:ruby_block",
-    "thermal:sapphire_block"
+    "thermal:sapphire_block",
+    "redstone_arsenal:flux_metal_block",
+    "redstone_arsenal:flux_gem_block"
   ]
 }
