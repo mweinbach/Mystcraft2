@@ -14,7 +14,6 @@ import moze_intel.projecte.gameObjs.container.PhilosStoneContainer;
 import moze_intel.projecte.gameObjs.entity.EntityMobRandomizer;
 import moze_intel.projecte.gameObjs.registries.PESoundEvents;
 import moze_intel.projecte.utils.ClientKeyHelper;
-import moze_intel.projecte.utils.MenuHelper;
 import moze_intel.projecte.utils.PEKeybind;
 import moze_intel.projecte.utils.PlayerHelper;
 import moze_intel.projecte.utils.WorldTransmutations;
@@ -115,7 +114,8 @@ public class PhilosophersStone extends ItemMode implements IProjectileShooter, I
 	@Override
 	public boolean doExtraFunction(@NotNull ItemStack stack, @NotNull Player player, InteractionHand hand) {
 		if (!player.getCommandSenderWorld().isClientSide) {
-			MenuHelper.openMenu((ServerPlayer) player, new ContainerProvider(stack));
+			//A vanilla crafting menu type, so it opens without extended screen data
+			player.openMenu(new ContainerProvider(stack));
 		}
 		return true;
 	}

@@ -21,11 +21,6 @@ public final class MenuHelper {
 	private MenuHelper() {
 	}
 
-	public static void openMenu(ServerPlayer player, MenuProvider provider) {
-		openMenu(player, provider, buf -> {
-		});
-	}
-
 	public static void openMenu(ServerPlayer player, MenuProvider provider, BlockPos pos) {
 		openMenu(player, provider, buf -> buf.writeBlockPos(pos));
 	}
