@@ -8,11 +8,15 @@ import cofh.lib.util.ServerHelper;
 import cofh.thermal.core.ThermalCore;
 import cofh.thermal.dynamics.ThermalDynamics;
 import cofh.thermal.expansion.ThermalExpansion;
+import cofh.thermal.cultivation.ThermalCultivation;
 import cofh.thermal.foundation.ThermalFoundation;
+import cofh.thermal.innovation.ThermalInnovation;
+import cofh.thermal.locomotion.ThermalLocomotion;
 import net.fabricmc.api.ModInitializer;
 
 /**
- * Fabric entrypoint for the whole suite. Forge loaded CoFH Core, Thermal Core, Foundation, Expansion and Dynamics as
+ * Fabric entrypoint for the whole suite. Forge loaded CoFH Core, Thermal Core, Foundation, Expansion, Dynamics,
+ * Innovation, Cultivation and Locomotion as
  * separate mods; here one jar constructs them in dependency order, registers everything they queued, then runs each
  * module's setup.
  */
@@ -23,6 +27,9 @@ public class ThermalSuite implements ModInitializer {
     static ThermalFoundation foundationModule;
     static ThermalExpansion expansionModule;
     static ThermalDynamics dynamicsModule;
+    static ThermalInnovation innovationModule;
+    static ThermalCultivation cultivationModule;
+    static ThermalLocomotion locomotionModule;
 
     @Override
     public void onInitialize() {
@@ -34,6 +41,9 @@ public class ThermalSuite implements ModInitializer {
         foundationModule = new ThermalFoundation();
         expansionModule = new ThermalExpansion();
         dynamicsModule = new ThermalDynamics();
+        innovationModule = new ThermalInnovation();
+        cultivationModule = new ThermalCultivation();
+        locomotionModule = new ThermalLocomotion();
 
         CoFHCore.CONFIG_MANAGER.setupCommon();
         ThermalCore.CONFIG_MANAGER.setupCommon();
@@ -53,6 +63,9 @@ public class ThermalSuite implements ModInitializer {
         foundationModule.commonSetup();
         expansionModule.commonSetup();
         dynamicsModule.commonSetup();
+        innovationModule.commonSetup();
+        cultivationModule.commonSetup();
+        locomotionModule.commonSetup();
     }
 
 }

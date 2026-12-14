@@ -1,14 +1,16 @@
 # Changes to upstream
 
-The five upstream source trees are merged into `src/main` (Java packages and resource namespaces are unchanged:
-`cofh.core`, `cofh.lib`, `cofh.thermal.*`; `cofh_core`, `thermal`, `thermal_foundation`, `thermal_dynamics`). Every
+The eight upstream source trees are merged into `src/main` (Java packages and resource namespaces are unchanged:
+`cofh.core`, `cofh.lib`, `cofh.thermal.*`; `cofh_core`, `thermal`, `thermal_foundation`, `thermal_dynamics`).
+Resources shared between modules (tags, lang files, Curios tags) are merged; where two modules shipped the same file
+with different content, the five core modules' copy is kept. Every
 Forge API call was rewritten onto vanilla and Fabric API; nothing in the jar references `net.minecraftforge`.
 
 ## Platform
 
 | Forge feature | Fabric replacement |
 | --- | --- |
-| `@Mod` classes, mod event bus | `cofh.ThermalSuite` / `cofh.ThermalSuiteClient` construct the five modules in dependency order, then run each module's setup |
+| `@Mod` classes, mod event bus | `cofh.ThermalSuite` / `cofh.ThermalSuiteClient` construct the eight modules in dependency order, then run each module's setup |
 | `DeferredRegister` | `cofh.lib.util.DeferredRegisterCoFH` queues entries and `registerAll()` registers them in vanilla registry order |
 | Capabilities (`IItemHandler`, `IFluidHandler`, `IEnergyStorage`) | CoFH's own interfaces in `cofh.lib.transfer`; block entities implement `IHandlerHost`, and `FabricTransfer` exposes them as Fabric Transfer API storages and Team Reborn Energy (1 RF = 1 unit, 81 droplets per mB) and wraps other mods' storages |
 | `Capability` keys in Thermal Dynamics | `cofh.lib.transfer.HandlerType` (item, fluid, energy); `LazyOptional` became `Optional` |
@@ -34,6 +36,15 @@ Forge API call was rewritten onto vanilla and Fabric API; nothing in the jar ref
 | `Item#getXpRepairRatio` (mending) | vanilla's 2 durability per XP point |
 | Armor models and textures | Fabric `ArmorRenderer` (`cofh.core.client.renderer.ArmorRenderers`) |
 | Access transformers | `src/main/resources/thermal.accesswidener` |
+| Forge rail hooks (`getRailMaxSpeed`, `getRailDirection`, `canMakeSlopes`, `PoweredRailBlock(isPoweredRail)`) | `cofh.lib.api.block.IRailBlock`, applied by `AbstractMinecartMixin` and `RailStateMixin`; CoFH powered and activator rails count as vanilla's for cart boosting and activation |
+| Area-effect tool capability (drill, saw) | `cofh.lib.api.item.IAreaEffectItem`; `AreaEffectEvents` breaks the extra blocks on Fabric's `PlayerBlockBreakEvents`, `BlockBehaviourMixin` applies the break speed, `AreaEffectClientEvents` draws the outlines |
+| Archery ammo capability (Potion Quiver) | `cofh.lib.api.item.IArcheryAmmoItem`; `BowItemMixin` lets `ArcheryHelper` fire a bow only when the ammo found is such an item, so vanilla bows and arrows are untouched |
+| `IForgeItem#isCorrectToolForDrops(stack, state)`, `onEntitySwing` | `IItemHooks`, through `ItemStackMixin` and `LivingEntityMixin` |
+| `TierSortingRegistry` | `HarvestHelper` on Fabric's `MiningLevelManager` |
+| `forge:item/default` parent model, Forge `fluid_container` loader for the reservoir | `cofh_core:item/default` (vanilla `item/generated` display transforms) and the `thermal:reservoir` model loader |
+| `seeds_from_grass` global loot modifier | `thermal:seeds_from_grass` loot function, added to the grass, tall grass, fern and large fern tables by `LootTableEvents.MODIFY` |
+| `VillagerTradesEvent` (farmer crops and seeds) | `TradeOfferHelper.registerVillagerOffers`, checking the trade config when an offer is rolled |
+| `FireBlock#setFlammable`, `onCropsGrowPre/Post`, `canSustainPlant` on mushrooms and stems | `FlammableBlockRegistry`; growth runs without the Forge crop-growth event; CoFH soils are checked directly |
 
 ## Removed
 
@@ -44,13 +55,22 @@ Forge API call was rewritten onto vanilla and Fabric API; nothing in the jar ref
 - The `CoreEnchantments.Types` enchantment categories (Forge's `EnchantmentCategory.create`; nothing used them).
 - `MobEffectEvent.Remove` and `EntityTeleportEvent` posts (no Fabric equivalents for other mods to listen to).
 - Compatibility modules for Forge-only mods (Curios, Quark, Patchouli, JEI plugin, IMC).
+- Thermal Innovation's Flux Pump, Flux Grapple (and its hook entity and renderer) and wireless charger block entity,
+  which upstream ships but never registers, and their item models stay unused.
+- The data folders of the three addon modules' `forge` and `thermal` global loot modifiers (replaced in Java, above).
+- Config options for Glimmercap and Fluxtooth mushroom light (block light is fixed per state on Fabric).
 
 ## Behaviour fixes
 
 - **Feature flags of the other Thermal modules.** Thermal Core registers the beekeeper, diving and hazmat armor, the
   elemental and phytogro explosives, the potion augments, the charge bench, the hive extractor and the soil infuser,
-  but upstream only Thermal Innovation, Cultivation and Locomotion turn on the flags their recipes need.
-  `ThermalCore.setFeatureFlags` turns them on here, so they can be crafted without those modules.
+  but upstream only Thermal Innovation, Cultivation and Locomotion turn on the flags their recipes need. Those modules
+  are part of the jar now and set the flags themselves; `ThermalCore.setFeatureFlags` also sets them, as before.
+- **Flux Saw stripping.** Upstream tested its `Optional` lookups against `null`, so using the saw on a block that
+  cannot be stripped, scraped or unwaxed threw. The port uses vanilla's strippable, weathering and wax tables and
+  passes on other blocks.
+- **Fluid Reservoir** picks fluids up only from source blocks it can hold a full bucket of, and places them through
+  the fluid's bucket item, so it follows vanilla's bucket rules (waterlogging, the Nether).
 - **Improved Mending with merged experience orbs.** Upstream discarded a merged orb after one pickup, losing the
   rest of its count. The port uses one pickup and keeps the orb until its count runs out, as vanilla does.
 

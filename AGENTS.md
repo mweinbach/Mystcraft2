@@ -224,8 +224,8 @@ them whenever `src/main/native` changes. Keep the verified/unverified lists in
 
 ## Thermal Series
 
-Thermal (`mods/thermal`) is Team CoFH's CoFH Core, Thermal Core, Foundation, Expansion and Dynamics
-(`1.19.x` branches) in one native Fabric jar, mod id `thermal`, ported with Team CoFH's permission
+Thermal (`mods/thermal`) is Team CoFH's CoFH Core, Thermal Core, Foundation, Expansion, Dynamics, Innovation,
+Cultivation and Locomotion (`1.19.x` branches) in one native Fabric jar, mod id `thermal`, ported with Team CoFH's permission
 under their "Don't Be A Jerk" license (`mods/thermal/NOTICE.md`). Upstream sources and assets live in
 `src/main`; Fabric-only descriptors and generated tag bridges in `src/fabric/resources`; the Loom
 build in `mods/thermal/fabric`. There is no Forge emulation layer: energy is Team Reborn Energy,

@@ -14,7 +14,7 @@ in each mod's shared resources. No port depends on an EMC mod, so nothing change
 | JurassiCraft | Fabric, Forge | 626 | 326 | 55 | [`mods/jurassicraft/emc`](../mods/jurassicraft/emc/README.md) |
 | Mekanism | Fabric, Forge | 779 | 15 | 27 | [`mods/mekanism/emc`](../mods/mekanism/emc/README.md) |
 | Mystcraft | Fabric, Forge | 25 | 1 | 8 | [`mods/mystcraft/emc`](../mods/mystcraft/emc/README.md) |
-| Thermal Series | Fabric | 391 | 32 | 31 | [`mods/thermal/emc`](../mods/thermal/emc/README.md) |
+| Thermal Series | Fabric | 507 | 74 | 33 | [`mods/thermal/emc`](../mods/thermal/emc/README.md) |
 
 Each port's `emc/README.md` is generated. It lists every explicit value and exclusion with its reason, the
 values ProjectE's own mappers decide, the machine conversions, and the processes checked for EMC gain.

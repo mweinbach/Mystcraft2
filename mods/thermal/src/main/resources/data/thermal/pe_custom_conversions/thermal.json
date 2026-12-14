@@ -1178,34 +1178,76 @@
   },
   "values": {
     "before": {
+      "thermal:amaranth": 24,
+      "thermal:amaranth_seeds": 16,
       "thermal:apatite": 48,
+      "thermal:barley": 24,
+      "thermal:barley_seeds": 16,
       "thermal:basalz_rod": 1536,
+      "thermal:bell_pepper": 64,
+      "thermal:bell_pepper_seeds": 16,
       "thermal:bitumen": 128,
       "thermal:blitz_rod": 1536,
       "thermal:blizz_rod": 1536,
       "thermal:bronze_ingot": 99,
       "thermal:cinnabar": 256,
       "thermal:coal_coke": 128,
+      "thermal:coffee": 64,
+      "thermal:coffee_seeds": 16,
       "thermal:compost": 48,
       "thermal:constantan_ingot": 252,
+      "thermal:corn": 64,
+      "thermal:corn_seeds": 16,
+      "thermal:eggplant": 64,
+      "thermal:eggplant_seeds": 16,
       "thermal:electrum_ingot": 1269,
       "thermal:enderium_ingot": 5490,
+      "thermal:flax": 24,
+      "thermal:flax_seeds": 16,
       "thermal:fluid_filter_augment": 336,
+      "thermal:frost_melon_seeds": 16,
+      "thermal:frost_melon_slice": 16,
+      "thermal:green_bean": 64,
+      "thermal:green_bean_seeds": 16,
+      "thermal:hops": 24,
+      "thermal:hops_seeds": 16,
       "thermal:invar_ingot": 288,
+      "thermal:jelly": 82,
       "thermal:lead_ingot": 252,
       "thermal:lumium_ingot": 459,
       "thermal:nickel_ingot": 378,
       "thermal:niter": 272,
+      "thermal:onion": 64,
+      "thermal:onion_seeds": 16,
+      "thermal:peanut": 64,
+      "thermal:peanut_butter": 322,
+      "thermal:peanut_seeds": 16,
+      "thermal:phytosoil_tilled": 313,
+      "thermal:radish": 64,
+      "thermal:radish_seeds": 16,
+      "thermal:rice": 24,
+      "thermal:rice_seeds": 16,
       "thermal:rich_slag": 32,
       "thermal:rubber": 53,
       "thermal:ruby": 2048,
+      "thermal:sadiroot": 64,
+      "thermal:sadiroot_seeds": 16,
       "thermal:sapphire": 2048,
       "thermal:sawdust": 64,
       "thermal:signalum_ingot": 279,
       "thermal:silver_ingot": 504,
+      "thermal:spinach": 64,
+      "thermal:spinach_seeds": 16,
+      "thermal:strawberry": 16,
+      "thermal:strawberry_seeds": 16,
       "thermal:sulfur": 192,
       "thermal:syrup_bottle": 1,
+      "thermal:tea": 64,
+      "thermal:tea_seeds": 16,
       "thermal:tin_ingot": 189,
+      "thermal:tomato": 64,
+      "thermal:tomato_sauce": 322,
+      "thermal:tomato_seeds": 16,
       "minecraft:experience_bottle": 48
     },
     "conversion": [
@@ -1330,6 +1372,12 @@
         ]
       },
       {
+        "output": "thermal:nuke_tnt_minecart",
+        "ingredients": [
+          "FAKE|no_emc"
+        ]
+      },
+      {
         "output": "thermal:oil_red_sand",
         "ingredients": [
           "FAKE|no_emc"
@@ -1337,6 +1385,12 @@
       },
       {
         "output": "thermal:oil_sand",
+        "ingredients": [
+          "FAKE|no_emc"
+        ]
+      },
+      {
+        "output": "thermal:potion_cake",
         "ingredients": [
           "FAKE|no_emc"
         ]
