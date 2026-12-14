@@ -5,6 +5,8 @@
     "thermal:tar_block",
     "thermal:rosin_block",
     "thermal:oil_sand",
-    "thermal:oil_red_sand"
+    "thermal:oil_red_sand",
+    "thermal:phytosoil",
+    "thermal:phytosoil_tilled"
   ]
 }

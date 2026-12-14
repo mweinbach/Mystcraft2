@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "thermal:block/redstone_mushroom_2"
+  }
+}

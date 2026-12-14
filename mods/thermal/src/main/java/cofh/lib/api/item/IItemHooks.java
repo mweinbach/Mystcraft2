@@ -1,5 +1,7 @@
 package cofh.lib.api.item;
 
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import com.google.common.collect.Multimap;
 import net.fabricmc.fabric.api.item.v1.FabricItem;
 import net.minecraft.world.InteractionResult;
@@ -61,6 +63,23 @@ public interface IItemHooks extends FabricItem {
     default InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
 
         return InteractionResult.PASS;
+    }
+
+    /**
+     * Stack-aware harvest check (Forge: IForgeItem#isCorrectToolForDrops), read by {@code cofh.core.mixin.ItemStackMixin}.
+     */
+    default boolean isCorrectToolForDrops(ItemStack stack, BlockState state) {
+
+        return ((Item) this).isCorrectToolForDrops(state);
+    }
+
+    /**
+     * Called when an entity swings this item; returning true cancels the swing (Forge: IForgeItem#onEntitySwing, fired
+     * from {@code cofh.core.mixin.LivingEntityMixin}).
+     */
+    default boolean onEntitySwing(ItemStack stack, LivingEntity entity) {
+
+        return false;
     }
 
     default int getEnchantmentValue(ItemStack stack) {

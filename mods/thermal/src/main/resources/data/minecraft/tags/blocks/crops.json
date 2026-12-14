@@ -1,0 +1,22 @@
+{
+  "values": [
+    "thermal:amaranth",
+    "thermal:barley",
+    "thermal:bell_pepper",
+    "thermal:coffee",
+    "thermal:corn",
+    "thermal:eggplant",
+    "thermal:flax",
+    "thermal:green_bean",
+    "thermal:onion",
+    "thermal:peanut",
+    "thermal:radish",
+    "thermal:rice",
+    "thermal:sadiroot",
+    "thermal:spinach",
+    "thermal:strawberry",
+    "thermal:tea",
+    "thermal:tomato",
+    "thermal:frost_melon_stem"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "thermal:item/watering_can",
+  "textures": {
+    "layer1": "thermal:item/watering_can_filled"
+  }
+}
