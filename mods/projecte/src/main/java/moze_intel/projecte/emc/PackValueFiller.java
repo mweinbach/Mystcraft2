@@ -86,7 +86,8 @@ public final class PackValueFiller {
 			recorded.replay(graph.collector());
 			own.forEach((item, value) -> {
 				//An after-value is not pinned: setValueBefore would make it propagate and clear the replayed after-value
-				if (value > 0 && !recorded.getValuesAfter().contains(item)) {
+				//Items with a before-value get it again from the replay; setting it twice would only log an overwrite
+				if (value > 0 && !recorded.getValuesAfter().contains(item) && !recorded.getValuesBefore().contains(item)) {
 					graph.collector().setValueBefore(item, value);
 				}
 			});

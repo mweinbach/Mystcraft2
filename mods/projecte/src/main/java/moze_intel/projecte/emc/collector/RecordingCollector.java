@@ -25,6 +25,7 @@ public class RecordingCollector<T, A extends IValueArithmetic<?>> extends Abstra
 	private final List<RecordedConversion<T>> conversions = new ArrayList<>();
 	private final Set<T> valuesAfter = new HashSet<>();
 	private final Set<T> free = new HashSet<>();
+	private final Set<T> valuesBefore = new HashSet<>();
 
 	public RecordingCollector(A defaultArithmetic) {
 		super(defaultArithmetic);
@@ -48,6 +49,7 @@ public class RecordingCollector<T, A extends IValueArithmetic<?>> extends Abstra
 	public void setValueBefore(T something, Long value) {
 		//MappingCollector.setValueBefore clears an earlier after-value
 		valuesAfter.remove(something);
+		valuesBefore.add(something);
 		if (value != null && value == Constants.FREE_ARITHMETIC_VALUE) {
 			free.add(something);
 		} else {
@@ -73,6 +75,13 @@ public class RecordingCollector<T, A extends IValueArithmetic<?>> extends Abstra
 
 	public List<RecordedConversion<T>> getConversions() {
 		return Collections.unmodifiableList(conversions);
+	}
+
+	/**
+	 * Items given a value before the calculation. Replaying sets them again, so they need no pinning.
+	 */
+	public Set<T> getValuesBefore() {
+		return Collections.unmodifiableSet(valuesBefore);
 	}
 
 	/**
