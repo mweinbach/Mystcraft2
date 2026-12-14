@@ -327,3 +327,9 @@ design table in [`PARITY.md`](PARITY.md#thermal-dynamics-112-classic-ducts) list
   glowstone, cryotheum, Viaduct glass) is vertex alpha. 1.12's Thermal Foundation fluid sprites are the 1.19 Thermal
   ones (`thermal:block/fluids/*`).
 - **Recipes** come from `scripts/generate_td_recipes.py` (see PARITY.md for substitutions).
+- **JEI plugin.** `plugins/jei` (`JEIPluginTD`, `CoverRecipeCategory`, `CoverRecipeWrapper`) is the EMI plugin
+  `compat/emi/TDEmiPlugin`: the cover category's recipes are `EmiCraftingRecipe`s in their own category, generated
+  through `addDeferredRecipes`; the subtype interpreter is an EMI default comparison (cover block id) and the
+  ingredient blacklist an index edit following `CoversInEMI` (1.12's `CoversInJEI`, a client TOML option). Dense /
+  vacuum comparisons and information pages (`compat/emi/TDEmiInfo`, text from the item tooltips'
+  `ItemBlockDuct.addDetails` / `ItemAttachment.addDetails`) are new. `ShapelessNBTRecipeSerializer.NBTRecipe` is public.

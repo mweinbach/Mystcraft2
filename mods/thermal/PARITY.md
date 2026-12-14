@@ -245,7 +245,12 @@ was run on macOS and its screenshots looked at. They show:
 - riding a Viaduct in first person (view along the duct) and third person (rider lying in the duct);
 - Warp Itemducts (windowed, opaque, dense, vacuum) fed by a Leadstone Fluxduct, showing the starfield inside while
   powered; windowed and opaque Omniducts with water inside; Luxducts at night lighting the floor around them, going
-  dark when the redstone block is removed and lighting again when it is put back; the new duct items in the hotbar.
+  dark when the redstone block is removed and lighting again when it is put back; the new duct items in the hotbar;
+- with `-PwithEmi`: the Cover Crafting category (735 recipes in the dev pack, Structuralduct + block → 6 covers), a
+  Dense Itemduct's recipe with its NBT result, a Resonant Fluxduct's crafting and Fluid Encapsulator recipes,
+  information pages (Fluxduct, Fluiduct, Impulse and Warp Itemducts, Luxduct, servo, retriever, dense ducts) and the
+  index with the dense/vacuum ducts and only the stone cover; the report checks every Thermal Dynamics item has an
+  EMI recipe and covers/dense ducts are distinct stacks.
 The scene does not cover the woosh sound, dimensional travel, item tooltips, or the starfield switching off when a
 Warp grid runs out of energy.
 
@@ -254,11 +259,24 @@ Warp grid runs out of energy.
 - **Config.** 1.12's `common.cfg`/`client.cfg` are `config/thermaldynamics-server.toml` (`General.ShowDebugInfo`,
   `Duct.Energy.BaseTransfer`, `Duct.Recipes.UseFluidTransposer`, `Attachment.Servo.<Tier>.RedstoneControl`,
   `Attachment.Cover.Recipe`) and `config/thermaldynamics-client.toml` (`Render.InnerModelScaling`,
-  `Render.LargeInnerModelScaling`, `Interface.ItemsInCommonTab`). 1.12's `CoversInJEI` has no counterpart (no recipe
-  viewer plugin), and the unified Thermal Series tabs option is gone with Thermal Foundation 1.12. `UseFluidTransposer`
+  `Render.LargeInnerModelScaling`, `Interface.ItemsInCommonTab`, `Interface.CoversInEMI`, 1.12's `CoversInJEI`). The
+  unified Thermal Series tabs option is gone with Thermal Foundation 1.12. `UseFluidTransposer`
   was read but unused in 1.12; here it switches the duct fills between Fluid Encapsulator recipes (true, default) and
   1.12's no-Transposer fallback (crafting with a bucket of the fluid), through a `thermaldynamics:config` resource
   condition. Server options load at startup (no per-world sync, as everywhere in this port).
+- **EMI** (1.12's JEI plugin, `cofh.thermaldynamics.compat.emi.TDEmiPlugin`). The Cover Crafting category
+  (`thermaldynamics:covers`, crafting table workstation) has one recipe per valid cover block (Structuralduct + block
+  → six covers), generated when EMI asks for them and only while `Attachment.Cover.Recipe` is on. Covers are told
+  apart by their block and dense/vacuum item ducts by `DenseType`; EMI lists every cover only with
+  `Interface.CoversInEMI` on (default off, as 1.12's `CoversInJEI`; otherwise the stone cover), and the dense and
+  vacuum variant after each item duct. The duct recipes, including the `thermaldynamics:crafting_shapeless_nbt`
+  dense/vacuum recipes (EMI shows `ShapelessRecipe` subclasses with their NBT result), the Fluid Encapsulator fills
+  and, with `UseFluidTransposer` off, their bucket recipes, come from EMI's and Thermal Expansion's plugins. New in the
+  port: an information page per duct (windowed and opaque together), per attachment tier, for dense/vacuum ducts and
+  covers, with the 1.12 tooltip details plus throughput (Fluiducts: 120 mB/t for water, 80 to 600 by viscosity),
+  item speed (seconds per duct), the Warp Itemduct's 50 RF per item and Luxduct behaviour. EMI runs plugins only on
+  clients, so the GameTests check the recipes, pages, cover list and subtype keys, and the dynamics autotest client
+  (`-PwithEmi`) checks the plugin in EMI and screenshots it.
 - **Neighbour block entity changes** reach ducts through one inject-only mixin at the end of
   `Level#updateNeighbourForOutputSignal` (`LevelNeighbourTileMixin`), which vanilla calls from every
   `BlockEntity#setChanged`, as Forge's `onNeighborChange` did; only Thermal Dynamics ducts are told.

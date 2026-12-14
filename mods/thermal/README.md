@@ -84,7 +84,8 @@ except Item Alchemy and ProjectE, and GameTests cover each with the mod loaded.
 
 - **EMI** (1.1.24, Tekxit 4's recipe viewer): every machine, catalyst, dynamo fuel and device category of upstream's JEI
   plugin, as `emi` entrypoints (`cofh.core.compat.emi`, `cofh.thermal.core.compat.emi`,
-  `cofh.thermal.expansion.compat.emi`).
+  `cofh.thermal.expansion.compat.emi`), plus Thermal Dynamics' Cover Crafting category, cover and dense-duct
+  subtypes and duct/attachment information pages (`cofh.thermaldynamics.compat.emi`).
 - **Patchouli** (Fabric): the Thermal guidebook (`thermal:tools/guidebook` recipe and upstream's book data).
 - **Trinkets** 3.4.2: the satchel, potion quiver, flux capacitor, flux magnet, fluid reservoir and potion infuser go in
   Trinkets slots (back, belt and a `chest/charm` slot the port adds) and work there; Redstone Arsenal's flux shielding
@@ -148,5 +149,7 @@ category) and `report.txt` to `fabric/build/autotest-client/autotest/`, then qui
 
 Thermal Dynamics rendering is checked in a client: `./scripts/gradle.sh -p mods/thermal/fabric runDynamicsAutotestClient`
 opens a game window, builds a superflat-like test scene of every duct, attachment, cover and menu (plus a Viaduct
-ride) and writes screenshots and a report to `mods/thermal/fabric/build/autotest-dynamics-client/autotest/`. Its config files
+ride) and writes screenshots and a report to `mods/thermal/fabric/build/autotest-dynamics-client/autotest/`; with
+`-PwithEmi` it also checks the Thermal Dynamics EMI plugin and screenshots its category, recipes, information pages and
+index (`gui_emi_*.png`). Its config files
 are `config/thermaldynamics-server.toml` and `config/thermaldynamics-client.toml`.

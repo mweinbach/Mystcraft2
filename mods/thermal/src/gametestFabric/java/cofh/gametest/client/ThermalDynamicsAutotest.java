@@ -588,6 +588,83 @@ public final class ThermalDynamicsAutotest implements ClientModInitializer {
             }
         }, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT), Double.NaN, 0, 0, 0, 0, 25, false));
         steps.add(new Step("viaduct_ride_end", none, thirdPersonOff, Double.NaN, 0, 0, 0, 0, 5, false));
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("emi")) {
+            EmiSteps.add(this);
+        }
+    }
+
+    /**
+     * EMI screens (with {@code -PwithEmi}): the Cover Crafting category, a dense itemduct's recipes, a Fluxduct fill,
+     * information pages and the item index. EMI types are touched only here.
+     */
+    private static final class EmiSteps {
+
+        static void add(ThermalDynamicsAutotest test) {
+
+            Consumer<ServerLevel> none = l -> {
+            };
+            test.steps.add(new Step("gui_emi_covers", none, mc -> {
+                report(test);
+                dev.emi.emi.api.EmiApi.displayRecipeCategory(cofh.thermaldynamics.compat.emi.TDEmiPlugin.covers());
+            }, 3, Y + 2.5, 62.5, 180, 20, 30, true));
+            test.steps.add(new Step("gui_emi_dense_itemduct", none, mc -> dev.emi.emi.api.EmiApi.displayRecipes(dev.emi.emi.api.stack.EmiStack.of(TDDucts.itemBasic.getDenseItemStack())),
+                    3, Y + 2.5, 62.5, 180, 20, 15, true));
+            test.steps.add(new Step("gui_emi_resonant_fluxduct", none, mc -> dev.emi.emi.api.EmiApi.displayRecipes(dev.emi.emi.api.stack.EmiStack.of(TDDucts.energyResonant.getItemStack())),
+                    3, Y + 2.5, 62.5, 180, 20, 15, true));
+            for (String page : new String[]{"duct/energy_duct_resonant", "duct/fluid_duct_basic", "duct/item_duct_fast", "duct/item_duct_ender", "duct/light_duct", "servo_resonant", "retriever_basic", "duct/dense"}) {
+                test.steps.add(new Step("gui_emi_info_" + page.replace('/', '_'), none, mc -> {
+                    dev.emi.emi.api.recipe.EmiRecipe recipe = dev.emi.emi.api.EmiApi.getRecipeManager().getRecipe(new ResourceLocation("thermaldynamics", "/info/" + page));
+                    if (recipe == null) {
+                        test.report.add("FAIL: no EMI information page " + page);
+                    } else {
+                        dev.emi.emi.api.EmiApi.displayRecipe(recipe);
+                    }
+                }, 3, Y + 2.5, 62.5, 180, 20, 15, true));
+            }
+            test.steps.add(new Step("gui_emi_index_covers_and_dense", none, mc -> {
+                mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+                dev.emi.emi.api.EmiApi.setSearchText("@thermaldynamics duct");
+            }, 3, Y + 2.5, 62.5, 180, 20, 20, true));
+            test.steps.add(new Step("gui_emi_index_cover", none, mc -> dev.emi.emi.api.EmiApi.setSearchText("cover"), 3, Y + 2.5, 62.5, 180, 20, 20, true));
+            test.steps.add(new Step("emi_done", none, mc -> {
+                dev.emi.emi.api.EmiApi.setSearchText("");
+                mc.setScreen(null);
+            }, 3, Y + 2.5, 62.5, 180, 20, 5, false));
+        }
+
+        static void report(ThermalDynamicsAutotest test) {
+
+            dev.emi.emi.api.recipe.EmiRecipeManager manager = dev.emi.emi.api.EmiApi.getRecipeManager();
+            int covers = manager.getRecipes(cofh.thermaldynamics.compat.emi.TDEmiPlugin.covers()).size();
+            long info = manager.getRecipes(dev.emi.emi.api.recipe.VanillaEmiRecipeCategories.INFO).stream().filter(r -> r.getId() != null && r.getId().getNamespace().equals("thermaldynamics")).count();
+            long crafting = manager.getRecipes(dev.emi.emi.api.recipe.VanillaEmiRecipeCategories.CRAFTING).stream().filter(r -> r.getId() != null && r.getId().getNamespace().equals("thermaldynamics")).count();
+            long index = dev.emi.emi.api.EmiApi.getIndexStacks().stream().filter(s -> s.getId() != null && s.getId().getNamespace().equals("thermaldynamics")).count();
+            test.report.add("emi: " + covers + " cover recipes, " + info + " information pages, " + crafting + " crafting recipes, " + index + " index stacks (thermaldynamics)");
+            List<String> missing = new ArrayList<>();
+            for (Item item : Registry.ITEM) {
+                ResourceLocation id = Registry.ITEM.getKey(item);
+                dev.emi.emi.api.stack.EmiStack stack = item == TDItems.itemCover ? dev.emi.emi.api.stack.EmiStack.of(cofh.thermaldynamics.duct.attachments.cover.CoverHelper.getCoverStack(Blocks.STONE)) : dev.emi.emi.api.stack.EmiStack.of(item);
+                if (id.getNamespace().equals("thermaldynamics") && manager.getRecipesByOutput(stack).stream()
+                        .noneMatch(r -> r.getCategory() != dev.emi.emi.api.recipe.VanillaEmiRecipeCategories.INFO)) {
+                    missing.add(id.getPath());
+                }
+            }
+            test.report.add(missing.isEmpty() ? "emi: every thermaldynamics item has a recipe" : "FAIL: no EMI recipe for " + missing);
+            // Subtypes: covers by block, item ducts by DenseType; the index lists dense/vacuum ducts and the stone cover.
+            dev.emi.emi.api.stack.EmiStack stone = dev.emi.emi.api.stack.EmiStack.of(cofh.thermaldynamics.duct.attachments.cover.CoverHelper.getCoverStack(Blocks.STONE));
+            dev.emi.emi.api.stack.EmiStack dirt = dev.emi.emi.api.stack.EmiStack.of(cofh.thermaldynamics.duct.attachments.cover.CoverHelper.getCoverStack(Blocks.DIRT));
+            dev.emi.emi.api.stack.EmiStack plain = dev.emi.emi.api.stack.EmiStack.of(TDDucts.itemBasic.getItemStack());
+            dev.emi.emi.api.stack.EmiStack dense = dev.emi.emi.api.stack.EmiStack.of(TDDucts.itemBasic.getDenseItemStack());
+            boolean subtypes = !stone.isEqual(dirt) && stone.isEqual(stone.copy()) && !plain.isEqual(dense);
+            List<dev.emi.emi.api.stack.EmiStack> indexStacks = dev.emi.emi.api.EmiApi.getIndexStacks();
+            boolean listed = indexStacks.stream().anyMatch(dense::isEqual) && indexStacks.stream().anyMatch(stone::isEqual)
+                    && indexStacks.stream().noneMatch(s -> s.getItemStack().is(TDItems.itemCover) && !s.getItemStack().hasTag());
+            long coversListed = indexStacks.stream().filter(s -> s.getItemStack().is(TDItems.itemCover)).count();
+            test.report.add((subtypes && listed ? "emi: " : "FAIL: ") + "subtypes distinct " + subtypes + ", dense duct and stone cover listed (no cover of nothing) " + listed + ", " + coversListed + " covers in the index");
+            List<String> denseRecipes = manager.getRecipesByOutput(dense).stream().map(r -> r.getId() + " -> " + r.getOutputs().get(0).getItemStack().getTag()).toList();
+            test.report.add("emi: recipes for a Dense Itemduct: " + denseRecipes);
+        }
+
     }
 
     private void tick(Minecraft mc) {
