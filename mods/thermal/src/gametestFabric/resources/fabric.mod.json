@@ -7,6 +7,9 @@
   "license": "LicenseRef-CoFH-DBAJ-2",
   "environment": "*",
   "entrypoints": {
+    "client": [
+      "cofh.gametest.client.AddonShowcaseClient"
+    ],
     "fabric-gametest": [
       "cofh.gametest.ThermalGameTests",
       "cofh.gametest.ThermalAddonGameTests",
