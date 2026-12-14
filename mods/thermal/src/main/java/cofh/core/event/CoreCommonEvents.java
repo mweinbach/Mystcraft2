@@ -107,6 +107,8 @@ public class CoreCommonEvents {
         if (CoreEnchantConfig.improvedMending()) {
             player.takeXpDelay = 2;
             player.take(orb, 1);
+            // A merged orb carries `count` pickups of `value` each; use one here, as vanilla does (upstream dropped the rest).
+            int pickupValue = orb.value;
 
             Map.Entry<EquipmentSlot, ItemStack> entry = getMostDamagedItem(player);
             if (entry != null) {
@@ -121,7 +123,10 @@ public class CoreCommonEvents {
             if (orb.value > 0) {
                 player.giveExperiencePoints(orb.value);
             }
-            orb.discard();
+            orb.value = pickupValue;
+            if (--orb.count <= 0) {
+                orb.discard();
+            }
             return true;
         }
         XpHelper.attemptStoreXP(player, orb);

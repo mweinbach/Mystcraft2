@@ -44,3 +44,11 @@ Forge API call was rewritten onto vanilla and Fabric API; nothing in the jar ref
 - The `CoreEnchantments.Types` enchantment categories (Forge's `EnchantmentCategory.create`; nothing used them).
 - `MobEffectEvent.Remove` and `EntityTeleportEvent` posts (no Fabric equivalents for other mods to listen to).
 - Compatibility modules for Forge-only mods (Curios, Quark, Patchouli, JEI plugin, IMC).
+
+## Behaviour fixes
+
+- **Improved Mending with merged experience orbs.** Upstream discarded a merged orb after one pickup, losing the
+  rest of its count. The port uses one pickup and keeps the orb until its count runs out, as vanilla does.
+
+Kept as upstream: diving armour removes only one of vanilla's two underwater mining penalties when both the chest
+and the leggings apply (upstream takes the larger of the two corrections).
