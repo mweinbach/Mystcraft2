@@ -154,6 +154,7 @@ public class CoFHCore {
     public void commonSetup() {
 
         CoreFlags.manager().setup();
+        cofh.core.compat.trinkets.TrinketsProxy.register();
 
         TileNBTSync.setup();
         ArmorEvents.setup();

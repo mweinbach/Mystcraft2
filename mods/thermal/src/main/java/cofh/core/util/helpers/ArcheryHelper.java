@@ -1,10 +1,12 @@
 package cofh.core.util.helpers;
 
+import cofh.core.compat.trinkets.TrinketsProxy;
 import cofh.lib.api.item.IArcheryAmmoItem;
 import cofh.lib.api.item.IArcheryBowItem;
 import cofh.lib.util.Utils;
 import cofh.lib.util.helpers.MathHelper;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.Container;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.entity.Entity;
@@ -183,7 +185,18 @@ public final class ArcheryHelper {
         if (hasAmmo(mainHand, shooter) || isHeldAmmo.test(mainHand)) {
             return mainHand;
         }
-        // Port: no Curios slots on Fabric.
+        // CURIOS (Port: Trinkets slots)
+        ItemStack worn = ItemStack.EMPTY;
+        Container wornItems = TrinketsProxy.getAllWorn(shooter);
+        for (int i = 0; i < wornItems.getContainerSize(); ++i) {
+            ItemStack slot = wornItems.getItem(i);
+            if (hasAmmo(slot, shooter)) {
+                worn = slot;
+            }
+        }
+        if (!worn.isEmpty()) {
+            return worn;
+        }
         // INVENTORY
         for (ItemStack slot : shooter.getInventory().items) {
             if (hasAmmo(slot, shooter)) {
