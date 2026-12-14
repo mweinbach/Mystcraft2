@@ -29,7 +29,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.util.NonNullLazy;
+import com.google.common.base.Suppliers;
+import java.util.function.Supplier;
 import ports.projecte.inventory.IItemHandler;
 import ports.projecte.inventory.IItemHandlerModifiable;
 import ports.projecte.inventory.ItemHandlerHelper;
@@ -323,14 +324,14 @@ public class CollectorMK1BlockEntity extends CapabilityEmcBlockEntity implements
 		private final ICapabilityResolver<IItemHandler> joined;
 
 		protected CollectorItemHandlerProvider() {
-			NonNullLazy<IItemHandler> automationInput = NonNullLazy.of(() -> new WrappedItemHandler(input, WrappedItemHandler.WriteMode.IN) {
+			Supplier<IItemHandler> automationInput = Suppliers.memoize(() -> new WrappedItemHandler(input, WrappedItemHandler.WriteMode.IN) {
 				@NotNull
 				@Override
 				public ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
 					return SlotPredicates.COLLECTOR_INV.test(stack) ? super.insertItem(slot, stack, simulate) : stack;
 				}
 			});
-			NonNullLazy<IItemHandler> automationAuxSlots = NonNullLazy.of(() -> new WrappedItemHandler(auxSlots, WrappedItemHandler.WriteMode.OUT) {
+			Supplier<IItemHandler> automationAuxSlots = Suppliers.memoize(() -> new WrappedItemHandler(auxSlots, WrappedItemHandler.WriteMode.OUT) {
 				@NotNull
 				@Override
 				public ItemStack extractItem(int slot, int count, boolean simulate) {

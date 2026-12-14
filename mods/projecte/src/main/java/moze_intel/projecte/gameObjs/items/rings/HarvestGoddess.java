@@ -12,6 +12,7 @@ import moze_intel.projecte.utils.MathUtils;
 import moze_intel.projecte.utils.WorldHelper;
 import moze_intel.projecte.utils.text.PELang;
 import net.minecraft.ChatFormatting;
+import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -22,7 +23,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
@@ -32,7 +32,7 @@ import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.IPlantable;
+import ports.projecte.fabric.mixin.BushBlockAccessor;
 import org.jetbrains.annotations.NotNull;
 
 public class HarvestGoddess extends PEToggleItem implements IPedestalItem {
@@ -126,8 +126,8 @@ public class HarvestGoddess extends PEToggleItem implements IPedestalItem {
 			currentPos = currentPos.immutable();
 			for (int i = 0; i < seeds.size(); i++) {
 				StackWithSlot s = seeds.get(i);
-				if (state.canSustainPlant(level, currentPos, Direction.UP, s.plantable) && level.isEmptyBlock(currentPos.above())) {
-					level.setBlockAndUpdate(currentPos.above(), s.plantable.getPlant(level, currentPos.above()));
+				if (canSustain(level, currentPos, state, s.plantable) && level.isEmptyBlock(currentPos.above())) {
+					level.setBlockAndUpdate(currentPos.above(), s.plantable.defaultBlockState());
 					player.getInventory().removeItem(s.slot, 1);
 					player.inventoryMenu.broadcastChanges();
 					s.count--;
@@ -149,19 +149,26 @@ public class HarvestGoddess extends PEToggleItem implements IPedestalItem {
 		return result;
 	}
 
+	/**
+	 * Whether {@code soil} can hold {@code plant} on top. Upstream asked Forge's {@code canSustainPlant}: a bush checks its
+	 * own soil rule, and other plants (cactus, sugar cane) whether they would survive there.
+	 */
+	private static boolean canSustain(Level level, BlockPos soil, BlockState soilState, Block plant) {
+		if (plant instanceof BushBlock bush) {
+			return ((BushBlockAccessor) bush).projecte$mayPlaceOn(soilState, level, soil);
+		}
+		return plant.defaultBlockState().canSurvive(level, soil.above());
+	}
+
 	private List<StackWithSlot> getAllSeeds(NonNullList<ItemStack> inv) {
 		List<StackWithSlot> result = new ArrayList<>();
 		for (int i = 0; i < inv.size(); i++) {
 			ItemStack stack = inv.get(i);
 			if (!stack.isEmpty()) {
-				Item item = stack.getItem();
-				if (item instanceof IPlantable) {
-					result.add(new StackWithSlot(stack, i, (IPlantable) item));
-				} else {
-					Block block = Block.byItem(item);
-					if (block instanceof IPlantable) {
-						result.add(new StackWithSlot(stack, i, (IPlantable) block));
-					}
+				//Fabric: no item or block carries Forge's IPlantable, so the seeds are the block items of plantable blocks
+				Block block = Block.byItem(stack.getItem());
+				if (WorldHelper.isPlantable(block)) {
+					result.add(new StackWithSlot(stack, i, block));
 				}
 			}
 		}
@@ -196,11 +203,11 @@ public class HarvestGoddess extends PEToggleItem implements IPedestalItem {
 
 	private static class StackWithSlot {
 
-		public final IPlantable plantable;
+		public final Block plantable;
 		public final int slot;
 		public int count;
 
-		public StackWithSlot(ItemStack stack, int slot, IPlantable plantable) {
+		public StackWithSlot(ItemStack stack, int slot, Block plantable) {
 			this.slot = slot;
 			this.count = stack.getCount();
 			this.plantable = plantable;

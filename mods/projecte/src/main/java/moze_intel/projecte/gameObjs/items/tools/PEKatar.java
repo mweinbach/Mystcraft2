@@ -2,7 +2,6 @@ package moze_intel.projecte.gameObjs.items.tools;
 
 import com.google.common.collect.Multimap;
 import java.util.List;
-import java.util.Random;
 import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.api.capabilities.item.IExtraFunction;
 import moze_intel.projecte.config.ProjectEConfig;
@@ -16,6 +15,9 @@ import moze_intel.projecte.utils.ToolHelper.ChargeAttributeCache;
 import moze_intel.projecte.utils.text.ILangEntry;
 import moze_intel.projecte.utils.text.PELang;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Shearable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
@@ -26,20 +28,15 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.IForgeShearable;
-import net.minecraftforge.common.ToolAction;
-import net.minecraftforge.common.ToolActions;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -66,12 +63,6 @@ public class PEKatar extends PETool implements IItemMode, IExtraFunction {
 		tooltips.add(getToolTip(stack));
 	}
 
-	@Override
-	public boolean canPerformAction(ItemStack stack, ToolAction toolAction) {
-		return ToolActions.DEFAULT_AXE_ACTIONS.contains(toolAction) || ToolActions.DEFAULT_SHEARS_ACTIONS.contains(toolAction) ||
-			   ToolActions.DEFAULT_SWORD_ACTIONS.contains(toolAction) || ToolActions.DEFAULT_HOE_ACTIONS.contains(toolAction) ||
-			   ToolHelper.DEFAULT_PE_KATAR_ACTIONS.contains(toolAction);
-	}
 
 	@NotNull
 	@Override
@@ -179,22 +170,13 @@ public class PEKatar extends PETool implements IItemMode, IExtraFunction {
 	@NotNull
 	@Override
 	public InteractionResult interactLivingEntity(@NotNull ItemStack stack, @NotNull Player player, @NotNull LivingEntity entity, @NotNull InteractionHand hand) {
-		if (entity instanceof IForgeShearable target) {
-			BlockPos pos = entity.blockPosition();
-			if (target.isShearable(stack, entity.level, pos)) {
-				if (!entity.level.isClientSide) {
-					List<ItemStack> drops = target.onSheared(player, stack, entity.level, pos, stack.getEnchantmentLevel(Enchantments.BLOCK_FORTUNE));
-					Random rand = new Random();
-					drops.forEach(d -> {
-						ItemEntity ent = entity.spawnAtLocation(d, 1.0F);
-						if (ent != null) {
-							ent.setDeltaMovement(ent.getDeltaMovement().add((rand.nextFloat() - rand.nextFloat()) * 0.1F, rand.nextFloat() * 0.05F,
-									(rand.nextFloat() - rand.nextFloat()) * 0.1F));
-						}
-					});
-				}
-				return InteractionResult.SUCCESS;
+		//Fabric: vanilla's Shearable is what sheep, mooshrooms and snow golems implement; shear() drops their items itself
+		if (entity instanceof Shearable target && target.readyForShearing()) {
+			if (!entity.level.isClientSide) {
+				target.shear(SoundSource.PLAYERS);
+				entity.gameEvent(GameEvent.SHEAR, player);
 			}
+			return InteractionResult.sidedSuccess(entity.level.isClientSide);
 		}
 		return InteractionResult.PASS;
 	}

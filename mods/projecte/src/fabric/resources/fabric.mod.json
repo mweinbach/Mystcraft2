@@ -173,9 +173,6 @@
       "net/minecraft/class_2404": [
         "ports/projecte/lib/common/extensions/IForgeLiquidBlock"
       ],
-      "net/minecraft/class_1832": [
-        "ports/projecte/lib/common/extensions/IForgeTier"
-      ],
       "net/minecraft/class_2263": [
         "ports/projecte/lib/common/extensions/IForgeBucketPickup"
       ],

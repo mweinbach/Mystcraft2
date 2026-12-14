@@ -27,7 +27,6 @@ import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.TierSortingRegistry;
 import org.jetbrains.annotations.NotNull;
 
 public class PESword extends SwordItem implements ItemCapabilities.Provider, IExtraFunction, IItemCharge, IBarHelper {
@@ -106,7 +105,7 @@ public class PESword extends SwordItem implements ItemCapabilities.Provider, IEx
 	@Override
 	public boolean isCorrectToolForDrops(@NotNull ItemStack stack, BlockState state) {
 		//Note: our tag intercepts the vanilla sword matches
-		return state.is(PETags.Blocks.MINEABLE_WITH_PE_SWORD) && TierSortingRegistry.isCorrectTierForDrops(matterType, state);
+		return state.is(PETags.Blocks.MINEABLE_WITH_PE_SWORD) && matterType.isCorrectTierForDrops(state);
 	}
 
 	@Override

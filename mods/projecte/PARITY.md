@@ -50,7 +50,7 @@ The port lands in phases, one pull request each:
 | Right-clicking an ore with a Dark Matter Pickaxe mines the connected vein and drops its ore | `MatterGameTests.pickaxeVeinMinesAnOre` |
 | A charged shovel, hoe and axe flatten, till and strip a square around the clicked block | `MatterGameTests.chargedShovelFlattensAnArea`, `chargedHoeTillsAnArea`, `chargedAxeStripsAnArea` |
 | A charged hammer digs a square | `MatterGameTests.chargedHammerDigsAnArea` |
-| Dark Matter Shears shear nearby sheep on right-click (Fabric: `IForgeShearable` on sheep through a mixin) | `MatterGameTests.shearsShearNearbySheep` |
+| Dark Matter Shears shear nearby sheep on right-click (Fabric: vanilla's `Shearable`, which sheep, mooshrooms and snow golems implement) | `MatterGameTests.shearsShearNearbySheep` |
 | Swords attack through armour, harder with charge | `MatterGameTests.chargedSwordHitsHarder` |
 | Charge raises a tool's attack damage (Fabric: Fabric API's stack-aware attribute modifiers) | `MatterGameTests.chargeRaisesAttackDamage` |
 | Charge steps up to the tool's maximum through `IItemCharge` | `MatterGameTests.chargeChangesThroughTheCapability` |
@@ -157,6 +157,14 @@ fuels burn for their own times in a vanilla furnace.
 - Fabric: the alchemical fuels are registered in Fabric's `FuelRegistry` with upstream's burn times instead of
   patching furnace fuel lookups. A patch competed with Mekanism Fabric's identical one: only the first ran, so one
   mod's fuels stopped burning.
+- Fabric: ProjectE's shears and Katar shear entities through vanilla's `Shearable`, which drops the items itself, so
+  the AOE shear does not collect and double them as upstream does with Forge's `IForgeShearable` drops. Blocks have no
+  Fabric shearing hook, so the shears' block shearing falls through to a normal break.
+- Fabric: the Harvest Goddess Band and Watch of Flowing Time treat bushes, cactus and sugar cane as plantable and
+  leaves, vines, grass, dead bushes, cobwebs and seagrass as shearable, the vanilla blocks Forge marks with
+  `IPlantable` and `IForgeShearable`; another mod's plant counts only if its block extends one of those classes.
+- Fabric: Dark and Red Matter tools harvest everything except blocks tagged as needing a higher matter tier, the order
+  upstream registered with Forge's `TierSortingRegistry`; other mods' tiers are not sorted against them.
 - Fabric: JSON ingredients with an unknown `forge:` or `projecte:` type throw, as on Forge. A type in another
   namespace is left to vanilla, which ignores it and reads the item or tag. Fabric mods depend on that: Farmer's
   Delight writes its cutting-board tools as `{"type": "farmersdelight:tool", "tag": ...}`, and rejecting every

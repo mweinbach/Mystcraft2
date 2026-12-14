@@ -15,6 +15,16 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.SugarCaneBlock;
+import net.minecraft.world.level.block.CactusBlock;
+import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.TallSeagrassBlock;
+import net.minecraft.world.level.block.SeagrassBlock;
+import net.minecraft.world.level.block.WebBlock;
+import net.minecraft.world.level.block.DeadBushBlock;
+import net.minecraft.world.level.block.TallGrassBlock;
+import net.minecraft.world.level.block.VineBlock;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -75,8 +85,6 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.IForgeShearable;
-import net.minecraftforge.common.IPlantable;
 import ports.projecte.inventory.IItemHandler;
 import ports.projecte.inventory.wrapper.InvWrapper;
 import ports.projecte.inventory.wrapper.SidedInvWrapper;
@@ -114,6 +122,22 @@ public final class WorldHelper {
 		NovaExplosion explosion = new NovaExplosion(level, exploder, x, y, z, power, true, Explosion.BlockInteraction.BREAK);
 		explosion.explode();
 		explosion.finalizeExplosion(true);
+	}
+
+	/**
+	 * The vanilla blocks Forge makes plantable ({@code IPlantable}): bushes (crops, saplings, flowers, mushrooms, stems,
+	 * nether wart...), cactus and sugar cane. Fabric has no such interface.
+	 */
+	public static boolean isPlantable(Block block) {
+		return block instanceof BushBlock || block instanceof CactusBlock || block instanceof SugarCaneBlock;
+	}
+
+	/**
+	 * The vanilla blocks Forge makes shearable ({@code IForgeShearable}); Fabric has no such interface.
+	 */
+	private static boolean isShearableBlock(Block block) {
+		return block instanceof LeavesBlock || block instanceof VineBlock || block instanceof TallGrassBlock || block instanceof DeadBushBlock ||
+			   block instanceof WebBlock || block instanceof SeagrassBlock || block instanceof TallSeagrassBlock;
 	}
 
 	public static void drainFluid(Level level, BlockPos pos, BlockState state, Fluid toMatch) {
@@ -368,7 +392,7 @@ public final class WorldHelper {
 			Block crop = state.getBlock();
 
 			// Vines, leaves, tallgrass, deadbush, doubleplants
-			if (crop instanceof IForgeShearable || crop instanceof FlowerBlock || crop instanceof DoublePlantBlock ||
+			if (isShearableBlock(crop) || crop instanceof FlowerBlock || crop instanceof DoublePlantBlock ||
 				crop instanceof RootsBlock || crop instanceof NetherSproutsBlock || crop instanceof HangingRootsBlock) {
 				if (harvest) {
 					harvestBlock(serverLevel, currentPos, (ServerPlayer) player);
@@ -393,7 +417,7 @@ public final class WorldHelper {
 			}
 			// All modded
 			// Cactus, Reeds, Netherwart, Flower
-			else if (crop instanceof IPlantable) {
+			else if (isPlantable(crop)) {
 				if (serverLevel.random.nextInt(chance / 4) == 0) {
 					for (int i = 0; i < (harvest ? 8 : 4); i++) {
 						state.randomTick(serverLevel, currentPos, serverLevel.random);

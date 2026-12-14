@@ -13,18 +13,13 @@ onBlockStartBreak
 getSlotIndex
 isCurativeItem
 getExpDrop
-isShearable
-onSheared
 getShareTag
 readShareTag
 onLeftClickEntity
 getSweepHitBox
 # Vanilla has same-named methods with other parameters; only these files use the Forge overload.
-getTag EnumMatterType\.java
 isCorrectToolForDrops (PESword|PEShears)\.java
 getDamage DamageProcessor\.java
-getPlant
-getPlantType
 canApplyAtEnchantingTable
 canDropFromExplosion
 damageItem

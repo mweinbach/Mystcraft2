@@ -24,7 +24,6 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.TierSortingRegistry;
 import org.jetbrains.annotations.NotNull;
 
 public class PEShears extends ShearsItem implements ItemCapabilities.Provider, IItemCharge, IBarHelper {
@@ -96,7 +95,7 @@ public class PEShears extends ShearsItem implements ItemCapabilities.Provider, I
 	@Override
 	public boolean isCorrectToolForDrops(@NotNull ItemStack stack, BlockState state) {
 		//Note: our tag intercepts the vanilla shears matches
-		return state.is(PETags.Blocks.MINEABLE_WITH_PE_SHEARS) && TierSortingRegistry.isCorrectTierForDrops(matterType, state);
+		return state.is(PETags.Blocks.MINEABLE_WITH_PE_SHEARS) && matterType.isCorrectTierForDrops(state);
 	}
 
 	@NotNull

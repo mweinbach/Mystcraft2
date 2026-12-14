@@ -1,7 +1,5 @@
 package moze_intel.projecte.gameObjs;
 
-import java.util.Collections;
-import java.util.List;
 import moze_intel.projecte.PECore;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -10,7 +8,7 @@ import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.common.TierSortingRegistry;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -33,7 +31,20 @@ public enum EnumMatterType implements StringRepresentable, Tier {
 		this.chargeModifier = chargeModifier;
 		this.harvestLevel = harvestLevel;
 		this.neededTag = neededTag;
-		TierSortingRegistry.registerTier(this, PECore.rl(name), List.of(previous), next == null ? Collections.emptyList() : List.of(next));
+	}
+
+	/**
+	 * Whether a tool of this tier harvests {@code state}. Upstream sorted the matter tiers above netherite with Forge's
+	 * {@code TierSortingRegistry}; on Fabric the same order is kept here: a matter tool harvests everything except blocks
+	 * tagged as needing a higher matter tier.
+	 */
+	public boolean isCorrectTierForDrops(BlockState state) {
+		for (EnumMatterType type : values()) {
+			if (type.ordinal() > ordinal() && state.is(type.neededTag)) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	@NotNull
@@ -86,8 +97,10 @@ public enum EnumMatterType implements StringRepresentable, Tier {
 		return ordinal();
 	}
 
+	/**
+	 * The tag of blocks that need this tier. Forge declared this on {@code Tier}; Fabric has no such method.
+	 */
 	@NotNull
-	@Override
 	public TagKey<Block> getTag() {
 		return neededTag;
 	}

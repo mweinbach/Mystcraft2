@@ -30,16 +30,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterials;
-import net.minecraft.world.item.AxeItem;
-import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.PickaxeItem;
-import net.minecraft.world.item.ShearsItem;
-import net.minecraft.world.item.ShieldItem;
-import net.minecraft.world.item.ShovelItem;
-import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -52,8 +45,6 @@ import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import ports.projecte.lib.client.extensions.common.IClientItemExtensions;
-import ports.projecte.lib.common.ToolAction;
-import ports.projecte.lib.common.ToolActions;
 
 /**
  * Methods Forge adds to {@link Item}, injected into it on Fabric. The port's mixins call them where Forge's patches
@@ -159,26 +150,6 @@ public interface IForgeItem {
      * Forge's per-item tool actions. ProjectE's tools override this; vanilla tool classes get the
      * action set Forge gives that class, so a hoe can till and an axe can strip unless a subclass says otherwise.
      */
-    default boolean canPerformAction(ItemStack stack, ToolAction toolAction) {
-        Item item = self();
-        if (item instanceof AxeItem) {
-            return ToolActions.DEFAULT_AXE_ACTIONS.contains(toolAction);
-        } else if (item instanceof HoeItem) {
-            return ToolActions.DEFAULT_HOE_ACTIONS.contains(toolAction);
-        } else if (item instanceof ShovelItem) {
-            return ToolActions.DEFAULT_SHOVEL_ACTIONS.contains(toolAction);
-        } else if (item instanceof PickaxeItem) {
-            return ToolActions.DEFAULT_PICKAXE_ACTIONS.contains(toolAction);
-        } else if (item instanceof SwordItem) {
-            return ToolActions.DEFAULT_SWORD_ACTIONS.contains(toolAction);
-        } else if (item instanceof ShieldItem) {
-            return ToolActions.DEFAULT_SHIELD_ACTIONS.contains(toolAction);
-        } else if (item instanceof ShearsItem) {
-            return ToolActions.DEFAULT_SHEARS_ACTIONS.contains(toolAction);
-        }
-        return false;
-    }
-
     /**
      * Forge's stack-aware durability. Items with stack-dependent durability override it; the stack mixin calls it from
      * {@link ItemStack#getMaxDamage()}.
