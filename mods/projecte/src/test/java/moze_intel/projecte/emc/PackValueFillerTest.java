@@ -109,4 +109,30 @@ class PackValueFillerTest {
 		Assertions.assertEquals(100L, result.values().get("ingot"));
 		Assertions.assertTrue(result.dropped().isEmpty());
 	}
+
+	@Test
+	@DisplayName("A refunded container counts against the cost of a conversion")
+	void dropsLoopThroughReturnedContainer() {
+		recorder.setValueBefore("cake", 100L);
+		recorder.setValueBefore("bucket", 10L);
+		recorder.addConversion(1, "cake", ingredients("milk_bucket", 1, "bucket", -1));
+		PackValueFiller.Result<String> result = fill(Map.of("milk_bucket", 50L));
+		Assertions.assertNull(result.values().get("milk_bucket"));
+		Assertions.assertEquals(100L, result.values().get("cake"));
+		Assertions.assertEquals(Set.of("milk_bucket"), result.dropped());
+	}
+
+	@Test
+	@DisplayName("Values set after the calculation still do not propagate once pack values are added")
+	void keepsAfterValuesNonPropagating() {
+		recorder.setValueBefore("a", 1L);
+		recorder.setValueBefore("b", 0L);
+		recorder.setValueAfter("b", 20L);
+		recorder.addConversion(1, "c", ingredients("b", 2));
+		recorder.addConversion(1, "d", ingredients("rubber", 1));
+		PackValueFiller.Result<String> result = fill(Map.of("rubber", 5L));
+		Assertions.assertEquals(20L, result.values().get("b"));
+		Assertions.assertNull(result.values().get("c"));
+		Assertions.assertEquals(5L, result.values().get("d"));
+	}
 }

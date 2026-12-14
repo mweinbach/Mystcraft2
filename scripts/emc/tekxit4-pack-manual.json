@@ -1,19 +1,19 @@
 {
  "create:brass_block": {
-  "emc": 1728,
-  "why": "Create mixes one copper (128) and one zinc (256) into two brass, so brass is 192 (Tekxit had 32); nine ingots make a block"
+  "emc": 1512,
+  "why": "Alloy Forgery makes three brass from two copper (128) and one zinc (256), so brass is 168 (Tekxit had 32; Create's two-from-one-each mix is then a small loss); nine ingots make a block"
  },
  "create:brass_ingot": {
-  "emc": 192,
-  "why": "Create mixes one copper (128) and one zinc (256) into two brass, so brass is 192 (Tekxit had 32)"
+  "emc": 168,
+  "why": "Alloy Forgery makes three brass from two copper (128) and one zinc (256), so brass is 168 (Tekxit had 32; Create's two-from-one-each mix is then a small loss)"
  },
  "create:brass_nugget": {
-  "emc": 21,
-  "why": "Create mixes one copper (128) and one zinc (256) into two brass, so brass is 192 (Tekxit had 32); nine nuggets make an ingot"
+  "emc": 18,
+  "why": "Alloy Forgery makes three brass from two copper (128) and one zinc (256), so brass is 168 (Tekxit had 32; Create's two-from-one-each mix is then a small loss); nine nuggets make an ingot"
  },
  "create:brass_sheet": {
-  "emc": 192,
-  "why": "Create mixes one copper (128) and one zinc (256) into two brass, so brass is 192 (Tekxit had 32); one ingot presses into one sheet"
+  "emc": 168,
+  "why": "Alloy Forgery makes three brass from two copper (128) and one zinc (256), so brass is 168 (Tekxit had 32; Create's two-from-one-each mix is then a small loss); one ingot presses into one sheet"
  },
  "create:copper_sheet": {
   "emc": 128,
@@ -556,16 +556,16 @@
   "why": "ProjectE prices silver ingots at 512 (metals.json); nine ingots make a block"
  },
  "techreborn:steel_ingot": {
-  "emc": 252,
-  "why": "Tekxit's steel ingot value (252)"
+  "emc": 144,
+  "why": "Alloy Forgery makes two steel from one iron (256) and one charcoal (32), so steel is 144 (Tekxit had 252)"
  },
  "techreborn:steel_nugget": {
-  "emc": 28,
-  "why": "Tekxit's steel ingot value (252); nine nuggets make an ingot"
+  "emc": 16,
+  "why": "Alloy Forgery makes two steel from one iron (256) and one charcoal (32), so steel is 144 (Tekxit had 252); nine nuggets make an ingot"
  },
  "techreborn:steel_plate": {
-  "emc": 252,
-  "why": "Tekxit's steel ingot value (252); the compressor presses one ingot into one plate"
+  "emc": 144,
+  "why": "Alloy Forgery makes two steel from one iron (256) and one charcoal (32), so steel is 144 (Tekxit had 252); the compressor presses one ingot into one plate"
  },
  "techreborn:tin_ingot": {
   "emc": 256,

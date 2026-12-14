@@ -83,7 +83,8 @@ public final class PackValueFiller {
 			Graph<T, A> graph = newGraph.get();
 			recorded.replay(graph.collector());
 			own.forEach((item, value) -> {
-				if (value > 0) {
+				//An after-value is not pinned: setValueBefore would make it propagate and clear the replayed after-value
+				if (value > 0 && !recorded.getValuesAfter().contains(item)) {
 					graph.collector().setValueBefore(item, value);
 				}
 			});
@@ -131,12 +132,19 @@ public final class PackValueFiller {
 			List<T> newIngredients = new ArrayList<>();
 			for (Map.Entry<T, Integer> ingredient : conversion.ingredients().entrySet()) {
 				long value = values.getOrDefault(ingredient.getKey(), 0L);
-				if (ingredient.getValue() <= 0 || value <= 0) {
-					//Returned containers and unpriced ingredients: leave these conversions to the graph mapper
+				int amount = ingredient.getValue();
+				if (amount > 0 && value <= 0) {
+					//An unpriced ingredient makes the conversion unusable
 					priced = false;
 					break;
 				}
-				cost = saturatedAdd(cost, saturatedMultiply(value, ingredient.getValue()));
+				if (amount == 0 || value <= 0) {
+					//A returned container without a value refunds nothing
+					continue;
+				}
+				//Returned containers (negative amounts) are refunded at their value, lowering the net cost
+				long part = saturatedMultiply(value, Math.abs((long) amount));
+				cost = amount > 0 ? saturatedAdd(cost, part) : cost - Math.min(cost, part);
 				if (own.getOrDefault(ingredient.getKey(), 0L) <= 0) {
 					newIngredients.add(ingredient.getKey());
 				}

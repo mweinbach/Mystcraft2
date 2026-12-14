@@ -3,8 +3,10 @@ package moze_intel.projecte.emc.collector;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 import moze_intel.projecte.api.mapper.arithmetic.IValueArithmetic;
 import moze_intel.projecte.api.mapper.collector.IExtendedMappingCollector;
@@ -20,6 +22,7 @@ public class RecordingCollector<T, A extends IValueArithmetic<?>> extends Abstra
 
 	private final List<Consumer<IExtendedMappingCollector<T, Long, A>>> operations = new ArrayList<>();
 	private final List<RecordedConversion<T>> conversions = new ArrayList<>();
+	private final Set<T> valuesAfter = new HashSet<>();
 
 	public RecordingCollector(A defaultArithmetic) {
 		super(defaultArithmetic);
@@ -41,11 +44,14 @@ public class RecordingCollector<T, A extends IValueArithmetic<?>> extends Abstra
 
 	@Override
 	public void setValueBefore(T something, Long value) {
+		//MappingCollector.setValueBefore clears an earlier after-value
+		valuesAfter.remove(something);
 		operations.add(collector -> collector.setValueBefore(something, value));
 	}
 
 	@Override
 	public void setValueAfter(T something, Long value) {
+		valuesAfter.add(something);
 		operations.add(collector -> collector.setValueAfter(something, value));
 	}
 
@@ -60,5 +66,12 @@ public class RecordingCollector<T, A extends IValueArithmetic<?>> extends Abstra
 
 	public List<RecordedConversion<T>> getConversions() {
 		return Collections.unmodifiableList(conversions);
+	}
+
+	/**
+	 * Items whose final value is set after the calculation and must not propagate to what is made from them.
+	 */
+	public Set<T> getValuesAfter() {
+		return Collections.unmodifiableSet(valuesAfter);
 	}
 }

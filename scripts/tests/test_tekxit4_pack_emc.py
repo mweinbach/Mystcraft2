@@ -46,7 +46,7 @@ class Tekxit4PackEmcTest(unittest.TestCase):
     def test_hand_checked_values(self):
         corrected = self.document["values"]
         self.assertEqual(corrected["create:zinc_ingot"]["emc"], 256)
-        self.assertEqual(corrected["create:brass_ingot"]["emc"], 192)
+        self.assertEqual(corrected["create:brass_ingot"]["emc"], 168)
         self.assertEqual(corrected["techreborn:diamond_dust"]["emc"], 8192)
         # Tekxit's coal quirk (3,904) does not leak into Tech Reborn's coal dust.
         self.assertEqual(corrected["techreborn:coal_dust"]["emc"], 128)

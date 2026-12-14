@@ -598,20 +598,20 @@
    "why": "cheapest recipe create:crafting/kinetics/blue_valve_handle_from_other_valve_handle (Tekxit's table: 488)"
   },
   "create:brass_block": {
-   "emc": 1728,
-   "why": "Create mixes one copper (128) and one zinc (256) into two brass, so brass is 192 (Tekxit had 32); nine ingots make a block"
+   "emc": 1512,
+   "why": "Alloy Forgery makes three brass from two copper (128) and one zinc (256), so brass is 168 (Tekxit had 32; Create's two-from-one-each mix is then a small loss); nine ingots make a block"
   },
   "create:brass_ingot": {
-   "emc": 192,
-   "why": "Create mixes one copper (128) and one zinc (256) into two brass, so brass is 192 (Tekxit had 32)"
+   "emc": 168,
+   "why": "Alloy Forgery makes three brass from two copper (128) and one zinc (256), so brass is 168 (Tekxit had 32; Create's two-from-one-each mix is then a small loss)"
   },
   "create:brass_nugget": {
-   "emc": 21,
-   "why": "Create mixes one copper (128) and one zinc (256) into two brass, so brass is 192 (Tekxit had 32); nine nuggets make an ingot"
+   "emc": 18,
+   "why": "Alloy Forgery makes three brass from two copper (128) and one zinc (256), so brass is 168 (Tekxit had 32; Create's two-from-one-each mix is then a small loss); nine nuggets make an ingot"
   },
   "create:brass_sheet": {
-   "emc": 192,
-   "why": "Create mixes one copper (128) and one zinc (256) into two brass, so brass is 192 (Tekxit had 32); one ingot presses into one sheet"
+   "emc": 168,
+   "why": "Alloy Forgery makes three brass from two copper (128) and one zinc (256), so brass is 168 (Tekxit had 32; Create's two-from-one-each mix is then a small loss); one ingot presses into one sheet"
   },
   "create:brown_seat": {
    "emc": 50,
@@ -1421,6 +1421,282 @@
    "emc": 90,
    "why": "cheapest recipe morebows:stone_bow (Tekxit's table: 120)"
   },
+  "pfm:acacia_black_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_black/minecraft_acacia (Tekxit's table: 256)"
+  },
+  "pfm:acacia_blue_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_blue/minecraft_acacia (Tekxit's table: 256)"
+  },
+  "pfm:acacia_brown_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_brown/minecraft_acacia (Tekxit's table: 256)"
+  },
+  "pfm:acacia_cyan_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_cyan/minecraft_acacia (Tekxit's table: 256)"
+  },
+  "pfm:acacia_gray_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_gray/minecraft_acacia (Tekxit's table: 256)"
+  },
+  "pfm:acacia_green_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_green/minecraft_acacia (Tekxit's table: 256)"
+  },
+  "pfm:acacia_herringbone_planks": {
+   "emc": 4,
+   "why": "cheapest recipe pfm:acacia_herringbone_planks (Tekxit's table: 8)"
+  },
+  "pfm:acacia_light_blue_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_light_blue/minecraft_acacia (Tekxit's table: 256)"
+  },
+  "pfm:acacia_light_gray_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_light_gray/minecraft_acacia (Tekxit's table: 256)"
+  },
+  "pfm:acacia_lime_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_lime/minecraft_acacia (Tekxit's table: 256)"
+  },
+  "pfm:acacia_magenta_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_magenta/minecraft_acacia (Tekxit's table: 256)"
+  },
+  "pfm:acacia_orange_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_orange/minecraft_acacia (Tekxit's table: 256)"
+  },
+  "pfm:acacia_pink_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_pink/minecraft_acacia (Tekxit's table: 256)"
+  },
+  "pfm:acacia_purple_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_purple/minecraft_acacia (Tekxit's table: 256)"
+  },
+  "pfm:acacia_red_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_red/minecraft_acacia (Tekxit's table: 256)"
+  },
+  "pfm:acacia_white_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_white/minecraft_acacia (Tekxit's table: 256)"
+  },
+  "pfm:acacia_yellow_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_yellow/minecraft_acacia (Tekxit's table: 256)"
+  },
+  "pfm:basic_toilet": {
+   "emc": 4865,
+   "why": "cheapest recipe pfm:basic_toilet (Tekxit's table: 4866)"
+  },
+  "pfm:birch_black_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_black/minecraft_birch (Tekxit's table: 256)"
+  },
+  "pfm:birch_blue_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_blue/minecraft_birch (Tekxit's table: 256)"
+  },
+  "pfm:birch_brown_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_brown/minecraft_birch (Tekxit's table: 256)"
+  },
+  "pfm:birch_cyan_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_cyan/minecraft_birch (Tekxit's table: 256)"
+  },
+  "pfm:birch_gray_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_gray/minecraft_birch (Tekxit's table: 256)"
+  },
+  "pfm:birch_green_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_green/minecraft_birch (Tekxit's table: 256)"
+  },
+  "pfm:birch_herringbone_planks": {
+   "emc": 4,
+   "why": "cheapest recipe pfm:birch_herringbone_planks (Tekxit's table: 8)"
+  },
+  "pfm:birch_light_blue_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_light_blue/minecraft_birch (Tekxit's table: 256)"
+  },
+  "pfm:birch_light_gray_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_light_gray/minecraft_birch (Tekxit's table: 256)"
+  },
+  "pfm:birch_lime_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_lime/minecraft_birch (Tekxit's table: 256)"
+  },
+  "pfm:birch_magenta_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_magenta/minecraft_birch (Tekxit's table: 256)"
+  },
+  "pfm:birch_orange_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_orange/minecraft_birch (Tekxit's table: 256)"
+  },
+  "pfm:birch_pink_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_pink/minecraft_birch (Tekxit's table: 256)"
+  },
+  "pfm:birch_purple_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_purple/minecraft_birch (Tekxit's table: 256)"
+  },
+  "pfm:birch_red_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_red/minecraft_birch (Tekxit's table: 256)"
+  },
+  "pfm:birch_white_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_white/minecraft_birch (Tekxit's table: 256)"
+  },
+  "pfm:birch_yellow_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_yellow/minecraft_birch (Tekxit's table: 256)"
+  },
+  "pfm:crimson_black_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_black/minecraft_crimson (Tekxit's table: 256)"
+  },
+  "pfm:crimson_blue_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_blue/minecraft_crimson (Tekxit's table: 256)"
+  },
+  "pfm:crimson_brown_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_brown/minecraft_crimson (Tekxit's table: 256)"
+  },
+  "pfm:crimson_cyan_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_cyan/minecraft_crimson (Tekxit's table: 256)"
+  },
+  "pfm:crimson_gray_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_gray/minecraft_crimson (Tekxit's table: 256)"
+  },
+  "pfm:crimson_green_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_green/minecraft_crimson (Tekxit's table: 256)"
+  },
+  "pfm:crimson_herringbone_planks": {
+   "emc": 4,
+   "why": "cheapest recipe pfm:crimson_herringbone_planks (Tekxit's table: 8)"
+  },
+  "pfm:crimson_light_blue_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_light_blue/minecraft_crimson (Tekxit's table: 256)"
+  },
+  "pfm:crimson_light_gray_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_light_gray/minecraft_crimson (Tekxit's table: 256)"
+  },
+  "pfm:crimson_lime_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_lime/minecraft_crimson (Tekxit's table: 256)"
+  },
+  "pfm:crimson_magenta_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_magenta/minecraft_crimson (Tekxit's table: 256)"
+  },
+  "pfm:crimson_orange_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_orange/minecraft_crimson (Tekxit's table: 256)"
+  },
+  "pfm:crimson_pink_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_pink/minecraft_crimson (Tekxit's table: 256)"
+  },
+  "pfm:crimson_purple_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_purple/minecraft_crimson (Tekxit's table: 256)"
+  },
+  "pfm:crimson_red_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_red/minecraft_crimson (Tekxit's table: 256)"
+  },
+  "pfm:crimson_white_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_white/minecraft_crimson (Tekxit's table: 256)"
+  },
+  "pfm:crimson_yellow_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_yellow/minecraft_crimson (Tekxit's table: 256)"
+  },
+  "pfm:dark_oak_black_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_black/minecraft_dark_oak (Tekxit's table: 256)"
+  },
+  "pfm:dark_oak_blue_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_blue/minecraft_dark_oak (Tekxit's table: 256)"
+  },
+  "pfm:dark_oak_brown_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_brown/minecraft_dark_oak (Tekxit's table: 256)"
+  },
+  "pfm:dark_oak_cyan_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_cyan/minecraft_dark_oak (Tekxit's table: 256)"
+  },
+  "pfm:dark_oak_gray_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_gray/minecraft_dark_oak (Tekxit's table: 256)"
+  },
+  "pfm:dark_oak_green_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_green/minecraft_dark_oak (Tekxit's table: 256)"
+  },
+  "pfm:dark_oak_herringbone_planks": {
+   "emc": 4,
+   "why": "cheapest recipe pfm:dark_oak_herringbone_planks (Tekxit's table: 8)"
+  },
+  "pfm:dark_oak_light_blue_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_light_blue/minecraft_dark_oak (Tekxit's table: 256)"
+  },
+  "pfm:dark_oak_light_gray_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_light_gray/minecraft_dark_oak (Tekxit's table: 256)"
+  },
+  "pfm:dark_oak_lime_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_lime/minecraft_dark_oak (Tekxit's table: 256)"
+  },
+  "pfm:dark_oak_magenta_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_magenta/minecraft_dark_oak (Tekxit's table: 256)"
+  },
+  "pfm:dark_oak_orange_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_orange/minecraft_dark_oak (Tekxit's table: 256)"
+  },
+  "pfm:dark_oak_pink_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_pink/minecraft_dark_oak (Tekxit's table: 256)"
+  },
+  "pfm:dark_oak_purple_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_purple/minecraft_dark_oak (Tekxit's table: 256)"
+  },
+  "pfm:dark_oak_red_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_red/minecraft_dark_oak (Tekxit's table: 256)"
+  },
+  "pfm:dark_oak_white_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_white/minecraft_dark_oak (Tekxit's table: 256)"
+  },
+  "pfm:dark_oak_yellow_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_yellow/minecraft_dark_oak (Tekxit's table: 256)"
+  },
   "pfm:dye_kit_black": {
    "emc": 4,
    "why": "cheapest recipe pfm:dye_kit_black (Tekxit's table: 16)"
@@ -1480,6 +1756,470 @@
   "pfm:dye_kit_yellow": {
    "emc": 4,
    "why": "cheapest recipe pfm:dye_kit_yellow (Tekxit's table: 16)"
+  },
+  "pfm:gray_fridge": {
+   "emc": 92,
+   "why": "cheapest recipe pfm:gray_fridge (Tekxit's table: 156)"
+  },
+  "pfm:iron_fridge": {
+   "emc": 1856,
+   "why": "cheapest recipe pfm:iron_fridge (Tekxit's table: 1892)"
+  },
+  "pfm:iron_microwave": {
+   "emc": 1352,
+   "why": "cheapest recipe pfm:iron_microwave (Tekxit's table: 1836)"
+  },
+  "pfm:jungle_black_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_black/minecraft_jungle (Tekxit's table: 256)"
+  },
+  "pfm:jungle_blue_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_blue/minecraft_jungle (Tekxit's table: 256)"
+  },
+  "pfm:jungle_brown_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_brown/minecraft_jungle (Tekxit's table: 256)"
+  },
+  "pfm:jungle_cyan_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_cyan/minecraft_jungle (Tekxit's table: 256)"
+  },
+  "pfm:jungle_gray_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_gray/minecraft_jungle (Tekxit's table: 256)"
+  },
+  "pfm:jungle_green_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_green/minecraft_jungle (Tekxit's table: 256)"
+  },
+  "pfm:jungle_herringbone_planks": {
+   "emc": 4,
+   "why": "cheapest recipe pfm:jungle_herringbone_planks (Tekxit's table: 8)"
+  },
+  "pfm:jungle_light_blue_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_light_blue/minecraft_jungle (Tekxit's table: 256)"
+  },
+  "pfm:jungle_light_gray_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_light_gray/minecraft_jungle (Tekxit's table: 256)"
+  },
+  "pfm:jungle_lime_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_lime/minecraft_jungle (Tekxit's table: 256)"
+  },
+  "pfm:jungle_magenta_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_magenta/minecraft_jungle (Tekxit's table: 256)"
+  },
+  "pfm:jungle_orange_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_orange/minecraft_jungle (Tekxit's table: 256)"
+  },
+  "pfm:jungle_pink_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_pink/minecraft_jungle (Tekxit's table: 256)"
+  },
+  "pfm:jungle_purple_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_purple/minecraft_jungle (Tekxit's table: 256)"
+  },
+  "pfm:jungle_red_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_red/minecraft_jungle (Tekxit's table: 256)"
+  },
+  "pfm:jungle_white_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_white/minecraft_jungle (Tekxit's table: 256)"
+  },
+  "pfm:jungle_yellow_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_yellow/minecraft_jungle (Tekxit's table: 256)"
+  },
+  "pfm:mangrove_black_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_black/minecraft_mangrove (Tekxit's table: 256)"
+  },
+  "pfm:mangrove_blue_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_blue/minecraft_mangrove (Tekxit's table: 256)"
+  },
+  "pfm:mangrove_brown_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_brown/minecraft_mangrove (Tekxit's table: 256)"
+  },
+  "pfm:mangrove_cyan_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_cyan/minecraft_mangrove (Tekxit's table: 256)"
+  },
+  "pfm:mangrove_gray_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_gray/minecraft_mangrove (Tekxit's table: 256)"
+  },
+  "pfm:mangrove_green_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_green/minecraft_mangrove (Tekxit's table: 256)"
+  },
+  "pfm:mangrove_herringbone_planks": {
+   "emc": 4,
+   "why": "cheapest recipe pfm:mangrove_herringbone_planks (Tekxit's table: 8)"
+  },
+  "pfm:mangrove_light_blue_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_light_blue/minecraft_mangrove (Tekxit's table: 256)"
+  },
+  "pfm:mangrove_light_gray_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_light_gray/minecraft_mangrove (Tekxit's table: 256)"
+  },
+  "pfm:mangrove_lime_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_lime/minecraft_mangrove (Tekxit's table: 256)"
+  },
+  "pfm:mangrove_magenta_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_magenta/minecraft_mangrove (Tekxit's table: 256)"
+  },
+  "pfm:mangrove_orange_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_orange/minecraft_mangrove (Tekxit's table: 256)"
+  },
+  "pfm:mangrove_pink_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_pink/minecraft_mangrove (Tekxit's table: 256)"
+  },
+  "pfm:mangrove_purple_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_purple/minecraft_mangrove (Tekxit's table: 256)"
+  },
+  "pfm:mangrove_red_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_red/minecraft_mangrove (Tekxit's table: 256)"
+  },
+  "pfm:mangrove_white_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_white/minecraft_mangrove (Tekxit's table: 256)"
+  },
+  "pfm:mangrove_yellow_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_yellow/minecraft_mangrove (Tekxit's table: 256)"
+  },
+  "pfm:oak_black_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_black/minecraft_oak (Tekxit's table: 256)"
+  },
+  "pfm:oak_blue_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_blue/minecraft_oak (Tekxit's table: 256)"
+  },
+  "pfm:oak_brown_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_brown/minecraft_oak (Tekxit's table: 256)"
+  },
+  "pfm:oak_cyan_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_cyan/minecraft_oak (Tekxit's table: 256)"
+  },
+  "pfm:oak_gray_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_gray/minecraft_oak (Tekxit's table: 256)"
+  },
+  "pfm:oak_green_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_green/minecraft_oak (Tekxit's table: 256)"
+  },
+  "pfm:oak_herringbone_planks": {
+   "emc": 4,
+   "why": "cheapest recipe pfm:oak_herringbone_planks (Tekxit's table: 8)"
+  },
+  "pfm:oak_light_blue_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_light_blue/minecraft_oak (Tekxit's table: 256)"
+  },
+  "pfm:oak_light_gray_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_light_gray/minecraft_oak (Tekxit's table: 256)"
+  },
+  "pfm:oak_lime_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_lime/minecraft_oak (Tekxit's table: 256)"
+  },
+  "pfm:oak_magenta_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_magenta/minecraft_oak (Tekxit's table: 256)"
+  },
+  "pfm:oak_orange_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_orange/minecraft_oak (Tekxit's table: 256)"
+  },
+  "pfm:oak_pink_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_pink/minecraft_oak (Tekxit's table: 256)"
+  },
+  "pfm:oak_purple_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_purple/minecraft_oak (Tekxit's table: 256)"
+  },
+  "pfm:oak_red_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_red/minecraft_oak (Tekxit's table: 256)"
+  },
+  "pfm:oak_white_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_white/minecraft_oak (Tekxit's table: 256)"
+  },
+  "pfm:oak_yellow_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_yellow/minecraft_oak (Tekxit's table: 256)"
+  },
+  "pfm:spruce_black_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_black/minecraft_spruce (Tekxit's table: 256)"
+  },
+  "pfm:spruce_blue_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_blue/minecraft_spruce (Tekxit's table: 256)"
+  },
+  "pfm:spruce_brown_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_brown/minecraft_spruce (Tekxit's table: 256)"
+  },
+  "pfm:spruce_cyan_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_cyan/minecraft_spruce (Tekxit's table: 256)"
+  },
+  "pfm:spruce_gray_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_gray/minecraft_spruce (Tekxit's table: 256)"
+  },
+  "pfm:spruce_green_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_green/minecraft_spruce (Tekxit's table: 256)"
+  },
+  "pfm:spruce_herringbone_planks": {
+   "emc": 4,
+   "why": "cheapest recipe pfm:spruce_herringbone_planks (Tekxit's table: 8)"
+  },
+  "pfm:spruce_light_blue_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_light_blue/minecraft_spruce (Tekxit's table: 256)"
+  },
+  "pfm:spruce_light_gray_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_light_gray/minecraft_spruce (Tekxit's table: 256)"
+  },
+  "pfm:spruce_lime_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_lime/minecraft_spruce (Tekxit's table: 256)"
+  },
+  "pfm:spruce_magenta_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_magenta/minecraft_spruce (Tekxit's table: 256)"
+  },
+  "pfm:spruce_orange_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_orange/minecraft_spruce (Tekxit's table: 256)"
+  },
+  "pfm:spruce_pink_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_pink/minecraft_spruce (Tekxit's table: 256)"
+  },
+  "pfm:spruce_purple_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_purple/minecraft_spruce (Tekxit's table: 256)"
+  },
+  "pfm:spruce_red_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_red/minecraft_spruce (Tekxit's table: 256)"
+  },
+  "pfm:spruce_white_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_white/minecraft_spruce (Tekxit's table: 256)"
+  },
+  "pfm:spruce_yellow_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_yellow/minecraft_spruce (Tekxit's table: 256)"
+  },
+  "pfm:stripped_acacia_kitchen_cabinet": {
+   "emc": 176,
+   "why": "cheapest recipe pfm:kitchen_cabinet_block/stripped_minecraft_acacia (Tekxit's table: 272)"
+  },
+  "pfm:stripped_acacia_kitchen_wall_drawer": {
+   "emc": 176,
+   "why": "cheapest recipe pfm:kitchen_wall_drawer_block/stripped_minecraft_acacia (Tekxit's table: 272)"
+  },
+  "pfm:stripped_acacia_raw_table_log": {
+   "emc": 24,
+   "why": "cheapest recipe pfm:raw_log_table_block/stripped_minecraft_acacia (Tekxit's table: 40)"
+  },
+  "pfm:stripped_birch_kitchen_cabinet": {
+   "emc": 176,
+   "why": "cheapest recipe pfm:kitchen_cabinet_block/stripped_minecraft_birch (Tekxit's table: 272)"
+  },
+  "pfm:stripped_birch_kitchen_wall_drawer": {
+   "emc": 176,
+   "why": "cheapest recipe pfm:kitchen_wall_drawer_block/stripped_minecraft_birch (Tekxit's table: 272)"
+  },
+  "pfm:stripped_birch_raw_table_log": {
+   "emc": 24,
+   "why": "cheapest recipe pfm:raw_log_table_block/stripped_minecraft_birch (Tekxit's table: 40)"
+  },
+  "pfm:stripped_crimson_kitchen_cabinet": {
+   "emc": 176,
+   "why": "cheapest recipe pfm:kitchen_cabinet_block/stripped_minecraft_crimson (Tekxit's table: 272)"
+  },
+  "pfm:stripped_crimson_kitchen_wall_drawer": {
+   "emc": 176,
+   "why": "cheapest recipe pfm:kitchen_wall_drawer_block/stripped_minecraft_crimson (Tekxit's table: 272)"
+  },
+  "pfm:stripped_crimson_raw_table_stem": {
+   "emc": 24,
+   "why": "cheapest recipe pfm:raw_log_table_block/stripped_minecraft_crimson (Tekxit's table: 40)"
+  },
+  "pfm:stripped_dark_oak_kitchen_cabinet": {
+   "emc": 176,
+   "why": "cheapest recipe pfm:kitchen_cabinet_block/stripped_minecraft_dark_oak (Tekxit's table: 272)"
+  },
+  "pfm:stripped_dark_oak_kitchen_wall_drawer": {
+   "emc": 176,
+   "why": "cheapest recipe pfm:kitchen_wall_drawer_block/stripped_minecraft_dark_oak (Tekxit's table: 272)"
+  },
+  "pfm:stripped_dark_oak_raw_table_log": {
+   "emc": 24,
+   "why": "cheapest recipe pfm:raw_log_table_block/stripped_minecraft_dark_oak (Tekxit's table: 40)"
+  },
+  "pfm:stripped_jungle_kitchen_cabinet": {
+   "emc": 176,
+   "why": "cheapest recipe pfm:kitchen_cabinet_block/stripped_minecraft_jungle (Tekxit's table: 272)"
+  },
+  "pfm:stripped_jungle_kitchen_wall_drawer": {
+   "emc": 176,
+   "why": "cheapest recipe pfm:kitchen_wall_drawer_block/stripped_minecraft_jungle (Tekxit's table: 272)"
+  },
+  "pfm:stripped_jungle_raw_table_log": {
+   "emc": 24,
+   "why": "cheapest recipe pfm:raw_log_table_block/stripped_minecraft_jungle (Tekxit's table: 40)"
+  },
+  "pfm:stripped_mangrove_kitchen_cabinet": {
+   "emc": 176,
+   "why": "cheapest recipe pfm:kitchen_cabinet_block/stripped_minecraft_mangrove (Tekxit's table: 272)"
+  },
+  "pfm:stripped_mangrove_kitchen_wall_drawer": {
+   "emc": 176,
+   "why": "cheapest recipe pfm:kitchen_wall_drawer_block/stripped_minecraft_mangrove (Tekxit's table: 272)"
+  },
+  "pfm:stripped_mangrove_raw_table_log": {
+   "emc": 24,
+   "why": "cheapest recipe pfm:raw_log_table_block/stripped_minecraft_mangrove (Tekxit's table: 40)"
+  },
+  "pfm:stripped_oak_kitchen_cabinet": {
+   "emc": 176,
+   "why": "cheapest recipe pfm:kitchen_cabinet_block/stripped_minecraft_oak (Tekxit's table: 272)"
+  },
+  "pfm:stripped_oak_kitchen_wall_drawer": {
+   "emc": 176,
+   "why": "cheapest recipe pfm:kitchen_wall_drawer_block/stripped_minecraft_oak (Tekxit's table: 272)"
+  },
+  "pfm:stripped_oak_raw_table_log": {
+   "emc": 24,
+   "why": "cheapest recipe pfm:raw_log_table_block/stripped_minecraft_oak (Tekxit's table: 40)"
+  },
+  "pfm:stripped_spruce_kitchen_cabinet": {
+   "emc": 176,
+   "why": "cheapest recipe pfm:kitchen_cabinet_block/stripped_minecraft_spruce (Tekxit's table: 272)"
+  },
+  "pfm:stripped_spruce_kitchen_wall_drawer": {
+   "emc": 176,
+   "why": "cheapest recipe pfm:kitchen_wall_drawer_block/stripped_minecraft_spruce (Tekxit's table: 272)"
+  },
+  "pfm:stripped_spruce_raw_table_log": {
+   "emc": 24,
+   "why": "cheapest recipe pfm:raw_log_table_block/stripped_minecraft_spruce (Tekxit's table: 40)"
+  },
+  "pfm:stripped_warped_kitchen_cabinet": {
+   "emc": 176,
+   "why": "cheapest recipe pfm:kitchen_cabinet_block/stripped_minecraft_warped (Tekxit's table: 272)"
+  },
+  "pfm:stripped_warped_kitchen_wall_drawer": {
+   "emc": 176,
+   "why": "cheapest recipe pfm:kitchen_wall_drawer_block/stripped_minecraft_warped (Tekxit's table: 272)"
+  },
+  "pfm:stripped_warped_raw_table_stem": {
+   "emc": 24,
+   "why": "cheapest recipe pfm:raw_log_table_block/stripped_minecraft_warped (Tekxit's table: 40)"
+  },
+  "pfm:warped_black_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_black/minecraft_warped (Tekxit's table: 256)"
+  },
+  "pfm:warped_blue_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_blue/minecraft_warped (Tekxit's table: 256)"
+  },
+  "pfm:warped_brown_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_brown/minecraft_warped (Tekxit's table: 256)"
+  },
+  "pfm:warped_cyan_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_cyan/minecraft_warped (Tekxit's table: 256)"
+  },
+  "pfm:warped_gray_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_gray/minecraft_warped (Tekxit's table: 256)"
+  },
+  "pfm:warped_green_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_green/minecraft_warped (Tekxit's table: 256)"
+  },
+  "pfm:warped_herringbone_planks": {
+   "emc": 4,
+   "why": "cheapest recipe pfm:warped_herringbone_planks (Tekxit's table: 8)"
+  },
+  "pfm:warped_light_blue_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_light_blue/minecraft_warped (Tekxit's table: 256)"
+  },
+  "pfm:warped_light_gray_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_light_gray/minecraft_warped (Tekxit's table: 256)"
+  },
+  "pfm:warped_lime_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_lime/minecraft_warped (Tekxit's table: 256)"
+  },
+  "pfm:warped_magenta_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_magenta/minecraft_warped (Tekxit's table: 256)"
+  },
+  "pfm:warped_orange_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_orange/minecraft_warped (Tekxit's table: 256)"
+  },
+  "pfm:warped_pink_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_pink/minecraft_warped (Tekxit's table: 256)"
+  },
+  "pfm:warped_purple_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_purple/minecraft_warped (Tekxit's table: 256)"
+  },
+  "pfm:warped_red_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_red/minecraft_warped (Tekxit's table: 256)"
+  },
+  "pfm:warped_white_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_white/minecraft_warped (Tekxit's table: 256)"
+  },
+  "pfm:warped_yellow_classic_bed": {
+   "emc": 218,
+   "why": "cheapest recipe pfm:classic_bed_block_yellow/minecraft_warped (Tekxit's table: 256)"
+  },
+  "pfm:white_fridge": {
+   "emc": 92,
+   "why": "cheapest recipe pfm:white_fridge (Tekxit's table: 156)"
   },
   "pfm:working_table": {
    "emc": 296,
@@ -1614,12 +2354,8 @@
    "why": "cheapest recipe spectrum:mod_integration/create/milling/gemstones/amethyst (Tekxit's table: 16)"
   },
   "spectrum:amethyst_semi_permeable_glass": {
-   "emc": 6,
+   "emc": 22,
    "why": "cheapest recipe spectrum:pedestal/tier3/player_only_glass/amethyst_semi_permeable_glass (Tekxit's table: 25)"
-  },
-  "spectrum:azure_dike_ring": {
-   "emc": 2071,
-   "why": "cheapest recipe spectrum:fusion_shrine/trinkets/azure_dike_ring (Tekxit's table: 2096)"
   },
   "spectrum:berliner": {
    "emc": 139,
@@ -1632,10 +2368,6 @@
   "spectrum:black_fence": {
    "emc": 13,
    "why": "cheapest recipe spectrum:crafting_table/colored_wood/black_plank_fence (Tekxit's table: 32)"
-  },
-  "spectrum:black_hole_chest": {
-   "emc": 580,
-   "why": "cheapest recipe spectrum:pedestal/tier3/black_hole_chest (Tekxit's table: 675)"
   },
   "spectrum:black_pigment": {
    "emc": 0,
@@ -1650,7 +2382,7 @@
    "why": "cheapest recipe spectrum:crafting_table/colored_wood/black_plank_slab (Tekxit's table: 8)"
   },
   "spectrum:black_spore_blossom": {
-   "emc": 67,
+   "emc": 91,
    "why": "cheapest recipe spectrum:pedestal/tier2/colored_spore_blossoms/black_spore_blossom (Tekxit's table: 256)"
   },
   "spectrum:blue_fence": {
@@ -1670,7 +2402,7 @@
    "why": "cheapest recipe spectrum:crafting_table/colored_wood/blue_plank_slab (Tekxit's table: 8)"
   },
   "spectrum:blue_spore_blossom": {
-   "emc": 67,
+   "emc": 91,
    "why": "cheapest recipe spectrum:pedestal/tier2/colored_spore_blossoms/blue_spore_blossom (Tekxit's table: 256)"
   },
   "spectrum:bodacious_berry_bar": {
@@ -1694,12 +2426,8 @@
    "why": "cheapest recipe spectrum:crafting_table/colored_wood/brown_plank_slab (Tekxit's table: 8)"
   },
   "spectrum:brown_spore_blossom": {
-   "emc": 67,
+   "emc": 91,
    "why": "cheapest recipe spectrum:pedestal/tier2/colored_spore_blossoms/brown_spore_blossom (Tekxit's table: 256)"
-  },
-  "spectrum:celestial_pocketwatch": {
-   "emc": 2177,
-   "why": "cheapest recipe spectrum:pedestal/tier4/celestial_pocketwatch (Tekxit's table: 2304)"
   },
   "spectrum:chestnut_noxwood_amphora": {
    "emc": 316,
@@ -1717,13 +2445,9 @@
    "emc": 15,
    "why": "cheapest recipe spectrum:titration_barrel/clotted_cream_fluid (Tekxit's table: 199)"
   },
-  "spectrum:color_picker": {
-   "emc": 99,
-   "why": "cheapest recipe spectrum:pedestal/tier2/color_picker (Tekxit's table: 194)"
-  },
-  "spectrum:constructors_staff": {
-   "emc": 72,
-   "why": "cheapest recipe spectrum:pedestal/tier2/constructors_staff (Tekxit's table: 136)"
+  "spectrum:coal_cluster": {
+   "emc": 128,
+   "why": "cheapest recipe spectrum:crystallarieum/vanilla/coal (Tekxit's table: 3904)"
   },
   "spectrum:cream_pastry": {
    "emc": 29,
@@ -1746,7 +2470,7 @@
    "why": "cheapest recipe spectrum:crafting_table/colored_wood/cyan_plank_slab (Tekxit's table: 8)"
   },
   "spectrum:cyan_spore_blossom": {
-   "emc": 67,
+   "emc": 91,
    "why": "cheapest recipe spectrum:pedestal/tier2/colored_spore_blossoms/cyan_spore_blossom (Tekxit's table: 256)"
   },
   "spectrum:ebony_noxwood_amphora": {
@@ -1760,14 +2484,6 @@
   "spectrum:ebony_noxwood_slab": {
    "emc": 4,
    "why": "cheapest recipe spectrum:pedestal/tier1/noxwood/ebony_slab (Tekxit's table: 8)"
-  },
-  "spectrum:enchantment_canvas": {
-   "emc": 321,
-   "why": "cheapest recipe spectrum:pedestal/tier2/enchantment_canvas (Tekxit's table: 448)"
-  },
-  "spectrum:exchanging_staff": {
-   "emc": 264,
-   "why": "cheapest recipe spectrum:pedestal/tier4/exchanging_staff (Tekxit's table: 328)"
   },
   "spectrum:fresh_chocolate": {
    "emc": 37,
@@ -1790,7 +2506,7 @@
    "why": "cheapest recipe spectrum:crafting_table/colored_wood/gray_plank_slab (Tekxit's table: 8)"
   },
   "spectrum:gray_spore_blossom": {
-   "emc": 67,
+   "emc": 91,
    "why": "cheapest recipe spectrum:pedestal/tier2/colored_spore_blossoms/gray_spore_blossom (Tekxit's table: 256)"
   },
   "spectrum:green_fence": {
@@ -1810,7 +2526,7 @@
    "why": "cheapest recipe spectrum:crafting_table/colored_wood/green_plank_slab (Tekxit's table: 8)"
   },
   "spectrum:green_spore_blossom": {
-   "emc": 67,
+   "emc": 91,
    "why": "cheapest recipe spectrum:pedestal/tier2/colored_spore_blossoms/green_spore_blossom (Tekxit's table: 256)"
   },
   "spectrum:hare_roast": {
@@ -1820,6 +2536,10 @@
   "spectrum:honey_pastry": {
    "emc": 128,
    "why": "cheapest recipe spectrum:pedestal/tier1/food/honey_pastry (Tekxit's table: 134)"
+  },
+  "spectrum:hot_chocolate": {
+   "emc": 68,
+   "why": "cheapest recipe spectrum:potion_workshop_crafting/hot_chocolate (Tekxit's table: 1139)"
   },
   "spectrum:ivory_noxwood_amphora": {
    "emc": 572,
@@ -1832,10 +2552,6 @@
   "spectrum:ivory_noxwood_slab": {
    "emc": 4,
    "why": "cheapest recipe spectrum:pedestal/tier1/noxwood/ivory_slab (Tekxit's table: 8)"
-  },
-  "spectrum:lesser_potion_pendant": {
-   "emc": 8695,
-   "why": "cheapest recipe spectrum:fusion_shrine/trinkets/lesser_potion_pendant (Tekxit's table: 8717)"
   },
   "spectrum:light_blue_fence": {
    "emc": 13,
@@ -1854,7 +2570,7 @@
    "why": "cheapest recipe spectrum:crafting_table/colored_wood/light_blue_plank_slab (Tekxit's table: 8)"
   },
   "spectrum:light_blue_spore_blossom": {
-   "emc": 67,
+   "emc": 91,
    "why": "cheapest recipe spectrum:pedestal/tier2/colored_spore_blossoms/light_blue_spore_blossom (Tekxit's table: 256)"
   },
   "spectrum:light_gray_fence": {
@@ -1874,12 +2590,8 @@
    "why": "cheapest recipe spectrum:crafting_table/colored_wood/light_gray_plank_slab (Tekxit's table: 8)"
   },
   "spectrum:light_gray_spore_blossom": {
-   "emc": 67,
+   "emc": 91,
    "why": "cheapest recipe spectrum:pedestal/tier2/colored_spore_blossoms/light_gray_spore_blossom (Tekxit's table: 256)"
-  },
-  "spectrum:light_level_detector": {
-   "emc": 329,
-   "why": "cheapest recipe spectrum:pedestal/tier1/detectors/light_level_detector (Tekxit's table: 347)"
   },
   "spectrum:lime_fence": {
    "emc": 13,
@@ -1898,7 +2610,7 @@
    "why": "cheapest recipe spectrum:crafting_table/colored_wood/lime_plank_slab (Tekxit's table: 8)"
   },
   "spectrum:lime_spore_blossom": {
-   "emc": 67,
+   "emc": 91,
    "why": "cheapest recipe spectrum:pedestal/tier2/colored_spore_blossoms/lime_spore_blossom (Tekxit's table: 256)"
   },
   "spectrum:magenta_fence": {
@@ -1918,28 +2630,16 @@
    "why": "cheapest recipe spectrum:crafting_table/colored_wood/magenta_plank_slab (Tekxit's table: 8)"
   },
   "spectrum:magenta_spore_blossom": {
-   "emc": 67,
+   "emc": 91,
    "why": "cheapest recipe spectrum:pedestal/tier2/colored_spore_blossoms/magenta_spore_blossom (Tekxit's table: 256)"
   },
   "spectrum:meatloaf_sandwich": {
    "emc": 66,
    "why": "cheapest recipe spectrum:pedestal/tier1/food/meatloaf_sandwich (Tekxit's table: 85)"
   },
-  "spectrum:molten_rod": {
-   "emc": 4632,
-   "why": "cheapest recipe spectrum:pedestal/tier1/tools/molten_rod (Tekxit's table: 4696)"
-  },
-  "spectrum:natures_staff": {
-   "emc": 17,
-   "why": "cheapest recipe spectrum:pedestal/tier2/natures_staff (Tekxit's table: 112)"
-  },
   "spectrum:onyx_powder": {
    "emc": 12,
    "why": "cheapest recipe spectrum:mod_integration/create/milling/gemstones/onyx (Tekxit's table: 32)"
-  },
-  "spectrum:onyx_semi_permeable_glass": {
-   "emc": 6,
-   "why": "cheapest recipe spectrum:pedestal/tier3/player_only_glass/onyx_semi_permeable_glass (Tekxit's table: 20)"
   },
   "spectrum:orange_fence": {
    "emc": 13,
@@ -1958,16 +2658,12 @@
    "why": "cheapest recipe spectrum:crafting_table/colored_wood/orange_plank_slab (Tekxit's table: 8)"
   },
   "spectrum:orange_spore_blossom": {
-   "emc": 67,
+   "emc": 91,
    "why": "cheapest recipe spectrum:pedestal/tier2/colored_spore_blossoms/orange_spore_blossom (Tekxit's table: 256)"
   },
   "spectrum:pedestal_basic_amethyst": {
    "emc": 203,
    "why": "cheapest recipe spectrum:crafting_table/pedestal_basic_amethyst (Tekxit's table: 209)"
-  },
-  "spectrum:pigment_palette": {
-   "emc": 2075,
-   "why": "cheapest recipe spectrum:fusion_shrine/trinkets/pigment_palette (Tekxit's table: 2088)"
   },
   "spectrum:pink_fence": {
    "emc": 13,
@@ -1986,12 +2682,8 @@
    "why": "cheapest recipe spectrum:crafting_table/colored_wood/pink_plank_slab (Tekxit's table: 8)"
   },
   "spectrum:pink_spore_blossom": {
-   "emc": 67,
+   "emc": 91,
    "why": "cheapest recipe spectrum:pedestal/tier2/colored_spore_blossoms/pink_spore_blossom (Tekxit's table: 256)"
-  },
-  "spectrum:player_detector": {
-   "emc": 329,
-   "why": "cheapest recipe spectrum:pedestal/tier1/detectors/player_detector (Tekxit's table: 347)"
   },
   "spectrum:polished_basalt_button": {
    "emc": 1,
@@ -2018,7 +2710,7 @@
    "why": "cheapest recipe spectrum:crafting_table/colored_wood/purple_plank_slab (Tekxit's table: 8)"
   },
   "spectrum:purple_spore_blossom": {
-   "emc": 67,
+   "emc": 91,
    "why": "cheapest recipe spectrum:pedestal/tier2/colored_spore_blossoms/purple_spore_blossom (Tekxit's table: 256)"
   },
   "spectrum:red_fence": {
@@ -2038,16 +2730,12 @@
    "why": "cheapest recipe spectrum:crafting_table/colored_wood/red_plank_slab (Tekxit's table: 8)"
   },
   "spectrum:red_spore_blossom": {
-   "emc": 67,
+   "emc": 91,
    "why": "cheapest recipe spectrum:pedestal/tier2/colored_spore_blossoms/red_spore_blossom (Tekxit's table: 256)"
   },
   "spectrum:resonant_lily": {
    "emc": 1,
    "why": "cheapest recipe spectrum:liquid_crystal_converting/resonant_lily (Tekxit's table: 16)"
-  },
-  "spectrum:restocking_chest": {
-   "emc": 387,
-   "why": "cheapest recipe spectrum:pedestal/tier3/restocking_chest (Tekxit's table: 419)"
   },
   "spectrum:scone": {
    "emc": 34,
@@ -2066,24 +2754,12 @@
    "why": "cheapest recipe spectrum:pedestal/tier1/noxwood/slate_slab (Tekxit's table: 8)"
   },
   "spectrum:tinted_semi_permeable_glass": {
-   "emc": 48,
+   "emc": 52,
    "why": "cheapest recipe spectrum:pedestal/tier3/player_only_glass/tinted_semi_permeable_glass (Tekxit's table: 60)"
-  },
-  "spectrum:titration_barrel": {
-   "emc": 560,
-   "why": "cheapest recipe spectrum:pedestal/tier1/titration_barrel (Tekxit's table: 584)"
   },
   "spectrum:triple_meat_pot_pie": {
    "emc": 285,
    "why": "cheapest recipe spectrum:pedestal/tier1/food/triple_meat_pot_pie (Tekxit's table: 471)"
-  },
-  "spectrum:upgrade_yield": {
-   "emc": 5123,
-   "why": "cheapest recipe spectrum:pedestal/tier4/upgrade_yield (Tekxit's table: 5187)"
-  },
-  "spectrum:vanilla_semi_permeable_glass": {
-   "emc": 1,
-   "why": "cheapest recipe spectrum:pedestal/tier3/player_only_glass/vanilla_semi_permeable_glass (Tekxit's table: 20)"
   },
   "spectrum:white_fence": {
    "emc": 13,
@@ -2102,7 +2778,7 @@
    "why": "cheapest recipe spectrum:crafting_table/colored_wood/white_plank_slab (Tekxit's table: 8)"
   },
   "spectrum:white_spore_blossom": {
-   "emc": 67,
+   "emc": 91,
    "why": "cheapest recipe spectrum:pedestal/tier2/colored_spore_blossoms/white_spore_blossom (Tekxit's table: 256)"
   },
   "spectrum:yellow_fence": {
@@ -2122,7 +2798,7 @@
    "why": "cheapest recipe spectrum:crafting_table/colored_wood/yellow_plank_slab (Tekxit's table: 8)"
   },
   "spectrum:yellow_spore_blossom": {
-   "emc": 67,
+   "emc": 91,
    "why": "cheapest recipe spectrum:pedestal/tier2/colored_spore_blossoms/yellow_spore_blossom (Tekxit's table: 256)"
   },
   "techreborn:advanced_alloy_storage_block_stairs": {
@@ -2398,7 +3074,7 @@
    "why": "cheapest recipe techreborn:crafting_table/machine_block/industrial_machine_casing (Tekxit's table: 4515)"
   },
   "techreborn:industrial_storage_unit": {
-   "emc": 11484,
+   "emc": 11160,
    "why": "cheapest recipe techreborn:crafting_table/unit/storage/industrial_storage_unit (Tekxit's table: 12264)"
   },
   "techreborn:insulated_copper_cable": {
@@ -2568,6 +3244,10 @@
   "techreborn:platinum_storage_block_wall": {
    "emc": 36864,
    "why": "ProjectE prices platinum ingots at 4096 (metals.json); cut from one block"
+  },
+  "techreborn:raw_iridium": {
+   "emc": 0,
+   "why": "an ore or raw ore: ProjectE's ore blacklists give it no value"
   },
   "techreborn:raw_iridium_storage_block": {
    "emc": 0,
@@ -2777,13 +3457,17 @@
    "emc": 25,
    "why": "cheapest recipe techreborn:grinder/sponge_piece (Tekxit's table: 64)"
   },
+  "techreborn:steel_ingot": {
+   "emc": 144,
+   "why": "Alloy Forgery makes two steel from one iron (256) and one charcoal (32), so steel is 144 (Tekxit had 252)"
+  },
   "techreborn:steel_nugget": {
-   "emc": 28,
-   "why": "Tekxit's steel ingot value (252); nine nuggets make an ingot"
+   "emc": 16,
+   "why": "Alloy Forgery makes two steel from one iron (256) and one charcoal (32), so steel is 144 (Tekxit had 252); nine nuggets make an ingot"
   },
   "techreborn:steel_plate": {
-   "emc": 252,
-   "why": "Tekxit's steel ingot value (252); the compressor presses one ingot into one plate"
+   "emc": 144,
+   "why": "Alloy Forgery makes two steel from one iron (256) and one charcoal (32), so steel is 144 (Tekxit had 252); the compressor presses one ingot into one plate"
   },
   "techreborn:storage_buffer": {
    "emc": 32,
@@ -2838,7 +3522,7 @@
    "why": "cheapest recipe techreborn:assembling_machine/wind_mill (Tekxit's table: 2048)"
   },
   "techreborn:wire_mill": {
-   "emc": 4854,
+   "emc": 4758,
    "why": "cheapest recipe techreborn:crafting_table/machine/wire_mill (Tekxit's table: 5446)"
   },
   "techreborn:wood_plate": {
