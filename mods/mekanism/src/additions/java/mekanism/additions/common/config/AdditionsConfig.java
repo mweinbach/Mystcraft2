@@ -18,7 +18,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import mekanism.common.config.MekanismConfigSpec;
 import mekanism.common.config.MekanismModConfig.Type;
-import net.minecraftforge.registries.ForgeRegistries;
 
 public class AdditionsConfig extends BaseMekanismConfig {
 
@@ -115,7 +114,7 @@ public class AdditionsConfig extends BaseMekanismConfig {
                   .worldRestart()
                   .defineInRange("maxSpawnCostPercentage", 1D, 0, 100));
             this.biomeBlackList = CachedResourceLocationListValue.define(config, builder.comment("The list of biome ids that " + name + " will not spawn in even if the normal mob variant can spawn.")
-                  .worldRestart(), "biomeBlackList", ForgeRegistries.BIOMES::containsKey);
+                  .worldRestart(), "biomeBlackList", BuiltinRegistries.BIOME::containsKey);
             this.structureBlackList = CachedResourceLocationListValue.define(config, builder.comment("The list of structure ids that " + name + " will not spawn in even if the normal mob variant can spawn.")
                   .worldRestart(), "structureBlackList", BuiltinRegistries.STRUCTURES::containsKey);
             builder.pop();

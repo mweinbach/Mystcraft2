@@ -11,11 +11,11 @@ import mekanism.common.Mekanism;
 import mekanism.common.content.gear.IModuleContainerItem;
 import mekanism.common.content.gear.ModuleHelper;
 import mekanism.common.util.RegistryUtils;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 
 public class MaxedModuleContainerItemPredicate<ITEM extends Item & IModuleContainerItem> extends CustomItemPredicate {
@@ -61,7 +61,7 @@ public class MaxedModuleContainerItemPredicate<ITEM extends Item & IModuleContai
 
     public static MaxedModuleContainerItemPredicate<?> fromJson(JsonObject json) {
         String itemName = GsonHelper.getAsString(json, JsonConstants.ITEM);
-        Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(itemName));
+        Item item = Registry.ITEM.get(new ResourceLocation(itemName));
         if (item instanceof IModuleContainerItem) {
             return new MaxedModuleContainerItemPredicate<>((Item & IModuleContainerItem) item);
         }

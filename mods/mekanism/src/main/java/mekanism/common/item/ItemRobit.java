@@ -128,7 +128,7 @@ public class ItemRobit extends ItemEnergized implements IItemSustainedInventory 
         if (!skin.isEmpty()) {
             ResourceLocation rl = ResourceLocation.tryParse(skin);
             if (rl != null) {
-                RobitSkin robitSkin = MekanismAPI.robitSkinRegistry().getValue(rl);
+                RobitSkin robitSkin = MekanismAPI.robitSkinRegistry().get(rl);
                 if (robitSkin != null) {
                     return robitSkin;
                 }

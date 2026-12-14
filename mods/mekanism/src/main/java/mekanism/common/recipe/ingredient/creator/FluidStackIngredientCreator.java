@@ -20,18 +20,16 @@ import mekanism.api.recipes.ingredients.InputIngredient;
 import mekanism.api.recipes.ingredients.creator.IFluidStackIngredientCreator;
 import mekanism.common.network.BasePacketHandler;
 import mekanism.common.recipe.ingredient.IMultiIngredient;
+import mekanism.common.tags.RegistryTag;
 import mekanism.common.tags.TagUtils;
 import mekanism.common.util.RegistryUtils;
+import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.material.Fluid;
 import mekanism.api.fluid.FluidStack;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.tags.ITag;
-import net.minecraftforge.registries.tags.ITagManager;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -67,7 +65,7 @@ public class FluidStackIngredientCreator implements IFluidStackIngredientCreator
         Objects.requireNonNull(buffer, "FluidStackIngredients cannot be read from a null packet buffer.");
         return switch (buffer.readEnum(IngredientType.class)) {
             case SINGLE -> from(FluidStack.readFromPacket(buffer));
-            case TAGGED -> from(FluidTags.create(buffer.readResourceLocation()), buffer.readVarInt());
+            case TAGGED -> from(TagKey.create(Registry.FLUID_REGISTRY, buffer.readResourceLocation()), buffer.readVarInt());
             case MULTI -> createMulti(BasePacketHandler.readArray(buffer, FluidStackIngredient[]::new, this::read));
         };
     }
@@ -118,8 +116,7 @@ public class FluidStackIngredientCreator implements IFluidStackIngredientCreator
                 throw new JsonSyntaxException("Expected amount to be greater than zero.");
             }
             ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, JsonConstants.TAG));
-            ITagManager<Fluid> tagManager = TagUtils.manager(ForgeRegistries.FLUIDS);
-            TagKey<Fluid> key = tagManager.createTagKey(resourceLocation);
+            TagKey<Fluid> key = TagUtils.createKey(Registry.FLUID, resourceLocation);
             return from(key, amount);
         }
         throw new JsonSyntaxException("Expected to receive a resource location representing either a tag or a fluid.");
@@ -241,14 +238,14 @@ public class FluidStackIngredientCreator implements IFluidStackIngredientCreator
     @NothingNullByDefault
     public static class TaggedFluidStackIngredient extends FluidStackIngredient {
 
-        private final ITag<Fluid> tag;
+        private final RegistryTag<Fluid> tag;
         private final int amount;
 
         private TaggedFluidStackIngredient(TagKey<Fluid> tag, int amount) {
-            this(TagUtils.tag(ForgeRegistries.FLUIDS, tag), amount);
+            this(TagUtils.tag(Registry.FLUID, tag), amount);
         }
 
-        private TaggedFluidStackIngredient(ITag<Fluid> tag, int amount) {
+        private TaggedFluidStackIngredient(RegistryTag<Fluid> tag, int amount) {
             this.tag = tag;
             this.amount = amount;
         }

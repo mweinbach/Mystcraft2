@@ -5,11 +5,9 @@ import com.blamejared.crafttweaker.api.annotation.BracketValidator;
 import com.blamejared.crafttweaker.api.annotation.ZenRegister;
 import mekanism.api.MekanismAPI;
 import mekanism.common.integration.crafttweaker.CrTConstants;
+import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
-// region forge-only: Fabric has no ForgeRegistry and never runs content scripts while a registry is open
-import net.minecraftforge.registries.ForgeRegistry;
-// endregion forge-only
-import net.minecraftforge.registries.IForgeRegistry;
 import org.openzen.zencode.java.ZenCodeType;
 
 @ZenRegister
@@ -94,7 +92,7 @@ public class CrTBracketValidators {
         return validate(CrTConstants.BRACKET_MODULE_DATA, tokens, MekanismAPI.moduleRegistry());
     }
 
-    private static boolean validate(String bracket, String tokens, IForgeRegistry<?> registry) {
+    private static boolean validate(String bracket, String tokens, Registry<?> registry) {
         ResourceLocation registryName = ResourceLocation.tryParse(tokens);
         if (registryName == null) {
             CraftTweakerAPI.LOGGER.error("Could not get BEP <{}:{}>. Syntax is <{}:modid:{}_name>", bracket, tokens, bracket, bracket);
@@ -108,12 +106,8 @@ public class CrTBracketValidators {
         return false;
     }
 
-    private static boolean isRegistryUnlocked(IForgeRegistry<?> registry) {
-        // region forge-only: Fabric has no ForgeRegistry and never runs content scripts while a registry is open
-        if (registry instanceof ForgeRegistry<?> forgeRegistry) {
-            return !forgeRegistry.isLocked();
-        }
-        // endregion forge-only
-        return false;
+    private static boolean isRegistryUnlocked(Registry<?> registry) {
+        //Port: a vanilla registry is unlocked until it is frozen
+        return registry instanceof MappedRegistry<?> mappedRegistry && !mappedRegistry.frozen;
     }
 }

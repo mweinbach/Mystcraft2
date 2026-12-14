@@ -13,6 +13,7 @@ import mekanism.common.lib.inventory.HashedItem;
 import mekanism.common.registries.MekanismBlocks;
 import mekanism.common.util.NBTUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -22,7 +23,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.client.model.data.ModelData;
 import net.minecraftforge.client.model.data.ModelProperty;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -190,7 +190,7 @@ public class TileEntityQIORedstoneAdapter extends TileEntityQIOComponent {
     @ComputerMethod
     private void setTargetItem(ResourceLocation itemName) throws ComputerException {
         validateSecurityIsPublic();
-        Item item = ForgeRegistries.ITEMS.getValue(itemName);
+        Item item = Registry.ITEM.get(itemName);
         if (item == null || item == Items.AIR) {
             throw new ComputerException("Target item '%s' could not be found. If you are trying to clear it consider using clearTargetItem instead.", itemName);
         }

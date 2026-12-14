@@ -39,11 +39,10 @@ import mezz.jei.api.ingredients.IIngredientHelper;
 import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.ingredients.subtypes.UidContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.registries.IForgeRegistry;
-import net.minecraftforge.registries.tags.ITagManager;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -93,18 +92,14 @@ public abstract class ChemicalStackHelper<CHEMICAL extends Chemical<CHEMICAL>, S
         return TagUtils.tagNames(ingredient.getType().getTags());
     }
 
-    protected abstract IForgeRegistry<CHEMICAL> getRegistry();
+    protected abstract Registry<CHEMICAL> getRegistry();
 
     @Override
     public Optional<ResourceLocation> getTagEquivalent(Collection<STACK> stacks) {
         if (stacks.size() < 2) {
             return Optional.empty();
         }
-        ITagManager<CHEMICAL> tags = getRegistry().tags();
-        if (tags == null) {
-            //Something went wrong
-            return Optional.empty();
-        }
+        Registry<CHEMICAL> registry = getRegistry();
         Set<CHEMICAL> values = stacks.stream()
               .map(ChemicalStack::getType)
               .collect(Collectors.toSet());
@@ -113,7 +108,7 @@ public abstract class ChemicalStackHelper<CHEMICAL extends Chemical<CHEMICAL>, S
             //One of the chemicals is there more than once, definitely not a tag
             return Optional.empty();
         }
-        return tags.stream().filter(tag -> tag.size() == expected && values.stream().allMatch(tag::contains))
+        return TagUtils.allTags(registry).filter(tag -> tag.size() == expected && values.stream().allMatch(tag::contains))
               .map(tag -> tag.getKey().location())
               .findFirst();
     }
@@ -170,7 +165,7 @@ public abstract class ChemicalStackHelper<CHEMICAL extends Chemical<CHEMICAL>, S
         }
 
         @Override
-        protected IForgeRegistry<Gas> getRegistry() {
+        protected Registry<Gas> getRegistry() {
             return MekanismAPI.gasRegistry();
         }
 
@@ -193,7 +188,7 @@ public abstract class ChemicalStackHelper<CHEMICAL extends Chemical<CHEMICAL>, S
         }
 
         @Override
-        protected IForgeRegistry<InfuseType> getRegistry() {
+        protected Registry<InfuseType> getRegistry() {
             return MekanismAPI.infuseTypeRegistry();
         }
 
@@ -211,7 +206,7 @@ public abstract class ChemicalStackHelper<CHEMICAL extends Chemical<CHEMICAL>, S
     public static class PigmentStackHelper extends ChemicalStackHelper<Pigment, PigmentStack> implements IEmptyPigmentProvider {
 
         @Override
-        protected IForgeRegistry<Pigment> getRegistry() {
+        protected Registry<Pigment> getRegistry() {
             return MekanismAPI.pigmentRegistry();
         }
 
@@ -229,7 +224,7 @@ public abstract class ChemicalStackHelper<CHEMICAL extends Chemical<CHEMICAL>, S
     public static class SlurryStackHelper extends ChemicalStackHelper<Slurry, SlurryStack> implements IEmptySlurryProvider {
 
         @Override
-        protected IForgeRegistry<Slurry> getRegistry() {
+        protected Registry<Slurry> getRegistry() {
             return MekanismAPI.slurryRegistry();
         }
 

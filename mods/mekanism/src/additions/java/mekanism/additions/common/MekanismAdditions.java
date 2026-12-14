@@ -68,12 +68,12 @@ public class MekanismAdditions implements IModModule, IModLifecycle {
         MinecraftForge.EVENT_BUS.addListener(this::playerLoggedIn);
         MinecraftForge.EVENT_BUS.addListener(this::playerLoggedOut);
 
-        AdditionsItems.ITEMS.register(modEventBus);
-        AdditionsBlocks.BLOCKS.register(modEventBus);
-        AdditionsEntityTypes.ENTITY_TYPES.register(modEventBus);
-        AdditionsSounds.SOUND_EVENTS.register(modEventBus);
-        AdditionsBiomeModifierSerializers.BIOME_MODIFIER_SERIALIZERS.register(modEventBus);
-        AdditionsStructureModifierSerializers.STRUCTURE_MODIFIER_SERIALIZERS.register(modEventBus);
+        AdditionsItems.ITEMS.register();
+        AdditionsBlocks.BLOCKS.register();
+        AdditionsEntityTypes.ENTITY_TYPES.register();
+        AdditionsSounds.SOUND_EVENTS.register();
+        AdditionsBiomeModifierSerializers.BIOME_MODIFIER_SERIALIZERS.register();
+        AdditionsStructureModifierSerializers.STRUCTURE_MODIFIER_SERIALIZERS.register();
 
         //Set our version number to match the mods.toml file, which matches the one in our build.gradle
         versionNumber = new Version(MODID);

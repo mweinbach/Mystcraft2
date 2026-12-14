@@ -14,8 +14,8 @@ import mekanism.common.integration.crafttweaker.chemical.ICrTChemicalStack.ICrTG
 import mekanism.common.integration.crafttweaker.chemical.ICrTChemicalStack.ICrTInfusionStack;
 import mekanism.common.integration.crafttweaker.chemical.ICrTChemicalStack.ICrTPigmentStack;
 import mekanism.common.integration.crafttweaker.chemical.ICrTChemicalStack.ICrTSlurryStack;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.registries.IForgeRegistry;
 import org.openzen.zencode.java.ZenCodeType;
 
 @ZenRegister
@@ -101,11 +101,11 @@ public class CrTBracketHandlers {
     }
 
     private static <CHEMICAL extends Chemical<CHEMICAL>, CRT_STACK extends ICrTChemicalStack<CHEMICAL, ?, CRT_STACK>> CRT_STACK getChemicalStack(String bracket,
-          String tokens, IForgeRegistry<CHEMICAL> registry, Function<CHEMICAL, CRT_STACK> getter) {
+          String tokens, Registry<CHEMICAL> registry, Function<CHEMICAL, CRT_STACK> getter) {
         return getter.apply(getValue(bracket, tokens, registry));
     }
 
-    private static <V> V getValue(String bracket, String tokens, IForgeRegistry<V> registry) {
+    private static <V> V getValue(String bracket, String tokens, Registry<V> registry) {
         ResourceLocation registryName = ResourceLocation.tryParse(tokens);
         if (registryName == null) {
             String typeName = bracket.replace("_", " ");
@@ -114,6 +114,6 @@ public class CrTBracketHandlers {
             String typeName = bracket.replace("_", " ");
             throw new IllegalArgumentException("Could not get " + typeName + " for <" + bracket + ":" + tokens + ">, " + typeName + " does not appear to exist!");
         }
-        return registry.getValue(registryName);
+        return registry.get(registryName);
     }
 }
