@@ -29,21 +29,20 @@ public class TCoreCommonEvents {
      */
     public static float handleBreakSpeedEvent(Player player, float originalSpeed) {
 
+        // Vanilla divides by 5 for each of two penalties: eyes in water without Aqua Affinity, and being off the
+        // ground in water. Diving chest armour cancels the first and diving leggings the second, so wearing both
+        // cancels both (upstream took the larger of the two corrections, leaving one penalty in place).
         float newSpeed = originalSpeed;
-        if (player.isEyeInFluid(FluidTags.WATER)) {
-            boolean diveChest = player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof DivingArmorItem;
-            if (!EnchantmentHelper.hasAquaAffinity(player) && diveChest) {
-                newSpeed = Math.max(newSpeed, originalSpeed * 5.0F);
-            }
-            boolean diveLegs = player.getItemBySlot(EquipmentSlot.LEGS).getItem() instanceof DivingArmorItem;
-            if (!player.isOnGround() && diveLegs && (getMaxEquippedEnchantmentLevel(player, getEnchantment(ID_ENSORCELLATION, ID_AIR_AFFINITY)) <= 0)) {
-                newSpeed = Math.max(newSpeed, originalSpeed * 5.0F);
-            }
-        } else if (player.isInWater()) {
-            boolean diveLegs = player.getItemBySlot(EquipmentSlot.LEGS).getItem() instanceof DivingArmorItem;
-            if (!player.isOnGround() && diveLegs && (getMaxEquippedEnchantmentLevel(player, getEnchantment(ID_ENSORCELLATION, ID_AIR_AFFINITY)) <= 0)) {
-                newSpeed = Math.max(newSpeed, originalSpeed * 5.0F);
-            }
+        if (!player.isInWater() && !player.isEyeInFluid(FluidTags.WATER)) {
+            return newSpeed;
+        }
+        if (player.isEyeInFluid(FluidTags.WATER) && !EnchantmentHelper.hasAquaAffinity(player)
+                && player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof DivingArmorItem) {
+            newSpeed *= 5.0F;
+        }
+        if (!player.isOnGround() && player.getItemBySlot(EquipmentSlot.LEGS).getItem() instanceof DivingArmorItem
+                && getMaxEquippedEnchantmentLevel(player, getEnchantment(ID_ENSORCELLATION, ID_AIR_AFFINITY)) <= 0) {
+            newSpeed *= 5.0F;
         }
         return newSpeed;
     }

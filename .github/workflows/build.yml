@@ -99,6 +99,7 @@ jobs:
             reports: |
               mods/thermal/fabric/build/gametest-results.xml
               mods/thermal/fabric/build/gametest/logs/latest.log
+              mods/thermal/fabric/build/gametest/emc-registry.txt
           - id: gridwright
             kind: split
             emc_props: -PwithItemAlchemy -PwithProjectE
