@@ -24,8 +24,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.LevelResource;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.IItemHandlerModifiable;
+import ports.projecte.inventory.IItemHandler;
+import ports.projecte.inventory.IItemHandlerModifiable;
 import org.jetbrains.annotations.NotNull;
 
 public class TransmutationOffline {

@@ -25,9 +25,9 @@ import moze_intel.projecte.utils.PlayerHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.IItemHandlerModifiable;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.items.wrapper.CombinedInvWrapper;
+import ports.projecte.inventory.IItemHandlerModifiable;
+import ports.projecte.inventory.ItemStackHandler;
+import ports.projecte.inventory.wrapper.CombinedInvWrapper;
 
 public class TransmutationInventory extends CombinedInvWrapper {
 

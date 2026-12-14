@@ -41,7 +41,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.storage.LevelResource;
-import net.minecraftforge.items.IItemHandlerModifiable;
+import ports.projecte.inventory.IItemHandlerModifiable;
 import org.jetbrains.annotations.NotNull;
 
 public class ShowBagCMD {

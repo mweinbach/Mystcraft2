@@ -22,7 +22,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult.Type;
-import net.minecraftforge.items.IItemHandler;
+import ports.projecte.inventory.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 
 public class VoidRing extends GemEternalDensity implements IPedestalItem, IExtraFunction {

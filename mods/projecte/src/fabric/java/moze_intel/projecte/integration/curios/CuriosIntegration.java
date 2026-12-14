@@ -19,10 +19,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
-import ports.projecte.lib.items.IItemHandler;
-import ports.projecte.lib.items.IItemHandlerModifiable;
-import ports.projecte.lib.items.wrapper.CombinedInvWrapper;
-import ports.projecte.lib.items.wrapper.InvWrapper;
+import ports.projecte.inventory.IItemHandler;
+import ports.projecte.inventory.IItemHandlerModifiable;
+import ports.projecte.inventory.wrapper.CombinedInvWrapper;
+import ports.projecte.inventory.wrapper.InvWrapper;
 
 /**
  * The Trinkets counterpart of upstream's Curios integration. Slots are data driven on Trinkets: the Fabric jar ships

@@ -2,7 +2,7 @@ package moze_intel.projecte.gameObjs.container.slots;
 
 import java.util.function.Predicate;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.IItemHandler;
+import ports.projecte.inventory.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 
 // Partial copy of SlotItemHandler with a validator

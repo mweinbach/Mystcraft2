@@ -6,8 +6,8 @@ package moze_intel.projecte.capability;
 
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
+import ports.projecte.inventory.IItemHandler;
+import ports.projecte.inventory.ItemHandlerHelper;
 import org.jetbrains.annotations.NotNull;
 
 /**

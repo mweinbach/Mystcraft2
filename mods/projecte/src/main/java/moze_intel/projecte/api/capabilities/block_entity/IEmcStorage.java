@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Range;
 public interface IEmcStorage {
 
 	/**
-	 * Like {@link net.minecraftforge.fluids.capability.IFluidHandler.FluidAction} except for EMC in general
+	 * Like Forge's {@code IFluidHandler.FluidAction} (a simulated or committed transaction) except for EMC in general
 	 */
 	enum EmcAction {
 		EXECUTE,

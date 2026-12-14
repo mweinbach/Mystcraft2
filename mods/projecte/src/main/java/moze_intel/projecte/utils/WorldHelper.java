@@ -77,11 +77,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.IForgeShearable;
 import net.minecraftforge.common.IPlantable;
-import net.minecraftforge.fluids.IFluidBlock;
-import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.wrapper.InvWrapper;
-import net.minecraftforge.items.wrapper.SidedInvWrapper;
+import ports.projecte.inventory.IItemHandler;
+import ports.projecte.inventory.wrapper.InvWrapper;
+import ports.projecte.inventory.wrapper.SidedInvWrapper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -119,13 +117,8 @@ public final class WorldHelper {
 	}
 
 	public static void drainFluid(Level level, BlockPos pos, BlockState state, Fluid toMatch) {
-		Block block = state.getBlock();
-		if (block instanceof IFluidBlock fluidBlock && fluidBlock.getFluid().isSame(toMatch)) {
-			//If it is a fluid block drain it (may be the case for some custom block?)
-			// We double check though the fluid block represents a given one though, in case there is some weird thing
-			// going on and we are a bucket pickup handler for the actual water and fluid state
-			fluidBlock.drain(level, pos, FluidAction.EXECUTE);
-		} else if (block instanceof BucketPickup bucketPickup) {
+		//Fabric has no IFluidBlock; fluid blocks and fluid logged blocks are all bucket pickup handlers
+		if (state.getBlock() instanceof BucketPickup bucketPickup) {
 			//If it is a bucket pickup handler (so may be a fluid logged block) "pick it up"
 			// This includes normal fluid blocks
 			bucketPickup.pickupBlock(level, pos, state);

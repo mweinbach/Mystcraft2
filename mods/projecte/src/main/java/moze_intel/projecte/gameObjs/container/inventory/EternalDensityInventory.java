@@ -5,8 +5,8 @@ import moze_intel.projecte.network.packets.to_server.UpdateGemModePKT;
 import moze_intel.projecte.utils.Constants;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.IItemHandlerModifiable;
-import net.minecraftforge.items.ItemStackHandler;
+import ports.projecte.inventory.IItemHandlerModifiable;
+import ports.projecte.inventory.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 
 public class EternalDensityInventory implements IItemHandlerModifiable {

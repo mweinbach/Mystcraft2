@@ -7,7 +7,7 @@ import moze_intel.projecte.gameObjs.registries.PEBlocks;
 import moze_intel.projecte.gameObjs.registries.PEContainerTypes;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.items.IItemHandler;
+import ports.projecte.inventory.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 
 public class AlchChestContainer extends EmcChestBlockEntityContainer<AlchBlockEntityChest> {

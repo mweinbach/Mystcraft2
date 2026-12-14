@@ -30,7 +30,6 @@ import net.minecraftforge.common.brewing.BrewingRecipe;
 import net.minecraftforge.common.brewing.BrewingRecipeRegistry;
 import net.minecraftforge.common.brewing.IBrewingRecipe;
 import net.minecraftforge.common.brewing.VanillaBrewingRecipe;
-import net.minecraftforge.fluids.FluidType;
 import org.jetbrains.annotations.Nullable;
 
 @EMCMapper
@@ -104,7 +103,8 @@ public class BrewingMapper implements IEMCMapper<NormalizedSimpleStack, Long> {
 		//Add conversion for empty bottle + water to water bottle
 		Map<NormalizedSimpleStack, Integer> waterIngredients = new HashMap<>();
 		waterIngredients.put(NSSItem.createItem(Items.GLASS_BOTTLE), 1);
-		waterIngredients.put(NSSFluid.createTag(FluidTags.WATER), FluidType.BUCKET_VOLUME / 3);
+		//EMC conversions count fluids in millibuckets, so a bottle is a third of a 1000 mB bucket
+		waterIngredients.put(NSSFluid.createTag(FluidTags.WATER), 1000 / 3);
 		mapper.addConversion(1, NSSItem.createItem(PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER)), waterIngredients);
 
 		Set<Class<?>> canNotMap = new HashSet<>();

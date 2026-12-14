@@ -28,8 +28,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.jetbrains.annotations.Nullable;
-import ports.projecte.lib.items.IItemHandler;
-import ports.projecte.lib.items.IItemHandlerModifiable;
+import ports.projecte.inventory.IItemHandler;
+import ports.projecte.inventory.IItemHandlerModifiable;
 
 /**
  * Bridges ProjectE's item handlers with the Fabric Transfer API, in both directions.

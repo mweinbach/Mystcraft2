@@ -9,14 +9,12 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jetbrains.annotations.Nullable;
 import ports.projecte.lib.api.distmarker.Dist;
-import ports.projecte.lib.fluids.FluidStack;
 import ports.projecte.lib.registries.IForgeRegistry;
 import ports.projecte.lib.registries.RegistryBuilder;
 
@@ -48,10 +46,6 @@ public final class Platform {
         List<ServerPlayer> trackingPlayers(Entity entity, boolean includeSelf);
 
         List<ServerPlayer> trackingPlayers(LevelChunk chunk);
-
-        Component fluidName(FluidStack stack);
-
-        String fluidTranslationKey(FluidStack stack);
 
         <V> IForgeRegistry<V> createRegistry(RegistryBuilder<V> builder);
     }
@@ -103,12 +97,4 @@ public final class Platform {
 
 
 
-
-    public static Component fluidName(FluidStack stack) {
-        return backend().fluidName(stack);
-    }
-
-    public static String fluidTranslationKey(FluidStack stack) {
-        return backend().fluidTranslationKey(stack);
-    }
 }

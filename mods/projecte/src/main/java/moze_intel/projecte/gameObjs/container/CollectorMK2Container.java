@@ -9,7 +9,7 @@ import moze_intel.projecte.gameObjs.registration.impl.BlockRegistryObject;
 import moze_intel.projecte.gameObjs.registries.PEBlocks;
 import moze_intel.projecte.gameObjs.registries.PEContainerTypes;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraftforge.items.IItemHandler;
+import ports.projecte.inventory.IItemHandler;
 
 public class CollectorMK2Container extends CollectorMK1Container {
 

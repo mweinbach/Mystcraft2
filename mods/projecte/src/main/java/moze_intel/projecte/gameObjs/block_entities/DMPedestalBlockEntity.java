@@ -17,7 +17,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.items.IItemHandlerModifiable;
+import ports.projecte.inventory.IItemHandlerModifiable;
 import org.jetbrains.annotations.NotNull;
 
 public class DMPedestalBlockEntity extends CapabilityEmcBlockEntity implements IDMPedestal {

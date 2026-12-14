@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.fluids.FluidStack;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -23,12 +23,12 @@ public final class NSSFluid extends AbstractNBTNSSTag<Fluid> {
 	}
 
 	/**
-	 * Helper method to create an {@link NSSFluid} representing a fluid from a {@link FluidStack}
+	 * Helper method to create an {@link NSSFluid} representing a fluid from a {@link FluidVariant}
 	 */
 	@NotNull
-	public static NSSFluid createFluid(@NotNull FluidStack stack) {
-		//Don't bother checking if it is empty as getFluid returns EMPTY which will then fail anyways for being empty
-		return createFluid(stack.getFluid(), stack.getTag());
+	public static NSSFluid createFluid(@NotNull FluidVariant stack) {
+		//Don't bother checking if it is blank as getFluid returns EMPTY which will then fail anyways for being empty
+		return createFluid(stack.getFluid(), stack.copyNbt());
 	}
 
 	/**
