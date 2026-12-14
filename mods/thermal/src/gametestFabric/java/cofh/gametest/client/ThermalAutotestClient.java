@@ -21,12 +21,13 @@ import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
 import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.MenuProvider;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.level.GameRules;
@@ -36,6 +37,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -290,18 +293,24 @@ public class ThermalAutotestClient implements ClientModInitializer {
 
         // 4. A machine screen next to EMI's panels.
         steps.add(() -> {
+            minecraft.options.hideGui = false;
             teleport(server, ORIGIN.getX() + 0.5, ORIGIN.getY(), ORIGIN.getZ() + 0.5, 0.0F, 15.0F);
             server.execute(() -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().get(0);
                 BlockPos pulverizer = machinePos(BLOCKS.get("machine_pulverizer"));
-                if (pulverizer != null && server.overworld().getBlockEntity(pulverizer) instanceof MenuProvider provider) {
-                    player.openMenu(provider);
+                if (pulverizer != null) {
+                    // Right-click the machine, as a player would.
+                    BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pulverizer), Direction.NORTH, pulverizer, false);
+                    server.overworld().getBlockState(pulverizer).use(server.overworld(), player, InteractionHand.MAIN_HAND, hit);
                 }
             });
             wait = 30;
         });
         steps.add(() -> {
-            minecraft.options.hideGui = false;
+            report.add("machine screen: " + (minecraft.screen == null ? "NOT open" : minecraft.screen.getClass().getSimpleName()));
+            if (minecraft.screen == null) {
+                failed = true;
+            }
             capture(minecraft, "screen_pulverizer");
             if (minecraft.player != null) {
                 minecraft.player.closeContainer();
