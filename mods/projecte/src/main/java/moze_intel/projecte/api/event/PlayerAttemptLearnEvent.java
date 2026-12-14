@@ -1,54 +1,34 @@
 package moze_intel.projecte.api.event;
 
 import moze_intel.projecte.api.ItemInfo;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.eventbus.api.Cancelable;
-import net.minecraftforge.eventbus.api.Event;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * This event is fired on the server when a player is attempting to learn a new item
- * <p>
- * This event is {@link Cancelable}
- *
- * This event is fired on {@link net.minecraftforge.common.MinecraftForge#EVENT_BUS}
+ * Fired on the server when a player is attempting to learn a new item. Any listener returning {@code false} stops the player
+ * learning it.
  */
-@Cancelable
-public class PlayerAttemptLearnEvent extends Event {
+@FunctionalInterface
+public interface PlayerAttemptLearnEvent {
 
-	private final Player player;
-	private final ItemInfo sourceInfo;
-	private final ItemInfo reducedInfo;
-
-	public PlayerAttemptLearnEvent(@NotNull Player player, @NotNull ItemInfo sourceInfo, @NotNull ItemInfo reducedInfo) {
-		this.player = player;
-		this.sourceInfo = sourceInfo;
-		this.reducedInfo = reducedInfo;
-	}
-
-	/**
-	 * @return The player who is attempting to learn a new item.
-	 */
-	@NotNull
-	public Player getPlayer() {
-		return player;
-	}
+	Event<PlayerAttemptLearnEvent> EVENT = EventFactory.createArrayBacked(PlayerAttemptLearnEvent.class, listeners -> (player, sourceInfo, reducedInfo) -> {
+		for (PlayerAttemptLearnEvent listener : listeners) {
+			if (!listener.allowLearn(player, sourceInfo, reducedInfo)) {
+				return false;
+			}
+		}
+		return true;
+	});
 
 	/**
-	 * @return The {@link ItemInfo} that the player is trying to learn.
-	 */
-	@NotNull
-	public ItemInfo getSourceInfo() {
-		return sourceInfo;
-	}
-
-	/**
-	 * Gets the "cleaned" {@link ItemInfo} that the player is trying to learn. This {@link ItemInfo} may have reduced NBT information.
+	 * @param player      The player who is attempting to learn a new item.
+	 * @param sourceInfo  The {@link ItemInfo} that the player is trying to learn.
+	 * @param reducedInfo The "cleaned" {@link ItemInfo} that the player is trying to learn. This {@link ItemInfo} may have reduced NBT
+	 *                    information.
 	 *
-	 * @return The "cleaned" {@link ItemInfo} that the player is trying to learn.
+	 * @return {@code false} to stop the player learning the item.
 	 */
-	@NotNull
-	public ItemInfo getReducedInfo() {
-		return reducedInfo;
-	}
+	boolean allowLearn(@NotNull Player player, @NotNull ItemInfo sourceInfo, @NotNull ItemInfo reducedInfo);
 }

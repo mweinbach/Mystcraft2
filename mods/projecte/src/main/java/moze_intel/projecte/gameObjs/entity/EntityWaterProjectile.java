@@ -22,8 +22,6 @@ import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.level.BlockEvent;
 import org.jetbrains.annotations.NotNull;
 
 public class EntityWaterProjectile extends NoGravityThrowableProjectile {
@@ -54,11 +52,7 @@ public class EntityWaterProjectile extends NoGravityThrowableProjectile {
 						if (state.getBlock() instanceof LiquidBlock) {
 							//If it is a source block convert it
 							Block block = fluidState.isSource() ? Blocks.OBSIDIAN : Blocks.COBBLESTONE;
-							//Like: ForgeEventFactory#fireFluidPlaceBlockEvent except checks if it was cancelled
-							BlockEvent.FluidPlaceBlockEvent event = new BlockEvent.FluidPlaceBlockEvent(level, pos, pos, block.defaultBlockState());
-							if (!MinecraftForge.EVENT_BUS.post(event)) {
-								PlayerHelper.checkedPlaceBlock(player, pos, event.getNewState());
-							}
+							PlayerHelper.checkedPlaceBlock(player, pos, block.defaultBlockState());
 						} else {
 							//Otherwise if it is lava logged, "void" the lava as we can't place a block in that spot
 							WorldHelper.drainFluid(level, pos, state, Fluids.LAVA);

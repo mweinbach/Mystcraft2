@@ -55,7 +55,7 @@ The port lands in phases, one pull request each:
 | Charge steps up to the tool's maximum through `IItemCharge` | `MatterGameTests.chargeChangesThroughTheCapability` |
 | Matter tools mine matter blocks of their tier at full speed and higher tiers slower | `MatterGameTests.matterToolsMineMatterBlocksOfTheirTier` |
 | The Dark and Red Matter furnaces smelt with ordinary fuel and double ores | `MatterGameTests.darkMatterFurnaceSmeltsAndDoublesOres`, `redMatterFurnaceSmeltsAndDoublesOres` |
-| Dark Matter armour takes 80% off damage that bypasses armour (Fabric: the port's `LivingHurtEvent`) | `MatterGameTests.darkMatterArmourReducesDamage` |
+| Dark Matter armour takes 80% off damage that bypasses armour (Fabric: ProjectE's `PEEvents.LIVING_HURT` hook, fired by a mixin where Forge posted `LivingHurtEvent`) | `MatterGameTests.darkMatterArmourReducesDamage` |
 | The Gem Helmet's night vision and the Gem Boots' fall protection act on the armour tick | `MatterGameTests.gemArmourActsOnTheArmourTick` |
 | Gem Boots add movement speed through their attribute modifiers | `MatterGameTests.gemBootsAddMovementSpeed` |
 | Active Soul, Body and Life Stones heal and feed their holder for EMC | `RingGameTests.soulStoneHealsItsHolder`, `bodyStoneFeedsItsHolder`, `lifeStoneHealsAndFeeds` |
@@ -109,6 +109,16 @@ fuels burn for their own times in a vanilla furnace.
   `data/projecte/recipes/itemalchemy/` loads rearranged recipes with the same ingredients. `check_jar.py` checks
   that the conditioned copies equal the shared recipes. See [the Tekxit 4 record](../../docs/tekxit4-testing.md).
 
+- Fabric: ProjectE's API events (`EMCRemapEvent`, `PlayerAttemptLearnEvent`, `PlayerAttemptCondenserSetEvent`,
+  `PlayerKnowledgeChangeEvent`) are Fabric API `Event`s: listeners register with `<Event>.EVENT.register(...)`, and the two
+  "attempt" events are stopped by returning `false` instead of canceling. Inter-mod messages (`IMCMethods`) are sent with
+  `ProjectEIMC.sendTo` from a `projecte:imc` entrypoint instead of Forge's `InterModComms`.
+- Fabric: upstream posted several Forge events for other mods to veto ProjectE's actions. Fabric has no common
+  equivalent for most of them, so the Void Ring's teleport (`EntityTeleportEvent`), the Nova explosions
+  (`ExplosionEvent.Start`), the water orb turning lava to stone (`FluidPlaceBlockEvent`), blocks ProjectE places
+  (`EntityPlaceEvent`) and the matter furnaces' output (`PlayerSmeltedEvent`) fire nothing. Spawn protection and
+  `mayUseItemAt` are still checked before ProjectE places a block, and every block ProjectE breaks or replaces for a
+  player goes through Fabric API's `PlayerBlockBreakEvents.BEFORE`, which claim and protection mods on Fabric listen to.
 - Upstream 1.1.0's `registerDefault` world-transmutation entries have no sneaking alternate, so sneaking with the
   Philosopher's Stone does nothing different for them. This is upstream behaviour, kept.
 - Fabric: Curios slots are Trinkets slots (Trinkets 3.4.2, which Tekxit 4 ships). The Fabric jar ships

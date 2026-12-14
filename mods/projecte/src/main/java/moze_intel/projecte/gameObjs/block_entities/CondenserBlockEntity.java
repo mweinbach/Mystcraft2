@@ -21,7 +21,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.ItemStackHandler;
@@ -190,7 +189,7 @@ public class CondenserBlockEntity extends EmcChestBlockEntity {
 			if (!stack.isEmpty()) {
 				ItemInfo sourceInfo = ItemInfo.fromStack(stack);
 				ItemInfo reducedInfo = NBTManager.getPersistentInfo(sourceInfo);
-				if (!MinecraftForge.EVENT_BUS.post(new PlayerAttemptCondenserSetEvent(player, sourceInfo, reducedInfo))) {
+				if (PlayerAttemptCondenserSetEvent.EVENT.invoker().allowCondenserSet(player, sourceInfo, reducedInfo)) {
 					lockInfo = reducedInfo;
 					checkLockAndUpdate(true);
 					markDirty(false);

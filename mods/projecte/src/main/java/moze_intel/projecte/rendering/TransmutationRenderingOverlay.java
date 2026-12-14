@@ -12,9 +12,13 @@ import com.mojang.math.Matrix4f;
 import moze_intel.projecte.config.ProjectEConfig;
 import moze_intel.projecte.gameObjs.items.PhilosophersStone;
 import moze_intel.projecte.utils.WorldTransmutations;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
@@ -28,26 +32,26 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.client.event.RenderHighlightEvent;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.client.gui.overlay.IGuiOverlay;
-import net.minecraftforge.common.MinecraftForge;
 import org.jetbrains.annotations.Nullable;
 
-public class TransmutationRenderingOverlay implements IGuiOverlay {
+public class TransmutationRenderingOverlay {
 
 	private final Minecraft mc = Minecraft.getInstance();
 	@Nullable
 	private BlockState transmutationResult;
 	private long lastGameTime;
 
-	public TransmutationRenderingOverlay() {
-		MinecraftForge.EVENT_BUS.addListener(this::onOverlay);
+	public static void register() {
+		TransmutationRenderingOverlay overlay = new TransmutationRenderingOverlay();
+		HudRenderCallback.EVENT.register(overlay::render);
+		WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register(overlay::beforeBlockOutline);
 	}
 
-	@Override
-	public void render(ForgeGui gui, PoseStack mStack, float partialTicks, int width, int height) {
+	private TransmutationRenderingOverlay() {
+	}
+
+	private void render(PoseStack mStack, float partialTicks) {
 		if (!mc.options.hideGui && transmutationResult != null) {
 			if (transmutationResult.getBlock() instanceof LiquidBlock liquidBlock) {
 				IClientFluidTypeExtensions properties = IClientFluidTypeExtensions.of(liquidBlock.getFluid());
@@ -62,10 +66,10 @@ public class TransmutationRenderingOverlay implements IGuiOverlay {
 				TextureAtlasSprite sprite = mc.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(properties.getStillTexture());
 				BufferBuilder wr = Tesselator.getInstance().getBuilder();
 				wr.begin(Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-				wr.vertex(0, 0, gui.getBlitOffset()).uv(sprite.getU0(), sprite.getV0()).color(red, green, blue, alpha).endVertex();
-				wr.vertex(0, 16, gui.getBlitOffset()).uv(sprite.getU0(), sprite.getV1()).color(red, green, blue, alpha).endVertex();
-				wr.vertex(16, 16, gui.getBlitOffset()).uv(sprite.getU1(), sprite.getV1()).color(red, green, blue, alpha).endVertex();
-				wr.vertex(16, 0, gui.getBlitOffset()).uv(sprite.getU1(), sprite.getV0()).color(red, green, blue, alpha).endVertex();
+				wr.vertex(0, 0, mc.gui.getBlitOffset()).uv(sprite.getU0(), sprite.getV0()).color(red, green, blue, alpha).endVertex();
+				wr.vertex(0, 16, mc.gui.getBlitOffset()).uv(sprite.getU0(), sprite.getV1()).color(red, green, blue, alpha).endVertex();
+				wr.vertex(16, 16, mc.gui.getBlitOffset()).uv(sprite.getU1(), sprite.getV1()).color(red, green, blue, alpha).endVertex();
+				wr.vertex(16, 0, mc.gui.getBlitOffset()).uv(sprite.getU1(), sprite.getV0()).color(red, green, blue, alpha).endVertex();
 				BufferUploader.drawWithShader(wr.end());
 			} else {
 				//Just render it normally instead of with the given model as some block's don't render properly then as an item
@@ -83,8 +87,17 @@ public class TransmutationRenderingOverlay implements IGuiOverlay {
 		}
 	}
 
-	private void onOverlay(RenderHighlightEvent.Block event) {
-		Camera activeRenderInfo = event.getCamera();
+	/**
+	 * Draws the transmutation preview where Forge's block highlight event did. Never skips the vanilla outline.
+	 */
+	private boolean beforeBlockOutline(WorldRenderContext context, @Nullable HitResult hitResult) {
+		if (hitResult instanceof BlockHitResult && hitResult.getType() == HitResult.Type.BLOCK && context.consumers() != null) {
+			onOverlay(context.camera(), context.matrixStack(), context.consumers());
+		}
+		return true;
+	}
+
+	private void onOverlay(Camera activeRenderInfo, PoseStack matrix, MultiBufferSource buffers) {
 		if (!(activeRenderInfo.getEntity() instanceof Player player)) {
 			return;
 		}
@@ -109,8 +122,7 @@ public class TransmutationRenderingOverlay implements IGuiOverlay {
 				int charge = philoStone.getCharge(stack);
 				byte mode = philoStone.getMode(stack);
 				float alpha = ProjectEConfig.client.pulsatingOverlay.get() ? getPulseProportion() * 0.60F : 0.35F;
-				VertexConsumer builder = event.getMultiBufferSource().getBuffer(PERenderType.TRANSMUTATION_OVERLAY);
-				PoseStack matrix = event.getPoseStack();
+				VertexConsumer builder = buffers.getBuffer(PERenderType.TRANSMUTATION_OVERLAY);
 				matrix.pushPose();
 				matrix.translate(-viewPosition.x, -viewPosition.y, -viewPosition.z);
 				CollisionContext selectionContext = CollisionContext.of(player);

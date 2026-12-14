@@ -8,12 +8,11 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.ArrayList;
 import java.util.List;
+import moze_intel.projecte.events.PEEvents;
 import net.minecraft.server.ReloadableServerResources;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import ports.projecte.lib.common.MinecraftForge;
-import ports.projecte.lib.event.AddReloadListenerEvent;
 
 /**
  * Forge posts {@link AddReloadListenerEvent} while {@code loadResources} is assembling its listener list, then reloads
@@ -27,9 +26,7 @@ public abstract class ReloadableServerResourcesMixin {
     private static List<PreparableReloadListener> projecte$reloadListeners(ReloadableServerResources resources,
           Operation<List<PreparableReloadListener>> original) {
         List<PreparableReloadListener> listeners = new ArrayList<>(original.call(resources));
-        AddReloadListenerEvent event = new AddReloadListenerEvent(resources);
-        MinecraftForge.EVENT_BUS.post(event);
-        listeners.addAll(event.getListeners());
+        PEEvents.ADD_RELOAD_LISTENERS.invoker().addListeners(resources, listeners::add);
         return listeners;
     }
 }

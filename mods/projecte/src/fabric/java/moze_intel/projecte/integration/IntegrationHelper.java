@@ -9,9 +9,8 @@ import moze_intel.projecte.PECore;
 import moze_intel.projecte.capability.ItemCapability;
 import moze_intel.projecte.integration.curios.CurioItemCapability;
 import moze_intel.projecte.integration.curios.CuriosIntegration;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.ResourceLocation;
-import ports.projecte.lib.fml.ModList;
-import ports.projecte.lib.fml.event.lifecycle.InterModEnqueueEvent;
 
 /**
  * The Fabric counterpart of upstream's {@code IntegrationHelper}. Curios has no Fabric build; Trinkets, which Tekxit 4
@@ -28,9 +27,9 @@ public class IntegrationHelper {
 
 	public static final ResourceLocation CURIOS_KLEIN_STAR = PECore.rl("curios/empty_klein_star");
 
-	public static void sendIMCMessages(InterModEnqueueEvent event) {
-		if (ModList.get().isLoaded(CURIO_MODID)) {
-			CuriosIntegration.sendIMC(event);
+	public static void sendIMCMessages() {
+		if (FabricLoader.getInstance().isModLoaded(CURIO_MODID)) {
+			CuriosIntegration.sendIMC();
 		}
 	}
 }

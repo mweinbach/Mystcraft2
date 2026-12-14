@@ -8,13 +8,13 @@ import java.util.List;
 import java.util.Map.Entry;
 import moze_intel.projecte.PECore;
 import moze_intel.projecte.api.imc.IMCMethods;
+import moze_intel.projecte.api.imc.ProjectEIMC;
 import moze_intel.projecte.api.imc.WorldTransmutationEntry;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.Property;
-import net.minecraftforge.fml.InterModComms;
 import org.jetbrains.annotations.Nullable;
 
 public final class WorldTransmutations {
@@ -129,7 +129,7 @@ public final class WorldTransmutations {
 	}
 
 	private static void registerIMC(BlockState from, BlockState result, @Nullable BlockState altResult) {
-		InterModComms.sendTo(PECore.MODID, IMCMethods.REGISTER_WORLD_TRANSMUTATION, () -> new WorldTransmutationEntry(from, result, altResult));
+		ProjectEIMC.sendTo(PECore.MODID, IMCMethods.REGISTER_WORLD_TRANSMUTATION, () -> new WorldTransmutationEntry(from, result, altResult));
 	}
 
 	private static void registerDefault(Block from, Block result, @Nullable Block altResult) {

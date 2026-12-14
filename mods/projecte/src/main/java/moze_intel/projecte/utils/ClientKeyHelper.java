@@ -2,30 +2,25 @@ package moze_intel.projecte.utils;
 
 import com.google.common.collect.ImmutableBiMap;
 import com.mojang.blaze3d.platform.InputConstants;
-import moze_intel.projecte.PECore;
 import moze_intel.projecte.network.PacketHandler;
 import moze_intel.projecte.network.packets.to_server.KeyPressPKT;
 import moze_intel.projecte.utils.text.PELang;
 import moze_intel.projecte.utils.text.TextComponentUtil;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.client.settings.KeyModifier;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
 
-@Mod.EventBusSubscriber(modid = PECore.MODID, value = Dist.CLIENT)
 public class ClientKeyHelper {
 
 	private static ImmutableBiMap<KeyMapping, PEKeybind> mcToPe = ImmutableBiMap.of();
 	private static ImmutableBiMap<PEKeybind, KeyMapping> peToMc = ImmutableBiMap.of();
 
-	@SubscribeEvent
-	public static void keyPress(TickEvent.ClientTickEvent event) {
+	public static void keyPress(Minecraft minecraft) {
 		for (KeyMapping k : mcToPe.keySet()) {
 			while (k.consumeClick()) {
 				PacketHandler.sendToServer(new KeyPressPKT(mcToPe.get(k)));
@@ -33,7 +28,7 @@ public class ClientKeyHelper {
 		}
 	}
 
-	public static void registerKeyBindings(RegisterKeyMappingsEvent event) {
+	public static void registerKeyBindings() {
 		ImmutableBiMap.Builder<KeyMapping, PEKeybind> builder = ImmutableBiMap.builder();
 		addKeyBinding(builder, PEKeybind.HELMET_TOGGLE, KeyModifier.SHIFT, GLFW.GLFW_KEY_X);
 		addKeyBinding(builder, PEKeybind.BOOTS_TOGGLE, KeyModifier.NONE, GLFW.GLFW_KEY_X);
@@ -43,7 +38,8 @@ public class ClientKeyHelper {
 		addKeyBinding(builder, PEKeybind.MODE, KeyModifier.NONE, GLFW.GLFW_KEY_G);
 		mcToPe = builder.build();
 		peToMc = mcToPe.inverse();
-		mcToPe.keySet().forEach(event::register);
+		mcToPe.keySet().forEach(KeyBindingHelper::registerKeyBinding);
+		ClientTickEvents.END_CLIENT_TICK.register(ClientKeyHelper::keyPress);
 	}
 
 	private static void addKeyBinding(ImmutableBiMap.Builder<KeyMapping, PEKeybind> builder, PEKeybind keyBind, KeyModifier modifier, int keyCode) {

@@ -4,22 +4,19 @@
  */
 package ports.projecte.fabric.mixin.client;
 
+import moze_intel.projecte.events.PEClientEvents;
 import net.minecraft.client.player.AbstractClientPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.projecte.lib.client.event.ComputeFovModifierEvent;
-import ports.projecte.lib.common.MinecraftForge;
 
-/** Posts Forge's {@code ComputeFovModifierEvent} with the modifier vanilla computed. */
+/** Fires {@link PEClientEvents#COMPUTE_FOV} with the modifier vanilla computed, where Forge's {@code ComputeFovModifierEvent} was. */
 @Mixin(AbstractClientPlayer.class)
 public abstract class AbstractClientPlayerMixin {
 
     @Inject(method = "getFieldOfViewModifier", at = @At("RETURN"), cancellable = true)
     private void projecte$fov(CallbackInfoReturnable<Float> cir) {
-        ComputeFovModifierEvent event = new ComputeFovModifierEvent((AbstractClientPlayer) (Object) this, cir.getReturnValueF());
-        MinecraftForge.EVENT_BUS.post(event);
-        cir.setReturnValue(event.getNewFovModifier());
+        cir.setReturnValue(PEClientEvents.COMPUTE_FOV.invoker().modifyFov((AbstractClientPlayer) (Object) this, cir.getReturnValueF()));
     }
 }

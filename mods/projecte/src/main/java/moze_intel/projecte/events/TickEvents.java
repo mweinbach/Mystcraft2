@@ -2,7 +2,6 @@ package moze_intel.projecte.events;
 
 import java.util.EnumSet;
 import java.util.Set;
-import moze_intel.projecte.PECore;
 import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.gameObjs.container.AlchBagContainer;
 import moze_intel.projecte.gameObjs.items.AlchemicalBag;
@@ -17,56 +16,53 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.items.IItemHandler;
 
-@Mod.EventBusSubscriber(modid = PECore.MODID)
 public class TickEvents {
 
-	@SubscribeEvent
-	public static void playerTick(TickEvent.PlayerTickEvent event) {
-		if (event.phase == TickEvent.Phase.END) {
-			event.player.getCapability(PECapabilities.ALCH_BAG_CAPABILITY).ifPresent(provider -> {
-				Set<DyeColor> colorsChanged = EnumSet.noneOf(DyeColor.class);
-				for (DyeColor color : getBagColorsPresent(event.player)) {
-					IItemHandler inv = provider.getBag(color);
-					for (int i = 0; i < inv.getSlots(); i++) {
-						ItemStack current = inv.getStackInSlot(i);
-						if (!current.isEmpty()) {
-							current.getCapability(PECapabilities.ALCH_BAG_ITEM_CAPABILITY).ifPresent(alchBagItem -> {
-								if (alchBagItem.updateInAlchBag(inv, event.player, current)) {
-									colorsChanged.add(color);
-								}
-							});
-						}
-					}
-				}
+	public static void register() {
+		PEEvents.PLAYER_TICK_END.register(TickEvents::playerTick);
+	}
 
-				if (event.player instanceof ServerPlayer serverPlayer) {
-					//Only sync for when it ticks on the server
-					for (DyeColor e : colorsChanged) {
-						if (serverPlayer.containerMenu instanceof AlchBagContainer container) {
-							ItemStack heldItem = serverPlayer.getItemInHand(container.hand);
-							if (heldItem.getItem() instanceof AlchemicalBag bag && bag.color == e) {
-								// Do not sync if this color is open, the container system does it for us
-								// and we'll stay out of its way.
-								continue;
+	public static void playerTick(Player player) {
+		player.getCapability(PECapabilities.ALCH_BAG_CAPABILITY).ifPresent(provider -> {
+			Set<DyeColor> colorsChanged = EnumSet.noneOf(DyeColor.class);
+			for (DyeColor color : getBagColorsPresent(player)) {
+				IItemHandler inv = provider.getBag(color);
+				for (int i = 0; i < inv.getSlots(); i++) {
+					ItemStack current = inv.getStackInSlot(i);
+					if (!current.isEmpty()) {
+						current.getCapability(PECapabilities.ALCH_BAG_ITEM_CAPABILITY).ifPresent(alchBagItem -> {
+							if (alchBagItem.updateInAlchBag(inv, player, current)) {
+								colorsChanged.add(color);
 							}
-						}
-						provider.sync(e, serverPlayer);
+						});
 					}
 				}
-			});
+			}
 
-			event.player.getCapability(CommonInternalAbilities.CAPABILITY).ifPresent(CommonInternalAbilities::tick);
-			if (!event.player.getCommandSenderWorld().isClientSide) {
-				event.player.getCapability(InternalAbilities.CAPABILITY).ifPresent(InternalAbilities::tick);
-				event.player.getCapability(InternalTimers.CAPABILITY).ifPresent(InternalTimers::tick);
-				if (event.player.isOnFire() && shouldPlayerResistFire((ServerPlayer) event.player)) {
-					event.player.clearFire();
+			if (player instanceof ServerPlayer serverPlayer) {
+				//Only sync for when it ticks on the server
+				for (DyeColor e : colorsChanged) {
+					if (serverPlayer.containerMenu instanceof AlchBagContainer container) {
+						ItemStack heldItem = serverPlayer.getItemInHand(container.hand);
+						if (heldItem.getItem() instanceof AlchemicalBag bag && bag.color == e) {
+							// Do not sync if this color is open, the container system does it for us
+							// and we'll stay out of its way.
+							continue;
+						}
+					}
+					provider.sync(e, serverPlayer);
 				}
+			}
+		});
+
+		player.getCapability(CommonInternalAbilities.CAPABILITY).ifPresent(CommonInternalAbilities::tick);
+		if (!player.getCommandSenderWorld().isClientSide) {
+			player.getCapability(InternalAbilities.CAPABILITY).ifPresent(InternalAbilities::tick);
+			player.getCapability(InternalTimers.CAPABILITY).ifPresent(InternalTimers::tick);
+			if (player.isOnFire() && shouldPlayerResistFire((ServerPlayer) player)) {
+				player.clearFire();
 			}
 		}
 	}

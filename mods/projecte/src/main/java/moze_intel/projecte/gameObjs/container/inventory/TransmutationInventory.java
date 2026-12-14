@@ -25,7 +25,6 @@ import moze_intel.projecte.utils.PlayerHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.wrapper.CombinedInvWrapper;
@@ -79,7 +78,7 @@ public class TransmutationInventory extends CombinedInvWrapper {
 	public void handleKnowledge(ItemInfo info) {
 		ItemInfo cleanedInfo = NBTManager.getPersistentInfo(info);
 		//Pass both stacks to the Attempt Learn Event in case a mod cares about the NBT/damage difference when comparing
-		if (!provider.hasKnowledge(cleanedInfo) && !MinecraftForge.EVENT_BUS.post(new PlayerAttemptLearnEvent(player, info, cleanedInfo))) {
+		if (!provider.hasKnowledge(cleanedInfo) && PlayerAttemptLearnEvent.EVENT.invoker().allowLearn(player, info, cleanedInfo)) {
 			if (provider.addKnowledge(cleanedInfo)) {
 				//Only sync the knowledge changed if the provider successfully added it
 				provider.syncKnowledgeChange((ServerPlayer) player, cleanedInfo, true);

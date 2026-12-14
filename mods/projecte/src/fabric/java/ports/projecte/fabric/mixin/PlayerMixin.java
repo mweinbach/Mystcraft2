@@ -5,6 +5,7 @@
 package ports.projecte.fabric.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
+import moze_intel.projecte.events.PEEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -18,9 +19,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.projecte.lib.common.ForgeHooks;
 import ports.projecte.lib.common.extensions.IForgeItem;
-import ports.projecte.lib.event.ForgeEventFactory;
 
 /**
  * The player hooks ProjectE needs: the held item's left-click and sweep box, player ticks, and the attack and hurt
@@ -55,19 +54,14 @@ public abstract class PlayerMixin {
         return stack.isEmpty() ? original : ((IForgeItem) stack.getItem()).projecte$getSweepHitBox(stack, self, target);
     }
 
-    @Inject(method = "tick", at = @At("HEAD"))
-    private void projecte$playerTickStart(CallbackInfo ci) {
-        ForgeEventFactory.onPlayerPreTick((Player) (Object) this);
-    }
-
     @Inject(method = "tick", at = @At("TAIL"))
     private void projecte$playerTickEnd(CallbackInfo ci) {
-        ForgeEventFactory.onPlayerPostTick((Player) (Object) this);
+        PEEvents.PLAYER_TICK_END.invoker().onTick((Player) (Object) this);
     }
 
     @Inject(method = "hurt", at = @At("HEAD"), cancellable = true)
     private void projecte$playerAttack(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-        if (!ForgeHooks.onPlayerAttack((Player) (Object) this, source, amount)) {
+        if (!PEEvents.LIVING_ATTACK.invoker().allowAttack((Player) (Object) this, source, amount)) {
             cir.setReturnValue(false);
         }
     }
@@ -81,7 +75,7 @@ public abstract class PlayerMixin {
         if (self.isInvulnerableTo(source)) {
             return;
         }
-        float hurt = ForgeHooks.onLivingHurt(self, source, amount);
+        float hurt = PEEvents.LIVING_HURT.invoker().onHurt(self, source, amount);
         if (hurt <= 0.0F) {
             ci.cancel();
             return;

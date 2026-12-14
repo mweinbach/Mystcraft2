@@ -2,7 +2,6 @@ package moze_intel.projecte.gameObjs.container.slots;
 
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.items.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 
@@ -47,6 +46,5 @@ public class MatterFurnaceOutputSlot extends InventoryContainerSlot {
 	protected void checkTakeAchievements(ItemStack stack) {
 		stack.onCraftedBy(player.level, player, removeCount);
 		removeCount = 0;
-		ForgeEventFactory.firePlayerSmeltedEvent(player, stack);
 	}
 }
