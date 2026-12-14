@@ -2,6 +2,7 @@ package mekanism.common.entity;
 
 import java.util.Optional;
 import mekanism.api.NBTConstants;
+import mekanism.common.event.MekanismCommonEvents;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.item.gear.ItemFlamethrower;
 import mekanism.common.item.gear.ItemFlamethrower.FlamethrowerMode;
@@ -46,11 +47,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.util.BlockSnapshot;
 import net.minecraftforge.entity.IEntityAdditionalSpawnData;
-import net.minecraftforge.event.ForgeEventFactory;
-import net.minecraftforge.event.level.BlockEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -191,14 +188,9 @@ public class EntityFlame extends Projectile implements IEntityAdditionalSpawnDat
     }
 
     private boolean tryPlace(@Nullable Entity shooter, BlockPos pos, Direction hitSide, BlockState newState) {
-        BlockSnapshot blockSnapshot = BlockSnapshot.create(level.dimension(), level, pos);
+        //Note: Forge fired an EntityPlaceEvent here that could undo the placement. Fabric has no block place event; the shooter was
+        // already allowed to break the smelted block
         level.setBlockAndUpdate(pos, newState);
-        if (ForgeEventFactory.onBlockPlace(shooter, blockSnapshot, hitSide)) {
-            level.restoringBlockSnapshots = true;
-            blockSnapshot.restore(true, false);
-            level.restoringBlockSnapshots = false;
-            return false;
-        }
         return true;
     }
 
@@ -231,7 +223,7 @@ public class EntityFlame extends Projectile implements IEntityAdditionalSpawnDat
         }
         if (recipe.isPresent()) {
             if (!level.isClientSide) {
-                if (MinecraftForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, blockPos, hitState, shooter))) {
+                if (!MekanismCommonEvents.allowBlockBreak(level, blockPos, hitState, shooter)) {
                     //We can't break the block exit
                     return;
                 }

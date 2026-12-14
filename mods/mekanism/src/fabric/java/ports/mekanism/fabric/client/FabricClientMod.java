@@ -38,7 +38,6 @@ import ports.mekanism.lib.client.model.SeparateTransformsModel;
 import ports.mekanism.lib.client.model.obj.ObjLoader;
 import ports.mekanism.lib.event.TickEvent;
 import ports.mekanism.lib.eventbus.api.EventPriority;
-import ports.mekanism.lib.fml.LogicalSide;
 
 /**
  * The Fabric client entrypoint: fires Forge's client registration events, then client setup.
@@ -104,8 +103,6 @@ public final class FabricClientMod implements ClientModInitializer {
     private static void registerGameEvents() {
         ClientTickEvents.START_CLIENT_TICK.register(client -> FabricGameEvents.post(new TickEvent.ClientTickEvent(TickEvent.Phase.START)));
         ClientTickEvents.END_CLIENT_TICK.register(client -> FabricGameEvents.post(new TickEvent.ClientTickEvent(TickEvent.Phase.END)));
-        ClientTickEvents.START_WORLD_TICK.register(level -> FabricGameEvents.post(new TickEvent.LevelTickEvent(LogicalSide.CLIENT, TickEvent.Phase.START, level, () -> true)));
-        ClientTickEvents.END_WORLD_TICK.register(level -> FabricGameEvents.post(new TickEvent.LevelTickEvent(LogicalSide.CLIENT, TickEvent.Phase.END, level, () -> true)));
         WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> renderStage(RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS, context));
         WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register(FabricClientMod::beforeBlockOutline);
     }

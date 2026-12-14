@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import mekanism.api.Coord4D;
 import mekanism.api.MekanismAPI;
 import mekanism.api.MekanismIMC;
@@ -22,7 +23,6 @@ import mekanism.common.base.IModLifecycle;
 import mekanism.common.base.IModModule;
 import mekanism.common.base.KeySync;
 import mekanism.common.base.MekFakePlayer;
-import mekanism.common.base.MekanismPermissions;
 import mekanism.common.base.PlayerState;
 import mekanism.common.base.TagCache;
 import mekanism.common.command.CommandMek;
@@ -98,26 +98,29 @@ import mekanism.common.registries.MekanismTileEntityTypes;
 import mekanism.common.tags.MekanismTags;
 import mekanism.common.tile.component.TileComponentChunkLoader.ChunkValidationCallback;
 import mekanism.common.tile.machine.TileEntityOredictionificator.ODConfigValueInvalidationListener;
+import com.mojang.brigadier.CommandDispatcher;
+import mekanism.common.event.MekanismCommonEvents;
+import mekanism.common.lib.transmitter.DynamicBufferedNetwork.TransferEvent;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.Registry;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.ReloadableServerResources;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.DispenserBlock;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.common.world.ForgeChunkManager;
-import net.minecraftforge.event.AddReloadListenerEvent;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.TagsUpdatedEvent;
-import net.minecraftforge.event.level.LevelEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 import org.slf4j.Logger;
 
@@ -177,17 +180,14 @@ public class Mekanism implements IModLifecycle {
         instance = this;
         MekanismConfig.registerConfigs();
 
-        MinecraftForge.EVENT_BUS.addListener(this::onEnergyTransferred);
-        MinecraftForge.EVENT_BUS.addListener(this::onChemicalTransferred);
-        MinecraftForge.EVENT_BUS.addListener(this::onLiquidTransferred);
-        MinecraftForge.EVENT_BUS.addListener(this::onWorldLoad);
-        MinecraftForge.EVENT_BUS.addListener(this::onWorldUnload);
-        MinecraftForge.EVENT_BUS.addListener(this::registerCommands);
-        MinecraftForge.EVENT_BUS.addListener(this::serverStopped);
-        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, this::addReloadListenersLowest);
-        MinecraftForge.EVENT_BUS.addListener(BinInsertRecipe::onCrafting);
-        MinecraftForge.EVENT_BUS.addListener(this::onTagsReload);
-        MinecraftForge.EVENT_BUS.addListener(MekanismPermissions::registerPermissionNodes);
+        MekanismCommonEvents.NETWORK_TRANSFER.register(this::onNetworkTransfer);
+        MekanismCommonEvents.LEVEL_LOAD.register(this::onWorldLoad);
+        MekanismCommonEvents.LEVEL_UNLOAD.register(this::onWorldUnload);
+        CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) -> registerCommands(dispatcher));
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> serverStopped());
+        MekanismCommonEvents.ADD_RELOAD_LISTENERS.register(MekanismCommonEvents.LATE_PHASE, this::addReloadListenersLowest);
+        MekanismCommonEvents.ITEM_CRAFTED.register(BinInsertRecipe::onCrafting);
+        CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> onTagsReload());
         MekanismItems.ITEMS.register();
         MekanismBlocks.BLOCKS.register();
         MekanismFluids.FLUIDS.register(modEventBus);
@@ -264,25 +264,25 @@ public class Mekanism implements IModLifecycle {
         return recipeCacheManager;
     }
 
-    private void onTagsReload(TagsUpdatedEvent event) {
+    private void onTagsReload() {
         TagCache.resetTagCaches();
     }
 
-    private void addReloadListenersLowest(AddReloadListenerEvent event) {
+    private void addReloadListenersLowest(ReloadableServerResources resources, Consumer<PreparableReloadListener> addListener) {
         //Note: We register reload listeners here which we want to make sure run after CraftTweaker or any other mods that may modify recipes or loot tables
-        event.addListener(getRecipeCacheManager());
+        addListener.accept(getRecipeCacheManager());
     }
 
-    private void registerCommands(RegisterCommandsEvent event) {
+    private void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
         BuildCommand.register("boiler", MekanismLang.BOILER, new BoilerBuilder());
         BuildCommand.register("matrix", MekanismLang.MATRIX, new MatrixBuilder());
         BuildCommand.register("tank", MekanismLang.DYNAMIC_TANK, new TankBuilder());
         BuildCommand.register("evaporation", MekanismLang.EVAPORATION_PLANT, new EvaporationBuilder());
         BuildCommand.register("sps", MekanismLang.SPS, new SPSBuilder());
-        event.getDispatcher().register(CommandMek.register());
+        dispatcher.register(CommandMek.register());
     }
 
-    private void serverStopped(ServerStoppedEvent event) {
+    private void serverStopped() {
         //Clear all cache data, wait until server stopper though so that we make sure saving can use any data it needs
         playerState.clear(false);
         activeVibrators.clear();
@@ -355,11 +355,11 @@ public class Mekanism implements IModLifecycle {
         ItemPredicate.register(MaxedModuleContainerItemPredicate.ID, MaxedModuleContainerItemPredicate::fromJson);
 
         //Register player tracker
-        MinecraftForge.EVENT_BUS.register(new CommonPlayerTracker());
-        MinecraftForge.EVENT_BUS.register(new CommonPlayerTickHandler());
-        MinecraftForge.EVENT_BUS.register(Mekanism.worldTickHandler);
+        new CommonPlayerTracker();
+        new CommonPlayerTickHandler();
+        Mekanism.worldTickHandler.register();
 
-        MinecraftForge.EVENT_BUS.register(RadiationManager.INSTANCE);
+        RadiationManager.INSTANCE.register();
 
         //Register with TransmitterNetworkRegistry
         TransmitterNetworkRegistry.initiate();
@@ -388,32 +388,30 @@ public class Mekanism implements IModLifecycle {
         }
     }
 
-    private void onEnergyTransferred(EnergyTransferEvent event) {
-        packetHandler.sendToReceivers(new PacketTransmitterUpdate(event.network), event.network);
+    private void onNetworkTransfer(TransferEvent<?> transfer) {
+        if (transfer instanceof EnergyTransferEvent event) {
+            packetHandler.sendToReceivers(new PacketTransmitterUpdate(event.network), event.network);
+        } else if (transfer instanceof ChemicalTransferEvent event) {
+            packetHandler.sendToReceivers(new PacketTransmitterUpdate(event.network, event.transferType), event.network);
+        } else if (transfer instanceof FluidTransferEvent event) {
+            packetHandler.sendToReceivers(new PacketTransmitterUpdate(event.network, event.fluidType), event.network);
+        }
     }
 
-    private void onChemicalTransferred(ChemicalTransferEvent event) {
-        packetHandler.sendToReceivers(new PacketTransmitterUpdate(event.network, event.transferType), event.network);
+    private void onWorldLoad(LevelAccessor level) {
+        playerState.init(level);
     }
 
-    private void onLiquidTransferred(FluidTransferEvent event) {
-        packetHandler.sendToReceivers(new PacketTransmitterUpdate(event.network, event.fluidType), event.network);
-    }
-
-    private void onWorldLoad(LevelEvent.Load event) {
-        playerState.init(event.getLevel());
-    }
-
-    private void onWorldUnload(LevelEvent.Unload event) {
+    private void onWorldUnload(LevelAccessor level) {
         // Make sure the global fake player drops its reference to the World
         // when the server shuts down
-        if (event.getLevel() instanceof ServerLevel) {
-            MekFakePlayer.releaseInstance(event.getLevel());
+        if (level instanceof ServerLevel) {
+            MekFakePlayer.releaseInstance(level);
         }
-        if (event.getLevel() instanceof Level level && MekanismConfig.general.validOredictionificatorFilters.hasInvalidationListeners()) {
+        if (level instanceof Level world && MekanismConfig.general.validOredictionificatorFilters.hasInvalidationListeners()) {
             //Remove any invalidation listeners that loaded oredictionificators might have added if the OD was in the given level
             MekanismConfig.general.validOredictionificatorFilters.removeInvalidationListenersMatching(listener ->
-                  listener instanceof ODConfigValueInvalidationListener odListener && odListener.isIn(level));
+                  listener instanceof ODConfigValueInvalidationListener odListener && odListener.isIn(world));
         }
     }
 }

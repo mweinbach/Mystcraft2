@@ -67,19 +67,13 @@ public abstract class ServerPlayerGameModeMixin {
     private boolean mekanism$onDestroyedByPlayer(ServerLevel level, BlockPos pos, boolean moving) {
         BlockState state = level.getBlockState(pos);
         boolean harvest = !this.player.isCreative() && this.player.hasCorrectToolForDrops(state);
+        //Forge works the experience out when it posts the break event, before the block is touched
+        int exp = this.player.isCreative() ? 0 : ForgeHooks.getExpDrop(level, pos, state, this.player);
         boolean removed = state.onDestroyedByPlayer(level, pos, this.player, harvest, level.getFluidState(pos));
-        if (removed && !this.player.isCreative()) {
-            int exp = ForgeHooks.consumeBreakExp();
-            if (exp > 0) {
-                state.getBlock().popExperience(level, pos, exp);
-            }
+        if (removed && exp > 0) {
+            state.getBlock().popExperience(level, pos, exp);
         }
         return removed;
-    }
-
-    @Inject(method = "destroyBlock", at = @At("RETURN"))
-    private void mekanism$clearBreakExp(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
-        ForgeHooks.consumeBreakExp();
     }
 
     @Inject(method = "useItemOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;isSecondaryUseActive()Z"), cancellable = true)

@@ -4,6 +4,7 @@
  */
 package ports.mekanism.fabric.mixin;
 
+import mekanism.common.event.MekanismCommonEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.entity.EntityAccess;
 import net.minecraft.world.level.entity.PersistentEntitySectionManager;
@@ -11,23 +12,18 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.mekanism.fabric.EntityJoinGuard;
-import ports.mekanism.lib.common.MinecraftForge;
-import ports.mekanism.lib.event.entity.EntityJoinLevelEvent;
 
 /**
- * Forge posts {@link EntityJoinLevelEvent} before an entity is added, from disk or fresh, and skips the add when a
- * listener cancels it. A player is posted earlier, from {@code ServerLevel.addPlayer}, and this add is then skipped.
+ * Fires {@link MekanismCommonEvents#ENTITY_JOIN} where Forge posted {@code EntityJoinLevelEvent}: before an entity is added, from
+ * disk or fresh, skipping the add when a listener refuses it. Forge posted players from {@code ServerLevel.addPlayer}; here they
+ * pass through this add like other entities, which no Mekanism listener tells apart.
  */
 @Mixin(PersistentEntitySectionManager.class)
 public abstract class PersistentEntitySectionManagerMixin {
 
     @Inject(method = "addEntity(Lnet/minecraft/world/level/entity/EntityAccess;Z)Z", at = @At("HEAD"), cancellable = true)
     private void mekanism$join(EntityAccess entity, boolean loadedFromDisk, CallbackInfoReturnable<Boolean> cir) {
-        if (Boolean.TRUE.equals(EntityJoinGuard.SKIP.get())) {
-            return;
-        }
-        if (entity instanceof Entity real && MinecraftForge.EVENT_BUS.post(new EntityJoinLevelEvent(real, real.level, loadedFromDisk))) {
+        if (entity instanceof Entity real && !MekanismCommonEvents.ENTITY_JOIN.invoker().allowJoin(real, real.level, loadedFromDisk)) {
             cir.setReturnValue(false);
         }
     }

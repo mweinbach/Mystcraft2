@@ -26,7 +26,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import ports.mekanism.platform.Platform;
 import org.jetbrains.annotations.Nullable;
 
 public abstract class BasePacketHandler {
@@ -137,7 +137,7 @@ public abstract class BasePacketHandler {
      * @param message - message to send
      */
     public <MSG> void sendToAll(MSG message) {
-        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        MinecraftServer server = Platform.currentServer();
         if (server != null) {
             server.getPlayerList().getPlayers().forEach(player -> sendTo(message, player));
         }
@@ -151,7 +151,7 @@ public abstract class BasePacketHandler {
      * @apiNote This is useful for reload listeners
      */
     public <MSG> void sendToAllIfLoaded(MSG message) {
-        if (ServerLifecycleHooks.getCurrentServer() != null) {
+        if (Platform.currentServer() != null) {
             //If the server has loaded, send to all players
             sendToAll(message);
         }
@@ -164,7 +164,7 @@ public abstract class BasePacketHandler {
      * @param dimension - the dimension to target
      */
     public <MSG> void sendToDimension(MSG message, ResourceKey<Level> dimension) {
-        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        MinecraftServer server = Platform.currentServer();
         ServerLevel level = server == null ? null : server.getLevel(dimension);
         if (level != null) {
             level.players().forEach(player -> sendTo(message, player));
@@ -212,7 +212,7 @@ public abstract class BasePacketHandler {
         try {
             //TODO: Create a method in DynamicNetwork to get all players that are "tracking" the network
             // Also evaluate moving various network packet things over to using this at that point
-            MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+            MinecraftServer server = Platform.currentServer();
             if (server != null) {
                 Range3D range = network.getPacketRange();
                 PlayerList playerList = server.getPlayerList();

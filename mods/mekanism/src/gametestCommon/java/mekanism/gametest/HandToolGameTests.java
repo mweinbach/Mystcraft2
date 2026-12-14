@@ -13,6 +13,7 @@ import java.util.UUID;
 import mekanism.api.RelativeSide;
 import mekanism.api.energy.IEnergyContainer;
 import mekanism.api.math.FloatingLong;
+import mekanism.common.event.MekanismCommonEvents;
 import mekanism.common.Mekanism;
 import mekanism.common.capabilities.Capabilities;
 import mekanism.common.config.MekanismConfig;
@@ -63,9 +64,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.ToolActions;
-import net.minecraftforge.event.TickEvent;
 import mekanism.api.fluid.FluidStack;
 import mekanism.common.fluid.FluidUtil;
 import mekanism.api.fluid.IFluidHandler.FluidAction;
@@ -199,7 +198,7 @@ public class HandToolGameTests {
         boolean[] fired = {false};
         helper.succeedWhen(() -> {
             if (!fired[0]) {
-                MinecraftForge.EVENT_BUS.post(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, player));
+                MekanismCommonEvents.PLAYER_TICK_END.invoker().onPlayerTick(player);
                 fired[0] = true;
                 check(false, "Waiting for the flame to reach the cobblestone");
             }

@@ -4,6 +4,7 @@
  */
 package ports.mekanism.fabric.mixin;
 
+import mekanism.common.event.MekanismCommonEvents;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.ArrayList;
@@ -12,12 +13,10 @@ import net.minecraft.server.ReloadableServerResources;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import ports.mekanism.lib.common.MinecraftForge;
-import ports.mekanism.lib.event.AddReloadListenerEvent;
 
 /**
- * Forge posts {@link AddReloadListenerEvent} while {@code loadResources} is assembling its listener list, then reloads
- * vanilla's listeners followed by whatever the event added.
+ * Fires {@link MekanismCommonEvents#ADD_RELOAD_LISTENERS} where Forge posts {@code AddReloadListenerEvent}: while {@code loadResources} is assembling its listener list, then reloads
+ * vanilla's listeners followed by whatever the listeners added.
  */
 @Mixin(ReloadableServerResources.class)
 public abstract class ReloadableServerResourcesMixin {
@@ -27,9 +26,7 @@ public abstract class ReloadableServerResourcesMixin {
     private static List<PreparableReloadListener> mekanism$reloadListeners(ReloadableServerResources resources,
           Operation<List<PreparableReloadListener>> original) {
         List<PreparableReloadListener> listeners = new ArrayList<>(original.call(resources));
-        AddReloadListenerEvent event = new AddReloadListenerEvent(resources);
-        MinecraftForge.EVENT_BUS.post(event);
-        listeners.addAll(event.getListeners());
+        MekanismCommonEvents.ADD_RELOAD_LISTENERS.invoker().addReloadListeners(resources, listeners::add);
         return listeners;
     }
 }

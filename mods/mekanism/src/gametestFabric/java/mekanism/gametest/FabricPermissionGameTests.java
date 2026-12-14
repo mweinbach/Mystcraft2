@@ -16,7 +16,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
-import ports.mekanism.lib.server.permission.PermissionAPI;
 
 /**
  * A Fabric permission mod such as LuckPerms answers {@link PermissionCheckEvent}. This stand-in provider decides two
@@ -35,14 +34,14 @@ public class FabricPermissionGameTests {
               new GameProfile(PROVIDED, "permission-provider-test"), null);
         check(!MekanismPermissions.BYPASS_SECURITY.getDefaultResolver().resolve(player, PROVIDED),
               "bypass_security already defaults to true for the test player");
-        check(PermissionAPI.getPermission(player, MekanismPermissions.BYPASS_SECURITY),
+        check(MekanismPermissions.BYPASS_SECURITY.get(player),
               "The permission provider's grant of mekanism.bypass_security was ignored");
         check(MekanismPermissions.COMMAND_BUILD_REMOVE.node().getDefaultResolver().resolve(player, PROVIDED),
               "command.build.remove no longer defaults to true");
-        check(!PermissionAPI.getPermission(player, MekanismPermissions.COMMAND_BUILD_REMOVE.node()),
+        check(!MekanismPermissions.COMMAND_BUILD_REMOVE.node().get(player),
               "The permission provider's denial of mekanism.command.build.remove was ignored");
         //A node the provider leaves undecided keeps its default
-        check(!PermissionAPI.getPermission(player, MekanismPermissions.COMMAND_DEBUG.node()),
+        check(!MekanismPermissions.COMMAND_DEBUG.node().get(player),
               "mekanism.command.debug changed although the provider did not decide it");
         helper.succeed();
     }

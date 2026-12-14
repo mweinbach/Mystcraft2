@@ -28,7 +28,6 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.ForgeEventFactory;
 
 public class Meltdown {
 
@@ -155,15 +154,14 @@ public class Meltdown {
                 }
             }
         }
-        //Try to make the explosion actually happen
-        if (!ForgeEventFactory.onExplosionStart(world, explosion)) {
-            // Reactor glass is not BlockMekanism. Removing it invalidates the structure from setRemoved,
-            // and a casing destroyed later in this explosion can no longer find the formed reactor.
-            // Release the waste while the shell is still intact. A later onBlockExploded sees empty tanks.
-            releaseRadiation(world);
-            explosion.explode();
-            explosion.finalizeExplosion(true);
-        }
+        //Make the explosion actually happen
+        //Note: Forge's ExplosionEvent.Start could cancel it here; Fabric has no explosion start event
+        // Reactor glass is not BlockMekanism. Removing it invalidates the structure from setRemoved,
+        // and a casing destroyed later in this explosion can no longer find the formed reactor.
+        // Release the waste while the shell is still intact. A later onBlockExploded sees empty tanks.
+        releaseRadiation(world);
+        explosion.explode();
+        explosion.finalizeExplosion(true);
         //Next go through the different locations that were inside our reactor that should have exploded and make sure
         // that if they didn't explode that we manually run the logic to make them "explode" so that the reactor stops
         //Note: Shuffle so that the drops don't end up all in one corner of an explosion

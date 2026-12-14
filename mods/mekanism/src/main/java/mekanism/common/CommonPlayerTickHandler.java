@@ -1,7 +1,6 @@
 package mekanism.common;
 
 import java.util.Map;
-import java.util.Optional;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
 import mekanism.api.MekanismAPI;
@@ -32,8 +31,10 @@ import mekanism.common.registries.MekanismModules;
 import mekanism.common.util.ChemicalUtil;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.StorageUtils;
+import mekanism.common.event.MekanismCommonEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -41,13 +42,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.event.TickEvent.Phase;
-import net.minecraftforge.event.TickEvent.PlayerTickEvent;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.living.LivingEvent.LivingJumpEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent.BreakSpeed;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.tags.FluidTags;
 
@@ -92,10 +86,23 @@ public class CommonPlayerTickHandler {
         return 0;
     }
 
-    @SubscribeEvent
-    public void onTick(PlayerTickEvent event) {
-        if (event.phase == Phase.END && event.side.isServer()) {
-            tickEnd(event.player);
+    private static boolean registered;
+
+    public CommonPlayerTickHandler() {
+        if (registered) {
+            return;
+        }
+        registered = true;
+        MekanismCommonEvents.PLAYER_TICK_END.register(this::onTick);
+        MekanismCommonEvents.LIVING_ATTACK.register(this::onEntityAttacked);
+        MekanismCommonEvents.LIVING_HURT.register(this::onLivingHurt);
+        MekanismCommonEvents.LIVING_JUMP.register(this::onLivingJump);
+        MekanismCommonEvents.BREAK_SPEED.register(this::getBreakSpeed);
+    }
+
+    public void onTick(Player player) {
+        if (!player.level.isClientSide) {
+            tickEnd(player);
         }
     }
 
@@ -174,10 +181,11 @@ public class CommonPlayerTickHandler {
         return isGravitationalModulationReady(player) && player.getAbilities().flying;
     }
 
-    @SubscribeEvent
-    public void onEntityAttacked(LivingAttackEvent event) {
-        LivingEntity entity = event.getEntity();
-        if (event.getAmount() <= 0 || !entity.isAlive()) {
+    /**
+     * @return {@code false} when the damage was fully blocked and the attack is cancelled
+     */
+    public boolean onEntityAttacked(LivingEntity entity, DamageSource source, float amount) {
+        if (amount <= 0 || !entity.isAlive()) {
             //If some mod does weird things and causes the damage value to be negative or zero then exit
             // as our logic assumes there is actually damage happening and can crash if someone tries to
             // use a negative number as the damage value. We also check to make sure that we don't do
@@ -185,39 +193,38 @@ public class CommonPlayerTickHandler {
             // for things like fall damage if the entity dies before hitting the ground, and then energy
             // would be depleted regardless if keep inventory is on even if no damage was stopped as the
             // entity can't take damage while dead
-            return;
+            return true;
         }
         //Gas Mask checks
-        if (event.getSource().isMagic()) {
+        if (source.isMagic()) {
             ItemStack headStack = entity.getItemBySlot(EquipmentSlot.HEAD);
             if (!headStack.isEmpty() && headStack.getItem() instanceof ItemScubaMask) {
                 ItemStack chestStack = entity.getItemBySlot(EquipmentSlot.CHEST);
                 if (!chestStack.isEmpty() && chestStack.getItem() instanceof ItemScubaTank tank && tank.getFlowing(chestStack) && ChemicalUtil.hasGas(chestStack)) {
-                    event.setCanceled(true);
-                    return;
+                    return false;
                 }
             }
         }
         //Note: We have this here in addition to listening to LivingHurt, so as if we can fully block the damage
         // then we don't play the hurt effect/sound, as cancelling LivingHurtEvent still causes that to happen
-        if (event.getSource().isFall()) {
+        if (source.isFall()) {
             //Free runner checks
             FallEnergyInfo info = getFallAbsorptionEnergyInfo(entity);
-            if (info != null && tryAbsorbAll(event, info.container, info.damageRatio, info.energyCost)) {
-                return;
+            if (info != null && tryAbsorbAll(amount, info.container, info.damageRatio, info.energyCost)) {
+                return false;
             }
         }
         if (entity instanceof Player player) {
-            if (ItemMekaSuitArmor.tryAbsorbAll(player, event.getSource(), event.getAmount())) {
-                event.setCanceled(true);
-            }
+            return !ItemMekaSuitArmor.tryAbsorbAll(player, source, amount);
         }
+        return true;
     }
 
-    @SubscribeEvent
-    public void onLivingHurt(LivingHurtEvent event) {
-        LivingEntity entity = event.getEntity();
-        if (event.getAmount() <= 0 || !entity.isAlive()) {
+    /**
+     * @return the damage left after Mekanism's armor absorbed some, zero or less when it absorbed all of it
+     */
+    public float onLivingHurt(LivingEntity entity, DamageSource source, float amount) {
+        if (amount <= 0 || !entity.isAlive()) {
             //If some mod does weird things and causes the damage value to be negative or zero then exit
             // as our logic assumes there is actually damage happening and can crash if someone tries to
             // use a negative number as the damage value. We also check to make sure that we don't do
@@ -227,51 +234,51 @@ public class CommonPlayerTickHandler {
             // entity can't take damage while dead. While living hurt is not fired, we catch this case
             // just in case anyway because it is a simple boolean check and there is no guarantee that
             // other mods may not be firing the event manually even when the entity is dead
-            return;
+            return amount;
         }
-        if (event.getSource().isFall()) {
+        if (source.isFall()) {
             FallEnergyInfo info = getFallAbsorptionEnergyInfo(entity);
-            if (info != null && handleDamage(event, info.container, info.damageRatio, info.energyCost)) {
-                return;
-            }
-        }
-        if (entity instanceof Player player) {
-            float ratioAbsorbed = ItemMekaSuitArmor.getDamageAbsorbed(player, event.getSource(), event.getAmount());
-            if (ratioAbsorbed > 0) {
-                float damageRemaining = event.getAmount() * Math.max(0, 1 - ratioAbsorbed);
-                if (damageRemaining <= 0) {
-                    event.setCanceled(true);
-                } else {
-                    event.setAmount(damageRemaining);
+            if (info != null) {
+                amount = handleDamage(amount, info.container, info.damageRatio, info.energyCost);
+                if (amount <= 0) {
+                    return 0;
                 }
             }
         }
+        if (entity instanceof Player player) {
+            float ratioAbsorbed = ItemMekaSuitArmor.getDamageAbsorbed(player, source, amount);
+            if (ratioAbsorbed > 0) {
+                return amount * Math.max(0, 1 - ratioAbsorbed);
+            }
+        }
+        return amount;
     }
 
-    private boolean tryAbsorbAll(LivingAttackEvent event, @Nullable IEnergyContainer energyContainer, FloatSupplier absorptionRatio, FloatingLongSupplier energyCost) {
+    private boolean tryAbsorbAll(float amount, @Nullable IEnergyContainer energyContainer, FloatSupplier absorptionRatio, FloatingLongSupplier energyCost) {
         if (energyContainer != null && absorptionRatio.getAsFloat() == 1) {
-            FloatingLong energyRequirement = energyCost.get().multiply(event.getAmount());
+            FloatingLong energyRequirement = energyCost.get().multiply(amount);
             if (energyRequirement.isZero()) {
                 //No energy is actually needed to absorb the damage, either because of the config
                 // or how small the amount to absorb is
-                event.setCanceled(true);
                 return true;
             }
             FloatingLong simulatedExtract = energyContainer.extract(energyRequirement, Action.SIMULATE, AutomationType.MANUAL);
             if (simulatedExtract.equals(energyRequirement)) {
                 //If we could fully negate the damage cancel the event and extract it
                 energyContainer.extract(energyRequirement, Action.EXECUTE, AutomationType.MANUAL);
-                event.setCanceled(true);
                 return true;
             }
         }
         return false;
     }
 
-    private boolean handleDamage(LivingHurtEvent event, @Nullable IEnergyContainer energyContainer, FloatSupplier absorptionRatio, FloatingLongSupplier energyCost) {
+    /**
+     * @return the damage left, zero or less when it was all absorbed
+     */
+    private float handleDamage(float damage, @Nullable IEnergyContainer energyContainer, FloatSupplier absorptionRatio, FloatingLongSupplier energyCost) {
         if (energyContainer != null) {
             float absorption = absorptionRatio.getAsFloat();
-            float amount = event.getAmount() * absorption;
+            float amount = damage * absorption;
             FloatingLong energyRequirement = energyCost.get().multiply(amount);
             float ratioAbsorbed;
             if (energyRequirement.isZero()) {
@@ -282,21 +289,14 @@ public class CommonPlayerTickHandler {
                 ratioAbsorbed = absorption * energyContainer.extract(energyRequirement, Action.EXECUTE, AutomationType.MANUAL).divide(amount).floatValue();
             }
             if (ratioAbsorbed > 0) {
-                float damageRemaining = event.getAmount() * Math.max(0, 1 - ratioAbsorbed);
-                if (damageRemaining <= 0) {
-                    event.setCanceled(true);
-                    return true;
-                } else {
-                    event.setAmount(damageRemaining);
-                }
+                return damage * Math.max(0, 1 - ratioAbsorbed);
             }
         }
-        return false;
+        return damage;
     }
 
-    @SubscribeEvent
-    public void onLivingJump(LivingJumpEvent event) {
-        if (event.getEntity() instanceof Player player) {
+    public void onLivingJump(LivingEntity entity) {
+        if (entity instanceof Player player) {
             IModule<ModuleHydraulicPropulsionUnit> module = MekanismAPI.getModuleHelper().load(player.getItemBySlot(EquipmentSlot.FEET), MekanismModules.HYDRAULIC_PROPULSION_UNIT);
             if (module != null && module.isEnabled() && Mekanism.keyMap.has(player.getUUID(), KeySync.BOOST)) {
                 float boost = module.getCustomInstance().getBoost();
@@ -338,22 +338,16 @@ public class CommonPlayerTickHandler {
     private record FallEnergyInfo(@Nullable IEnergyContainer container, FloatSupplier damageRatio, FloatingLongSupplier energyCost) {
     }
 
-    @SubscribeEvent
-    public void getBreakSpeed(BreakSpeed event) {
-        Player player = event.getEntity();
-        float speed = event.getNewSpeed();
-
-        Optional<BlockPos> position = event.getPosition();
-        if (position.isPresent()) {
-            BlockPos pos = position.get();
+    public float getBreakSpeed(Player player, BlockState state, @Nullable BlockPos pos, float speed) {
+        if (pos != null) {
             // Blasting item speed check
             ItemStack mainHand = player.getMainHandItem();
             if (!mainHand.isEmpty() && mainHand.getItem() instanceof IBlastingItem tool) {
-                Map<BlockPos, BlockState> blocks = tool.getBlastedBlocks(player.level, player, mainHand, pos, event.getState());
+                Map<BlockPos, BlockState> blocks = tool.getBlastedBlocks(player.level, player, mainHand, pos, state);
                 if (!blocks.isEmpty()) {
                     // Scales mining speed based on hardest block
                     // Does not take into account the tool check for those blocks or other mining speed changes that don't apply to the target block.
-                    float targetHardness = event.getState().getDestroySpeed(player.level, pos);
+                    float targetHardness = state.getDestroySpeed(player.level, pos);
                     float maxHardness = blocks.entrySet().stream()
                           .map(entry -> entry.getValue().getDestroySpeed(player.level, entry.getKey()))
                           .reduce(targetHardness, Float::max);
@@ -374,6 +368,6 @@ public class CommonPlayerTickHandler {
             }
         }
 
-        event.setNewSpeed(speed);
+        return speed;
     }
 }

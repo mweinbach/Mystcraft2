@@ -11,6 +11,7 @@ import mekanism.api.lasers.ILaserDissipation;
 import mekanism.api.lasers.ILaserReceptor;
 import mekanism.api.math.FloatingLong;
 import mekanism.api.providers.IBlockProvider;
+import mekanism.common.event.MekanismCommonEvents;
 import mekanism.common.Mekanism;
 import mekanism.common.advancements.MekanismCriteriaTriggers;
 import mekanism.common.base.MekFakePlayer;
@@ -55,12 +56,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.ToolActions;
-import net.minecraftforge.event.ForgeEventFactory;
-import net.minecraftforge.event.entity.living.ShieldBlockEvent;
-import net.minecraftforge.event.level.BlockEvent;
 import org.jetbrains.annotations.NotNull;
 
 //TODO - V11: Make the laser "shrink" the further distance it goes, If above a certain energy level and in water makes it make a bubble stream
@@ -301,8 +297,7 @@ public abstract class TileEntityBasicLaser extends TileEntityMekanism {
                             if (MekanismConfig.general.aestheticWorldDamage.get()) {
                                 MekFakePlayer.withFakePlayer((ServerLevel) level, to.x(), to.y(), to.z(), dummy -> {
                                     dummy.setEmulatingUUID(getOwnerUUID());//pretend to be the owner
-                                    BlockEvent.BreakEvent event = new BlockEvent.BreakEvent(level, hitPos, hitState, dummy);
-                                    if (!MinecraftForge.EVENT_BUS.post(event)) {
+                                    if (MekanismCommonEvents.allowBlockBreak(level, hitPos, hitState, dummy)) {
                                         if (hitState.getBlock() instanceof TntBlock && hitState.isFlammable(level, hitPos, result.getDirection())) {
                                             //Convert TNT that can be lit on fire into a tnt entity
                                             //Note: We don't mark the fake player as the igniter as then when the tnt explodes if it hits a player
@@ -347,33 +342,23 @@ public abstract class TileEntityBasicLaser extends TileEntityMekanism {
         float effectiveDamage = damage / absorptionRatio;
         if (effectiveDamage >= 1) {
             //Allow the shield to absorb sub single unit damage values for free
-            ShieldBlockEvent event = ForgeHooks.onShieldBlock(livingEntity, MekanismDamageSource.LASER, effectiveDamage);
-            if (event.isCanceled()) {
-                //Blocking was not allowed, return we didn't block any damage
-                return 0;
-            } else if (event.shieldTakesDamage()) {
-                //Only damage the shield if the shield isn't setup to block damage for free
-                int durabilityNeeded = 1 + Mth.floor(effectiveDamage);
-                int activeDurability = activeStack.getMaxDamage() - activeStack.getDamageValue();
-                InteractionHand hand = livingEntity.getUsedItemHand();
-                activeStack.hurtAndBreak(durabilityNeeded, livingEntity, entity -> {
-                    entity.broadcastBreakEvent(hand);
-                    if (livingEntity instanceof Player player) {
-                        ForgeEventFactory.onPlayerDestroyItem(player, activeStack, hand);
-                    }
-                });
-                if (activeStack.isEmpty()) {
-                    if (hand == InteractionHand.MAIN_HAND) {
-                        livingEntity.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-                    } else {
-                        livingEntity.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
-                    }
-                    livingEntity.stopUsingItem();
-                    livingEntity.playSound(SoundEvents.SHIELD_BREAK, 0.8F, 0.8F + 0.4F * level.random.nextFloat());
-                    //Durability needed to block damage - durability we had, is the left-over durability that would have been needed to block it all
-                    int unblockedDamage = (durabilityNeeded - activeDurability) * absorptionRatio;
-                    damageBlocked = Math.max(0, damage - unblockedDamage);
+            //Note: Forge's ShieldBlockEvent could stop the block or spare the shield; Fabric has no such event
+            //Only damage the shield if the shield isn't setup to block damage for free
+            int durabilityNeeded = 1 + Mth.floor(effectiveDamage);
+            int activeDurability = activeStack.getMaxDamage() - activeStack.getDamageValue();
+            InteractionHand hand = livingEntity.getUsedItemHand();
+            activeStack.hurtAndBreak(durabilityNeeded, livingEntity, entity -> entity.broadcastBreakEvent(hand));
+            if (activeStack.isEmpty()) {
+                if (hand == InteractionHand.MAIN_HAND) {
+                    livingEntity.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+                } else {
+                    livingEntity.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
                 }
+                livingEntity.stopUsingItem();
+                livingEntity.playSound(SoundEvents.SHIELD_BREAK, 0.8F, 0.8F + 0.4F * level.random.nextFloat());
+                //Durability needed to block damage - durability we had, is the left-over durability that would have been needed to block it all
+                int unblockedDamage = (durabilityNeeded - activeDurability) * absorptionRatio;
+                damageBlocked = Math.max(0, damage - unblockedDamage);
             }
         }
         if (livingEntity instanceof ServerPlayer player && damageBlocked > 0 && damageBlocked < 3.4028235E37F) {
