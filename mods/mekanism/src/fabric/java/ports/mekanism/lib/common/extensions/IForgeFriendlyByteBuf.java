@@ -8,7 +8,7 @@ import java.util.Objects;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
-import ports.mekanism.lib.fluids.FluidStack;
+import mekanism.api.fluid.FluidStack;
 import ports.mekanism.lib.registries.IForgeRegistry;
 import ports.mekanism.lib.registries.RegistryManager;
 

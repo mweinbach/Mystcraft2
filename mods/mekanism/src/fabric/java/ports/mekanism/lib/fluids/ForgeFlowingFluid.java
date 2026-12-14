@@ -4,6 +4,8 @@
  */
 package ports.mekanism.lib.fluids;
 
+import mekanism.api.fluid.FluidStack;
+
 import java.util.Optional;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;

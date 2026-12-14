@@ -3,7 +3,7 @@ package mekanism.common.integration.crafttweaker;
 // region forge-only: CraftTweaker for Fabric 1.19.2 has no fluid stack API
 import com.blamejared.crafttweaker.api.fluid.IFluidStack;
 import com.blamejared.crafttweaker.api.fluid.MCFluidStack;
-import net.minecraftforge.fluids.FluidStack;
+import mekanism.api.fluid.FluidStack;
 // endregion forge-only
 import com.blamejared.crafttweaker.api.item.IItemStack;
 import com.blamejared.crafttweaker.api.item.MCItemStack;

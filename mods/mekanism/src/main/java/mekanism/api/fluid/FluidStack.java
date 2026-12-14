@@ -1,13 +1,16 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - Mekanism's own fluid API on Fabric.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.fluids;
+package mekanism.api.fluid;
+
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Objects;
 import java.util.Optional;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -19,14 +22,22 @@ import net.minecraft.world.level.material.Fluids;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import ports.mekanism.platform.Platform;
+import ports.mekanism.lib.fluids.FluidUtil;
 
 /**
- * A fluid, an amount in millibuckets and an optional tag. The NBT and packet layouts are the ones Forge uses, so
- * Mekanism's saved data reads the same on both loaders.
+ * Mekanism's mutable fluid stack: a fluid, an amount in millibuckets and an optional tag. Mekanism's tanks, recipes and
+ * networks change stacks in place, so they keep this type; the Fabric Transfer API sees it as a {@link FluidVariant}
+ * and an amount in droplets ({@link #DROPLETS_PER_MB} per millibucket). The NBT ({@code FluidName}, {@code Amount},
+ * {@code Tag}) and packet layouts are unchanged, so existing worlds and saved items load as before.
  */
 public class FluidStack {
 
     public static final FluidStack EMPTY = new FluidStack(Fluids.EMPTY, 0);
+
+    /**
+     * Droplets in one millibucket: the Fabric Transfer API counts {@link FluidConstants#BUCKET} droplets per bucket.
+     */
+    public static final long DROPLETS_PER_MB = FluidConstants.BUCKET / 1000;
 
     public static final Codec<FluidStack> CODEC = RecordCodecBuilder.create(instance -> instance.group(
           ResourceLocation.CODEC.fieldOf("FluidName").forGetter(stack -> Registry.FLUID.getKey(stack.getFluid())),
@@ -59,6 +70,31 @@ public class FluidStack {
 
     public FluidStack(FluidStack stack, int amount) {
         this(stack.getFluid(), amount, stack.tag);
+    }
+
+    /**
+     * A stack of a Transfer API variant. Droplets that do not make a whole millibucket are dropped; amounts past
+     * {@link Integer#MAX_VALUE} millibuckets are capped.
+     */
+    public static FluidStack of(FluidVariant variant, long droplets) {
+        if (variant.isBlank() || droplets < DROPLETS_PER_MB) {
+            return EMPTY;
+        }
+        return new FluidStack(variant.getFluid(), (int) Math.min(Integer.MAX_VALUE, droplets / DROPLETS_PER_MB), variant.getNbt());
+    }
+
+    /**
+     * This stack's fluid and tag as a Transfer API variant; blank when the stack is empty.
+     */
+    public FluidVariant toVariant() {
+        return isEmpty() ? FluidVariant.blank() : FluidVariant.of(getFluid(), tag);
+    }
+
+    /**
+     * This stack's amount in Transfer API droplets.
+     */
+    public long getDropletAmount() {
+        return getAmount() * DROPLETS_PER_MB;
     }
 
     public static FluidStack loadFluidStackFromNBT(@Nullable CompoundTag nbt) {
