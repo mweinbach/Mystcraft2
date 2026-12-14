@@ -135,4 +135,19 @@ class PackValueFillerTest {
 		Assertions.assertNull(result.values().get("c"));
 		Assertions.assertEquals(5L, result.values().get("d"));
 	}
+
+	@Test
+	@DisplayName("A refund lowers the cost whatever order the ingredients come in")
+	void refundIndependentOfOrder() {
+		recorder.setValueBefore("bucket", 10L);
+		recorder.setValueBefore("a_out", 100L);
+		recorder.setValueBefore("z_out", 100L);
+		recorder.addConversion(1, "a_out", ingredients("a_filled", 1, "bucket", -1));
+		recorder.addConversion(1, "z_out", ingredients("z_filled", 1, "bucket", -1));
+		Map<String, Long> pack = new LinkedHashMap<>();
+		pack.put("a_filled", 105L);
+		pack.put("z_filled", 105L);
+		PackValueFiller.Result<String> result = fill(pack);
+		Assertions.assertEquals(Set.of("a_filled", "z_filled"), result.dropped());
+	}
 }

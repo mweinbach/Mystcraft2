@@ -1257,6 +1257,10 @@
    "emc": 0,
    "why": "an ore or raw ore: ProjectE's ore blacklists give it no value"
   },
+  "indrev:raw_lead_block": {
+   "emc": 0,
+   "why": "makes a fixed-value item at a profit through alloy_forgery:compat/lead_ingot_from_raw_ores (Tekxit's table: 2304)"
+  },
   "indrev:raw_silver": {
    "emc": 0,
    "why": "an ore or raw ore: ProjectE's ore blacklists give it no value"
@@ -1264,6 +1268,10 @@
   "indrev:raw_tin": {
    "emc": 0,
    "why": "an ore or raw ore: ProjectE's ore blacklists give it no value"
+  },
+  "indrev:raw_tin_block": {
+   "emc": 0,
+   "why": "makes a fixed-value item at a profit through indrev:blasting/tin_ingot_from_raw_ores (Tekxit's table: 1728)"
   },
   "indrev:raw_tungsten": {
    "emc": 0,
@@ -2805,6 +2813,10 @@
    "emc": 1431,
    "why": "cheapest recipe techreborn:crafting_table/storage_block/advanced_alloy_blocks_stairs_stonecutter (Tekxit's table: 2142)"
   },
+  "techreborn:advanced_tank_unit": {
+   "emc": 346,
+   "why": "cheapest recipe techreborn:crafting_table/unit/tank/advanced_tank_unit (Tekxit's table: 510)"
+  },
   "techreborn:alarm": {
    "emc": 1674,
    "why": "cheapest recipe techreborn:crafting_table/machine/alarm (Tekxit's table: 1812)"
@@ -2944,6 +2956,10 @@
   "techreborn:clay_dust": {
    "emc": 0,
    "why": "makes a fixed-value item at a profit through techreborn:industrial_electrolyzer/clay_dust (Tekxit's table: 16)"
+  },
+  "techreborn:clay_small_dust": {
+   "emc": 0,
+   "why": "makes a fixed-value item at a profit through techreborn:industrial_electrolyzer/clay_dust (Tekxit's table: 4)"
   },
   "techreborn:coal_dust": {
    "emc": 128,
@@ -3125,13 +3141,21 @@
    "emc": 4608,
    "why": "ProjectE prices lead ingots at 512 (metals.json); nine ingots make a block"
   },
+  "techreborn:lithium_ion_battery": {
+   "emc": 278,
+   "why": "cheapest recipe techreborn:assembling_machine/lithium_ion_battery (Tekxit's table: 576)"
+  },
   "techreborn:lv_transformer": {
    "emc": 433,
    "why": "cheapest recipe techreborn:crafting_table/machine/lv_transformer (Tekxit's table: 517)"
   },
+  "techreborn:magnesium_dust": {
+   "emc": 12,
+   "why": "cheapest recipe techreborn:crafting_table/dust/magnesium_dust_from_small (Tekxit's table: 52)"
+  },
   "techreborn:magnesium_small_dust": {
-   "emc": 13,
-   "why": "cheapest recipe techreborn:crafting_table/small_dust/magnesium_small_dust_from_dust (Tekxit's table: 40)"
+   "emc": 3,
+   "why": "cheapest recipe techreborn:industrial_electrolyzer/obsidian_dust (Tekxit's table: 40)"
   },
   "techreborn:medium_voltage_su": {
    "emc": 11852,
@@ -3184,6 +3208,10 @@
   "techreborn:obsidian_dust": {
    "emc": 0,
    "why": "makes a fixed-value item at a profit through techreborn:industrial_electrolyzer/obsidian_dust (Tekxit's table: 16)"
+  },
+  "techreborn:obsidian_small_dust": {
+   "emc": 0,
+   "why": "makes a fixed-value item at a profit through techreborn:centrifuge/endstone_dust (Tekxit's table: 4)"
   },
   "techreborn:overclocker_upgrade": {
    "emc": 280,
@@ -3244,6 +3272,10 @@
   "techreborn:platinum_storage_block_wall": {
    "emc": 36864,
    "why": "ProjectE prices platinum ingots at 4096 (metals.json); cut from one block"
+  },
+  "techreborn:quantum_tank_unit": {
+   "emc": 6318,
+   "why": "cheapest recipe techreborn:crafting_table/unit/tank/quantum_tank_unit (Tekxit's table: 6482)"
   },
   "techreborn:raw_iridium": {
    "emc": 0,

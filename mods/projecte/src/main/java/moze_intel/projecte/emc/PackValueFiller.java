@@ -128,6 +128,7 @@ public final class PackValueFiller {
 				continue;
 			}
 			long cost = 0;
+			long refund = 0;
 			boolean priced = true;
 			List<T> newIngredients = new ArrayList<>();
 			for (Map.Entry<T, Integer> ingredient : conversion.ingredients().entrySet()) {
@@ -144,11 +145,17 @@ public final class PackValueFiller {
 				}
 				//Returned containers (negative amounts) are refunded at their value, lowering the net cost
 				long part = saturatedMultiply(value, Math.abs((long) amount));
-				cost = amount > 0 ? saturatedAdd(cost, part) : cost - Math.min(cost, part);
+				if (amount > 0) {
+					cost = saturatedAdd(cost, part);
+				} else {
+					refund = saturatedAdd(refund, part);
+				}
 				if (own.getOrDefault(ingredient.getKey(), 0L) <= 0) {
 					newIngredients.add(ingredient.getKey());
 				}
 			}
+			//Refunds are totalled apart from costs so the ingredients' order cannot change the result
+			cost = cost == Long.MAX_VALUE ? cost : Math.max(0, cost - refund);
 			if (priced && !newIngredients.isEmpty() && cost < saturatedMultiply(outputValue, conversion.outnumber())) {
 				culprits.addAll(packSources(newIngredients, producers, own, values, pack));
 			}

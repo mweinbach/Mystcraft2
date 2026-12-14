@@ -37,10 +37,13 @@ class Tekxit4PackEmcTest(unittest.TestCase):
 
     def test_no_recipe_through_a_table_value_gains(self):
         # Gains that remain must exist without any table value: their outputs ProjectE prices itself (vanilla items,
-        # metals) are already worth more than the inputs, so no table value can close them.
+        # metals) or the manual file anchors (gems) are already worth more than the inputs, so no table value can close
+        # them. They are machine byproduct chains such as Tech Reborn's centrifuge, which ProjectE does not map.
+        table, _, tags, manual, vanilla = tool.load()
+        fixed, _ = tool.fixed_values(table, tags, manual, vanilla)
         for recipe_id, cost, made in tool.remaining_gains(self.recipes, self.tags, self.values, self.table):
             recipe = next(r for r in self.recipes if r["id"] == recipe_id)
-            own = sum(self.values.get(item, 0) * amount for item, amount in tool.outputs(recipe) if item not in self.table)
+            own = sum(self.values.get(item, 0) * amount for item, amount in tool.outputs(recipe) if item not in self.table or fixed.get(item, 0) > 0)
             self.assertGreaterEqual(own + tool.rounding(recipe), cost, f"{recipe_id} costs {cost} and makes {made}")
 
     def test_hand_checked_values(self):

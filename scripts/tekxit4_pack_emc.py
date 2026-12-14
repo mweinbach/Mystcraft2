@@ -137,7 +137,10 @@ class Solver:
     def __init__(self, table, recipes, tags, fixed):
         self.table = table
         self.tags = tags
-        self.fixed = fixed
+        # A fixed 0 drops the pack seed but does not blacklist the item: recipes can still price it, as they do in game.
+        self.seedless = {item for item, value in fixed.items() if value <= 0}
+        self.fixed = {item: value for item, value in fixed.items() if value > 0}
+        fixed = self.fixed
         self.recipes = [r for r in recipes if r["type"] not in SKIPPED_TYPES and outputs(r)]
         self.values = dict(fixed)
         self.reasons = {}
@@ -208,7 +211,7 @@ class Solver:
     def solve(self):
         # Start every table item at its table value; recipes can only lower it (raising is for the manual file).
         for item, value in self.table.items():
-            if item not in self.fixed:
+            if item not in self.fixed and item not in self.seedless:
                 self.values[item] = float(value)
         changed = []
         for index in range(len(self.recipes)):
@@ -246,10 +249,11 @@ def drop_loop_sources(recipes, tags, values, table, fixed, recipe_reasons):
         seen = set()
         while queue:
             item = queue.pop()
-            if item in seen or item not in table or item in fixed or values.get(item, 0) <= 0:
+            if item in seen or item not in table or fixed.get(item, 0) > 0 or values.get(item, 0) <= 0:
                 continue
             seen.add(item)
-            dropped.setdefault(item, recipe["id"])
+            if item not in fixed:
+                dropped.setdefault(item, recipe["id"])
             source = by_id.get(recipe_reasons.get(item))
             if source:
                 queue.extend(i for ingredient, _ in source["in"] for i in ingredient.split("|") if not i.startswith(("#", "fluid:")))
@@ -294,7 +298,7 @@ def build():
     for item in sorted(set(table) | set(manual)):
         if item.startswith(NEVER):
             continue
-        value = values.get(item, 0.0)
+        value = 0.0 if fixed.get(item, 1) <= 0 else values.get(item, 0.0)
         emc = int(value + 1e-9) if value >= 1 - 1e-9 else 0
         if table.get(item) == emc:
             continue
