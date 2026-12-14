@@ -5,23 +5,14 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 import moze_intel.projecte.api.ProjectEAPI;
-import moze_intel.projecte.api.capabilities.IAlchBagProvider;
-import moze_intel.projecte.api.capabilities.IKnowledgeProvider;
-import moze_intel.projecte.api.capabilities.block_entity.IEmcStorage;
-import moze_intel.projecte.api.capabilities.item.IAlchBagItem;
-import moze_intel.projecte.api.capabilities.item.IAlchChestItem;
-import moze_intel.projecte.api.capabilities.item.IExtraFunction;
-import moze_intel.projecte.api.capabilities.item.IItemCharge;
-import moze_intel.projecte.api.capabilities.item.IItemEmcHolder;
-import moze_intel.projecte.api.capabilities.item.IModeChanger;
-import moze_intel.projecte.api.capabilities.item.IPedestalItem;
-import moze_intel.projecte.api.capabilities.item.IProjectileShooter;
+import moze_intel.projecte.api.block_entity.BaseEmcBlockEntity;
+import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.api.imc.ProjectEIMC;
 import moze_intel.projecte.api.nss.AbstractNSSTag;
+import moze_intel.projecte.capability.ItemCapabilities;
 import moze_intel.projecte.config.CustomEMCParser;
 import moze_intel.projecte.config.ProjectEConfig;
 import moze_intel.projecte.emc.EMCMappingHandler;
@@ -44,11 +35,9 @@ import moze_intel.projecte.gameObjs.registries.PEEntityTypes;
 import moze_intel.projecte.gameObjs.registries.PEItems;
 import moze_intel.projecte.gameObjs.registries.PERecipeSerializers;
 import moze_intel.projecte.gameObjs.registries.PESoundEvents;
-import moze_intel.projecte.handlers.CommonInternalAbilities;
-import moze_intel.projecte.handlers.InternalAbilities;
-import moze_intel.projecte.handlers.InternalTimers;
 import moze_intel.projecte.impl.IMCHandler;
 import moze_intel.projecte.impl.TransmutationOffline;
+import moze_intel.projecte.impl.capability.PlayerData;
 import moze_intel.projecte.integration.IntegrationHelper;
 import moze_intel.projecte.network.PacketHandler;
 import moze_intel.projecte.network.ThreadCheckUUID;
@@ -98,12 +87,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.FluidType;
-import net.minecraftforge.fluids.capability.IFluidHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -161,21 +145,14 @@ public class PECore {
 		ProjectEConfig.register();
 	}
 
-	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-		event.register(IAlchBagProvider.class);
-		event.register(IKnowledgeProvider.class);
-		event.register(InternalTimers.class);
-		event.register(InternalAbilities.class);
-		event.register(CommonInternalAbilities.class);
-		event.register(IAlchBagItem.class);
-		event.register(IAlchChestItem.class);
-		event.register(IExtraFunction.class);
-		event.register(IItemCharge.class);
-		event.register(IItemEmcHolder.class);
-		event.register(IModeChanger.class);
-		event.register(IPedestalItem.class);
-		event.register(IProjectileShooter.class);
-		event.register(IEmcStorage.class);
+	/**
+	 * Answers ProjectE's Fabric API lookups (upstream's capabilities): the players' data, the EMC storage of every
+	 * {@link BaseEmcBlockEntity}, and the item lookups ProjectE's items declare.
+	 */
+	public static void registerCapabilities() {
+		PlayerData.registerLookups();
+		PECapabilities.EMC_STORAGE_CAPABILITY.registerFallback((level, pos, state, blockEntity, side) -> blockEntity instanceof BaseEmcBlockEntity emc ? emc : null);
+		ItemCapabilities.register();
 	}
 
 	public static void commonSetup() {
@@ -234,9 +211,7 @@ public class PECore {
 				BlockEntity blockEntity = WorldHelper.getBlockEntity(level, pos);
 				Direction sideHit = direction.getOpposite();
 				if (blockEntity != null) {
-					Optional<IFluidHandler> capability = blockEntity.getCapability(ForgeCapabilities.FLUID_HANDLER, sideHit).resolve();
-					if (capability.isPresent()) {
-						capability.get().fill(new FluidStack(Fluids.WATER, FluidType.BUCKET_VOLUME), IFluidHandler.FluidAction.EXECUTE);
+					if (WorldHelper.fillFluidStorage(blockEntity, sideHit, Fluids.WATER)) {
 						return stack;
 					}
 				}

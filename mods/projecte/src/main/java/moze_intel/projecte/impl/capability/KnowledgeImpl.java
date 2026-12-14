@@ -11,9 +11,7 @@ import java.util.Set;
 import moze_intel.projecte.PECore;
 import moze_intel.projecte.api.ItemInfo;
 import moze_intel.projecte.api.capabilities.IKnowledgeProvider;
-import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.api.event.PlayerKnowledgeChangeEvent;
-import moze_intel.projecte.capability.managing.SerializableCapabilityResolver;
 import moze_intel.projecte.emc.EMCMappingHandler;
 import moze_intel.projecte.emc.nbt.NBTManager;
 import moze_intel.projecte.gameObjs.items.Tome;
@@ -30,7 +28,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
@@ -311,19 +308,13 @@ public final class KnowledgeImpl {
 		}
 	}
 
-	public static class Provider extends SerializableCapabilityResolver<IKnowledgeProvider> {
+	/**
+	 * The key the knowledge is saved under in the player data.
+	 */
+	public static final ResourceLocation NAME = PECore.rl("knowledge");
 
-		public static final ResourceLocation NAME = PECore.rl("knowledge");
-
-		public Provider(Player player) {
-			super(new DefaultImpl(player));
-		}
-
-		@NotNull
-		@Override
-		public Capability<IKnowledgeProvider> getMatchingCapability() {
-			return PECapabilities.KNOWLEDGE_CAPABILITY;
-		}
+	public static IKnowledgeProvider create(Player player) {
+		return new DefaultImpl(player);
 	}
 
 	private KnowledgeImpl() {

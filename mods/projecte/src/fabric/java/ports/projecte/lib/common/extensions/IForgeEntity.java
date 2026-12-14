@@ -8,7 +8,6 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.dimension.v1.FabricDimensions;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
@@ -21,40 +20,20 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import ports.projecte.lib.common.capabilities.AttachedCapabilities;
-import ports.projecte.lib.common.capabilities.Capability;
-import ports.projecte.lib.common.capabilities.ICapabilitySerializable;
+import ports.projecte.lib.common.util.INBTSerializable;
 import ports.projecte.lib.common.util.ITeleporter;
-import ports.projecte.lib.common.util.LazyOptional;
 import ports.projecte.lib.fluids.FluidType;
 import ports.projecte.lib.fluids.FluidTypes;
 
 /**
- * Methods Forge adds to {@link Entity}, including those of its capability provider base class, injected into it on
- * Fabric. The capabilities come from {@link ports.projecte.lib.event.AttachCapabilitiesEvent} and are saved with the
- * entity. Mixins invalidate them from {@link Entity#remove}. {@link #onRemovedFromWorld} runs when the entity leaves
- * the level's tracking lists, including a chunk unload, which is where Forge calls it.
+ * Methods Forge adds to {@link Entity}, injected into it on Fabric. {@link #onRemovedFromWorld} runs when the entity
+ * leaves the level's tracking lists, including a chunk unload, which is where Forge calls it.
  */
-public interface IForgeEntity extends ICapabilitySerializable<CompoundTag> {
+public interface IForgeEntity extends INBTSerializable<CompoundTag> {
 
     private Entity self() {
         return (Entity) this;
-    }
-
-    @NotNull
-    @Override
-    default <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        return ((AttachedCapabilities.Holder) this).projecte$capabilities().getCapability(cap, side);
-    }
-
-    default void projecte$invalidateCaps() {
-        ((AttachedCapabilities.Holder) this).projecte$capabilities().invalidate();
-    }
-
-    default void projecte$reviveCaps() {
-        ((AttachedCapabilities.Holder) this).projecte$capabilities().revive();
     }
 
     @Override

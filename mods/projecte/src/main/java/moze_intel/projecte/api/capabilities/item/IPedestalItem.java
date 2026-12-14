@@ -7,15 +7,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.capabilities.Capability;
 import org.jetbrains.annotations.NotNull;
 
 /**
  * This interface specifies items that perform a specific function every tick when inside an activated Dark Matter Pedestal
  * <p>
- * This is exposed through the Capability system.
+ * This is exposed through a Fabric API lookup.
  * <p>
- * Acquire an instance of this using {@link net.minecraft.world.item.ItemStack#getCapability(Capability, net.minecraft.core.Direction)}.
+ * Look an instance up with {@link moze_intel.projecte.api.capabilities.PECapabilities#PEDESTAL_ITEM_CAPABILITY}.
  *
  * @author williewillus
  */

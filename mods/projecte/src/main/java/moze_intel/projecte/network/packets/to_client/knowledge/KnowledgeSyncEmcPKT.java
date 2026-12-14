@@ -5,6 +5,7 @@ import moze_intel.projecte.PECore;
 import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.gameObjs.container.TransmutationContainer;
 import moze_intel.projecte.network.PacketContext;
+import moze_intel.projecte.network.packets.to_client.ClientCapabilities;
 import moze_intel.projecte.network.packets.IPEPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -16,7 +17,7 @@ public record KnowledgeSyncEmcPKT(BigInteger emc) implements IPEPacket {
 	public void handle(PacketContext context) {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player != null) {
-			player.getCapability(PECapabilities.KNOWLEDGE_CAPABILITY).ifPresent(cap -> {
+			ClientCapabilities.find(PECapabilities.KNOWLEDGE_CAPABILITY).ifPresent(cap -> {
 				cap.setEmc(emc);
 				if (player.containerMenu instanceof TransmutationContainer container) {
 					container.transmutationInventory.updateClientTargets();

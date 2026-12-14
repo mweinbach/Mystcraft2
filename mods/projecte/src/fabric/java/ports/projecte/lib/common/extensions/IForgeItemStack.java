@@ -5,7 +5,6 @@
 package ports.projecte.lib.common.extensions;
 
 import java.util.Map;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -16,35 +15,17 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import ports.projecte.lib.common.ToolAction;
-import ports.projecte.lib.common.capabilities.AttachedCapabilities;
-import ports.projecte.lib.common.capabilities.Capability;
-import ports.projecte.lib.common.capabilities.ICapabilitySerializable;
-import ports.projecte.lib.common.util.LazyOptional;
-import ports.projecte.platform.Platform;
+import ports.projecte.lib.common.util.INBTSerializable;
 
 /**
- * Methods Forge adds to {@link ItemStack}, injected into it on Fabric. A stack's capabilities come from
- * {@link IForgeItem#initCapabilities}, created the first time they are asked for. Item, fluid, energy, chemical and heat
- * capabilities other items do not provide that way come from the Fabric lookups other mods register on (the Transfer
- * API and Team Reborn Energy), as a bucket's does on Forge.
+ * Methods Forge adds to {@link ItemStack}, injected into it on Fabric.
  */
-public interface IForgeItemStack extends ICapabilitySerializable<CompoundTag> {
+public interface IForgeItemStack extends INBTSerializable<CompoundTag> {
 
     private ItemStack self() {
         return (ItemStack) this;
-    }
-
-    @NotNull
-    @Override
-    default <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        if (self().isEmpty()) {
-            return LazyOptional.empty();
-        }
-        LazyOptional<T> attached = ((AttachedCapabilities.Holder) this).projecte$capabilities().getCapability(cap, side);
-        return attached.isPresent() ? attached : Platform.foreignCapability(self(), cap, side);
     }
 
     @Override

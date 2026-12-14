@@ -181,7 +181,7 @@ public final class EMCMappingHandler {
 		MinecraftServer server = LogicalSides.currentServer();
 		if (server != null) {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-				player.getCapability(PECapabilities.KNOWLEDGE_CAPABILITY).ifPresent(knowledge -> {
+				PECapabilities.find(PECapabilities.KNOWLEDGE_CAPABILITY, player).ifPresent(knowledge -> {
 					if (knowledge instanceof KnowledgeImpl.DefaultImpl impl && impl.pruneStaleKnowledge()) {
 						knowledge.sync(player);
 					} else if (player.containerMenu instanceof TransmutationContainer) {

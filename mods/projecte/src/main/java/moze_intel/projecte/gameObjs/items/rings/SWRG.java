@@ -3,17 +3,15 @@ package moze_intel.projecte.gameObjs.items.rings;
 import java.util.ArrayList;
 import java.util.List;
 import moze_intel.projecte.api.block_entity.IDMPedestal;
+import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.api.capabilities.item.IPedestalItem;
 import moze_intel.projecte.api.capabilities.item.IProjectileShooter;
-import moze_intel.projecte.capability.PedestalItemCapabilityWrapper;
-import moze_intel.projecte.capability.ProjectileShooterItemCapabilityWrapper;
 import moze_intel.projecte.config.ProjectEConfig;
 import moze_intel.projecte.gameObjs.entity.EntitySWRGProjectile;
 import moze_intel.projecte.gameObjs.items.IFlightProvider;
 import moze_intel.projecte.gameObjs.items.ItemPE;
 import moze_intel.projecte.gameObjs.registries.PESoundEvents;
 import moze_intel.projecte.handlers.InternalAbilities;
-import moze_intel.projecte.integration.IntegrationHelper;
 import moze_intel.projecte.utils.Constants;
 import moze_intel.projecte.utils.EMCHelper;
 import moze_intel.projecte.utils.MathUtils;
@@ -44,9 +42,9 @@ public class SWRG extends ItemPE implements IPedestalItem, IFlightProvider, IPro
 
 	public SWRG(Properties props) {
 		super(props);
-		addItemCapability(PedestalItemCapabilityWrapper::new);
-		addItemCapability(ProjectileShooterItemCapabilityWrapper::new);
-		addItemCapability(IntegrationHelper.CURIO_MODID, IntegrationHelper.CURIO_CAP_SUPPLIER);
+		addItemCapability(PECapabilities.PEDESTAL_ITEM_CAPABILITY);
+		addItemCapability(PECapabilities.PROJECTILE_SHOOTER_ITEM_CAPABILITY);
+		addCurioCapability();
 	}
 
 	private void tick(ItemStack stack, Player player) {
@@ -64,13 +62,13 @@ public class SWRG extends ItemPE implements IPedestalItem, IFlightProvider, IPro
 				changeMode(player, stack, 0);
 			}
 			if (playerMP.getAbilities().mayfly) {
-				playerMP.getCapability(InternalAbilities.CAPABILITY).ifPresent(InternalAbilities::disableSwrgFlightOverride);
+				PECapabilities.find(InternalAbilities.CAPABILITY, playerMP).ifPresent(InternalAbilities::disableSwrgFlightOverride);
 			}
 			return;
 		}
 
 		if (!playerMP.getAbilities().mayfly) {
-			playerMP.getCapability(InternalAbilities.CAPABILITY).ifPresent(InternalAbilities::enableSwrgFlightOverride);
+			PECapabilities.find(InternalAbilities.CAPABILITY, playerMP).ifPresent(InternalAbilities::enableSwrgFlightOverride);
 		}
 
 		if (playerMP.getAbilities().flying) {

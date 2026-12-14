@@ -42,7 +42,7 @@ public final class PEGameTestSupport {
     }
 
     public static IKnowledgeProvider knowledge(Player player) {
-        return player.getCapability(PECapabilities.KNOWLEDGE_CAPABILITY)
+        return PECapabilities.find(PECapabilities.KNOWLEDGE_CAPABILITY, player)
               .orElseThrow(() -> new IllegalStateException("Player " + player.getScoreboardName() + " has no ProjectE knowledge"));
     }
 

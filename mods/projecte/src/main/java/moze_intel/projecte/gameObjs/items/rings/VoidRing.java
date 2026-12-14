@@ -2,12 +2,11 @@ package moze_intel.projecte.gameObjs.items.rings;
 
 import java.util.List;
 import moze_intel.projecte.api.block_entity.IDMPedestal;
+import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.api.capabilities.item.IAlchBagItem;
 import moze_intel.projecte.api.capabilities.item.IAlchChestItem;
 import moze_intel.projecte.api.capabilities.item.IExtraFunction;
 import moze_intel.projecte.api.capabilities.item.IPedestalItem;
-import moze_intel.projecte.capability.ExtraFunctionItemCapabilityWrapper;
-import moze_intel.projecte.capability.PedestalItemCapabilityWrapper;
 import moze_intel.projecte.gameObjs.items.GemEternalDensity;
 import moze_intel.projecte.gameObjs.registries.PEItems;
 import moze_intel.projecte.utils.PlayerHelper;
@@ -30,8 +29,8 @@ public class VoidRing extends GemEternalDensity implements IPedestalItem, IExtra
 
 	public VoidRing(Properties props) {
 		super(props);
-		addItemCapability(PedestalItemCapabilityWrapper::new);
-		addItemCapability(ExtraFunctionItemCapabilityWrapper::new);
+		addItemCapability(PECapabilities.PEDESTAL_ITEM_CAPABILITY);
+		addItemCapability(PECapabilities.EXTRA_FUNCTION_ITEM_CAPABILITY);
 	}
 
 	@Override

@@ -108,7 +108,7 @@ public abstract class EmcBlockEntity extends BaseEmcBlockEntity {
 			if (level.isLoaded(neighboringPos)) {
 				BlockEntity neighboringBE = WorldHelper.getBlockEntity(level, neighboringPos);
 				if (neighboringBE != null) {
-					neighboringBE.getCapability(PECapabilities.EMC_STORAGE_CAPABILITY, dir.getOpposite()).ifPresent(theirEmcStorage -> {
+					PECapabilities.find(PECapabilities.EMC_STORAGE_CAPABILITY, neighboringBE, dir.getOpposite()).ifPresent(theirEmcStorage -> {
 						if (!isRelay() || !theirEmcStorage.isRelay()) {
 							//If they are both relays don't add the pairing so as to prevent thrashing
 							if (theirEmcStorage.insertEmc(1, EmcAction.SIMULATE) > 0) {

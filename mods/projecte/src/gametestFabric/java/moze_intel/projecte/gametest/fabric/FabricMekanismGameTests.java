@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import moze_intel.projecte.api.capabilities.IKnowledgeProvider;
+import moze_intel.projecte.impl.capability.PlayerData;
 import moze_intel.projecte.gameObjs.registries.PEBlocks;
 import moze_intel.projecte.gameObjs.registries.PEItems;
 import moze_intel.projecte.gametest.PEGameTestSupport;
@@ -20,7 +21,6 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.StringTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -29,16 +29,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
-import ports.projecte.lib.common.capabilities.AttachedCapabilities;
 
 /**
- * ProjectE beside the Mekanism port's Fabric jar ({@code -PwithMekanism}). Both carry a Forge-API layer that saves
- * entity capabilities under the same {@code ForgeCaps} compound and both answer furnace fuel questions, so each must
- * leave the other's data and fuels alone. Mekanism is not on the compile classpath; its classes are reached by name.
+ * ProjectE beside the Mekanism port's Fabric jar ({@code -PwithMekanism}). Both save data with the player (ProjectE
+ * under its own key, Mekanism under {@code ForgeCaps}) and both answer furnace fuel questions, so each must leave the
+ * other's data and fuels alone. Mekanism is not on the compile classpath; its classes are reached by name.
  */
 public class FabricMekanismGameTests {
 
-    private static final String FORGE_CAPS = AttachedCapabilities.TAG_KEY;
+    private static final String FORGE_CAPS = "ForgeCaps";
     private static final String KNOWLEDGE_KEY = "projecte:knowledge";
     private static final String RADIATION_KEY = "mekanism:radiation";
 
@@ -54,8 +53,9 @@ public class FabricMekanismGameTests {
         PEGameTestSupport.check(helper, radiation >= 5.0, "Mekanism radiation was not applied: " + radiation);
 
         CompoundTag tag = saved.saveWithoutId(new CompoundTag());
+        CompoundTag projecte = tag.getCompound(PlayerData.TAG_KEY);
         CompoundTag caps = tag.getCompound(FORGE_CAPS);
-        PEGameTestSupport.check(helper, caps.contains(KNOWLEDGE_KEY), "The save lost ProjectE's knowledge; ForgeCaps keys: " + caps.getAllKeys());
+        PEGameTestSupport.check(helper, projecte.contains(KNOWLEDGE_KEY), "The save lost ProjectE's knowledge; ProjectE keys: " + projecte.getAllKeys());
         PEGameTestSupport.check(helper, caps.contains(RADIATION_KEY), "The save lost Mekanism's radiation; ForgeCaps keys: " + caps.getAllKeys());
 
         ServerPlayer loaded = PEGameTestSupport.player(helper, "mek_caps_loaded");
@@ -65,32 +65,6 @@ public class FabricMekanismGameTests {
         PEGameTestSupport.check(helper, loadedKnowledge.hasKnowledge(new ItemStack(Items.DIAMOND)), "Reloading lost the learned diamond");
         PEGameTestSupport.check(helper, loadedKnowledge.getEmc().equals(BigInteger.valueOf(123_456)), "Reloading changed EMC to " + loadedKnowledge.getEmc());
         PEGameTestSupport.check(helper, radiation(loaded) == radiation, "Reloading changed radiation from " + radiation + " to " + radiation(loaded));
-        helper.succeed();
-    }
-
-    /**
-     * Each layer adds its providers to a {@code ForgeCaps} compound the other already wrote, in either order, and reads
-     * only its own keys back.
-     */
-    @GameTest(template = PEGameTestSupport.TEMPLATE)
-    public static void eitherSaveOrderKeepsTheOtherLayersCapabilities(GameTestHelper helper) {
-        ServerPlayer player = PEGameTestSupport.player(helper, "mek_caps_order");
-        PEGameTestSupport.knowledge(player).setEmc(BigInteger.valueOf(42));
-        radiate(player, 2.0);
-        AttachedCapabilities projecte = ((AttachedCapabilities.Holder) player).projecte$capabilities();
-        Object mekanism = mekanismCapabilities(player);
-
-        CompoundTag projecteFirst = foreignOwner();
-        projecte.saveInto(projecteFirst);
-        invoke(mekanism, "saveInto", projecteFirst);
-        CompoundTag mekanismFirst = foreignOwner();
-        invoke(mekanism, "saveInto", mekanismFirst);
-        projecte.saveInto(mekanismFirst);
-        for (CompoundTag owner : new CompoundTag[]{projecteFirst, mekanismFirst}) {
-            CompoundTag caps = owner.getCompound(FORGE_CAPS);
-            PEGameTestSupport.check(helper, caps.contains(KNOWLEDGE_KEY) && caps.contains(RADIATION_KEY) && caps.contains("othermod:data"),
-                  "A layer replaced ForgeCaps instead of adding to it: " + caps.getAllKeys());
-        }
         helper.succeed();
     }
 
@@ -138,14 +112,6 @@ public class FabricMekanismGameTests {
         });
     }
 
-    private static CompoundTag foreignOwner() {
-        CompoundTag caps = new CompoundTag();
-        caps.put("othermod:data", StringTag.valueOf("kept"));
-        CompoundTag owner = new CompoundTag();
-        owner.put(FORGE_CAPS, caps);
-        return owner;
-    }
-
     private static Object mekanismCapabilities(Entity entity) {
         try {
             return entity.getClass().getMethod("mekanism$capabilities").invoke(entity);
@@ -182,14 +148,6 @@ public class FabricMekanismGameTests {
             return (double) radiationEntity.getMethod("getRadiation").invoke(radiationCapability(entity));
         } catch (ReflectiveOperationException e) {
             throw new GameTestAssertException("Could not read " + entity.getScoreboardName() + "'s radiation: " + e);
-        }
-    }
-
-    private static void invoke(Object capabilities, String method, CompoundTag owner) {
-        try {
-            capabilities.getClass().getMethod(method, CompoundTag.class).invoke(capabilities, owner);
-        } catch (ReflectiveOperationException e) {
-            throw new GameTestAssertException("Could not call Mekanism's AttachedCapabilities." + method + ": " + e);
         }
     }
 

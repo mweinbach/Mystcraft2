@@ -54,7 +54,6 @@ import org.jetbrains.annotations.Nullable;
 import ports.projecte.lib.client.extensions.common.IClientItemExtensions;
 import ports.projecte.lib.common.ToolAction;
 import ports.projecte.lib.common.ToolActions;
-import ports.projecte.lib.common.capabilities.ICapabilityProvider;
 
 /**
  * Methods Forge adds to {@link Item}, injected into it on Fabric. The port's mixins call them where Forge's patches
@@ -262,11 +261,6 @@ public interface IForgeItem {
     @Nullable
     default String projecte$getCreatorModId(ItemStack stack) {
         return Registry.ITEM.getKey(stack.getItem()).getNamespace();
-    }
-
-    @Nullable
-    default ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
-        return null;
     }
 
     default int projecte$getBurnTime(ItemStack stack, @Nullable RecipeType<?> recipeType) {

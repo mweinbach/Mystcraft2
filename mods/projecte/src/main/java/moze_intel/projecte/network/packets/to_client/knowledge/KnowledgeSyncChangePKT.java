@@ -5,6 +5,7 @@ import moze_intel.projecte.api.ItemInfo;
 import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.gameObjs.container.TransmutationContainer;
 import moze_intel.projecte.network.PacketContext;
+import moze_intel.projecte.network.packets.to_client.ClientCapabilities;
 import moze_intel.projecte.network.packets.IPEPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -17,7 +18,7 @@ public record KnowledgeSyncChangePKT(ItemInfo change, boolean learned) implement
 	public void handle(PacketContext context) {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player != null) {
-			player.getCapability(PECapabilities.KNOWLEDGE_CAPABILITY).ifPresent(cap -> {
+			ClientCapabilities.find(PECapabilities.KNOWLEDGE_CAPABILITY).ifPresent(cap -> {
 				if (learned) {
 					if (!cap.hasKnowledge(change) && cap.addKnowledge(change) && player.containerMenu instanceof TransmutationContainer container) {
 						container.transmutationInventory.itemLearned();

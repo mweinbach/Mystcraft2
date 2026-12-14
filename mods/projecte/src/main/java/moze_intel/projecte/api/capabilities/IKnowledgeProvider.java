@@ -8,15 +8,14 @@ import moze_intel.projecte.api.ItemInfo;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.util.INBTSerializable;
 import net.minecraftforge.items.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * This interface defines the contract for some object that exposes transmutation knowledge through the Capability system.
+ * This interface defines the contract for some object that exposes transmutation knowledge through a Fabric API lookup.
  * <p>
- * Acquire an instance of this using {@link net.minecraft.world.entity.Entity#getCapability(Capability, net.minecraft.core.Direction)}.
+ * Look an instance up with {@link moze_intel.projecte.api.capabilities.PECapabilities#KNOWLEDGE_CAPABILITY}.
  */
 public interface IKnowledgeProvider extends INBTSerializable<CompoundTag> {
 

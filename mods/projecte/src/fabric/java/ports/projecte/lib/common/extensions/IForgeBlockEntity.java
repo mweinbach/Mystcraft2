@@ -5,7 +5,6 @@
 package ports.projecte.lib.common.extensions;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -15,44 +14,21 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-import ports.projecte.lib.common.capabilities.AttachedCapabilities;
-import ports.projecte.lib.common.capabilities.Capability;
-import ports.projecte.lib.common.capabilities.ICapabilitySerializable;
-import ports.projecte.lib.common.util.LazyOptional;
-import ports.projecte.platform.Platform;
+import ports.projecte.lib.common.util.INBTSerializable;
 
 /**
- * Methods Forge adds to {@link BlockEntity}, including those of its capability provider base class, injected into it
- * on Fabric. Mixins call {@link #projecte$onLoad}, {@link #onChunkUnloaded}, {@link #projecte$invalidateCaps} and {@link #reviveCaps} at
- * the points Forge does, and the client networking mixin hands update packets and tags to {@link #onDataPacket} and
- * {@link #handleUpdateTag}. The model data reaches Fabric's renderer as the block entity's render attachment.
- * Capabilities nothing attached fall back to the loader's API, so other mods' storages answer Forge's item, fluid,
- * energy, chemical and heat capabilities.
+ * Methods Forge adds to {@link BlockEntity}, injected into it on Fabric. Mixins call {@link #projecte$onLoad} and
+ * {@link #onChunkUnloaded} at the points Forge does, and the client networking mixin hands update packets and tags to
+ * {@link #onDataPacket} and {@link #handleUpdateTag}. The model data reaches Fabric's renderer as the block entity's
+ * render attachment.
  */
-public interface IForgeBlockEntity extends ICapabilitySerializable<CompoundTag> {
+public interface IForgeBlockEntity extends INBTSerializable<CompoundTag> {
 
     AABB INFINITE_EXTENT_AABB = new AABB(Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY,
           Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY);
 
     private BlockEntity self() {
         return (BlockEntity) this;
-    }
-
-    @NotNull
-    @Override
-    default <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        LazyOptional<T> attached = ((AttachedCapabilities.Holder) this).projecte$capabilities().getCapability(cap, side);
-        return attached.isPresent() ? attached : Platform.foreignCapability(this, cap, side);
-    }
-
-    default void projecte$invalidateCaps() {
-        ((AttachedCapabilities.Holder) this).projecte$capabilities().invalidate();
-    }
-
-    default void projecte$reviveCaps() {
-        ((AttachedCapabilities.Holder) this).projecte$capabilities().revive();
     }
 
     @Override
@@ -77,7 +53,6 @@ public interface IForgeBlockEntity extends ICapabilitySerializable<CompoundTag> 
     }
 
     default void projecte$onChunkUnloaded() {
-        projecte$invalidateCaps();
     }
 
     default void projecte$onLoad() {

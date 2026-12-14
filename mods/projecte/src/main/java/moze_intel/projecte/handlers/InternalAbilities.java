@@ -2,29 +2,26 @@ package moze_intel.projecte.handlers;
 
 import java.util.UUID;
 import moze_intel.projecte.PECore;
-import moze_intel.projecte.capability.managing.BasicCapabilityResolver;
+import net.fabricmc.fabric.api.lookup.v1.entity.EntityApiLookup;
 import moze_intel.projecte.config.ProjectEConfig;
 import moze_intel.projecte.gameObjs.items.IFlightProvider;
 import moze_intel.projecte.gameObjs.items.IStepAssister;
 import moze_intel.projecte.gameObjs.registries.PEItems;
 import moze_intel.projecte.utils.PlayerHelper;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraftforge.common.ForgeMod;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.CapabilityManager;
-import net.minecraftforge.common.capabilities.CapabilityToken;
-import org.jetbrains.annotations.NotNull;
 
 public final class InternalAbilities {
 
 	private static final UUID STEP_ASSIST_MODIFIER_UUID = UUID.fromString("4726C09D-FD86-46D0-92DD-49ED952A12D2");
 	private static final AttributeModifier STEP_ASSIST = new AttributeModifier(STEP_ASSIST_MODIFIER_UUID, "Step Assist", 0.4, Operation.ADDITION);
-	public static final Capability<InternalAbilities> CAPABILITY = CapabilityManager.get(new CapabilityToken<>(){});
-	public static final ResourceLocation NAME = PECore.rl("internal_abilities");
+	/**
+	 * Players answer this lookup with their InternalAbilities. ProjectE-internal, kept with the player and never saved.
+	 */
+	public static final EntityApiLookup<InternalAbilities, Void> CAPABILITY = EntityApiLookup.get(PECore.rl("internal_abilities"), InternalAbilities.class, Void.class);
 
 	private final ServerPlayer player;
 	private boolean swrgOverride = false;
@@ -146,16 +143,4 @@ public final class InternalAbilities {
 		swrgOverride = false;
 	}
 
-	public static class Provider extends BasicCapabilityResolver<InternalAbilities> {
-
-		public Provider(ServerPlayer player) {
-			super(() -> new InternalAbilities(player));
-		}
-
-		@NotNull
-		@Override
-		public Capability<InternalAbilities> getMatchingCapability() {
-			return CAPABILITY;
-		}
-	}
 }

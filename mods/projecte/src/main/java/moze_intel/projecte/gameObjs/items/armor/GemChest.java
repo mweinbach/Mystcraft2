@@ -1,6 +1,7 @@
 package moze_intel.projecte.gameObjs.items.armor;
 
 import java.util.List;
+import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.config.ProjectEConfig;
 import moze_intel.projecte.gameObjs.items.IFireProtector;
 import moze_intel.projecte.handlers.InternalTimers;
@@ -32,7 +33,7 @@ public class GemChest extends GemArmorBase implements IFireProtector {
 	@Override
 	public void onArmorTick(ItemStack chest, Level level, Player player) {
 		if (!level.isClientSide) {
-			player.getCapability(InternalTimers.CAPABILITY).ifPresent(timers -> {
+			PECapabilities.find(InternalTimers.CAPABILITY, player).ifPresent(timers -> {
 				timers.activateFeed();
 				if (player.getFoodData().needsFood() && timers.canFeed()) {
 					player.getFoodData().eat(2, 10);

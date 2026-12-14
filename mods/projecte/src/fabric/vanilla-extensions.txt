@@ -5,7 +5,6 @@
 # Format: <name> [path regex]. Without a path regex every occurrence of "<name>(" that is not part of a longer
 # identifier is renamed; with one, only in files whose path matches.
 onLoad
-invalidateCaps
 serializeNBT
 deserializeNBT
 getCreatorModId
@@ -37,7 +36,6 @@ onArmorTick
 onBlockExploded
 onCaughtFire
 onDestroyedByPlayer
-reviveCaps
 setRestoringBlockSnapshots
 shouldCauseReequipAnimation
 getMaxDamage DamageProcessor\.java

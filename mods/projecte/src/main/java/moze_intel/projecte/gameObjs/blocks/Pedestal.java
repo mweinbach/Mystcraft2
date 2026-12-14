@@ -128,7 +128,7 @@ public class Pedestal extends Block implements SimpleWaterloggedBlock, PEEntityB
 			ItemStack item = pedestal.getInventory().getStackInSlot(0);
 			ItemStack stack = player.getItemInHand(hand);
 			if (stack.isEmpty() && !item.isEmpty()) {
-				item.getCapability(PECapabilities.PEDESTAL_ITEM_CAPABILITY).ifPresent(pedestalItem -> {
+				PECapabilities.find(PECapabilities.PEDESTAL_ITEM_CAPABILITY, item).ifPresent(pedestalItem -> {
 					pedestal.setActive(!pedestal.getActive());
 					level.sendBlockUpdated(pos, state, state, Block.UPDATE_IMMEDIATE);
 				});
@@ -151,7 +151,7 @@ public class Pedestal extends Block implements SimpleWaterloggedBlock, PEEntityB
 		if (ped != null && ped.previousRedstoneState != hasSignal) {
 			if (hasSignal) {
 				ItemStack stack = ped.getInventory().getStackInSlot(0);
-				if (!stack.isEmpty() && stack.getCapability(PECapabilities.PEDESTAL_ITEM_CAPABILITY).isPresent()) {
+				if (!stack.isEmpty() && PECapabilities.find(PECapabilities.PEDESTAL_ITEM_CAPABILITY, stack).isPresent()) {
 					ped.setActive(!ped.getActive());
 					level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL_IMMEDIATE);
 				}
@@ -174,7 +174,7 @@ public class Pedestal extends Block implements SimpleWaterloggedBlock, PEEntityB
 		if (pedestal != null) {
 			ItemStack stack = pedestal.getInventory().getStackInSlot(0);
 			if (!stack.isEmpty()) {
-				if (stack.getCapability(PECapabilities.PEDESTAL_ITEM_CAPABILITY).isPresent()) {
+				if (PECapabilities.find(PECapabilities.PEDESTAL_ITEM_CAPABILITY, stack).isPresent()) {
 					return pedestal.getActive() ? 15 : 10;
 				}
 				return 5;

@@ -1,6 +1,5 @@
 package moze_intel.projecte.api.capabilities.block_entity;
 
-import net.minecraftforge.common.capabilities.Capability;
 import org.jetbrains.annotations.Range;
 
 /**
@@ -9,9 +8,9 @@ import org.jetbrains.annotations.Range;
  * The contract of this interface is only the above statement However, ProjectE implements an "active-push" system, where providers automatically send EMC to acceptors.
  * You are recommended to follow this convention.
  * <p>
- * This is exposed through the Capability system.
+ * This is exposed through a Fabric API lookup.
  * <p>
- * Acquire an instance of this using {@link net.minecraft.world.level.block.entity.BlockEntity#getCapability(Capability, net.minecraft.core.Direction)}.
+ * Look an instance up with {@link moze_intel.projecte.api.capabilities.PECapabilities#EMC_STORAGE_CAPABILITY}.
  *
  * @author williewillus
  */

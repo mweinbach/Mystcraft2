@@ -3,10 +3,9 @@ package moze_intel.projecte.gameObjs.items.rings;
 import java.util.ArrayList;
 import java.util.List;
 import moze_intel.projecte.api.block_entity.IDMPedestal;
+import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.api.capabilities.item.IItemCharge;
 import moze_intel.projecte.api.capabilities.item.IPedestalItem;
-import moze_intel.projecte.capability.ChargeItemCapabilityWrapper;
-import moze_intel.projecte.capability.PedestalItemCapabilityWrapper;
 import moze_intel.projecte.config.ProjectEConfig;
 import moze_intel.projecte.gameObjs.PETags;
 import moze_intel.projecte.gameObjs.PETags.BlockEntities;
@@ -51,8 +50,8 @@ public class TimeWatch extends PEToggleItem implements IPedestalItem, IItemCharg
 
 	public TimeWatch(Properties props) {
 		super(props);
-		addItemCapability(PedestalItemCapabilityWrapper::new);
-		addItemCapability(ChargeItemCapabilityWrapper::new);
+		addItemCapability(PECapabilities.PEDESTAL_ITEM_CAPABILITY);
+		addItemCapability(PECapabilities.CHARGE_ITEM_CAPABILITY);
 	}
 
 	@NotNull

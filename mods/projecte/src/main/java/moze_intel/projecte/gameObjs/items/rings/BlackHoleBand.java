@@ -6,14 +6,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import moze_intel.projecte.api.block_entity.IDMPedestal;
+import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.api.capabilities.item.IAlchBagItem;
 import moze_intel.projecte.api.capabilities.item.IAlchChestItem;
 import moze_intel.projecte.api.capabilities.item.IPedestalItem;
-import moze_intel.projecte.capability.AlchBagItemCapabilityWrapper;
-import moze_intel.projecte.capability.AlchChestItemCapabilityWrapper;
-import moze_intel.projecte.capability.PedestalItemCapabilityWrapper;
+import moze_intel.projecte.capability.ItemHandlers;
 import moze_intel.projecte.gameObjs.block_entities.EmcBlockEntity;
-import moze_intel.projecte.integration.IntegrationHelper;
 import moze_intel.projecte.utils.Constants;
 import moze_intel.projecte.utils.ItemHelper;
 import moze_intel.projecte.utils.WorldHelper;
@@ -39,7 +37,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult.Type;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.NotNull;
@@ -48,10 +45,10 @@ public class BlackHoleBand extends PEToggleItem implements IAlchBagItem, IAlchCh
 
 	public BlackHoleBand(Properties props) {
 		super(props);
-		addItemCapability(AlchBagItemCapabilityWrapper::new);
-		addItemCapability(AlchChestItemCapabilityWrapper::new);
-		addItemCapability(PedestalItemCapabilityWrapper::new);
-		addItemCapability(IntegrationHelper.CURIO_MODID, IntegrationHelper.CURIO_CAP_SUPPLIER);
+		addItemCapability(PECapabilities.ALCH_BAG_ITEM_CAPABILITY);
+		addItemCapability(PECapabilities.ALCH_CHEST_ITEM_CAPABILITY);
+		addItemCapability(PECapabilities.PEDESTAL_ITEM_CAPABILITY);
+		addCurioCapability();
 	}
 
 	private InteractionResult tryPickupFluid(Level level, Player player, ItemStack stack) {
@@ -145,7 +142,7 @@ public class BlackHoleBand extends PEToggleItem implements IAlchBagItem, IAlchCh
 				for (ItemEntity e : level.getEntitiesOfClass(ItemEntity.class, aabb, ent -> !ent.isSpectator() && ent.isAlive())) {
 					WorldHelper.gravitateEntityTowards(e, centeredX, centeredY, centeredZ);
 					if (!level.isClientSide && e.distanceToSqr(centeredX, centeredY, centeredZ) < 1.21) {
-						chest.getCapability(ForgeCapabilities.ITEM_HANDLER).ifPresent(inv -> {
+						ItemHandlers.find(chest).ifPresent(inv -> {
 							ItemStack result = ItemHandlerHelper.insertItemStacked(inv, e.getItem(), false);
 							if (!result.isEmpty()) {
 								e.setItem(result);

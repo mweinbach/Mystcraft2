@@ -4,15 +4,12 @@ import java.util.EnumMap;
 import java.util.Map;
 import moze_intel.projecte.PECore;
 import moze_intel.projecte.api.capabilities.IAlchBagProvider;
-import moze_intel.projecte.api.capabilities.PECapabilities;
-import moze_intel.projecte.capability.managing.SerializableCapabilityResolver;
 import moze_intel.projecte.network.PacketHandler;
 import moze_intel.projecte.network.packets.to_client.SyncBagDataPKT;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.DyeColor;
-import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
@@ -70,20 +67,10 @@ public final class AlchBagImpl {
 		}
 	}
 
-	public static class Provider extends SerializableCapabilityResolver<IAlchBagProvider> {
-
-		public static final ResourceLocation NAME = PECore.rl("alch_bags");
-
-		public Provider() {
-			super(getDefault());
-		}
-
-		@NotNull
-		@Override
-		public Capability<IAlchBagProvider> getMatchingCapability() {
-			return PECapabilities.ALCH_BAG_CAPABILITY;
-		}
-	}
+	/**
+	 * The key the alchemical bags are saved under in the player data.
+	 */
+	public static final ResourceLocation NAME = PECore.rl("alch_bags");
 
 	private AlchBagImpl() {
 	}

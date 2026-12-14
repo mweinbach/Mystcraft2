@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import moze_intel.projecte.PECore;
 import moze_intel.projecte.api.block_entity.IDMPedestal;
+import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.api.capabilities.item.IPedestalItem;
-import moze_intel.projecte.capability.PedestalItemCapabilityWrapper;
 import moze_intel.projecte.config.ProjectEConfig;
 import moze_intel.projecte.events.PEClientEvents;
 import moze_intel.projecte.gameObjs.entity.EntityHomingArrow;
@@ -45,7 +45,7 @@ public class ArchangelSmite extends PEToggleItem implements IPedestalItem {
 			ClientHooks.registerEmptyLeftClick();
 		}
 		AttackBlockCallback.EVENT.register(this::leftClickBlock);
-		addItemCapability(PedestalItemCapabilityWrapper::new);
+		addItemCapability(PECapabilities.PEDESTAL_ITEM_CAPABILITY);
 	}
 
 	public void fireVolley(ItemStack stack, Player player) {

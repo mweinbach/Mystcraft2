@@ -1,30 +1,18 @@
 package moze_intel.projecte.capability.managing;
 
 import net.minecraft.core.Direction;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ICapabilityProvider;
-import net.minecraftforge.common.util.LazyOptional;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public interface ICapabilityResolver<CAPABILITY> extends ICapabilityProvider {
+/**
+ * Resolves one kind of handler a block entity offers, per side.
+ */
+public interface ICapabilityResolver<CAPABILITY> {
 
-	@NotNull
-	Capability<CAPABILITY> getMatchingCapability();
+	@Nullable
+	CAPABILITY resolve(@Nullable Direction side);
 
-	@NotNull
-	<T> LazyOptional<T> getCapabilityUnchecked(@NotNull Capability<T> capability, @Nullable Direction side);
-
-	@NotNull
-	@Override
-	default  <T> LazyOptional<T> getCapability(@NotNull Capability<T> capability, @Nullable Direction side) {
-		if (capability == getMatchingCapability()) {
-			return getCapabilityUnchecked(capability, side);
-		}
-		return LazyOptional.empty();
-	}
-
-	void invalidate(@NotNull Capability<?> capability, @Nullable Direction side);
-
+	/**
+	 * Drops any cached handlers, so the next {@link #resolve} creates fresh ones.
+	 */
 	void invalidateAll();
 }

@@ -1,11 +1,10 @@
 package moze_intel.projecte.handlers;
 
 import moze_intel.projecte.PECore;
-import moze_intel.projecte.capability.managing.BasicCapabilityResolver;
+import net.fabricmc.fabric.api.lookup.v1.entity.EntityApiLookup;
 import moze_intel.projecte.gameObjs.registries.PEItems;
 import moze_intel.projecte.utils.PlayerHelper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -15,15 +14,13 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.CapabilityManager;
-import net.minecraftforge.common.capabilities.CapabilityToken;
-import org.jetbrains.annotations.NotNull;
 
 public class CommonInternalAbilities {
 
-	public static final Capability<CommonInternalAbilities> CAPABILITY = CapabilityManager.get(new CapabilityToken<>(){});
-	public static final ResourceLocation NAME = PECore.rl("common_internal_abilities");
+	/**
+	 * Players answer this lookup with their CommonInternalAbilities. ProjectE-internal, kept with the player and never saved.
+	 */
+	public static final EntityApiLookup<CommonInternalAbilities, Void> CAPABILITY = EntityApiLookup.get(PECore.rl("common_internal_abilities"), CommonInternalAbilities.class, Void.class);
 	private static final AttributeModifier WATER_SPEED_BOOST = new AttributeModifier("Walk on water speed boost", 0.15, Operation.ADDITION);
 	private static final AttributeModifier LAVA_SPEED_BOOST = new AttributeModifier("Walk on lava speed boost", 0.15, Operation.ADDITION);
 
@@ -110,16 +107,4 @@ public class CommonInternalAbilities {
 		}
 	}
 
-	public static class Provider extends BasicCapabilityResolver<CommonInternalAbilities> {
-
-		public Provider(Player player) {
-			super(() -> new CommonInternalAbilities(player));
-		}
-
-		@NotNull
-		@Override
-		public Capability<CommonInternalAbilities> getMatchingCapability() {
-			return CAPABILITY;
-		}
-	}
 }

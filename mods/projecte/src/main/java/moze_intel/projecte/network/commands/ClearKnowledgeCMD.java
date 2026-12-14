@@ -29,7 +29,7 @@ public class ClearKnowledgeCMD {
 	private static int execute(CommandContext<CommandSourceStack> ctx, Collection<ServerPlayer> targets) {
 		CommandSourceStack source = ctx.getSource();
 		for (ServerPlayer player : targets) {
-			player.getCapability(PECapabilities.KNOWLEDGE_CAPABILITY).ifPresent(IKnowledgeProvider::clearKnowledge);
+			PECapabilities.find(PECapabilities.KNOWLEDGE_CAPABILITY, player).ifPresent(IKnowledgeProvider::clearKnowledge);
 			PacketHandler.sendTo(new KnowledgeClearPKT(), player);
 			source.sendSuccess(PELang.CLEAR_KNOWLEDGE_SUCCESS.translate(player.getDisplayName()), true);
 			if (player != source.getEntity()) {

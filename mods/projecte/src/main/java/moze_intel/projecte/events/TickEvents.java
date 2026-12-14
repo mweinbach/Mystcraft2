@@ -3,6 +3,7 @@ package moze_intel.projecte.events;
 import java.util.EnumSet;
 import java.util.Set;
 import moze_intel.projecte.api.capabilities.PECapabilities;
+import moze_intel.projecte.capability.ItemHandlers;
 import moze_intel.projecte.gameObjs.container.AlchBagContainer;
 import moze_intel.projecte.gameObjs.items.AlchemicalBag;
 import moze_intel.projecte.gameObjs.items.IFireProtector;
@@ -15,7 +16,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.items.IItemHandler;
 
 public class TickEvents {
@@ -25,14 +25,14 @@ public class TickEvents {
 	}
 
 	public static void playerTick(Player player) {
-		player.getCapability(PECapabilities.ALCH_BAG_CAPABILITY).ifPresent(provider -> {
+		PECapabilities.find(PECapabilities.ALCH_BAG_CAPABILITY, player).ifPresent(provider -> {
 			Set<DyeColor> colorsChanged = EnumSet.noneOf(DyeColor.class);
 			for (DyeColor color : getBagColorsPresent(player)) {
 				IItemHandler inv = provider.getBag(color);
 				for (int i = 0; i < inv.getSlots(); i++) {
 					ItemStack current = inv.getStackInSlot(i);
 					if (!current.isEmpty()) {
-						current.getCapability(PECapabilities.ALCH_BAG_ITEM_CAPABILITY).ifPresent(alchBagItem -> {
+						PECapabilities.find(PECapabilities.ALCH_BAG_ITEM_CAPABILITY, current).ifPresent(alchBagItem -> {
 							if (alchBagItem.updateInAlchBag(inv, player, current)) {
 								colorsChanged.add(color);
 							}
@@ -57,10 +57,10 @@ public class TickEvents {
 			}
 		});
 
-		player.getCapability(CommonInternalAbilities.CAPABILITY).ifPresent(CommonInternalAbilities::tick);
+		PECapabilities.find(CommonInternalAbilities.CAPABILITY, player).ifPresent(CommonInternalAbilities::tick);
 		if (!player.getCommandSenderWorld().isClientSide) {
-			player.getCapability(InternalAbilities.CAPABILITY).ifPresent(InternalAbilities::tick);
-			player.getCapability(InternalTimers.CAPABILITY).ifPresent(InternalTimers::tick);
+			PECapabilities.find(InternalAbilities.CAPABILITY, player).ifPresent(InternalAbilities::tick);
+			PECapabilities.find(InternalTimers.CAPABILITY, player).ifPresent(InternalTimers::tick);
 			if (player.isOnFire() && shouldPlayerResistFire((ServerPlayer) player)) {
 				player.clearFire();
 			}
@@ -93,7 +93,7 @@ public class TickEvents {
 
 	private static Set<DyeColor> getBagColorsPresent(Player player) {
 		Set<DyeColor> bagsPresent = EnumSet.noneOf(DyeColor.class);
-		player.getCapability(ForgeCapabilities.ITEM_HANDLER).ifPresent(inv -> {
+		ItemHandlers.find(player).ifPresent(inv -> {
 			for (int i = 0; i < inv.getSlots(); i++) {
 				ItemStack stack = inv.getStackInSlot(i);
 				if (!stack.isEmpty() && stack.getItem() instanceof AlchemicalBag bag) {

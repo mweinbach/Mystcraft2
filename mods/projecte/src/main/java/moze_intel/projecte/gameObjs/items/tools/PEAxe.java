@@ -1,13 +1,14 @@
 package moze_intel.projecte.gameObjs.items.tools;
 
+import java.util.List;
 import java.util.function.Consumer;
+import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.api.capabilities.item.IItemCharge;
-import moze_intel.projecte.capability.ChargeItemCapabilityWrapper;
-import moze_intel.projecte.capability.ItemCapabilityWrapper;
+import moze_intel.projecte.capability.ItemCapabilities;
 import moze_intel.projecte.gameObjs.EnumMatterType;
 import moze_intel.projecte.gameObjs.items.IBarHelper;
 import moze_intel.projecte.utils.ToolHelper;
-import net.minecraft.nbt.CompoundTag;
+import net.fabricmc.fabric.api.lookup.v1.item.ItemApiLookup;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,10 +19,9 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import org.jetbrains.annotations.NotNull;
 
-public class PEAxe extends AxeItem implements IItemCharge, IBarHelper {
+public class PEAxe extends AxeItem implements ItemCapabilities.Provider, IItemCharge, IBarHelper {
 
 	private final EnumMatterType matterType;
 	private final int numCharges;
@@ -82,10 +82,6 @@ public class PEAxe extends AxeItem implements IItemCharge, IBarHelper {
 		return numCharges;
 	}
 
-	@Override
-	public ICapabilityProvider initCapabilities(ItemStack stack, CompoundTag nbt) {
-		return new ItemCapabilityWrapper(stack, new ChargeItemCapabilityWrapper());
-	}
 
 	@NotNull
 	@Override
@@ -109,5 +105,10 @@ public class PEAxe extends AxeItem implements IItemCharge, IBarHelper {
 					}
 					return InteractionResult.PASS;
 				});
+	}
+
+	@Override
+	public List<ItemApiLookup<?, Void>> getItemCapabilities() {
+		return List.of(PECapabilities.CHARGE_ITEM_CAPABILITY);
 	}
 }

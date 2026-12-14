@@ -12,7 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import moze_intel.projecte.PECore;
+import moze_intel.projecte.capability.ItemCapabilities;
 import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -46,19 +48,20 @@ public class CuriosIntegration {
 	}
 
 	/**
-	 * Trinkets asks each item's registered {@link Trinket} what to do. ProjectE's items answer through the capability
-	 * {@link CurioItemCapability} attaches, so one delegate serves them all and does nothing for items without it.
+	 * Registers ProjectE's trinket items with Trinkets: while one sits in a trinket slot it ticks as if it were in the
+	 * inventory, as {@code curioTick} does on Forge. Trinkets has no cosmetic slots in 3.4.
 	 */
 	public static void sendIMC() {
-		Trinket delegate = new Trinket() {
+		Trinket trinket = new Trinket() {
 			@Override
 			public void tick(ItemStack stack, SlotReference slot, LivingEntity entity) {
-				stack.getCapability(CurioItemCapability.TRINKET).ifPresent(trinket -> trinket.tick(stack, slot, entity));
+				stack.inventoryTick(entity.getCommandSenderWorld(), entity, slot.index(), false);
 			}
 		};
-		for (Map.Entry<net.minecraft.resources.ResourceKey<Item>, Item> entry : Registry.ITEM.entrySet()) {
-			if (entry.getKey().location().getNamespace().equals(PECore.MODID)) {
-				TrinketsApi.registerTrinket(entry.getValue(), delegate);
+		for (Map.Entry<ResourceKey<Item>, Item> entry : Registry.ITEM.entrySet()) {
+			if (entry.getKey().location().getNamespace().equals(PECore.MODID) && entry.getValue() instanceof ItemCapabilities.Provider provider
+				&& provider.isCurioItem()) {
+				TrinketsApi.registerTrinket(entry.getValue(), trinket);
 			}
 		}
 	}

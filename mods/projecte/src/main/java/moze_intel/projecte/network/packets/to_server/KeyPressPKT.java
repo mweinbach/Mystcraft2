@@ -1,6 +1,7 @@
 package moze_intel.projecte.network.packets.to_server;
 
 import java.util.Optional;
+import java.util.function.Predicate;
 import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.config.ProjectEConfig;
 import moze_intel.projecte.gameObjs.items.armor.GemArmorBase;
@@ -14,13 +15,12 @@ import moze_intel.projecte.utils.PEKeybind;
 import moze_intel.projecte.utils.PlayerHelper;
 import moze_intel.projecte.utils.text.ILangEntry;
 import moze_intel.projecte.utils.text.PELang;
+import net.fabricmc.fabric.api.lookup.v1.item.ItemApiLookup;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.util.NonNullPredicate;
 
 public record KeyPressPKT(PEKeybind key) implements IPEPacket {
 
@@ -43,7 +43,7 @@ public record KeyPressPKT(PEKeybind key) implements IPEPacket {
 			}
 			return;
 		}
-		Optional<InternalAbilities> cap = player.getCapability(InternalAbilities.CAPABILITY).resolve();
+		Optional<InternalAbilities> cap = PECapabilities.find(InternalAbilities.CAPABILITY, player);
 		if (cap.isEmpty()) {
 			return;
 		}
@@ -96,8 +96,8 @@ public record KeyPressPKT(PEKeybind key) implements IPEPacket {
 		}
 	}
 
-	private static <CAPABILITY> boolean tryPerformCapability(ItemStack stack, Capability<CAPABILITY> capability, NonNullPredicate<CAPABILITY> perform) {
-		return !stack.isEmpty() && stack.getCapability(capability).filter(perform).isPresent();
+	private static <CAPABILITY> boolean tryPerformCapability(ItemStack stack, ItemApiLookup<CAPABILITY, Void> capability, Predicate<CAPABILITY> perform) {
+		return !stack.isEmpty() && PECapabilities.find(capability, stack).filter(perform).isPresent();
 	}
 
 	private static boolean isSafe(ItemStack stack) {

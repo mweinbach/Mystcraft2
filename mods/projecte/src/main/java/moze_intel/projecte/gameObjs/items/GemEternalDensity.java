@@ -5,16 +5,14 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import moze_intel.projecte.PECore;
+import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.api.capabilities.item.IAlchBagItem;
 import moze_intel.projecte.api.capabilities.item.IAlchChestItem;
-import moze_intel.projecte.capability.AlchBagItemCapabilityWrapper;
-import moze_intel.projecte.capability.AlchChestItemCapabilityWrapper;
-import moze_intel.projecte.capability.ModeChangerItemCapabilityWrapper;
+import moze_intel.projecte.capability.ItemHandlers;
 import moze_intel.projecte.gameObjs.block_entities.EmcBlockEntity;
 import moze_intel.projecte.gameObjs.container.EternalDensityContainer;
 import moze_intel.projecte.gameObjs.container.inventory.EternalDensityInventory;
 import moze_intel.projecte.gameObjs.registries.PEItems;
-import moze_intel.projecte.integration.IntegrationHelper;
 import moze_intel.projecte.utils.ClientKeyHelper;
 import moze_intel.projecte.utils.Constants;
 import moze_intel.projecte.utils.EMCHelper;
@@ -26,7 +24,6 @@ import moze_intel.projecte.utils.text.ILangEntry;
 import moze_intel.projecte.utils.text.PELang;
 import moze_intel.projecte.utils.text.TextComponentUtil;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -44,7 +41,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.Lazy;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
@@ -63,16 +59,16 @@ public class GemEternalDensity extends ItemPE implements IAlchBagItem, IAlchChes
 
 	public GemEternalDensity(Properties props) {
 		super(props);
-		addItemCapability(AlchBagItemCapabilityWrapper::new);
-		addItemCapability(AlchChestItemCapabilityWrapper::new);
-		addItemCapability(ModeChangerItemCapabilityWrapper::new);
-		addItemCapability(IntegrationHelper.CURIO_MODID, IntegrationHelper.CURIO_CAP_SUPPLIER);
+		addItemCapability(PECapabilities.ALCH_BAG_ITEM_CAPABILITY);
+		addItemCapability(PECapabilities.ALCH_CHEST_ITEM_CAPABILITY);
+		addItemCapability(PECapabilities.MODE_CHANGER_ITEM_CAPABILITY);
+		addCurioCapability();
 	}
 
 	@Override
 	public void inventoryTick(@NotNull ItemStack stack, Level level, @NotNull Entity entity, int slot, boolean isHeld) {
 		if (!level.isClientSide && entity instanceof Player) {
-			entity.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.UP).ifPresent(inv -> condense(stack, inv));
+			ItemHandlers.find(entity).ifPresent(inv -> condense(stack, inv));
 		}
 	}
 
@@ -291,7 +287,7 @@ public class GemEternalDensity extends ItemPE implements IAlchBagItem, IAlchChes
 		if (!level.isClientSide && ItemHelper.checkItemNBT(stack, Constants.NBT_KEY_ACTIVE)) {
 			EmcBlockEntity chest = WorldHelper.getBlockEntity(EmcBlockEntity.class, level, pos, true);
 			if (chest != null) {
-				chest.getCapability(ForgeCapabilities.ITEM_HANDLER).ifPresent(inv -> {
+				ItemHandlers.find(chest).ifPresent(inv -> {
 					if (condense(stack, inv)) {
 						chest.setChanged();
 					}

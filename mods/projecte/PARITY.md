@@ -40,6 +40,7 @@ The port lands in phases, one pull request each:
 | Unlearned items cannot be withdrawn | `TransmutationGameTests.unknownItemsCannotBeWithdrawn` |
 | Unlearning forgets the item | `TransmutationGameTests.unlearningForgetsTheItem` |
 | The Transmutation Tablet opens the transmutation menu | `TransmutationGameTests.tabletOpensTheTransmutationMenu` |
+| Knowledge, EMC and alchemical bags are saved with the player and load back, including players saved by earlier versions of the port under `ForgeCaps` | `TransmutationGameTests.playerDataSurvivesSaveAndLoad`, `playerDataSavedUnderForgeCapsStillLoads` |
 | Philosopher's Stone world transmutation (stone to cobblestone, crimson to warped planks) | `PhilosophersStoneGameTests.transmutesStoneIntoCobblestone`, `transmutesCrimsonPlanksIntoWarped` |
 | The stone stays in the crafting grid (Fabric: through Fabric API's recipe remainder) | `PhilosophersStoneGameTests.craftingKeepsTheStone` |
 | An Energy Collector generates EMC | `EmcBlockGameTests.collectorGeneratesEmc` |
@@ -76,13 +77,13 @@ The port lands in phases, one pull request each:
 | The Destruction Catalyst clears blocks, paid for by an off-hand Klein Star | `ItemGameTests.destructionCatalystClearsBlocksUsingKleinStarEmc` |
 | The Hyperkinetic and Catalytic Lenses fire explosive projectiles for EMC | `ItemGameTests.lensesFireExplosiveProjectiles` |
 | The Divining Rods read the ground | `ItemGameTests.diviningRodsReadTheGround` |
-| The Mercurial Eye builds its target block with the Klein Star inside it | `ItemGameTests.mercurialEyeBuildsWithItsKleinStar` |
+| The Mercurial Eye builds its target block with the Klein Star inside it, and keeps both slots in its item data | `ItemGameTests.mercurialEyeBuildsWithItsKleinStar`, `mercurialEyeKeepsItsSlotsInItsItemData` |
 | The Interdiction Torch pushes mobs away | `ItemGameTests.interdictionTorchRepelsMobs` |
 | A primed Nova Catalyst explodes and destroys nearby blocks | `ItemGameTests.novaCatalystExplodes` |
 | Alchemical Coal, Mobius Fuel, Aeternalis Fuel and their blocks burn in a vanilla furnace (Fabric: Fabric API's fuel registry) | `ItemGameTests.alchemicalFuelsBurnInAFurnace` |
 | A furnace burning Aeternalis Fuel (longer than `Short.MAX_VALUE` ticks) keeps its burn time across a save (Fabric: a mixin stores it as an int, as Forge does) | `ItemGameTests.longBurnTimeSurvivesSaving` |
 | The Tome of Knowledge gives full knowledge | `ItemGameTests.tomeOfKnowledgeGivesFullKnowledge` |
-| The mode, charge and projectile keys' actions, through the item capabilities the key packet calls | `ItemGameTests.modeAndChargeKeysWorkThroughCapabilities`, `projectileKeyFiresThroughTheShooterCapability` |
+| The mode, charge and projectile keys' actions, through the item lookups the key packet calls | `ItemGameTests.modeAndChargeKeysWorkThroughCapabilities`, `projectileKeyFiresThroughTheShooterCapability` |
 
 Fabric only: the Alchemical Chest is a Transfer
 API `Storage<ItemVariant>`, and condenser output can be extracted through the Transfer API. Transfer API moves act on
@@ -98,7 +99,7 @@ Upstream's JUnit tests (graph mapper, fractions, custom-conversion serialization
 The Fabric GameTests also pass with Porting Lib 2.1.1453 (`-PwithPortingLib`), the Mekanism port's Fabric jar
 (`-PwithMekanism`) and Trinkets 3.4.2 (`-PwithTrinkets`) loaded beside ProjectE, and without any of them. With Mekanism
 loaded, `FabricMekanismGameTests` also checks that a player's ProjectE knowledge and EMC and Mekanism radiation all
-survive a save and reload, in either save order, and that Mekanism's charcoal block (16,000 ticks) and ProjectE's
+survive a save and reload, and that Mekanism's charcoal block (16,000 ticks) and ProjectE's
 fuels burn for their own times in a vanilla furnace.
 
 ## Differences from upstream
@@ -145,10 +146,14 @@ fuels burn for their own times in a vanilla furnace.
   saves an int). `AbstractFurnaceBurnTimeMixin` writes and reads it as an int only when it exceeds `Short.MAX_VALUE`,
   so ordinary saves are unchanged.
 - Fabric: CraftTweaker's fluid-stack NSS helpers are absent (CraftTweaker for Fabric 1.19.2 has no fluid stacks).
-- Fabric: entity and block entity capabilities are saved under Forge's `ForgeCaps` key. The Mekanism port's Fabric
-  layer uses the same compound, so each layer adds its own keys to it and reads only its own keys back, rather than
-  replacing it; otherwise whichever saved last would wipe the other's data (ProjectE knowledge, EMC and bags, or
-  Mekanism radiation).
+- Fabric: ProjectE's capabilities are Fabric API lookups (`PECapabilities`): `ItemApiLookup`s for the item
+  capabilities, a `BlockApiLookup` for `IEmcStorage` and `EntityApiLookup`s for a player's knowledge and bags. Addons
+  call `PECapabilities.find(lookup, target)` or the lookup's own `find` instead of `getCapability`.
+- Fabric: a player's knowledge, EMC and bags are saved under `ProjectE` in the player's data, not Forge's `ForgeCaps`
+  (which the Mekanism port still uses). Players saved under `ForgeCaps` by earlier versions of this port load from it.
+- Fabric: the Mercurial Eye keeps its Klein Star and target block in its item data (`EyeInventory`). Upstream keeps
+  them in an item capability that Forge saves with the stack; earlier versions of this port kept them only in memory,
+  so they were lost on a copy or a reload.
 - Fabric: the alchemical fuels are registered in Fabric's `FuelRegistry` with upstream's burn times instead of
   patching furnace fuel lookups. A patch competed with Mekanism Fabric's identical one: only the first ran, so one
   mod's fuels stopped burning.

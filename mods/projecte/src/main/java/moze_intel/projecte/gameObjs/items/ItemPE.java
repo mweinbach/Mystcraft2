@@ -2,35 +2,44 @@ package moze_intel.projecte.gameObjs.items;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
-import moze_intel.projecte.capability.ItemCapability;
-import moze_intel.projecte.capability.ItemCapabilityWrapper;
+import moze_intel.projecte.capability.ItemCapabilities;
 import moze_intel.projecte.utils.Constants;
 import moze_intel.projecte.utils.EMCHelper;
-import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.fabric.api.lookup.v1.item.ItemApiLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import org.jetbrains.annotations.Range;
 
-public class ItemPE extends Item {
+public class ItemPE extends Item implements ItemCapabilities.Provider {
 
-	private final List<Supplier<ItemCapability<?>>> supportedCapabilities = new ArrayList<>();
+	private final List<ItemApiLookup<?, Void>> supportedCapabilities = new ArrayList<>();
+	private boolean curioItem;
 
 	public ItemPE(Properties props) {
 		super(props);
 	}
 
-	protected void addItemCapability(Supplier<ItemCapability<?>> capabilitySupplier) {
-		supportedCapabilities.add(capabilitySupplier);
+	protected void addItemCapability(ItemApiLookup<?, Void> capability) {
+		supportedCapabilities.add(capability);
 	}
 
-	protected void addItemCapability(String modid, Supplier<Supplier<ItemCapability<?>>> capabilitySupplier) {
-		if (FabricLoader.getInstance().isModLoaded(modid)) {
-			supportedCapabilities.add(capabilitySupplier.get());
-		}
+	/**
+	 * Lets the item tick in a trinket slot, as upstream's Curios capability does.
+	 */
+	protected void addCurioCapability() {
+		curioItem = true;
+	}
+
+	@Override
+	public List<ItemApiLookup<?, Void>> getItemCapabilities() {
+		return supportedCapabilities;
+	}
+
+	@Override
+	public boolean isCurioItem() {
+		return curioItem;
 	}
 
 	@Override
@@ -48,14 +57,6 @@ public class ItemPE extends Item {
 			return diffActive || diffMode;
 		}
 		return false;
-	}
-
-	@Override
-	public ICapabilityProvider initCapabilities(ItemStack stack, CompoundTag nbt) {
-		if (supportedCapabilities.isEmpty()) {
-			return super.initCapabilities(stack, nbt);
-		}
-		return new ItemCapabilityWrapper(stack, supportedCapabilities);
 	}
 
 	@Range(from = 0, to = Long.MAX_VALUE)

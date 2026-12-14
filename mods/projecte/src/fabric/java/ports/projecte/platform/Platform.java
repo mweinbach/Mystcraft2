@@ -9,17 +9,13 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.chunk.LevelChunk;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import ports.projecte.lib.api.distmarker.Dist;
-import ports.projecte.lib.common.capabilities.Capability;
-import ports.projecte.lib.common.util.LazyOptional;
 import ports.projecte.lib.fluids.FluidStack;
 import ports.projecte.lib.registries.IForgeRegistry;
 import ports.projecte.lib.registries.RegistryBuilder;
@@ -58,12 +54,6 @@ public final class Platform {
         String fluidTranslationKey(FluidStack stack);
 
         <V> IForgeRegistry<V> createRegistry(RegistryBuilder<V> builder);
-
-        /**
-         * A capability of an object that is not one of the port's own providers: another mod's block entity, item or
-         * entity, through the loader's API.
-         */
-        <T> LazyOptional<T> foreignCapability(Object provider, Capability<T> capability, @Nullable Direction side);
     }
 
     private static Backend backend;
@@ -120,10 +110,5 @@ public final class Platform {
 
     public static String fluidTranslationKey(FluidStack stack) {
         return backend().fluidTranslationKey(stack);
-    }
-
-    @NotNull
-    public static <T> LazyOptional<T> foreignCapability(Object provider, Capability<T> capability, @Nullable Direction side) {
-        return backend().foreignCapability(provider, capability, side);
     }
 }

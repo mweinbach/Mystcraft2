@@ -60,7 +60,7 @@ public class KnowledgeCMD {
 	}
 
 	private static @Nullable IKnowledgeProvider getProvider(ServerPlayer player) {
-		Optional<IKnowledgeProvider> cap = player.getCapability(PECapabilities.KNOWLEDGE_CAPABILITY).resolve();
+		Optional<IKnowledgeProvider> cap = PECapabilities.find(PECapabilities.KNOWLEDGE_CAPABILITY, player);
 		return cap.orElse(null);
 	}
 
