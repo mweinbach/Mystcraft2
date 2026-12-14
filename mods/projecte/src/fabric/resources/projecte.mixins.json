@@ -26,7 +26,6 @@
     "FluidMixin",
     "FluidStateMixin",
     "FriendlyByteBufMixin",
-    "IngredientMixin",
     "InventoryMixin",
     "ItemEntityPickupMixin",
     "ItemMixin",
@@ -44,7 +43,6 @@
     "ReloadableServerResourcesMixin",
     "ServerPlayerGameModeMixin",
     "ShapedRecipeMixin",
-    "SimpleJsonResourceReloadListenerMixin",
     "SlotMixin",
     "TntBlockMixin"
   ],

@@ -10,6 +10,7 @@ import moze_intel.projecte.config.PEConfigType;
 import moze_intel.projecte.config.ProjectEConfig;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
+import ports.projecte.fakeplayer.FakePlayerFactory;
 
 /**
  * Runs ProjectE's setup in the order upstream's Forge loading stages did: content and listeners, capabilities, config,
@@ -24,6 +25,7 @@ public final class FabricLifecycle {
         PECore.init();
         FabricTransfer.registerBlockEntityLookups(Set.of(PECore.MODID));
         PECore.registerCapabilities();
+        FakePlayerFactory.register();
         if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
             ProjectEConfig.loadConfigs(PEConfigType.CLIENT);
         }

@@ -1,5 +1,8 @@
 package moze_intel.projecte;
 
+import moze_intel.projecte.gameObjs.customRecipes.FullKleinStarIngredient;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.logging.LogUtils;
@@ -23,8 +26,6 @@ import moze_intel.projecte.events.PEEvents;
 import moze_intel.projecte.events.PlayerEvents;
 import moze_intel.projecte.events.TickEvents;
 import moze_intel.projecte.gameObjs.PETags;
-import moze_intel.projecte.gameObjs.customRecipes.FullKleinStarsCondition;
-import moze_intel.projecte.gameObjs.customRecipes.TomeEnabledCondition;
 import moze_intel.projecte.gameObjs.items.ItemPE;
 import moze_intel.projecte.gameObjs.items.rings.Arcana;
 import moze_intel.projecte.gameObjs.registries.PEArgumentTypes;
@@ -87,7 +88,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.common.crafting.CraftingHelper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -130,9 +130,9 @@ public class PECore {
 		PEContainerTypes.CONTAINER_TYPES.register();
 		PERecipeSerializers.RECIPE_SERIALIZERS.register();
 		PEArgumentTypes.ARGUMENT_TYPES.register();
-		//Add our recipe condition serializers
-		CraftingHelper.register(TomeEnabledCondition.SERIALIZER);
-		CraftingHelper.register(FullKleinStarsCondition.SERIALIZER);
+		//Recipe conditions are Fabric resource conditions; whether Klein Stars must be full is decided by the ingredient
+		ResourceConditions.register(rl("tome_enabled"), json -> ProjectEConfig.common.craftableTome.get());
+		CustomIngredientSerializer.register(FullKleinStarIngredient.SERIALIZER);
 		PlayerEvents.register();
 		TickEvents.register();
 		PEEvents.ADD_RELOAD_LISTENERS.register(PECore::addReloadListeners);

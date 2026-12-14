@@ -1,8 +1,8 @@
 /*
- * ProjectE 1.19.2 port, adapted from the Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * ProjectE 1.19.2 port, adapted from the Mekanism 1.19.2 port - the server player ProjectE acts through when no player is there (Fabric API 0.77 has none).
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.projecte.lib.common.util;
+package ports.projecte.fakeplayer;
 
 import com.mojang.authlib.GameProfile;
 import net.minecraft.network.Connection;

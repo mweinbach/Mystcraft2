@@ -128,9 +128,6 @@
       "net/minecraft/class_1869": [
         "ports/projecte/lib/common/extensions/IForgeShapedRecipe"
       ],
-      "net/minecraft/class_1856": [
-        "ports/projecte/lib/common/extensions/IForgeIngredient"
-      ],
       "net/minecraft/class_1735": [
         "ports/projecte/lib/common/extensions/IForgeSlot"
       ],

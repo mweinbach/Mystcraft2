@@ -8,6 +8,11 @@ import static moze_intel.projecte.gametest.PEGameTestSupport.TEMPLATE;
 import static moze_intel.projecte.gametest.PEGameTestSupport.check;
 
 import java.util.Optional;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import moze_intel.projecte.config.ProjectEConfig;
+import moze_intel.projecte.PECore;
 import moze_intel.projecte.gameObjs.registries.PEItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -79,6 +84,28 @@ public class PhilosophersStoneGameTests {
         check(helper, result.is(PEItems.ALCHEMICAL_COAL.get()), "The stone and four coal made " + result);
         NonNullList<ItemStack> remaining = recipe.get().getRemainingItems(grid);
         check(helper, remaining.get(0).is(PEItems.PHILOSOPHERS_STONE.get()), "The stone was used up: " + remaining);
+        helper.succeed();
+    }
+
+
+    /**
+     * The Gem armour and Tome recipes load from Fabric's data format: the Gem Boots' Klein Star accepts a full Omega star,
+     * and an empty one only while {@code fullKleinStars} is off; the Tome exists only while {@code craftableTome} is on.
+     */
+    @GameTest(template = TEMPLATE)
+    public static void kleinStarRecipesFollowTheirConfig(GameTestHelper helper) {
+        RecipeManager recipes = helper.getLevel().getRecipeManager();
+        Optional<? extends Recipe<?>> boots = recipes.byKey(PECore.rl("gem_boots"));
+        check(helper, boots.isPresent(), "The Gem Boots recipe did not load");
+        Ingredient star = boots.get().getIngredients().get(3);
+        ItemStack full = new ItemStack(PEItems.KLEIN_STAR_OMEGA.get());
+        full.getOrCreateTag().putLong("StoredEMC", 51_200_000L);
+        check(helper, star.test(full), "A full Omega star does not fit the Gem Boots");
+        boolean needFull = ProjectEConfig.common.fullKleinStars.get();
+        check(helper, star.test(new ItemStack(PEItems.KLEIN_STAR_OMEGA.get())) != needFull,
+                "An empty Omega star " + (needFull ? "fits" : "does not fit") + " although fullKleinStars is " + needFull);
+        check(helper, recipes.byKey(PECore.rl("tome")).isPresent() == ProjectEConfig.common.craftableTome.get(),
+                "The Tome recipe does not follow craftableTome");
         helper.succeed();
     }
 
