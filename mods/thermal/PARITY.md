@@ -30,11 +30,23 @@ come.
 - **Items from the other Thermal modules.** The armor sets, elemental and phytogro explosives, potion augments,
   charge bench, hive extractor and soil infuser are craftable, but they have not been played through. The rockwool
   centrifuge recipes stay off, as upstream.
-- **Recipe viewers.** Upstream's JEI plugin is Forge-only and was dropped; no EMI/REI/JEI-Fabric categories yet.
+- **Recipe viewers.** EMI (Tekxit 4's viewer) gets upstream's JEI content as an EMI plugin: the 14 machine, 3 catalyst,
+  7 dynamo fuel and 2 device categories with upstream's backgrounds, slots, tanks, chance and catalyst tooltips, energy
+  bars and animations; converted vanilla recipes (furnace, bottler, brewer, Stirling, Disenchantment and Gourmand
+  fuels) and every potion's bottling recipe; machines and dynamos as workstations, the Composter for composting and
+  the Sequential Fabricator for crafting; side panels as exclusion areas, items and fluid buckets dragged onto ghost
+  slots, and potion fluids told apart by NBT. `runAutotestClient -PwithEmi` opens every category. Not carried over:
+  upstream's recipe click areas on machine screens (EMI 1.1 has no screen click areas; the machine is a workstation
+  instead), and its `jeiBucketTanks` option, which upstream hard-codes on, as here (tanks are drawn as one bucket). No
+  JEI-Fabric or REI plugin is shipped.
 - **Curios.** The satchel's Curios slot and Curios-based pickup are gone (no Curios on 1.19.2 Fabric).
-- **Quark and Patchouli** integration: recipes gated on them stay disabled; the guidebook recipe needs Patchouli.
+- **Quark.** Quark has no Fabric 1.19.2 release. Its only recipe gates (Nether Wart packing and unpacking in the press)
+  load when Quark is absent, so they load.
+- **Patchouli.** With Patchouli for Fabric installed, the guidebook recipe loads and the book works (upstream's book
+  data and its three component processors). Not played through page by page.
 - **Fluid fog and overlay.** Upstream's fluid fog colors, fog distances and underwater overlays are applied
-  (`FluidClientHooks`), but have not been checked in a client.
+  (`FluidClientHooks`). `runAutotestClient` shows the fog inside Redstone, Resonant Ender and Crude Oil with the
+  vanilla renderer; it has not been checked with Sodium.
 - **Initial light of windowed ducts** after a chunk loads comes from their block state; their block-entity light
   applies on the next light update. Energy and fluid cells check their light when their block entity loads.
 - **Key conflict context** for the mode-change keys: vanilla only fires key mappings in game, which matches
