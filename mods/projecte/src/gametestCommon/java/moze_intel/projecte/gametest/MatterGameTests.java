@@ -11,6 +11,8 @@ import com.google.common.collect.Multimap;
 import java.util.Collection;
 import moze_intel.projecte.api.capabilities.item.IItemCharge;
 import moze_intel.projecte.gameObjs.block_entities.DMFurnaceBlockEntity;
+import moze_intel.projecte.gameObjs.items.IDurabilityHook;
+import moze_intel.projecte.gameObjs.items.IEnchantmentRules;
 import moze_intel.projecte.gameObjs.registries.PEAttributes;
 import moze_intel.projecte.gameObjs.registries.PEBlocks;
 import moze_intel.projecte.gameObjs.registries.PEItems;
@@ -32,10 +34,14 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -253,6 +259,28 @@ public class MatterGameTests {
         player.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
         abilities.tick();
         check(helper, stepHeight.getValue() == 0, "Removing the boots left a step-height addition of " + stepHeight.getValue());
+        helper.succeed();
+    }
+
+    /**
+     * Matter tools and armour refuse enchantments from the table, from {@code Enchantment.canEnchant} and from books in an
+     * anvil, and armour turns durability damage away.
+     */
+    @GameTest(template = TEMPLATE)
+    public static void matterGearRefusesEnchantingAndDamage(GameTestHelper helper) {
+        ItemStack pickaxe = new ItemStack(PEItems.DARK_MATTER_PICKAXE.get());
+        check(helper, !Enchantments.BLOCK_EFFICIENCY.canEnchant(pickaxe), "Efficiency can be applied to a Dark Matter Pickaxe");
+        check(helper, EnchantmentHelper.getAvailableEnchantmentResults(30, pickaxe, false).isEmpty(),
+                "The enchanting table offers enchantments for a Dark Matter Pickaxe");
+        ItemStack helmet = new ItemStack(PEItems.DARK_MATTER_HELMET.get());
+        check(helper, !Enchantments.ALL_DAMAGE_PROTECTION.canEnchant(helmet), "Protection can be applied to a Dark Matter Helmet");
+        ItemStack book = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(Enchantments.ALL_DAMAGE_PROTECTION, 1));
+        check(helper, helmet.getItem() instanceof IEnchantmentRules rules && !rules.allowsBookEnchantment(helmet, book),
+                "A Dark Matter Helmet accepts enchanted books");
+        // Matter armour has no durability bar, so the damage hook is checked directly
+        Zombie wearer = zombie(helper, CENTER);
+        check(helper, helmet.getItem() instanceof IDurabilityHook hook && hook.adjustDurabilityDamage(helmet, 5, wearer, entity -> {}) == 0,
+                "The Dark Matter Helmet's damage hook lets damage through");
         helper.succeed();
     }
 

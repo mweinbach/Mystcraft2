@@ -4,11 +4,10 @@
  */
 package ports.projecte.fabric.mixin;
 
-import ports.projecte.fabric.PEHooks;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import java.util.Map;
+import moze_intel.projecte.gameObjs.items.IEnchantmentRules;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -16,10 +15,6 @@ import net.minecraft.world.item.enchantment.EnchantmentCategory;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.projecte.lib.common.extensions.IForgeItem;
 
 /**
  * Enchantment lookups go through the stack, so module enchantments stored beside the vanilla tag are visible. The
@@ -32,6 +27,6 @@ public abstract class EnchantmentHelperMixin {
           target = "Lnet/minecraft/world/item/enchantment/EnchantmentCategory;canEnchant(Lnet/minecraft/world/item/Item;)Z"))
     private static boolean projecte$enchantingTable(EnchantmentCategory category, Item item, Operation<Boolean> original,
           @Local Enchantment enchantment, @Local ItemStack stack) {
-        return PEHooks.ours(item) ? ((IForgeItem) item).projecte$canApplyAtEnchantingTable(stack, enchantment) : original.call(category, item);
+        return item instanceof IEnchantmentRules rules ? rules.allowsTableEnchantment(stack, enchantment) : original.call(category, item);
     }
 }

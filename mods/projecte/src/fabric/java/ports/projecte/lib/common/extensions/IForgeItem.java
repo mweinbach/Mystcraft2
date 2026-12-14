@@ -109,8 +109,8 @@ public interface IForgeItem {
 
     /**
      * Defers to Fabric API's {@link net.fabricmc.fabric.api.item.v1.FabricItem#getRecipeRemainder}, so remainders other
-     * mods declare through Fabric API (or their own Forge-hook shims) are honored. ProjectE's own overrides answer
-     * Fabric API through {@code ports.projecte.fabric.mixin.CraftingRemainderMixin}.
+     * mods declare through Fabric API (or their own Forge-hook shims) are honored. ProjectE's own items override
+     * {@code getRecipeRemainder} directly.
      */
     default ItemStack projecte$getCraftingRemainingItem(ItemStack stack) {
         return ((net.fabricmc.fabric.api.item.v1.FabricItem) self()).getRecipeRemainder(stack);

@@ -18,25 +18,16 @@ readShareTag
 onLeftClickEntity
 getSweepHitBox
 # Vanilla has same-named methods with other parameters; only these files use the Forge overload.
-isCorrectToolForDrops (PESword|PEShears)\.java
 getDamage DamageProcessor\.java
-canApplyAtEnchantingTable
 canDropFromExplosion
-damageItem
 getEnchantmentLevel
 getExploder
 getPickedResult
-isBookEnchantable
-onArmorTick
 onBlockExploded
 onCaughtFire
 onDestroyedByPlayer
 setRestoringBlockSnapshots
-shouldCauseReequipAnimation
 getMaxDamage DamageProcessor\.java
-getCraftingRemainingItem (DMFurnaceBlockEntity|VolcaniteAmulet|PhilosophersStone|Arcana|Zero|EvertideAmulet|BaseRecipeTypeMapper)\.java
-hasCraftingRemainingItem (VolcaniteAmulet|PhilosophersStone|Arcana|Zero|EvertideAmulet|BaseRecipeTypeMapper)\.java
-getAttributeModifiers (PEMorningStar|PEKatar|PEHammer|PESword|GemFeet)\.java
 getPickupSound BlackHoleBand\.java
 getCloneItemStack WorldTransmuteEntry\.java
 getFlammability ProjectETNT\.java

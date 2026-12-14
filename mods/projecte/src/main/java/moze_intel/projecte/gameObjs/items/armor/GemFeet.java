@@ -68,7 +68,7 @@ public class GemFeet extends GemArmorBase implements IFlightProvider, IStepAssis
 	}
 
 	@Override
-	public void onArmorTick(ItemStack stack, Level level, Player player) {
+	public void onWornTick(ItemStack stack, Level level, Player player) {
 		if (!level.isClientSide) {
 			ServerPlayer playerMP = (ServerPlayer) player;
 			playerMP.fallDistance = 0;
@@ -105,8 +105,8 @@ public class GemFeet extends GemArmorBase implements IFlightProvider, IStepAssis
 
 	@NotNull
 	@Override
-	public Multimap<Attribute, AttributeModifier> getAttributeModifiers(@NotNull EquipmentSlot slot, ItemStack stack) {
-		return slot == EquipmentSlot.FEET ? attributes : super.getAttributeModifiers(slot, stack);
+	public Multimap<Attribute, AttributeModifier> getAttributeModifiers(ItemStack stack, @NotNull EquipmentSlot slot) {
+		return slot == EquipmentSlot.FEET ? attributes : super.getAttributeModifiers(stack, slot);
 	}
 
 	@Override

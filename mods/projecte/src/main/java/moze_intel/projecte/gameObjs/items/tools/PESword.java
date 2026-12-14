@@ -11,9 +11,11 @@ import moze_intel.projecte.capability.ItemCapabilities;
 import moze_intel.projecte.gameObjs.EnumMatterType;
 import moze_intel.projecte.gameObjs.PETags;
 import moze_intel.projecte.gameObjs.items.IBarHelper;
+import moze_intel.projecte.gameObjs.items.IDurabilityHook;
+import moze_intel.projecte.gameObjs.items.IEnchantmentRules;
 import moze_intel.projecte.utils.PlayerHelper;
-import moze_intel.projecte.utils.ToolHelper;
 import moze_intel.projecte.utils.ToolHelper.ChargeAttributeCache;
+import moze_intel.projecte.utils.ToolHelper;
 import net.fabricmc.fabric.api.lookup.v1.item.ItemApiLookup;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -29,7 +31,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 
-public class PESword extends SwordItem implements ItemCapabilities.Provider, IExtraFunction, IItemCharge, IBarHelper {
+public class PESword extends SwordItem implements IEnchantmentRules, IDurabilityHook, ItemCapabilities.Provider, IExtraFunction, IItemCharge, IBarHelper {
 
 	private final List<ItemApiLookup<?, Void>> supportedCapabilities = new ArrayList<>();
 	private final ChargeAttributeCache attributeCache = new ChargeAttributeCache();
@@ -59,17 +61,17 @@ public class PESword extends SwordItem implements ItemCapabilities.Provider, IEx
 	}
 
 	@Override
-	public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
+	public boolean allowsBookEnchantment(ItemStack stack, ItemStack book) {
 		return false;
 	}
 
 	@Override
-	public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
+	public boolean allowsTableEnchantment(ItemStack stack, Enchantment enchantment) {
 		return false;
 	}
 
 	@Override
-	public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T entity, Consumer<T> onBroken) {
+	public <T extends LivingEntity> int adjustDurabilityDamage(ItemStack stack, int amount, T entity, Consumer<T> onBroken) {
 		return 0;
 	}
 
@@ -103,7 +105,8 @@ public class PESword extends SwordItem implements ItemCapabilities.Provider, IEx
 	}
 
 	@Override
-	public boolean isCorrectToolForDrops(@NotNull ItemStack stack, BlockState state) {
+	public boolean isSuitableFor(@NotNull ItemStack stack, BlockState state) {
+		//Fabric: Fabric API's FabricItem hook replaces Forge's stack-aware isCorrectToolForDrops
 		//Note: our tag intercepts the vanilla sword matches
 		return state.is(PETags.Blocks.MINEABLE_WITH_PE_SWORD) && matterType.isCorrectTierForDrops(state);
 	}
@@ -143,7 +146,7 @@ public class PESword extends SwordItem implements ItemCapabilities.Provider, IEx
 
 	@NotNull
 	@Override
-	public Multimap<Attribute, AttributeModifier> getAttributeModifiers(@NotNull EquipmentSlot slot, ItemStack stack) {
-		return attributeCache.addChargeAttributeModifier(super.getAttributeModifiers(slot, stack), slot, stack);
+	public Multimap<Attribute, AttributeModifier> getAttributeModifiers(ItemStack stack, @NotNull EquipmentSlot slot) {
+		return attributeCache.addChargeAttributeModifier(super.getAttributeModifiers(stack, slot), slot, stack);
 	}
 }

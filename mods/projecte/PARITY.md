@@ -59,6 +59,7 @@ The port lands in phases, one pull request each:
 | Dark Matter armour takes 80% off damage that bypasses armour (Fabric: ProjectE's `PEEvents.LIVING_HURT` hook, fired by a mixin where Forge posted `LivingHurtEvent`) | `MatterGameTests.darkMatterArmourReducesDamage` |
 | The Gem Helmet's night vision and the Gem Boots' fall protection act on the armour tick | `MatterGameTests.gemArmourActsOnTheArmourTick` |
 | Gem Boots add movement speed through their attribute modifiers | `MatterGameTests.gemBootsAddMovementSpeed` |
+| Dark Matter tools and armour refuse enchantments from the table, `Enchantment.canEnchant` and books, and armour turns durability damage away (also with the Mekanism port loaded) | `MatterGameTests.matterGearRefusesEnchantingAndDamage` |
 | Gem Boots' step assist raises the player's step height by 0.4, and taking them off lowers it again | `MatterGameTests.gemBootsStepAssistRaisesStepHeight` |
 | Active Soul, Body and Life Stones heal and feed their holder for EMC | `RingGameTests.soulStoneHealsItsHolder`, `bodyStoneFeedsItsHolder`, `lifeStoneHealsAndFeeds` |
 | The Mind Stone stores its holder's experience and gives it back | `RingGameTests.mindStoneStoresAndReturnsExperience` |

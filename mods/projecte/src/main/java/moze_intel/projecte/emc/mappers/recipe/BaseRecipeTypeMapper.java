@@ -161,10 +161,12 @@ public abstract class BaseRecipeTypeMapper implements IRecipeTypeMapper {
 		try {
 			//Note: We include the hasContainerItem check in the try catch, as if a mod is handling tags incorrectly
 			// there is a chance their hasContainerItem is checking something about tags, and
-			hasContainerItem = item.hasCraftingRemainingItem(stack);
+			//Fabric: FabricItem.getRecipeRemainder answers for every item (vanilla's remainder unless the item overrides it)
+			ItemStack remainder = item.getRecipeRemainder(stack);
+			hasContainerItem = !remainder.isEmpty();
 			if (hasContainerItem) {
 				//If this item has a container for the stack, we remove the cost of the container itself
-				ingredientMap.addIngredient(NSSItem.createItem(item.getCraftingRemainingItem(stack)), -1);
+				ingredientMap.addIngredient(NSSItem.createItem(remainder), -1);
 			}
 		} catch (Exception e) {
 			ResourceLocation itemName = RegistryUtils.getName(item);

@@ -46,6 +46,8 @@ public abstract class EnchantmentHelperMixin {
           target = "Lnet/minecraft/world/item/enchantment/EnchantmentCategory;canEnchant(Lnet/minecraft/world/item/Item;)Z"))
     private static boolean mekanism$enchantingTable(EnchantmentCategory category, Item item, Operation<Boolean> original,
           @Local Enchantment enchantment, @Local ItemStack stack) {
-        return ((IForgeItem) stack.getItem()).canApplyAtEnchantingTable(stack, enchantment);
+        // Only Mekanism's items answer, so other mods' wrappers of this call (ProjectE's) still run for their items
+        return item.getClass().getName().startsWith("mekanism.") ? ((IForgeItem) stack.getItem()).canApplyAtEnchantingTable(stack, enchantment)
+              : original.call(category, item);
     }
 }

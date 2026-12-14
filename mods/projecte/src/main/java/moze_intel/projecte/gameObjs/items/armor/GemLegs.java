@@ -45,7 +45,7 @@ public class GemLegs extends GemArmorBase {
 	}
 
 	@Override
-	public void onArmorTick(ItemStack stack, Level level, Player player) {
+	public void onWornTick(ItemStack stack, Level level, Player player) {
 		if (level.isClientSide) {
 			if (player.isSecondaryUseActive() && !player.isOnGround() && player.getDeltaMovement().y() > -8 && !jumpedRecently(player)) {
 				player.setDeltaMovement(player.getDeltaMovement().add(0, -0.32F, 0));
