@@ -20,9 +20,9 @@ import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
-import net.minecraftforge.client.model.ElementsModel;
-import net.minecraftforge.client.model.geometry.IGeometryBakingContext;
-import net.minecraftforge.client.model.geometry.IGeometryLoader;
+import ports.mekanism.fabric.client.model.ElementsModel;
+import ports.mekanism.fabric.client.model.geometry.IGeometryBakingContext;
+import ports.mekanism.fabric.client.model.geometry.IGeometryLoader;
 import org.jetbrains.annotations.NotNull;
 
 public class RobitModel extends ElementsModel {

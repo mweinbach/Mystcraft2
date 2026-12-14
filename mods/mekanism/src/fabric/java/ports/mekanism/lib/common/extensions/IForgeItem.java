@@ -49,7 +49,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import ports.mekanism.lib.client.extensions.common.IClientItemExtensions;
+import ports.mekanism.fabric.client.extensions.IClientItemExtensions;
 import ports.mekanism.lib.common.ToolAction;
 import ports.mekanism.lib.common.ToolActions;
 import mekanism.api.capabilities.ICapabilityProvider;

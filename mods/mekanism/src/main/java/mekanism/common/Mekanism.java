@@ -101,8 +101,6 @@ import mekanism.common.lib.transmitter.DynamicBufferedNetwork.TransferEvent;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.Registry;
@@ -217,11 +215,6 @@ public class Mekanism implements IModLifecycle {
         packetHandler = new PacketHandler();
         //Super early hooks, only reliable thing is for checking dependencies that we declare we are after
         hooks.hookConstructor(modEventBus);
-        if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
-            //Port: Forge found this client mod bus subscriber by its @Mod.EventBusSubscriber annotation. Sounds, shaders and
-            // texture stitching are registered from the Fabric client entrypoint instead (ClientRegistration.registerClientHooks)
-            modEventBus.register(ClientRegistration.class);
-        }
     }
 
     public static synchronized void addModule(IModModule modModule) {

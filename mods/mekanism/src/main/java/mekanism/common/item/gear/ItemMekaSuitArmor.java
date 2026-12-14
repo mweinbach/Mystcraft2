@@ -81,7 +81,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import ports.mekanism.fabric.client.extensions.IClientItemExtensions;
 import mekanism.api.fluid.FluidStack;
 import mekanism.common.fluid.FluidUtil;
 import mekanism.api.fluid.IFluidHandlerItem;

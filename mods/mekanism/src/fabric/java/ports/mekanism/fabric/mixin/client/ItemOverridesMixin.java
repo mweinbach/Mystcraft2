@@ -4,10 +4,10 @@
  */
 package ports.mekanism.fabric.mixin.client;
 
-import ports.mekanism.lib.client.extensions.IForgeItemOverrides;
+import ports.mekanism.fabric.client.extensions.vanilla.IMekItemOverrides;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(ItemOverrides.class)
-public abstract class ItemOverridesMixin implements IForgeItemOverrides {
+public abstract class ItemOverridesMixin implements IMekItemOverrides {
 }

@@ -6,7 +6,7 @@ import mekanism.tools.common.material.MaterialCreator;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import ports.mekanism.fabric.client.extensions.IClientItemExtensions;
 import org.jetbrains.annotations.NotNull;
 
 public class ItemRefinedGlowstoneArmor extends ItemMekanismArmor {

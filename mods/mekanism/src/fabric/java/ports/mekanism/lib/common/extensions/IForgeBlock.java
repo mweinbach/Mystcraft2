@@ -40,7 +40,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.Nullable;
-import ports.mekanism.lib.client.extensions.common.IClientBlockExtensions;
+import ports.mekanism.fabric.client.extensions.IClientBlockExtensions;
 import ports.mekanism.lib.common.ToolAction;
 import ports.mekanism.lib.common.ToolActions;
 

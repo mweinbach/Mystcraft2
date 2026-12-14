@@ -20,7 +20,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
+import ports.mekanism.fabric.client.extensions.IClientFluidTypeExtensions;
 import mekanism.api.fluid.FluidStack;
 import mekanism.common.fluid.FluidUtil;
 import mekanism.api.fluid.IFluidHandler;

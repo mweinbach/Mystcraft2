@@ -29,7 +29,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
-import ports.mekanism.lib.client.extensions.common.IClientItemExtensions;
+import ports.mekanism.fabric.client.extensions.IClientItemExtensions;
 
 /**
  * Tools client entry. Shield items are Forge built-in renderers ({@code builtin/entity}, parented on the vanilla

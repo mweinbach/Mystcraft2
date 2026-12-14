@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.ItemTransforms.TransformType;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.client.model.data.ModelData;
+import ports.mekanism.fabric.model.data.ModelData;
 import mekanism.api.fluid.FluidStack;
 import org.jetbrains.annotations.NotNull;
 

@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.mekanism.lib.client.model.ExtendedBlockModelJson;
+import ports.mekanism.fabric.client.model.ExtendedBlockModelJson;
 
 /**
  * Reads the model JSON keys Forge adds, as Forge's extended block model deserializer does.

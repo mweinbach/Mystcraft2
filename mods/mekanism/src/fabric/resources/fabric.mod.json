@@ -143,40 +143,40 @@
         "ports/mekanism/lib/common/extensions/IForgeFriendlyByteBuf"
       ],
       "net/minecraft/class_437": [
-        "ports/mekanism/lib/client/extensions/IForgeScreen"
+        "ports/mekanism/fabric/client/extensions/vanilla/IMekScreen"
       ],
       "net/minecraft/class_339": [
-        "ports/mekanism/lib/client/extensions/IForgeAbstractWidget"
+        "ports/mekanism/fabric/client/extensions/vanilla/IMekAbstractWidget"
       ],
       "net/minecraft/class_806": [
-        "ports/mekanism/lib/client/extensions/IForgeItemOverrides"
+        "ports/mekanism/fabric/client/extensions/vanilla/IMekItemOverrides"
       ],
       "net/minecraft/class_777": [
-        "ports/mekanism/lib/client/extensions/IForgeBakedQuad"
+        "ports/mekanism/fabric/client/extensions/vanilla/IMekBakedQuad"
       ],
       "net/minecraft/class_702": [
-        "ports/mekanism/lib/client/extensions/IForgeParticleEngine"
+        "ports/mekanism/fabric/client/extensions/vanilla/IMekParticleEngine"
       ],
       "net/minecraft/class_727": [
-        "ports/mekanism/lib/client/extensions/IForgeTerrainParticle"
+        "ports/mekanism/fabric/client/extensions/vanilla/IMekTerrainParticle"
       ],
       "net/minecraft/class_1092": [
-        "ports/mekanism/lib/client/extensions/IForgeModelManager"
+        "ports/mekanism/fabric/client/extensions/vanilla/IMekModelManager"
       ],
       "net/minecraft/class_4590": [
-        "ports/mekanism/lib/client/extensions/IForgeTransformation"
+        "ports/mekanism/fabric/client/extensions/vanilla/IMekTransformation"
       ],
       "net/minecraft/class_1160": [
-        "ports/mekanism/lib/client/extensions/IForgeVector3f"
+        "ports/mekanism/fabric/client/extensions/vanilla/IMekVector3f"
       ],
       "net/minecraft/class_4588": [
-        "ports/mekanism/lib/client/extensions/IForgeVertexConsumer"
+        "ports/mekanism/fabric/client/extensions/vanilla/IMekVertexConsumer"
       ],
       "net/minecraft/class_1087": [
-        "ports/mekanism/lib/client/extensions/IForgeBakedModel"
+        "ports/mekanism/fabric/client/extensions/vanilla/IMekBakedModel"
       ],
       "net/minecraft/class_793": [
-        "ports/mekanism/lib/client/extensions/IForgeBlockModel"
+        "ports/mekanism/fabric/client/extensions/vanilla/IMekBlockModel"
       ],
       "net/minecraft/class_1755": [
         "ports/mekanism/lib/common/extensions/IForgeBucketItem"
@@ -185,7 +185,7 @@
         "ports/mekanism/lib/common/extensions/IForgeLiquidBlock"
       ],
       "net/minecraft/class_979": [
-        "ports/mekanism/lib/client/extensions/IForgeElytraLayer<TT;>"
+        "ports/mekanism/fabric/client/extensions/vanilla/IMekElytraLayer<TT;>"
       ]
     }
   }

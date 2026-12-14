@@ -4,10 +4,10 @@
  */
 package ports.mekanism.fabric.mixin.client;
 
-import ports.mekanism.lib.client.extensions.IForgeTransformation;
+import ports.mekanism.fabric.client.extensions.vanilla.IMekTransformation;
 import com.mojang.math.Transformation;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(Transformation.class)
-public abstract class TransformationMixin implements IForgeTransformation {
+public abstract class TransformationMixin implements IMekTransformation {
 }

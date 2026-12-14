@@ -33,8 +33,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.jetbrains.annotations.Nullable;
 import ports.mekanism.fabric.client.MekanismItemDecorators;
-import ports.mekanism.lib.client.extensions.IForgeVertexConsumer;
-import ports.mekanism.lib.client.extensions.common.IClientItemExtensions;
+import ports.mekanism.fabric.client.extensions.vanilla.IMekVertexConsumer;
+import ports.mekanism.fabric.client.extensions.IClientItemExtensions;
 
 /**
  * Renders built-in item models with the item's own renderer, as Forge does. An item registered with Fabric's
@@ -117,7 +117,7 @@ public abstract class ItemRendererMixin {
             float red = (color >> 16 & 255) / 255.0F;
             float green = (color >> 8 & 255) / 255.0F;
             float blue = (color & 255) / 255.0F;
-            ((IForgeVertexConsumer) consumer).mekanism$putBulkData(pose, quad, red, green, blue, 1.0F, light, overlay, true);
+            ((IMekVertexConsumer) consumer).mekanism$putBulkData(pose, quad, red, green, blue, 1.0F, light, overlay, true);
         }
         ci.cancel();
     }

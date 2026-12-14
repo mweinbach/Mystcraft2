@@ -4,10 +4,10 @@
  */
 package ports.mekanism.fabric.mixin.client;
 
-import ports.mekanism.lib.client.extensions.IForgeBakedQuad;
+import ports.mekanism.fabric.client.extensions.vanilla.IMekBakedQuad;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(BakedQuad.class)
-public abstract class BakedQuadMixin implements IForgeBakedQuad {
+public abstract class BakedQuadMixin implements IMekBakedQuad {
 }

@@ -21,10 +21,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import ports.mekanism.fabric.FabricGameEvents;
 import ports.mekanism.fabric.client.FabricClientMod;
 import ports.mekanism.fabric.client.MekanismClientEvents;
-import ports.mekanism.lib.event.TickEvent;
 import mekanism.common.config.MekanismConfigTracker;
 
 @Mixin(Minecraft.class)
@@ -46,17 +44,16 @@ public abstract class MinecraftMixin {
     }
 
     @Inject(method = "runTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;render(FJZ)V"))
-    private void mekanism$renderTickStart(boolean renderLevel, CallbackInfo ci) {
-        // Forge caches this partial tick and posts the render tick around gameRenderer.render and the toast pass.
+    private void mekanism$cachePartialTick(boolean renderLevel, CallbackInfo ci) {
+        // Forge cached this partial tick before gameRenderer.render and fired its render tick end after the toast pass.
         Minecraft minecraft = (Minecraft) (Object) this;
         this.mekanism$renderPartialTick = minecraft.isPaused() ? this.pausePartialTick : minecraft.getFrameTime();
-        FabricGameEvents.post(new TickEvent.RenderTickEvent(TickEvent.Phase.START, this.mekanism$renderPartialTick));
     }
 
     @Inject(method = "runTick", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
           target = "Lnet/minecraft/client/gui/components/toasts/ToastComponent;render(Lcom/mojang/blaze3d/vertex/PoseStack;)V"))
     private void mekanism$renderTickEnd(boolean renderLevel, CallbackInfo ci) {
-        FabricGameEvents.post(new TickEvent.RenderTickEvent(TickEvent.Phase.END, this.mekanism$renderPartialTick));
+        MekanismClientEvents.RENDER_TICK_END.invoker().onRenderTickEnd(this.mekanism$renderPartialTick);
     }
 
     @Inject(method = "<init>", at = @At(value = "INVOKE", ordinal = 0,

@@ -10,18 +10,15 @@ import mekanism.client.ClientRegistration;
 import mekanism.client.network.ClientNetworking;
 import mekanism.common.Mekanism;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.model.ModelLoadingRegistry;
 import net.minecraft.resources.ResourceLocation;
-import ports.mekanism.fabric.FabricGameEvents;
 import ports.mekanism.fabric.FabricLifecycle;
-import ports.mekanism.lib.client.event.ModelEvent;
-import ports.mekanism.lib.client.model.CompositeModel;
-import ports.mekanism.lib.client.model.DynamicFluidContainerModel;
-import ports.mekanism.lib.client.model.ElementsModel;
-import ports.mekanism.lib.client.model.SeparateTransformsModel;
-import ports.mekanism.lib.client.model.obj.ObjLoader;
-import ports.mekanism.lib.event.TickEvent;
+import ports.mekanism.fabric.client.model.ModelEvent;
+import ports.mekanism.fabric.client.model.CompositeModel;
+import ports.mekanism.fabric.client.model.DynamicFluidContainerModel;
+import ports.mekanism.fabric.client.model.ElementsModel;
+import ports.mekanism.fabric.client.model.SeparateTransformsModel;
+import ports.mekanism.fabric.client.model.obj.ObjLoader;
 
 /**
  * The Fabric client entrypoint: registers Mekanism's client hooks with Fabric API, then client setup.
@@ -33,14 +30,12 @@ public final class FabricClientMod implements ClientModInitializer {
         FabricClientNetworking.install();
         ClientNetworking.register();
         FabricArmorRendering.register();
-        registerGameEvents();
 
         ClientRegistration.registerClientHooks();
         registerForgeGeometryLoaders();
-        FabricLifecycle.forEachMod(container -> container.eventBus().post(new ModelEvent.RegisterGeometryLoaders(container.namespace())));
         ModelLoadingRegistry.INSTANCE.registerModelProvider((manager, out) -> {
             Set<ResourceLocation> models = new HashSet<>();
-            FabricLifecycle.postToMods(new ModelEvent.RegisterAdditional(models));
+            MekanismClientEvents.REGISTER_ADDITIONAL_MODELS.invoker().registerModels(new ModelEvent.RegisterAdditional(models));
             models.forEach(out);
         });
         FabricFluidRendering.register();
@@ -55,7 +50,8 @@ public final class FabricClientMod implements ClientModInitializer {
     }
 
     /**
-     * The loaders Forge itself registers. The OBJ loader's caches are cleared on each resource reload.
+     * The loaders upstream's model JSON names in the {@code forge} namespace ({@code forge:obj}, {@code forge:composite},
+     * ...), which Forge itself registered. The OBJ loader's caches are cleared on each resource reload.
      */
     private static void registerForgeGeometryLoaders() {
         ModelEvent.RegisterGeometryLoaders forge = new ModelEvent.RegisterGeometryLoaders("forge");
@@ -65,10 +61,5 @@ public final class FabricClientMod implements ClientModInitializer {
         forge.register("composite", CompositeModel.Loader.INSTANCE);
         forge.register("separate_transforms", SeparateTransformsModel.Loader.INSTANCE);
         ClientReloadListeners.register(Mekanism.MODID, ObjLoader.INSTANCE);
-    }
-
-    private static void registerGameEvents() {
-        ClientTickEvents.START_CLIENT_TICK.register(client -> FabricGameEvents.post(new TickEvent.ClientTickEvent(TickEvent.Phase.START)));
-        ClientTickEvents.END_CLIENT_TICK.register(client -> FabricGameEvents.post(new TickEvent.ClientTickEvent(TickEvent.Phase.END)));
     }
 }
