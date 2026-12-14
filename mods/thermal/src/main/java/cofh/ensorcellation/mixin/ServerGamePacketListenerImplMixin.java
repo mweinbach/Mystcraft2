@@ -7,8 +7,6 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Constant;
-import org.spongepowered.asm.mixin.injection.ModifyConstant;
 
 /**
  * Reach for the server's block use distance checks (Forge: the REACH_DISTANCE attribute).
@@ -28,7 +26,10 @@ public abstract class ServerGamePacketListenerImplMixin {
         return CommonEvents.extendReachSqr(player, distanceSqr);
     }
 
-    @ModifyConstant (method = "handleUseItemOn", require = 0, constant = @Constant (doubleValue = 64.0D))
+    // Port: @ModifyExpressionValue, not @ModifyConstant: Reach Entity Attributes (nested in Create) has a required
+    // @ModifyConstant on this constant, and a second @ModifyConstant makes whichever mixin applies later fail, which
+    // crashed the server whenever Ensorcellation's applied first.
+    @ModifyExpressionValue (method = "handleUseItemOn", require = 0, at = @At (value = "CONSTANT", args = "doubleValue=64.0"))
     private double ensorcellation$reachUse(double distanceSqr) {
 
         return CommonEvents.extendReachSqr(player, distanceSqr);
