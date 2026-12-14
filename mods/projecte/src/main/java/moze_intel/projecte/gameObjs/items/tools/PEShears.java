@@ -8,6 +8,8 @@ import moze_intel.projecte.capability.ItemCapabilities;
 import moze_intel.projecte.gameObjs.EnumMatterType;
 import moze_intel.projecte.gameObjs.PETags;
 import moze_intel.projecte.gameObjs.items.IBarHelper;
+import moze_intel.projecte.gameObjs.items.IDurabilityHook;
+import moze_intel.projecte.gameObjs.items.IEnchantmentRules;
 import moze_intel.projecte.utils.ItemHelper;
 import moze_intel.projecte.utils.ToolHelper;
 import net.fabricmc.fabric.api.lookup.v1.item.ItemApiLookup;
@@ -26,7 +28,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
-public class PEShears extends ShearsItem implements ItemCapabilities.Provider, IItemCharge, IBarHelper {
+public class PEShears extends ShearsItem implements IEnchantmentRules, IDurabilityHook, ItemCapabilities.Provider, IItemCharge, IBarHelper {
 
 	private final EnumMatterType matterType;
 	private final int numCharges;
@@ -43,17 +45,17 @@ public class PEShears extends ShearsItem implements ItemCapabilities.Provider, I
 	}
 
 	@Override
-	public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
+	public boolean allowsBookEnchantment(ItemStack stack, ItemStack book) {
 		return false;
 	}
 
 	@Override
-	public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
+	public boolean allowsTableEnchantment(ItemStack stack, Enchantment enchantment) {
 		return false;
 	}
 
 	@Override
-	public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T entity, Consumer<T> onBroken) {
+	public <T extends LivingEntity> int adjustDurabilityDamage(ItemStack stack, int amount, T entity, Consumer<T> onBroken) {
 		return 0;
 	}
 
@@ -93,7 +95,8 @@ public class PEShears extends ShearsItem implements ItemCapabilities.Provider, I
 
 
 	@Override
-	public boolean isCorrectToolForDrops(@NotNull ItemStack stack, BlockState state) {
+	public boolean isSuitableFor(@NotNull ItemStack stack, BlockState state) {
+		//Fabric: Fabric API's FabricItem hook replaces Forge's stack-aware isCorrectToolForDrops
 		//Note: our tag intercepts the vanilla shears matches
 		return state.is(PETags.Blocks.MINEABLE_WITH_PE_SHEARS) && matterType.isCorrectTierForDrops(state);
 	}

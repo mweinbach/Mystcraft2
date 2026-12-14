@@ -4,6 +4,7 @@
  */
 package ports.projecte.fabric.mixin;
 
+import moze_intel.projecte.gameObjs.items.IArmorTicker;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -15,7 +16,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import ports.projecte.lib.common.extensions.IForgeItem;
 
 @Mixin(Inventory.class)
 public abstract class InventoryMixin {
@@ -31,7 +31,9 @@ public abstract class InventoryMixin {
     private void projecte$armorTick(CallbackInfo ci) {
         Level level = this.player.level;
         for (ItemStack stack : this.armor) {
-            ((IForgeItem) stack.getItem()).projecte$onArmorTick(stack, level, this.player);
+            if (stack.getItem() instanceof IArmorTicker ticker) {
+                ticker.onWornTick(stack, level, this.player);
+            }
         }
     }
 }

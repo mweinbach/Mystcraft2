@@ -9,9 +9,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import ports.projecte.lib.common.extensions.IForgeItem;
 
 /**
- * Gives every item the port's Forge item hooks. Fabric API's {@code FabricItem} methods are answered only on the
- * ProjectE classes that override the matching Forge hook (see {@link ItemPEMixin}, {@link ChargeAttributesMixin} and
- * {@link CraftingRemainderMixin}); merging them into {@link Item} itself would collide with other mods' shims.
+ * Gives every item the port's remaining Forge item hooks. ProjectE's items override Fabric API's {@code FabricItem}
+ * methods themselves.
  */
 @Mixin(Item.class)
 public abstract class ItemMixin implements IForgeItem {

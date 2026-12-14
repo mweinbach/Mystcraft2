@@ -10,7 +10,9 @@ and block methods are.
   `makesPiglinsNeutral`, `canWalkOnPowderedSnow`, `getEquipmentSlot`, `getDefaultTooltipHideFlags`,
   `isNotReplaceableByPickAction`, `onDestroyed` for item entities, and enchantment levels through
   `EnchantmentHelper` (including the enchanting table's `canApplyAtEnchantingTable` and an anvil book the item
-  rejects).
+  rejects). The enchanting hooks answer only for Mekanism's own items. Earlier port versions answered for every
+  item, which dropped enchantments' own `canEnchant` rules (Sharpness on axes) and overrode other mods' answers
+  (ProjectE's matter gear became enchantable).
 - Blocks: `getExplosionResistance` (block and fluid), `getLightEmission` (block lookups, chunk light lists, proto
   chunks, saved chunks and `Level.setBlock`), `canConnectRedstone` (dust, including the Forge default for wire,
   repeaters, observers and signal sources), `onNeighborChange` / `getWeakChanges` for comparator updates,

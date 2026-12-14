@@ -8,12 +8,12 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import java.util.function.Consumer;
+import moze_intel.projecte.gameObjs.items.IDurabilityHook;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -34,21 +34,8 @@ public abstract class ItemStackMixin implements IForgeItemStack {
     private <T extends LivingEntity> boolean projecte$damageItem(ItemStack stack, int amount, RandomSource random, @Nullable ServerPlayer player,
           Operation<Boolean> original, @Local(ordinal = 0) T entity, @Local(ordinal = 0) Consumer<T> onBroken) {
         // The generic signature of hurtAndBreak makes ModifyVariable see an extra int, so the damage hook wraps hurt.
-        int modified = ((IForgeItem) stack.getItem()).projecte$damageItem(stack, amount, entity, onBroken);
+        int modified = stack.getItem() instanceof IDurabilityHook hook ? hook.adjustDurabilityDamage(stack, amount, entity, onBroken) : amount;
         return original.call(stack, modified, random, player);
-    }
-
-    /**
-     * Forge's {@code ItemStack.isCorrectToolForDrops} asks the stack-aware item method. Only ProjectE's items answer, so
-     * another Forge-API layer's identical hook (Mekanism's, Porting Lib's) still decides for its own items.
-     */
-    @Inject(method = "isCorrectToolForDrops", at = @At("HEAD"), cancellable = true)
-    private void projecte$correctTool(BlockState state, CallbackInfoReturnable<Boolean> cir) {
-        ItemStack self = (ItemStack) (Object) this;
-        if (!PEHooks.ours(self.getItem())) {
-            return;
-        }
-        cir.setReturnValue(((IForgeItem) self.getItem()).projecte$isCorrectToolForDrops(self, state));
     }
 
     @Inject(method = "getMaxDamage", at = @At("HEAD"), cancellable = true)

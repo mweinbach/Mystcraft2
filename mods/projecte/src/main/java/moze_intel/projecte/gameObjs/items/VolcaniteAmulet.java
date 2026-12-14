@@ -44,12 +44,8 @@ public class VolcaniteAmulet extends ItemPE implements IProjectileShooter, IPede
 	}
 
 	@Override
-	public boolean hasCraftingRemainingItem(ItemStack stack) {
-		return true;
-	}
-
-	@Override
-	public ItemStack getCraftingRemainingItem(ItemStack stack) {
+	public ItemStack getRecipeRemainder(ItemStack stack) {
+		//Fabric: Fabric API's FabricItem hook replaces Forge's hasCraftingRemainingItem/getCraftingRemainingItem
 		return stack.copy();
 	}
 

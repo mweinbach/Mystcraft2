@@ -31,7 +31,7 @@ public class GemChest extends GemArmorBase implements IFireProtector {
 	}
 
 	@Override
-	public void onArmorTick(ItemStack chest, Level level, Player player) {
+	public void onWornTick(ItemStack chest, Level level, Player player) {
 		if (!level.isClientSide) {
 			PECapabilities.find(InternalTimers.CAPABILITY, player).ifPresent(timers -> {
 				timers.activateFeed();

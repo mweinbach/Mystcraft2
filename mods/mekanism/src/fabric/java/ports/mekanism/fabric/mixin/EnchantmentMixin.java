@@ -17,6 +17,10 @@ public abstract class EnchantmentMixin {
 
     @Inject(method = "canEnchant", at = @At("HEAD"), cancellable = true)
     private void mekanism$canEnchant(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
-        cir.setReturnValue(((IForgeItem) stack.getItem()).canApplyAtEnchantingTable(stack, (Enchantment) (Object) this));
+        // Only Mekanism's items answer: for any other item the default would replace the enchantment's own canEnchant
+        // (Sharpness on axes) and cancel other mods' answers for their items (ProjectE's matter tools).
+        if (stack.getItem().getClass().getName().startsWith("mekanism.")) {
+            cir.setReturnValue(((IForgeItem) stack.getItem()).canApplyAtEnchantingTable(stack, (Enchantment) (Object) this));
+        }
     }
 }

@@ -1,6 +1,7 @@
 package moze_intel.projecte.gameObjs.items.armor;
 
 import moze_intel.projecte.PECore;
+import moze_intel.projecte.gameObjs.items.IArmorTicker;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
@@ -10,7 +11,7 @@ import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.jetbrains.annotations.NotNull;
 
-public abstract class GemArmorBase extends PEArmor {
+public abstract class GemArmorBase extends PEArmor implements IArmorTicker {
 
 	public GemArmorBase(EquipmentSlot armorType, Properties props) {
 		super(GemArmorMaterial.INSTANCE, armorType, props);

@@ -38,8 +38,8 @@ public class PEHammer extends PETool {
 
 	@NotNull
 	@Override
-	public Multimap<Attribute, AttributeModifier> getAttributeModifiers(@NotNull EquipmentSlot slot, ItemStack stack) {
-		return attributeCache.addChargeAttributeModifier(super.getAttributeModifiers(slot, stack), slot, stack);
+	public Multimap<Attribute, AttributeModifier> getAttributeModifiers(ItemStack stack, @NotNull EquipmentSlot slot) {
+		return attributeCache.addChargeAttributeModifier(super.getAttributeModifiers(stack, slot), slot, stack);
 	}
 
 	@NotNull

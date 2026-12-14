@@ -68,7 +68,7 @@ public class GemHelmet extends GemArmorBase {
 	}
 
 	@Override
-	public void onArmorTick(ItemStack stack, Level level, Player player) {
+	public void onWornTick(ItemStack stack, Level level, Player player) {
 		if (!level.isClientSide) {
 			PECapabilities.find(InternalTimers.CAPABILITY, player).ifPresent(handler -> {
 				handler.activateHeal();

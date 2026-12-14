@@ -110,6 +110,9 @@ public class ItemBlockHookGameTests {
         ItemStack pickaxe = new ItemStack(Items.DIAMOND_PICKAXE);
         List<EnchantmentInstance> pickOffers = EnchantmentHelper.getAvailableEnchantmentResults(30, pickaxe, false);
         check(pickOffers.stream().anyMatch(offer -> offer.enchantment == Enchantments.UNBREAKING), "A diamond pickaxe lost unbreaking");
+        // Mekanism's hooks answer only for Mekanism's items: Sharpness overrides canEnchant to accept axes, which the
+        // enchantment category alone would refuse
+        check(Enchantments.SHARPNESS.canEnchant(new ItemStack(Items.DIAMOND_AXE)), "Sharpness no longer applies to a diamond axe");
         helper.succeed();
     }
 

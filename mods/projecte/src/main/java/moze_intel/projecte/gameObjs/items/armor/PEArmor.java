@@ -1,6 +1,8 @@
 package moze_intel.projecte.gameObjs.items.armor;
 
 import java.util.function.Consumer;
+import moze_intel.projecte.gameObjs.items.IDurabilityHook;
+import moze_intel.projecte.gameObjs.items.IEnchantmentRules;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -10,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import org.jetbrains.annotations.NotNull;
 
-public abstract class PEArmor extends ArmorItem {
+public abstract class PEArmor extends ArmorItem implements IEnchantmentRules, IDurabilityHook {
 
 	protected PEArmor(ArmorMaterial material, EquipmentSlot armorPiece, Properties props) {
 		super(material, armorPiece, props);
@@ -22,17 +24,17 @@ public abstract class PEArmor extends ArmorItem {
 	}
 
 	@Override
-	public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
+	public boolean allowsBookEnchantment(ItemStack stack, ItemStack book) {
 		return false;
 	}
 
 	@Override
-	public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
+	public boolean allowsTableEnchantment(ItemStack stack, Enchantment enchantment) {
 		return false;
 	}
 
 	@Override
-	public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T entity, Consumer<T> onBroken) {
+	public <T extends LivingEntity> int adjustDurabilityDamage(ItemStack stack, int amount, T entity, Consumer<T> onBroken) {
 		return 0;
 	}
 

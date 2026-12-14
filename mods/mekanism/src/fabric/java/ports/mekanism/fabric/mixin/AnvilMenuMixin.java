@@ -34,7 +34,7 @@ public abstract class AnvilMenuMixin {
         ItemStack book = menu.getSlot(1).getItem();
         boolean enchantedBook = book.is(Items.ENCHANTED_BOOK) && !EnchantedBookItem.getEnchantments(book).isEmpty();
         ItemStack result = menu.getSlot(2).getItem();
-        if (enchantedBook && !result.isEmpty() && !((IForgeItem) result.getItem()).isBookEnchantable(result, book)) {
+        if (enchantedBook && !result.isEmpty() && result.getItem().getClass().getName().startsWith("mekanism.") && !((IForgeItem) result.getItem()).isBookEnchantable(result, book)) {
             menu.getSlot(2).set(ItemStack.EMPTY);
             this.cost.set(0);
         }
