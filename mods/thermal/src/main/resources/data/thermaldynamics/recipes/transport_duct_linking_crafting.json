@@ -1,0 +1,23 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:not",
+      "value": {
+        "condition": "thermaldynamics:config",
+        "option": "UseFluidTransposer"
+      }
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:transport_duct_basic"
+    },
+    {
+      "item": "thermal:ender_bucket"
+    }
+  ],
+  "result": {
+    "item": "thermaldynamics:transport_duct_linking"
+  }
+}

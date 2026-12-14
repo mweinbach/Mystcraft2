@@ -1,4 +1,10 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "thermaldynamics:config",
+      "option": "UseFluidTransposer"
+    }
+  ],
   "type": "thermal:bottler",
   "ingredients": [
     {

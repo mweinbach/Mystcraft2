@@ -1,0 +1,36 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:not",
+      "value": {
+        "condition": "thermaldynamics:config",
+        "option": "UseFluidTransposer"
+      }
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:energy_duct_signalum_empty"
+    },
+    {
+      "item": "thermaldynamics:energy_duct_signalum_empty"
+    },
+    {
+      "item": "thermaldynamics:energy_duct_signalum_empty"
+    },
+    {
+      "item": "thermaldynamics:energy_duct_signalum_empty"
+    },
+    {
+      "item": "thermaldynamics:energy_duct_signalum_empty"
+    },
+    {
+      "item": "thermal:redstone_bucket"
+    }
+  ],
+  "result": {
+    "item": "thermaldynamics:energy_duct_signalum",
+    "count": 5
+  }
+}

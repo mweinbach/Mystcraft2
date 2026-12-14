@@ -48,7 +48,8 @@ public class TDItems {
             .build();
 
     /** 1.12's covers tab: a cover of every valid block. */
-    public static final CreativeModeTab tabCovers = FabricItemGroupBuilder.create(new ResourceLocation(ThermalDynamics.MOD_ID, "covers"))
+    /** Null when the {@code ItemsInCommonTab} client option is off (as in 1.12, covers then have no tab). */
+    public static final CreativeModeTab tabCovers = !TDProps.enableCoverCreativeTab ? null : FabricItemGroupBuilder.create(new ResourceLocation(ThermalDynamics.MOD_ID, "covers"))
             .icon(() -> CoverHelper.getCoverStack(Blocks.STONE))
             .appendItems(stacks -> stacks.addAll(CoverHelper.getCoverList()))
             .build();

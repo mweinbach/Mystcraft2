@@ -1,0 +1,36 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:not",
+      "value": {
+        "condition": "thermaldynamics:config",
+        "option": "UseFluidTransposer"
+      }
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:item_duct_basic"
+    },
+    {
+      "item": "thermaldynamics:item_duct_basic"
+    },
+    {
+      "item": "thermaldynamics:item_duct_basic"
+    },
+    {
+      "item": "thermaldynamics:item_duct_basic"
+    },
+    {
+      "item": "thermaldynamics:item_duct_basic"
+    },
+    {
+      "item": "thermal:glowstone_bucket"
+    }
+  ],
+  "result": {
+    "item": "thermaldynamics:item_duct_fast",
+    "count": 5
+  }
+}
