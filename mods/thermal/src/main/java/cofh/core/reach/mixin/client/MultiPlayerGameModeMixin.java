@@ -1,6 +1,6 @@
-package cofh.ensorcellation.mixin.client;
+package cofh.core.reach.mixin.client;
 
-import cofh.ensorcellation.event.CommonEvents;
+import cofh.core.reach.ReachHelper;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
@@ -10,7 +10,8 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * Reach: the block pick range (Forge: the REACH_DISTANCE attribute).
+ * Port: Forge's REACH_DISTANCE in the block pick range (only without Reach Entity Attributes, see
+ * {@link ReachHelper}).
  */
 @Mixin (MultiPlayerGameMode.class)
 public abstract class MultiPlayerGameModeMixin {
@@ -20,9 +21,9 @@ public abstract class MultiPlayerGameModeMixin {
     private Minecraft minecraft;
 
     @ModifyReturnValue (method = "getPickRange", at = @At ("RETURN"))
-    private float ensorcellation$reach(float range) {
+    private float cofh$blockReach(float range) {
 
-        return minecraft.player == null ? range : range + CommonEvents.getReachBonus(minecraft.player);
+        return range + (float) ReachHelper.getBlockReachBonus(minecraft.player);
     }
 
 }

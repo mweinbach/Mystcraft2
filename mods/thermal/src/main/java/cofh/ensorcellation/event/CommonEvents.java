@@ -8,12 +8,16 @@ import cofh.lib.util.constants.NBTTags;
 import cofh.lib.util.helpers.MathHelper;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import cofh.core.reach.ReachHelper;
+import cofh.lib.api.event.LivingDropsCallback;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -43,8 +47,10 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
+import static cofh.core.util.references.EnsorcIDs.ID_REACH;
 import static cofh.core.util.references.EnsorcIDs.ID_VITALITY;
 import static cofh.ensorcellation.init.EnsorcEnchantments.*;
 import static cofh.lib.util.Constants.*;
@@ -87,7 +93,14 @@ public class CommonEvents {
             handlePlayerRightClickEvent(player);
             return InteractionResultHolder.pass(player.getItemInHand(hand));
         });
+        // Forge's RightClickBlock, which upstream also listened to: a click on a block fires before the item is used.
+        UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
+            handlePlayerRightClickEvent(player);
+            return InteractionResult.PASS;
+        });
         ServerTickEvents.END_SERVER_TICK.register(server -> handleTickEndEvent());
+        ReachHelper.registerBlockReach(CommonEvents::getReachBonus);
+        LivingDropsCallback.EVENT.register(LivingDropsCallback.HIGH, CommonEvents::handleLivingDropsEvent);
     }
 
     // region LIVING EVENTS
@@ -143,14 +156,13 @@ public class CommonEvents {
     }
 
     /**
-     * Forge: LivingDropsEvent (HIGH). Called at the end of {@code LivingEntity#dropAllDeathLoot}; drops are spawned
-     * into the level instead of being added to the event's list.
+     * Forge: LivingDropsEvent (HIGH); CoFH's {@link LivingDropsCallback}. The extra drops are added to the event's list.
      */
-    public static void handleLivingDropsEvent(LivingEntity entity, DamageSource source, boolean recentlyHit) {
+    public static boolean handleLivingDropsEvent(LivingEntity entity, DamageSource source, Collection<ItemEntity> eventDrops, int lootingLevel, boolean recentlyHit) {
 
         Entity attacker = source.getEntity();
         if (!(attacker instanceof Player) || !recentlyHit) {
-            return;
+            return false;
         }
         Player player = (Player) attacker;
         List<ItemEntity> drops = new ArrayList<>();
@@ -214,9 +226,8 @@ public class CommonEvents {
                 drops.add(drop);
             }
         }
-        for (ItemEntity drop : drops) {
-            entity.level.addFreshEntity(drop);
-        }
+        eventDrops.addAll(drops);
+        return false;
     }
 
     /**
@@ -225,8 +236,11 @@ public class CommonEvents {
     public static void handleLivingEquipmentChangeEvent(LivingEntity entity) {
 
         // REACH
-        // Port: Forge's REACH_DISTANCE attribute does not exist on Fabric; Reach is applied directly by
-        // cofh.ensorcellation.mixin (block pick range and the server's interaction distance checks).
+        // Port: Forge's REACH_DISTANCE is Reach Entity Attributes' reach attribute when that mod is installed (Tekxit 4
+        // has it through Create); otherwise cofh.core.reach adds getReachBonus where vanilla checks block reach.
+        if (ReachHelper.usesAttributes()) {
+            ReachHelper.setBlockReachModifier(entity, UUID_ENCH_REACH_DISTANCE, ID_REACH, getMaxEquippedEnchantmentLevel(entity, REACH.get()));
+        }
         // VITALITY
         int encVitality = getMaxEquippedEnchantmentLevel(entity, VITALITY.get());
         AttributeInstance healthAttr = entity.getAttribute(Attributes.MAX_HEALTH);
@@ -454,8 +468,9 @@ public class CommonEvents {
     // region PLAYER INTERACTION
 
     /**
-     * Forge: PlayerInteractEvent.RightClickItem/RightClickBlock/RightClickEmpty; Fabric's {@code UseItemCallback},
-     * which fires for every right click that reaches the fishing rod.
+     * Forge: PlayerInteractEvent.RightClickItem/RightClickBlock/RightClickEmpty; Fabric's {@code UseItemCallback} and
+     * {@code UseBlockCallback}, the server-side points where Forge fired RightClickItem and RightClickBlock (a click on
+     * a block fires both, as upstream). RightClickEmpty was client-only, where this handler returns at once.
      */
     public static void handlePlayerRightClickEvent(Player player) {
 
@@ -535,8 +550,9 @@ public class CommonEvents {
     // region REACH
 
     /**
-     * Port: Forge's REACH_DISTANCE attribute, which upstream raised by the Reach level on equipment change. Fabric has
-     * no reach attribute, so the bonus is read directly where vanilla checks block reach.
+     * Port: Forge's REACH_DISTANCE attribute, which upstream raised by the Reach level on equipment change. With Reach
+     * Entity Attributes installed the same modifier goes on its reach attribute ({@link #handleLivingEquipmentChangeEvent});
+     * otherwise {@code cofh.core.reach} reads this bonus where vanilla checks block reach.
      */
     public static int getReachBonus(Player player) {
 
@@ -544,16 +560,11 @@ public class CommonEvents {
     }
 
     /**
-     * A squared block interaction distance, lengthened by the player's Reach.
+     * A squared block interaction distance, lengthened by the player's block reach bonus (Reach).
      */
     public static double extendReachSqr(Player player, double distanceSqr) {
 
-        int reach = player == null ? 0 : getReachBonus(player);
-        if (reach <= 0) {
-            return distanceSqr;
-        }
-        double distance = Math.sqrt(distanceSqr) + reach;
-        return distance * distance;
+        return ReachHelper.extendBlockReachSqr(player, distanceSqr);
     }
     // endregion
 

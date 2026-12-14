@@ -4,6 +4,7 @@ import cofh.core.client.particle.options.CylindricalParticleOptions;
 import cofh.core.config.CoreClientConfig;
 import cofh.core.init.CoreParticles;
 import cofh.core.item.ILeftClickHandlerItem;
+import cofh.core.reach.ReachHelper;
 import cofh.core.util.ProxyUtils;
 import cofh.lib.item.TridentItemCoFH;
 import cofh.lib.util.Utils;
@@ -47,6 +48,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import static cofh.core.init.CoreMobEffects.LIGHTNING_RESISTANCE;
+import static cofh.lib.util.Constants.UUID_WEAPON_RANGE;
 import static cofh.lib.util.helpers.StringHelper.getTextComponent;
 
 public class FluxTridentItem extends TridentItemCoFH implements IMultiModeFluxItem, ILeftClickHandlerItem {
@@ -292,7 +294,12 @@ public class FluxTridentItem extends TridentItemCoFH implements IMultiModeFluxIt
         if (slot == EquipmentSlot.MAINHAND) {
             multimap.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier", getAttackDamage(stack), AttributeModifier.Operation.ADDITION));
             multimap.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", getAttackSpeed(stack), AttributeModifier.Operation.ADDITION));
-            // Port: Forge's ATTACK_RANGE attribute does not exist on Fabric; the added attack range is dropped (PARITY).
+            // Port: Forge's ATTACK_RANGE is Reach Entity Attributes' attack range when that mod is installed; otherwise
+            // cofh.core.reach reads getHeldAttackRangeBonus (registered by RSAEvents) in the entity reach checks.
+            Attribute attackRange = ReachHelper.attackRangeAttribute();
+            if (attackRange != null) {
+                multimap.put(attackRange, new AttributeModifier(UUID_WEAPON_RANGE, "Weapon modifier", getAddedAttackRange(stack), AttributeModifier.Operation.ADDITION));
+            }
         }
         return multimap;
     }
@@ -325,6 +332,16 @@ public class FluxTridentItem extends TridentItemCoFH implements IMultiModeFluxIt
     protected float getAddedAttackRange(ItemStack stack) {
 
         return addedRange;
+    }
+
+    /**
+     * Port: the added attack range of a Flux Trident in the player's main hand, as upstream's main-hand ATTACK_RANGE
+     * modifier; read by {@code cofh.core.reach} when Reach Entity Attributes is absent.
+     */
+    public static double getHeldAttackRangeBonus(Player player) {
+
+        ItemStack stack = player.getMainHandItem();
+        return stack.getItem() instanceof FluxTridentItem trident ? trident.getAddedAttackRange(stack) : 0.0D;
     }
 
     // region DURABILITY BAR

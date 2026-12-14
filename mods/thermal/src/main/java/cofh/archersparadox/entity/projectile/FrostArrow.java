@@ -1,5 +1,6 @@
 package cofh.archersparadox.entity.projectile;
 
+import cofh.lib.api.event.ProjectileImpactCallback;
 import cofh.core.config.IBaseConfig;
 import cofh.core.util.AreaUtils;
 import cofh.lib.item.ArrowItemCoFH;
@@ -212,7 +213,7 @@ public class FrostArrow extends AbstractArrow {
                         entityhitresult = null;
                     }
                 }
-                if (hitresult != null && hitresult.getType() != HitResult.Type.MISS && !flag) {
+                if (hitresult != null && hitresult.getType() != HitResult.Type.MISS && !flag && !ProjectileImpactCallback.isCanceled(this, hitresult)) {
                     this.onHit(hitresult);
                     this.hasImpulse = true;
                 }

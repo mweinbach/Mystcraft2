@@ -29,6 +29,15 @@ import static cofh.lib.util.helpers.StringHelper.getTextComponent;
 
 public class FluxElytraItem extends FluxArmorItem implements IMultiModeFluxItem, FabricElytraItem {
 
+    /**
+     * Port: whether a chest item hides the wearer's cape, as the vanilla elytra does (read by
+     * {@code cofh.redstonearsenal.mixin.client.CapeLayerMixin}).
+     */
+    public static boolean hidesCape(ItemStack chest) {
+
+        return chest.getItem() instanceof FluxElytraItem;
+    }
+
     public float propelSpeed = 0.85F;
     public float brakeRate = 0.95F;
     public int boostTime = 32;

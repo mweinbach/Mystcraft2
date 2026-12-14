@@ -16,15 +16,13 @@
     "LivingEntityMixin",
     "PlayerMixin",
     "ProtectionEnchantmentMixin",
-    "ServerGamePacketListenerImplMixin",
     "ServerPlayerGameModeMixin",
     "ThornsEnchantmentMixin",
     "TreasureEnchantmentsMixin",
     "VanillaEnchantmentsMixin"
   ],
   "client": [
-    "client.AbstractClientPlayerMixin",
-    "client.MultiPlayerGameModeMixin"
+    "client.AbstractClientPlayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -1,7 +1,6 @@
 package cofh.ensorcellation.mixin;
 
 import cofh.ensorcellation.event.CommonEvents;
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.core.BlockPos;
@@ -20,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 /**
  * Remembers the player breaking a block while the block drops its loot and experience (Forge: BlockEvent.BreakEvent's
- * experience, read by {@code BlockMixin}); Reach for the server's block breaking distance check.
+ * experience, read by {@code BlockMixin}). Reach is {@code cofh.core.reach}.
  */
 @Mixin (ServerPlayerGameMode.class)
 public abstract class ServerPlayerGameModeMixin {
@@ -39,12 +38,6 @@ public abstract class ServerPlayerGameModeMixin {
         } finally {
             CommonEvents.BLOCK_BREAKER.set(previous);
         }
-    }
-
-    @ModifyExpressionValue (method = "handleBlockBreakAction", require = 0, at = @At (value = "FIELD", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;MAX_INTERACTION_DISTANCE:D"))
-    private double ensorcellation$reach(double distanceSqr) {
-
-        return CommonEvents.extendReachSqr(player, distanceSqr);
     }
 
 }

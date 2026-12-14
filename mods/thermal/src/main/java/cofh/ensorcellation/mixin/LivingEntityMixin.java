@@ -76,15 +76,6 @@ public abstract class LivingEntityMixin {
     }
 
     /**
-     * LivingDropsEvent: extra death drops.
-     */
-    @Inject (method = "dropAllDeathLoot", at = @At ("TAIL"))
-    private void ensorcellation$livingDrops(DamageSource source, CallbackInfo ci) {
-
-        CommonEvents.handleLivingDropsEvent((LivingEntity) (Object) this, source, lastHurtByPlayerTime > 0);
-    }
-
-    /**
      * LivingExperienceDropEvent.
      */
     @ModifyExpressionValue (method = "dropExperience", at = @At (value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getExperienceReward()I"))

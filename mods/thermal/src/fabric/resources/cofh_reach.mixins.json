@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "cofh.core.reach.mixin",
+  "plugin": "cofh.core.reach.ReachMixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "thermal.refmap.json",
+  "mixins": [
+    "ServerGamePacketListenerImplMixin",
+    "ServerPlayerGameModeMixin"
+  ],
+  "client": [
+    "client.GameRendererMixin",
+    "client.MultiPlayerGameModeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

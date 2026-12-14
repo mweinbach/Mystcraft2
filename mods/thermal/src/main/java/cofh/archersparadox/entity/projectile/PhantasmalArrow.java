@@ -1,5 +1,6 @@
 package cofh.archersparadox.entity.projectile;
 
+import cofh.lib.api.event.ProjectileImpactCallback;
 import cofh.lib.item.ArrowItemCoFH;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -141,7 +142,7 @@ public class PhantasmalArrow extends AbstractArrow {
                     entityhitresult = null;
                 }
             }
-            if (hitresult != null && hitresult.getType() == HitResult.Type.ENTITY) {
+            if (hitresult != null && hitresult.getType() == HitResult.Type.ENTITY && !ProjectileImpactCallback.isCanceled(this, hitresult)) {
                 this.onHit(hitresult);
                 this.hasImpulse = true;
             }

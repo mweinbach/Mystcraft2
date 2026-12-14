@@ -23,9 +23,13 @@
       "cofh.gametest.ThermalDynamicsLegacyGameTests",
       "cofh.gametest.ThermalDynamicsGuiGameTests",
       "cofh.gametest.ThermalDynamicsTransportGameTests",
-      "cofh.gametest.ThermalTrinketsGameTests"
+      "cofh.gametest.ThermalTrinketsGameTests",
+      "cofh.gametest.CombatGameTests"
     ]
   },
+  "mixins": [
+    "thermal_gametest.mixins.json"
+  ],
   "depends": {
     "thermal": "*",
     "fabric-gametest-api-v1": "*"
