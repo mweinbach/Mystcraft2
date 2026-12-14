@@ -1,0 +1,169 @@
+package moze_intel.projecte.emc.mappers;
+
+import com.electronwill.nightconfig.core.file.CommentedFileConfig;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
+import java.io.IOException;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
+import moze_intel.projecte.PECore;
+import moze_intel.projecte.api.mapper.EMCMapper;
+import moze_intel.projecte.api.mapper.IEMCMapper;
+import moze_intel.projecte.api.mapper.collector.IMappingCollector;
+import moze_intel.projecte.api.nss.NSSFake;
+import moze_intel.projecte.api.nss.NSSItem;
+import moze_intel.projecte.api.nss.NormalizedSimpleStack;
+import moze_intel.projecte.emc.EMCMappingHandler;
+import net.minecraft.ResourceLocationException;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.ReloadableServerResources;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraftforge.fml.loading.FMLPaths;
+import net.minecraftforge.registries.ForgeRegistries;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Port addition, not in upstream ProjectE. Gives items from mods with no ProjectE support a value from the pack's own EMC
+ * table, so ProjectE can price what its recipe mappers cannot (raw materials, mob drops and machine-only products of mods
+ * that never shipped ProjectE data).
+ * <p>
+ * The table is a flat {@code {"namespace:item": value}} JSON object. By default it is Item Alchemy's
+ * {@code config/itemalchemy/emc_config.json}, which Tekxit 4 ships with values for its own mods whether or not Item
+ * Alchemy is enabled. Each value becomes a conversion from a one-EMC fake stack rather than a fixed value, so the graph
+ * mapper still takes the cheapest of the pack value and every recipe ProjectE can see. These are never imported:
+ * <ul>
+ *     <li>vanilla, ProjectE and Item Alchemy items (ProjectE's own defaults decide those);</li>
+ *     <li>any namespace that ships a {@code pe_custom_conversions} file, as the ports in this repository do, since that
+ *     mod prices its items for ProjectE itself;</li>
+ *     <li>items that are not registered, values below one, and keys that are tags or carry NBT.</li>
+ * </ul>
+ */
+@EMCMapper
+public class PackEMCMapper implements IEMCMapper<NormalizedSimpleStack, Long> {
+
+	public static final String DEFAULT_FILE = "itemalchemy/emc_config.json";
+	private static final Set<String> NEVER_IMPORTED = Set.of("minecraft", "projecte", "itemalchemy");
+
+	@Override
+	public void addMappings(IMappingCollector<NormalizedSimpleStack, Long> mapper, CommentedFileConfig config, ReloadableServerResources serverResources,
+			ResourceManager resourceManager) {
+		String file = EMCMappingHandler.getOrSetDefault(config, "PackEMCMapper.file", "The pack EMC table PackEMCMapper reads, relative to the config "
+																				  + "directory. A flat {\"namespace:item\": emc} JSON object.", DEFAULT_FILE);
+		Path path = FMLPaths.CONFIGDIR.get().resolve(file);
+		if (!Files.isRegularFile(path)) {
+			PECore.debugLog("PackEMCMapper: no pack EMC table at {}", path);
+			return;
+		}
+		JsonObject table;
+		try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+			JsonElement parsed = JsonParser.parseReader(reader);
+			if (!parsed.isJsonObject()) {
+				PECore.LOGGER.warn("PackEMCMapper: {} is not a JSON object, skipping it", path);
+				return;
+			}
+			table = parsed.getAsJsonObject();
+		} catch (IOException | JsonParseException e) {
+			PECore.LOGGER.error("PackEMCMapper: could not read {}", path, e);
+			return;
+		}
+		Set<String> nativeNamespaces = nativeNamespaces(resourceManager);
+		Map<ResourceLocation, Long> values = select(table, namespace -> !nativeNamespaces.contains(namespace), ForgeRegistries.ITEMS::containsKey);
+		Map<NormalizedSimpleStack, Long> items = new LinkedHashMap<>();
+		values.forEach((id, value) -> items.put(NSSItem.createItem(id), value));
+		NSSFake.setCurrentNamespace("packEMC");
+		NormalizedSimpleStack unit = NSSFake.create("unit");
+		NSSFake.resetNamespace();
+		addValues(mapper, unit, items);
+		PECore.LOGGER.info("PackEMCMapper: {} pack values from {} offered to items of mods without ProjectE data", items.size(), path);
+	}
+
+	/**
+	 * Namespaces that ship a {@code pe_custom_conversions} file and so price their own items for ProjectE.
+	 */
+	public static Set<String> nativeNamespaces(ResourceManager resourceManager) {
+		Set<String> namespaces = new HashSet<>();
+		for (ResourceLocation conversionFile : resourceManager.listResources("pe_custom_conversions", name -> name.getPath().endsWith(".json")).keySet()) {
+			namespaces.add(conversionFile.getNamespace());
+		}
+		return namespaces;
+	}
+
+	/**
+	 * The entries of a pack table that may be imported, in file order.
+	 *
+	 * @param allowedNamespace Whether a namespace other than vanilla, ProjectE and Item Alchemy may be imported.
+	 * @param registered       Whether an item id is registered.
+	 */
+	public static Map<ResourceLocation, Long> select(JsonObject table, Predicate<String> allowedNamespace, Predicate<ResourceLocation> registered) {
+		Map<ResourceLocation, Long> selected = new LinkedHashMap<>();
+		for (Map.Entry<String, JsonElement> entry : table.entrySet()) {
+			ResourceLocation id = parseItemId(entry.getKey());
+			Long value = parseValue(entry.getValue());
+			if (id == null || value == null || NEVER_IMPORTED.contains(id.getNamespace()) || !allowedNamespace.test(id.getNamespace())
+				|| !registered.test(id)) {
+				continue;
+			}
+			selected.put(id, value);
+		}
+		return selected;
+	}
+
+	/**
+	 * Offers each value as a conversion from {@code unit}, which is worth one, so a cheaper recipe still wins.
+	 */
+	public static <T> void addValues(IMappingCollector<T, Long> mapper, T unit, Map<T, Long> values) {
+		if (values.isEmpty()) {
+			return;
+		}
+		mapper.setValueBefore(unit, 1L);
+		values.forEach((item, value) -> mapper.addConversion(1, item, Map.of(unit, value.intValue())));
+	}
+
+	@Nullable
+	private static ResourceLocation parseItemId(String key) {
+		if (key.isEmpty() || key.startsWith("#") || key.indexOf('{') >= 0 || key.indexOf(':') < 0) {
+			return null;
+		}
+		try {
+			return new ResourceLocation(key);
+		} catch (ResourceLocationException e) {
+			return null;
+		}
+	}
+
+	/**
+	 * A whole value from one up to {@link Integer#MAX_VALUE} (conversion amounts are ints), otherwise {@code null}.
+	 */
+	@Nullable
+	private static Long parseValue(JsonElement element) {
+		if (!(element instanceof JsonPrimitive primitive) || !primitive.isNumber()) {
+			return null;
+		}
+		double number = primitive.getAsDouble();
+		if (number < 1 || number > Integer.MAX_VALUE || number != Math.floor(number)) {
+			return null;
+		}
+		return (long) number;
+	}
+
+	@Override
+	public String getName() {
+		return "PackEMCMapper";
+	}
+
+	@Override
+	public String getDescription() {
+		return "Port addition: values items of mods with no ProjectE data from the pack's EMC table (by default Item Alchemy's "
+			   + "config/itemalchemy/emc_config.json, which Tekxit 4 ships). Recipes ProjectE can map still win when cheaper.";
+	}
+}

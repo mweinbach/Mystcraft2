@@ -30,6 +30,7 @@ The port lands in phases, one pull request each:
 | --- | --- |
 | The EMC mapper reproduces upstream's values for vanilla and ProjectE items (cobblestone 1, torch 9, transmutation table 260, ...) | `EmcMapperGameTests.vanillaAndProjectEValuesMatchUpstream` |
 | Items with no recipe path have no EMC | `EmcMapperGameTests.unmappableItemsHaveNoValue` |
+| The port's pack EMC table mapper is discovered and treats data namespaces with ProjectE files as native (its selection and min-cost rules: `PackEMCMapperTest`) | `EmcMapperGameTests.packEmcMapperIsLoaded` |
 | Burning an item in transmutation learns it and adds its EMC | `TransmutationGameTests.burningAnItemLearnsItAndAddsItsEmc` |
 | Withdrawing a learned item costs its EMC | `TransmutationGameTests.withdrawingAnItemCostsItsEmc` |
 | Unlearned items cannot be withdrawn | `TransmutationGameTests.unknownItemsCannotBeWithdrawn` |
@@ -110,6 +111,12 @@ fuels burn for their own times in a vanilla furnace.
   `data/trinkets` entries that give players upstream's four Curios slot types: necklace (`chest/necklace`), ring
   (`hand/ring` and `offhand/ring`), belt (`legs/belt`) and Klein Star (a new `chest/klein_star` slot), filled from
   upstream's Curios item tags.
+- Both loaders: `PackEMCMapper` (`emc/mappers`, not upstream) gives items of mods that ship no `pe_custom_conversions`
+  data the value in the pack's EMC table, by default Item Alchemy's `config/itemalchemy/emc_config.json`, which Tekxit 4
+  ships. Each value is offered as a conversion from a one-EMC fake stack, so the cheapest loaded recipe still wins.
+  Vanilla, ProjectE and Item Alchemy items are never imported. It does nothing when the file is absent; turn it off
+  with `enabledMappers.PackEMCMapper` or point it elsewhere with `PackEMCMapper.file` in `config/ProjectE/mapping.toml`.
+  See [docs/emc.md](../../docs/emc.md#items-of-other-mods-in-the-pack).
 - Both loaders: an EMI plugin (`integration/emi`, not upstream) shows upstream's JEI categories, world transmutation
   and collector fuel upgrades, and adds the Philosopher's Stone and matter furnaces as workstations. Tekxit 4 ships
   EMI rather than JEI.

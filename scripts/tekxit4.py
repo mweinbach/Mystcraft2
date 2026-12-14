@@ -554,8 +554,9 @@ Tekxit's optional TKXAddons/itemalchemy.jar reads the pack's config/itemalchemy/
 the default EMC values the ports ship. To give port items Item Alchemy EMC, run this from a checkout of the
 repository, then restart or run /itemalchemy reloademc:
   python3 scripts/emc.py merge-itemalchemy <pack>/config/itemalchemy/emc_config.json
-ProjectE (in this zip) works out its own EMC from the loaded recipes, with or without Item Alchemy. The two keep
-separate EMC values and separate items.
+ProjectE (in this zip) works out its own EMC from the loaded recipes, with or without Item Alchemy. Items of
+pack mods that ship no ProjectE data also get the pack's value from config/itemalchemy/emc_config.json, unless a
+loaded recipe makes them for less (mapping.toml: PackEMCMapper). The two keep separate EMC values and separate items.
 
 KNOWN ISSUES
 - Several default key bindings collide with pack keys (ProjectE G/V/C/R, Advanced Genetics G/H, JurassiCraft).

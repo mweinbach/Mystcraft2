@@ -145,6 +145,35 @@ ICBM's nuclear-tier recipes and Mekanism's nucleosynthesizer use the skull, so b
 Item Alchemy also hard-codes values for some vanilla tags (`VanillaEMCDef`, for example `minecraft:fences`), and
 those win over `default_emcs`. `emc.py` reports any port item in such a tag whose value would differ.
 
+### Items of other mods in the pack
+
+The ports price their own items. Tekxit 4's other mods are Fabric mods that never shipped ProjectE data, so on its
+own the ProjectE Fabric port values their items only through the vanilla-type recipes it can map (crafting,
+smelting, stonecutting, smithing). Raw materials, mob drops and anything only a machine makes (Create's mixer, Tech
+Reborn's grinder and so on) had no ProjectE EMC: about 6,900 ProjectE entries against the 9,100 in Tekxit's own
+Item Alchemy table.
+
+The ProjectE port's `PackEMCMapper` (not upstream) fills that gap on the server from the pack's own table. It reads
+`config/itemalchemy/emc_config.json`, the flat `{item: value}` file Tekxit ships whether or not Item Alchemy is
+enabled, and offers each value as a conversion from a one-EMC fake stack. The graph mapper then takes the cheaper
+of the pack value and every recipe it can see, and recipes that use the item inherit the value. It skips:
+
+- `minecraft`, `projecte` and `itemalchemy` items, so ProjectE's own defaults stand (Tekxit's vanilla quirks, such as
+  coal at 3,904, never reach ProjectE);
+- every namespace that ships a `pe_custom_conversions` file, which includes every port in this repository (so the
+  `merge-itemalchemy` values in that same file are ignored and the CI audits are unaffected);
+- tags, NBT keys, unregistered items, zero (Item Alchemy's "no EMC"), fractions and values above 2^31 - 1.
+
+ProjectE's ore blacklists still zero `#forge:ores` and `#forge:raw_materials` afterwards. The file and the switch are
+`PackEMCMapper.file` and `enabledMappers.PackEMCMapper` in `config/ProjectE/mapping.toml`; with no file it does
+nothing (as on Forge, or a Tekxit install without the config). Run `/reload` or restart after editing it, and
+`/projecte dumpmissingemc` to list items still without EMC.
+
+These values are the pack's choices, not ProjectE's. Where Tekxit's table undervalues a modded item that some loaded
+recipe turns into a fixed-value item, ProjectE can price that path below its fixed value; the same item is already
+that cheap under Item Alchemy in Tekxit. `general.logEMCExploits` in `mapping.toml` reports what the graph can see.
+Item Alchemy itself is unchanged.
+
 ### Multiplayer
 
 Server and client must use the same loader, as for the ports themselves. EMC values are server-side data.
