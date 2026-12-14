@@ -3,6 +3,7 @@ package cofh.thermal.innovation.item;
 import cofh.lib.transfer.FabricTransfer;
 import java.util.Optional;
 
+import cofh.core.compat.trinkets.TrinketsProxy;
 import cofh.core.item.IMultiModeItem;
 import cofh.core.util.ProxyUtils;
 import cofh.lib.api.item.IColorableItem;
@@ -17,6 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -105,7 +107,18 @@ public class RFCapacitorItem extends EnergyContainerItemAugmentable implements I
             Optional.ofNullable(FabricTransfer.getEnergyStorage(equip, null))
                     .ifPresent(e -> this.extractEnergy(stack, e.receiveEnergy(Math.min(extract, this.getEnergyStored(stack)), false), player.abilities.instabuild));
         }
-        // Port: no Curios slots on Fabric.
+        if (getMode(stack) != INVENTORY) {
+            // CURIOS (Port: Trinkets slots)
+            Container worn = TrinketsProxy.getAllWorn(player);
+            for (int i = 0; i < worn.getContainerSize(); ++i) {
+                ItemStack equip = worn.getItem(i);
+                if (equip.isEmpty() || equip.equals(stack)) {
+                    continue;
+                }
+                Optional.ofNullable(FabricTransfer.getEnergyStorage(equip, null))
+                        .ifPresent(e -> this.extractEnergy(stack, e.receiveEnergy(Math.min(extract, this.getEnergyStored(stack)), false), player.abilities.instabuild));
+            }
+        }
     }
 
     // region HELPERS

@@ -68,6 +68,16 @@ with zipfile.ZipFile(fabric) as jar:
     checks.require('assets/cofh_core/render_layers.json' in names, 'Render layer table missing')
     checks.require('data/forge/tags/items/ingots/iron.json' in names, 'Fabric forge: tag bridges missing')
 
+    # Optional Trinkets support replaces upstream's Curios slots: the same items, in the equivalent Trinkets slots.
+    for curio, slot in {'back': 'chest/back', 'belt': 'legs/belt', 'charm': 'chest/charm'}.items():
+        curios_tag = set(json.loads(jar.read(f'data/curios/tags/items/{curio}.json'))['values'])
+        trinkets_tag = set(json.loads(jar.read(f'data/trinkets/tags/items/{slot}.json'))['values'])
+        checks.require(curios_tag == trinkets_tag, f'Trinkets {slot} tag differs from the Curios {curio} tag')
+    trinket_slots = json.loads(jar.read('data/trinkets/entities/thermal.json'))
+    checks.require(set(trinket_slots.get('slots', [])) == {'chest/back', 'legs/belt', 'chest/charm'}
+                   and trinket_slots.get('entities') == ['player'], 'Trinkets player slots incomplete')
+    checks.require('data/trinkets/slots/chest/charm.json' in names, 'Trinkets charm slot missing')
+
     resources = len([n for n in checks.gameplay_paths(jar) if not n.endswith('/')])
     print(f'PASS: {resources} gameplay resources; {checks.summary(counts)}; {tests} GameTests registered; '
           'metadata, permission notice, mixins, nested libraries and GameTest exclusion valid.')

@@ -1,10 +1,12 @@
 package cofh.thermal.core.event;
 
+import cofh.core.compat.trinkets.TrinketsProxy;
 import cofh.core.util.filter.IFilterOptions;
 import cofh.thermal.core.inventory.container.storage.SatchelContainer;
 import cofh.thermal.core.item.DivingArmorItem;
 import cofh.thermal.core.item.SatchelItem;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -62,6 +64,16 @@ public class TCoreCommonEvents {
             ItemStack stack = inventory.getItem(i);
             if (stack.getItem() instanceof SatchelItem) {
                 cancel[0] |= SatchelItem.onItemPickup(player, item, stack);
+            }
+        }
+        // CURIOS (Port: Trinkets slots)
+        Container worn = TrinketsProxy.getAllWorn(player);
+        for (int i = 0; i < worn.getContainerSize(); ++i) {
+            ItemStack stack = worn.getItem(i);
+            if (stack.getItem() instanceof SatchelItem) {
+                ItemStack satchelCopy = stack.copy();
+                cancel[0] |= SatchelItem.onItemPickup(player, item, satchelCopy);
+                worn.setItem(i, satchelCopy);
             }
         }
         return cancel[0];

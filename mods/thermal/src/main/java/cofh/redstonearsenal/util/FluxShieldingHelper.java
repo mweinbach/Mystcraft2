@@ -1,5 +1,6 @@
 package cofh.redstonearsenal.util;
 
+import cofh.core.compat.trinkets.TrinketsProxy;
 import cofh.core.util.ProxyUtils;
 import cofh.lib.util.helpers.MathHelper;
 import cofh.redstonearsenal.capability.IFluxShieldedItem;
@@ -8,6 +9,7 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -38,7 +40,14 @@ public class FluxShieldingHelper {
                 return piece;
             }
         }
-        // Port: no Curios slots on Fabric.
+        // CURIOS (Port: Trinkets slots)
+        Container worn = TrinketsProxy.getAllWorn(entity);
+        for (int i = 0; i < worn.getContainerSize(); ++i) {
+            ItemStack slot = worn.getItem(i);
+            if (isShieldedItem.test(slot)) {
+                return slot;
+            }
+        }
         return ItemStack.EMPTY;
     }
 
@@ -57,7 +66,11 @@ public class FluxShieldingHelper {
         for (ItemStack item : entity.getArmorSlots()) {
             count.accept(item);
         }
-        // Port: no Curios slots on Fabric.
+        // CURIOS (Port: Trinkets slots)
+        Container worn = TrinketsProxy.getAllWorn(entity);
+        for (int i = 0; i < worn.getContainerSize(); ++i) {
+            count.accept(worn.getItem(i));
+        }
         return counter;
     }
 

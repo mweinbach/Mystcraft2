@@ -29,6 +29,10 @@ repositories {
         url = 'https://api.modrinth.com/maven'
         content { includeGroup 'maven.modrinth' }
     }
+    maven {
+        url = 'https://maven.ladysnake.org/releases'
+        content { includeGroup 'dev.onyxstudios.cardinal-components-api' }
+    }
 }
 
 dependencies {
@@ -52,6 +56,17 @@ dependencies {
         modRuntimeOnly 'maven.modrinth:item-alchemy:1AYUTFS2'
         modRuntimeOnly 'maven.modrinth:mcpitanlibarch:cTAftMK5'
         modRuntimeOnly 'maven.modrinth:architectury-api:cde9Su0w'
+    }
+    // Trinkets 3.4.2 (Tekxit 4's version) replaces upstream's Curios worn slots. Optional: only
+    // cofh.core.compat.trinkets.TrinketsIntegration touches it, after FabricLoader reports it loaded. Cardinal
+    // Components Base is nested in the Trinkets jar and is needed to compile against TrinketComponent.
+    // -PwithTrinkets adds both to the development runs (runGametest checks the worn-slot behaviour).
+    modCompileOnly('maven.modrinth:trinkets:OLwsMJv4') { transitive = false }
+    compileOnly('dev.onyxstudios.cardinal-components-api:cardinal-components-base:5.0.0-beta.1') { transitive = false }
+    if (providers.gradleProperty('withTrinkets').isPresent()) {
+        modRuntimeOnly('maven.modrinth:trinkets:OLwsMJv4') { transitive = false }
+        modRuntimeOnly('dev.onyxstudios.cardinal-components-api:cardinal-components-base:5.0.0-beta.1') { transitive = false }
+        modRuntimeOnly('dev.onyxstudios.cardinal-components-api:cardinal-components-entity:5.0.0-beta.1') { transitive = false }
     }
 }
 

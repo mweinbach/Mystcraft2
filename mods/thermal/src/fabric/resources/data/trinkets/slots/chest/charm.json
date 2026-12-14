@@ -1,0 +1,5 @@
+{
+  "icon": "trinkets:gui/slots/charm",
+  "order": 0,
+  "validator_predicates": ["trinkets:tag"]
+}

@@ -1,5 +1,6 @@
 package cofh.thermal.innovation.item;
 
+import cofh.core.compat.trinkets.TrinketsProxy;
 import cofh.core.item.IMultiModeItem;
 import cofh.core.util.ProxyUtils;
 import cofh.core.util.helpers.FluidHelper;
@@ -15,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
@@ -122,7 +124,29 @@ public class FluidReservoirItem extends FluidContainerItemAugmentable implements
                 }
             }
         }
-        // Port: no Curios slots on Fabric.
+        // CURIOS (Port: Trinkets slots)
+        Container worn = TrinketsProxy.getAllWorn(player);
+        for (int i = 0; i < worn.getContainerSize(); ++i) {
+            ItemStack equip = worn.getItem(i);
+            if (equip.isEmpty() || equip == stack) {
+                continue;
+            }
+            IFluidHandlerItem handler = FabricTransfer.getFluidHandler(equip, null);
+            if (handler == null) {
+                continue;
+            }
+            boolean copy = handler.getContainer() != equip;
+            if (copy && equip.getCount() != 1) {
+                continue;
+            }
+            int filled = handler.fill(new FluidStack(getFluid(stack), Math.min(getFluidAmount(stack), BUCKET_VOLUME)), EXECUTE);
+            if (filled > 0) {
+                this.drainInternal(stack, filled, player.getAbilities().instabuild ? SIMULATE : EXECUTE);
+                if (copy) {
+                    worn.setItem(i, handler.getContainer());
+                }
+            }
+        }
     }
 
     // region HELPERS
