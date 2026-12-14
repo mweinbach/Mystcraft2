@@ -43,6 +43,9 @@ import org.apache.commons.lang3.tuple.Triple;
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.resources.ResourceKey;
+import java.util.Map;
+import java.util.HashMap;
 
 import static cofh.core.util.helpers.AugmentableHelper.getPropertyWithDefault;
 import static cofh.core.util.helpers.AugmentableHelper.setAttributeFromAugmentAdd;
@@ -56,7 +59,8 @@ import static cofh.lib.transfer.IFluidHandler.FluidAction.EXECUTE;
 
 public class WateringCanItem extends FluidContainerItemAugmentable implements IColorableItem, DyeableLeatherItem, IMultiModeItem {
 
-    private static final Set<Triple<BlockPos, BlockState, Block>> WATERED_BLOCKS = new ObjectOpenHashSet<>();
+    // Port: queued per dimension; upstream's single static set was drained by whichever level ticked first.
+    private static final Map<ResourceKey<Level>, Set<Triple<BlockPos, BlockState, Block>>> WATERED_BLOCKS = new HashMap<>();
 
     protected static final int MB_PER_USE = 50;
 
@@ -160,7 +164,7 @@ public class WateringCanItem extends FluidContainerItemAugmentable implements IC
                     BlockState plantState = world.getBlockState(scan);
                     Block plant = plantState.getBlock();
                     if (plant instanceof BonemealableBlock || PlantType.isPlant(plant) || EFFECTIVE_BLOCKS.contains(plant)) {
-                        WATERED_BLOCKS.add(Triple.of(new BlockPos(scan), plantState, plant));
+                        WATERED_BLOCKS.computeIfAbsent(world.dimension(), k -> new ObjectOpenHashSet<>()).add(Triple.of(new BlockPos(scan), plantState, plant));
                     }
                 }
             }
@@ -284,13 +288,17 @@ public class WateringCanItem extends FluidContainerItemAugmentable implements IC
 
     public static void growPlants(Level world) {
 
-        if (WATERED_BLOCKS.isEmpty()) {
+        Set<Triple<BlockPos, BlockState, Block>> watered = WATERED_BLOCKS.remove(world.dimension());
+        if (watered == null) {
             return;
         }
-        for (Triple<BlockPos, BlockState, Block> entry : WATERED_BLOCKS) {
+        for (Triple<BlockPos, BlockState, Block> entry : watered) {
             BlockPos pos = entry.getLeft();
             BlockState state = entry.getMiddle();
             Block block = entry.getRight();
+            if (world.getBlockState(pos) != state) {
+                continue;
+            }
 
             if (block.isRandomlyTicking(state)) {
                 block.randomTick(state, (ServerLevel) world, pos, world.random);
@@ -299,7 +307,6 @@ public class WateringCanItem extends FluidContainerItemAugmentable implements IC
                 world.scheduleTick(pos, block, 0);
             }
         }
-        WATERED_BLOCKS.clear();
     }
 
 }

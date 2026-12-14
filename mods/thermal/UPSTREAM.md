@@ -69,8 +69,12 @@ Forge API call was rewritten onto vanilla and Fabric API; nothing in the jar ref
 - **Flux Saw stripping.** Upstream tested its `Optional` lookups against `null`, so using the saw on a block that
   cannot be stripped, scraped or unwaxed threw. The port uses vanilla's strippable, weathering and wax tables and
   passes on other blocks.
+- **Watering can across dimensions.** Upstream queued watered plants in one static set and grew them on whichever
+  level ticked next, so a can used in the Nether could tick blocks at the same spot in the Overworld. The queue is
+  per dimension, and a plant changed since watering is skipped.
 - **Fluid Reservoir** picks fluids up only from source blocks it can hold a full bucket of, and places them through
-  the fluid's bucket item, so it follows vanilla's bucket rules (waterlogging, the Nether).
+  the fluid's bucket item, so it follows vanilla's bucket rules (waterlogging, the Nether). When active, it fills other mods' containers in the
+  hands and armor slots by writing the filled stack back (one container at a time, as Forge's bucket wrapper did).
 - **Improved Mending with merged experience orbs.** Upstream discarded a merged orb after one pickup, losing the
   rest of its count. The port uses one pickup and keeps the orb until its count runs out, as vanilla does.
 

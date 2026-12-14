@@ -130,6 +130,8 @@ public final class ArcheryHelper {
                         }
                         world.addFreshEntity(arrow);
                     }
+                    // Upstream: the bow capability's onArrowLoosed, one durability per shot.
+                    bow.hurtAndBreak(1, shooter, entity -> entity.broadcastBreakEvent(shooter.getUsedItemHand()));
                 }
                 world.playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(), SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 1.0F, 1.0F / (world.random.nextFloat() * 0.4F + 1.2F) + arrowVelocity * 0.5F);
 

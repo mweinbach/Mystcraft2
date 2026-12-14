@@ -18,6 +18,7 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.ItemStack;
@@ -28,6 +29,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import cofh.lib.fluid.FluidStack;
 import cofh.lib.transfer.FabricTransfer;
+import cofh.lib.transfer.IFluidHandlerItem;
 import java.util.Optional;
 import cofh.lib.transfer.IFluidHandler.FluidAction;
 import net.minecraft.world.item.BucketItem;
@@ -97,12 +99,28 @@ public class FluidReservoirItem extends FluidContainerItemAugmentable implements
             return;
         }
         Player player = (Player) entityIn;
-        for (ItemStack equip : player.getAllSlots()) {
-            if (equip.isEmpty() || equip.equals(stack)) {
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            ItemStack equip = player.getItemBySlot(slot);
+            if (equip.isEmpty() || equip == stack) {
                 continue;
             }
-            Optional.ofNullable(FabricTransfer.getFluidHandler(equip, null))
-                    .ifPresent(c -> this.drainInternal(stack, c.fill(new FluidStack(getFluid(stack), Math.min(getFluidAmount(stack), BUCKET_VOLUME)), EXECUTE), player.abilities.instabuild ? SIMULATE : EXECUTE));
+            IFluidHandlerItem handler = FabricTransfer.getFluidHandler(equip, null);
+            if (handler == null) {
+                continue;
+            }
+            // Port: other mods' containers are filled on a copy, written back to the slot. Like Forge's bucket
+            // wrapper, a stack of more than one container is not filled.
+            boolean copy = handler.getContainer() != equip;
+            if (copy && equip.getCount() != 1) {
+                continue;
+            }
+            int filled = handler.fill(new FluidStack(getFluid(stack), Math.min(getFluidAmount(stack), BUCKET_VOLUME)), EXECUTE);
+            if (filled > 0) {
+                this.drainInternal(stack, filled, player.getAbilities().instabuild ? SIMULATE : EXECUTE);
+                if (copy) {
+                    player.setItemSlot(slot, handler.getContainer());
+                }
+            }
         }
         // Port: no Curios slots on Fabric.
     }
