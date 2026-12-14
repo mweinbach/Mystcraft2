@@ -30,12 +30,12 @@ import moze_intel.projecte.api.nss.NormalizedSimpleStack;
 import moze_intel.projecte.emc.EMCMappingHandler;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ResourceLocationException;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.ReloadableServerResources;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -94,7 +94,7 @@ public class PackEMCMapper implements IEMCMapper<NormalizedSimpleStack, Long> {
 		JsonObject table = readTable(path);
 		Set<String> nativeNamespaces = nativeNamespaces(resourceManager);
 		Predicate<String> allowedNamespace = namespace -> !nativeNamespaces.contains(namespace);
-		Predicate<ResourceLocation> registered = ForgeRegistries.ITEMS::containsKey;
+		Predicate<ResourceLocation> registered = Registry.ITEM::containsKey;
 		Map<ResourceLocation, Long> values = table == null ? new LinkedHashMap<>() : select(table, allowedNamespace, registered);
 		int fromTable = values.size();
 		int corrected = applyCorrections(values, loadCorrections(resourceManager), allowedNamespace, registered);

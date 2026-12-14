@@ -2,13 +2,13 @@ package moze_intel.projecte.gameObjs.registration.impl;
 
 import moze_intel.projecte.PECore;
 import moze_intel.projecte.gameObjs.registration.WrappedDeferredRegister;
+import net.minecraft.core.Registry;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraftforge.registries.ForgeRegistries;
 
 public class SoundEventDeferredRegister extends WrappedDeferredRegister<SoundEvent> {
 
 	public SoundEventDeferredRegister(String modid) {
-		super(ForgeRegistries.SOUND_EVENTS, modid);
+		super(Registry.SOUND_EVENT, modid);
 	}
 
 	public SoundEventRegistryObject<SoundEvent> register(String name) {

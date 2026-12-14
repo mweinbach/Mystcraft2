@@ -11,6 +11,7 @@ import moze_intel.projecte.gameObjs.registries.PESoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -78,7 +79,6 @@ import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.wrapper.InvWrapper;
 import net.minecraftforge.items.wrapper.SidedInvWrapper;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -472,8 +472,7 @@ public final class WorldHelper {
 	}
 
 	private static BlockState getRandomState(TagKey<Block> key, RandomSource random, BlockState fallback) {
-		return LazyTagLookup.tagManager(ForgeRegistries.BLOCKS).getTag(key)
-				.getRandomElement(random)
+		return LazyTagLookup.randomElement(Registry.BLOCK, key, random)
 				.map(Block::defaultBlockState)
 				.orElse(fallback);
 	}

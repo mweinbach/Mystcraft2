@@ -3,37 +3,34 @@ package moze_intel.projecte.gameObjs.registration;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.IForgeRegistry;
-import net.minecraftforge.registries.RegistryObject;
+import net.minecraft.core.Registry;
 import org.jetbrains.annotations.NotNull;
 
 public class DoubleDeferredRegister<PRIMARY, SECONDARY> {
 
 	@NotNull
-	protected final DeferredRegister<PRIMARY> primaryRegister;
+	protected final PEDeferredRegister<PRIMARY> primaryRegister;
 	@NotNull
-	protected final DeferredRegister<SECONDARY> secondaryRegister;
+	protected final PEDeferredRegister<SECONDARY> secondaryRegister;
 
-	public DoubleDeferredRegister(IForgeRegistry<PRIMARY> primaryRegistry, IForgeRegistry<SECONDARY> secondaryRegistry, String modid) {
-		primaryRegister = DeferredRegister.create(primaryRegistry, modid);
-		secondaryRegister = DeferredRegister.create(secondaryRegistry, modid);
+	public DoubleDeferredRegister(Registry<PRIMARY> primaryRegistry, Registry<SECONDARY> secondaryRegistry, String modid) {
+		primaryRegister = PEDeferredRegister.create(primaryRegistry, modid);
+		secondaryRegister = PEDeferredRegister.create(secondaryRegistry, modid);
 	}
 
 	public <P extends PRIMARY, S extends SECONDARY, W extends DoubleWrappedRegistryObject<P, S>> W register(String name, Supplier<? extends P> primarySupplier,
-			Supplier<? extends S> secondarySupplier, BiFunction<RegistryObject<P>, RegistryObject<S>, W> objectWrapper) {
+			Supplier<? extends S> secondarySupplier, BiFunction<RegistryEntry<P>, RegistryEntry<S>, W> objectWrapper) {
 		return objectWrapper.apply(primaryRegister.register(name, primarySupplier), secondaryRegister.register(name, secondarySupplier));
 	}
 
 	public <P extends PRIMARY, S extends SECONDARY, W extends DoubleWrappedRegistryObject<P, S>> W register(String name, Supplier<? extends P> primarySupplier,
-			Function<P, S> secondarySupplier, BiFunction<RegistryObject<P>, RegistryObject<S>, W> objectWrapper) {
-		RegistryObject<P> primaryObject = primaryRegister.register(name, primarySupplier);
+			Function<P, S> secondarySupplier, BiFunction<RegistryEntry<P>, RegistryEntry<S>, W> objectWrapper) {
+		RegistryEntry<P> primaryObject = primaryRegister.register(name, primarySupplier);
 		return objectWrapper.apply(primaryObject, secondaryRegister.register(name, () -> secondarySupplier.apply(primaryObject.get())));
 	}
 
-	public void register(IEventBus bus) {
-		primaryRegister.register(bus);
-		secondaryRegister.register(bus);
+	public void register() {
+		primaryRegister.register();
+		secondaryRegister.register();
 	}
 }

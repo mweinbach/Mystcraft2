@@ -2,6 +2,7 @@ package moze_intel.projecte.api;
 
 import java.util.Objects;
 import moze_intel.projecte.api.nss.NSSItem;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
@@ -9,7 +10,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -69,7 +69,7 @@ public final class ItemInfo {
 		if (stack.representsTag()) {
 			return null;
 		}
-		Item item = ForgeRegistries.ITEMS.getValue(stack.getResourceLocation());
+		Item item = Registry.ITEM.get(stack.getResourceLocation());
 		if (item == null) {
 			return null;
 		}
@@ -90,7 +90,7 @@ public final class ItemInfo {
 			if (registryName == null) {
 				return null;
 			}
-			Item item = ForgeRegistries.ITEMS.getValue(registryName);
+			Item item = Registry.ITEM.get(registryName);
 			if (item == null) {
 				return null;
 			}
@@ -193,6 +193,6 @@ public final class ItemInfo {
 	}
 
 	private ResourceLocation getRegistryName() {
-		return ForgeRegistries.ITEMS.getKey(item);
+		return Registry.ITEM.getKey(item);
 	}
 }

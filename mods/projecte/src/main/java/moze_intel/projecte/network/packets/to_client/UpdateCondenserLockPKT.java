@@ -6,8 +6,8 @@ import moze_intel.projecte.network.PacketContext;
 import moze_intel.projecte.network.packets.IPEPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 
 public record UpdateCondenserLockPKT(short windowId, @Nullable ItemInfo lockInfo) implements IPEPacket {
@@ -27,7 +27,7 @@ public record UpdateCondenserLockPKT(short windowId, @Nullable ItemInfo lockInfo
 			buffer.writeBoolean(false);
 		} else {
 			buffer.writeBoolean(true);
-			buffer.writeRegistryIdUnsafe(ForgeRegistries.ITEMS, lockInfo.getItem());
+			buffer.writeId(Registry.ITEM, lockInfo.getItem());
 			buffer.writeNbt(lockInfo.getNBT());
 		}
 	}
@@ -36,7 +36,7 @@ public record UpdateCondenserLockPKT(short windowId, @Nullable ItemInfo lockInfo
 		short windowId = buffer.readShort();
 		ItemInfo lockInfo = null;
 		if (buffer.readBoolean()) {
-			lockInfo = ItemInfo.fromItem(buffer.readRegistryIdUnsafe(ForgeRegistries.ITEMS), buffer.readNbt());
+			lockInfo = ItemInfo.fromItem(buffer.readById(Registry.ITEM), buffer.readNbt());
 		}
 		return new UpdateCondenserLockPKT(windowId, lockInfo);
 	}

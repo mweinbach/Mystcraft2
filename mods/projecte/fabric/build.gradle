@@ -182,15 +182,6 @@ def forgeOnlyVanillaMembers = [
     [~/\.restoringBlockSnapshots = (true|false)\b/, '.setRestoringBlockSnapshots($1)'],
     // Forge-only constructors, builder methods and static helpers, rewritten only in the files that use them.
     [~/\bnew KeyMapping\(/, 'new ports.projecte.lib.client.settings.ForgeKeyMapping(', ~/ClientKeyHelper\.java$/],
-    [~/\bnew CreativeModeTab\(/, "new ${patched}ForgeCreativeModeTab(", ~/ItemDeferredRegister\.java$/],
-    [~/\bArgumentTypeInfos\.registerByClass\(/, "${patched}ForgeArgumentTypeInfos.registerByClass(", ~/ArgumentTypeInfoDeferredRegister\.java$/],
-    // Forge's lootFrom resolves the block lazily; the wall block is created after its floor block, so dropsLike works.
-    [~/\bbaseProperties\.lootFrom\(primaryObject\)/, 'baseProperties.dropsLike(primaryObject.get())', ~/BlockDeferredRegister\.java$/],
-    [~/\.setTrackingRange\(/, '.clientTrackingRange(', ~/PEEntityTypes\.java$/],
-    [~/\.setUpdateInterval\(/, '.updateInterval(', ~/PEEntityTypes\.java$/],
-    // Vanilla already sends velocity updates for these entity types.
-    [~/\.setShouldReceiveVelocityUpdates\(true\)/, '', ~/PEEntityTypes\.java$/],
-    [~/\bthis\(item\.get\(\), nbt\)/, 'this(item.value(), nbt)', ~/NSSItemParser\.java$/],
     // Forge methods whose names the same files also use for other, non-Forge methods.
     [~/\bliquidBlock\.getFluid\(/, 'liquidBlock.projecte\\$getFluid(', ~/(WorldTransmuteEntry|TransmutationRenderingOverlay)\.java$/],
     [~/\bpublic int getBurnTime\(ItemStack\b/, 'public int projecte\\$getBurnTime(ItemStack', ~/(AlchemicalFuel|ItemFuelBlock)\.java$/],

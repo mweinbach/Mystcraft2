@@ -151,7 +151,7 @@ public class NSSItemParser {
 	private record ItemResult(Item item, @Nullable CompoundTag nbt) implements NSSItemResult {
 
 		public ItemResult(Holder<Item> item, @Nullable CompoundTag nbt) {
-			this(item.get(), nbt);
+			this(item.value(), nbt);
 		}
 
 		@Override

@@ -62,7 +62,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockSource;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Registry;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
@@ -106,7 +105,6 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.registries.RegisterEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -147,15 +145,18 @@ public class PECore {
 		modEventBus.addListener(this::imcQueue);
 		modEventBus.addListener(IMCHandler::handleMessages);
 		modEventBus.addListener(this::registerCapabilities);
-		modEventBus.addListener(this::registerRecipeSerializers);
-		PEBlocks.BLOCKS.register(modEventBus);
-		PEContainerTypes.CONTAINER_TYPES.register(modEventBus);
-		PEEntityTypes.ENTITY_TYPES.register(modEventBus);
-		PEItems.ITEMS.register(modEventBus);
-		PERecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
-		PESoundEvents.SOUND_EVENTS.register(modEventBus);
-		PEArgumentTypes.ARGUMENT_TYPES.register(modEventBus);
-		PEBlockEntityTypes.BLOCK_ENTITY_TYPES.register(modEventBus);
+		//Register our content: blocks before the items that place them, and before the block entity types that use them
+		PESoundEvents.SOUND_EVENTS.register();
+		PEBlocks.BLOCKS.register();
+		PEItems.ITEMS.register();
+		PEEntityTypes.ENTITY_TYPES.register();
+		PEBlockEntityTypes.BLOCK_ENTITY_TYPES.register();
+		PEContainerTypes.CONTAINER_TYPES.register();
+		PERecipeSerializers.RECIPE_SERIALIZERS.register();
+		PEArgumentTypes.ARGUMENT_TYPES.register();
+		//Add our recipe condition serializers
+		CraftingHelper.register(TomeEnabledCondition.SERIALIZER);
+		CraftingHelper.register(FullKleinStarsCondition.SERIALIZER);
 		MinecraftForge.EVENT_BUS.addListener(this::addReloadListeners);
 		MinecraftForge.EVENT_BUS.addListener(this::tagsUpdated);
 		MinecraftForge.EVENT_BUS.addListener(this::registerCommands);
@@ -164,14 +165,6 @@ public class PECore {
 
 		//Register our config files
 		ProjectEConfig.register();
-	}
-
-	private void registerRecipeSerializers(RegisterEvent event) {
-		event.register(Registry.RECIPE_SERIALIZER_REGISTRY, helper -> {
-			//Add our condition serializers
-			CraftingHelper.register(TomeEnabledCondition.SERIALIZER);
-			CraftingHelper.register(FullKleinStarsCondition.SERIALIZER);
-		});
 	}
 
 	private void registerCapabilities(RegisterCapabilitiesEvent event) {

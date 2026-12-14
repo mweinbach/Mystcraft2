@@ -14,13 +14,13 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.registries.ForgeRegistries;
 
 public class DumpMissingEmc {
 
@@ -33,7 +33,7 @@ public class DumpMissingEmc {
 	private static int execute(CommandContext<CommandSourceStack> ctx) {
 		CommandSourceStack source = ctx.getSource();
 		Set<ItemInfo> missing = new HashSet<>();
-		for (Map.Entry<ResourceKey<Item>, Item> entry : ForgeRegistries.ITEMS.getEntries()) {
+		for (Map.Entry<ResourceKey<Item>, Item> entry : Registry.ITEM.entrySet()) {
 			Item item = entry.getValue();
 			CreativeModeTab group = item.getItemCategory();
 			if (group != null || !(item instanceof EnchantedBookItem)) {

@@ -1,8 +1,10 @@
 package moze_intel.projecte.utils;
 
-import java.util.Optional;
+import java.util.List;
 import moze_intel.projecte.PECore;
 import moze_intel.projecte.gameObjs.PETags;
+import net.minecraft.Util;
+import net.minecraft.core.Registry;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -10,8 +12,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.Rabbit;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.tags.ITag;
 import org.jetbrains.annotations.Nullable;
 
 public class EntityRandomizerHelper {
@@ -43,7 +43,7 @@ public class EntityRandomizerHelper {
 
 	@Nullable
 	private static Mob createRandomEntity(Level level, Entity current, TagKey<EntityType<?>> type) {
-		ITag<EntityType<?>> tag = LazyTagLookup.tagManager(ForgeRegistries.ENTITY_TYPES).getTag(type);
+		List<EntityType<?>> tag = LazyTagLookup.elements(Registry.ENTITY_TYPE, type);
 		EntityType<?> currentType = current.getType();
 		EntityType<?> newType = getRandomTagEntry(level.getRandom(), tag, currentType);
 		if (currentType == newType) {
@@ -63,16 +63,15 @@ public class EntityRandomizerHelper {
 		return null;
 	}
 
-	private static <T> T getRandomTagEntry(RandomSource random, ITag<T> tag, T toExclude) {
+	private static <T> T getRandomTagEntry(RandomSource random, List<T> tag, T toExclude) {
 		int size = tag.size();
 		if (size == 0 || size == 1 && tag.contains(toExclude)) {
 			return toExclude;
 		}
-		Optional<T> obj;
+		T obj;
 		do {
-			obj = tag.getRandomElement(random);
-		} while (obj.isPresent() && obj.get().equals(toExclude));
-		//Fallback to base
-		return obj.orElse(toExclude);
+			obj = Util.getRandom(tag, random);
+		} while (obj.equals(toExclude));
+		return obj;
 	}
 }
