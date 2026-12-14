@@ -1,0 +1,30 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermal:flag",
+      "flag": "mod_create"
+    }
+  ],
+  "type": "thermal:pulverizer",
+  "ingredient": {
+    "value": [
+      {
+        "item": "create:zinc_ore"
+      },
+      {
+        "item": "create:deepslate_zinc_ore"
+      }
+    ]
+  },
+  "result": [
+    {
+      "item": "create:crushed_raw_zinc",
+      "chance": 2.0
+    },
+    {
+      "item": "minecraft:gravel",
+      "chance": 0.2
+    }
+  ],
+  "experience": 0.2
+}

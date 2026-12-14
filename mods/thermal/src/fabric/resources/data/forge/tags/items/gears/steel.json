@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:steel_gear",
+    {
+      "id": "#c:steel_gears",
+      "required": false
+    }
+  ]
+}

@@ -41,7 +41,8 @@
     "thermal_innovation",
     "thermal_cultivation",
     "thermal_locomotion",
-    "tools_complement"
+    "tools_complement",
+    "thermal_integration"
   ],
   "depends": {
     "fabricloader": ">=0.16.14",

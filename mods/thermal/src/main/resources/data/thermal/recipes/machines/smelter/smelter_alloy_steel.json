@@ -1,0 +1,31 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermal:flag",
+      "flag": "steel"
+    }
+  ],
+  "type": "thermal:smelter",
+  "ingredients": [
+    {
+      "value": [
+        {
+          "tag": "forge:ingots/iron"
+        },
+        {
+          "tag": "forge:dusts/iron"
+        }
+      ],
+      "count": 1
+    },
+    {
+      "tag": "forge:coal_coke"
+    }
+  ],
+  "result": [
+    {
+      "item": "thermal:steel_ingot"
+    }
+  ],
+  "energy": 4800
+}

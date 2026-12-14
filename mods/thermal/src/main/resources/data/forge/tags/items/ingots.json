@@ -10,6 +10,8 @@
     "#forge:ingots/bronze",
     "#forge:ingots/constantan",
     "#forge:ingots/electrum",
-    "#forge:ingots/invar"
+    "#forge:ingots/invar",
+    "#forge:ingots/rose_gold",
+    "#forge:ingots/steel"
   ]
 }

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:rose_gold_dust",
+    {
+      "id": "#c:rose_gold_dusts",
+      "required": false
+    }
+  ]
+}

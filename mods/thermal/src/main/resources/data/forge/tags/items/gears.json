@@ -20,6 +20,8 @@
     "#forge:gears/electrum",
     "#forge:gears/invar",
     "#forge:gears/ruby",
-    "#forge:gears/sapphire"
+    "#forge:gears/sapphire",
+    "#forge:gears/rose_gold",
+    "#forge:gears/steel"
   ]
 }

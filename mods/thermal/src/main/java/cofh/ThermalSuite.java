@@ -11,6 +11,7 @@ import cofh.thermal.expansion.ThermalExpansion;
 import cofh.thermal.cultivation.ThermalCultivation;
 import cofh.thermal.foundation.ThermalFoundation;
 import cofh.thermal.innovation.ThermalInnovation;
+import cofh.thermal.integration.ThermalIntegration;
 import cofh.thermal.locomotion.ThermalLocomotion;
 import cofh.toolscomplement.ToolsComplement;
 import net.fabricmc.api.ModInitializer;
@@ -32,6 +33,7 @@ public class ThermalSuite implements ModInitializer {
     static ThermalCultivation cultivationModule;
     static ThermalLocomotion locomotionModule;
     static ToolsComplement toolsComplementModule;
+    static ThermalIntegration integrationModule;
 
     @Override
     public void onInitialize() {
@@ -47,9 +49,11 @@ public class ThermalSuite implements ModInitializer {
         cultivationModule = new ThermalCultivation();
         locomotionModule = new ThermalLocomotion();
         toolsComplementModule = new ToolsComplement();
+        integrationModule = new ThermalIntegration();
 
         CoFHCore.CONFIG_MANAGER.setupCommon();
         ThermalCore.CONFIG_MANAGER.setupCommon();
+        integrationModule.registrySetup();
         CoFHCore.CONFIG_MANAGER.setupClient();
         ThermalCore.CONFIG_MANAGER.setupClient();
 
@@ -70,6 +74,7 @@ public class ThermalSuite implements ModInitializer {
         cultivationModule.commonSetup();
         locomotionModule.commonSetup();
         toolsComplementModule.commonSetup();
+        integrationModule.commonSetup();
     }
 
 }

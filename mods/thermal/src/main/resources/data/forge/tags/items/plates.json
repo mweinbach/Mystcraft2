@@ -14,6 +14,8 @@
     "#forge:plates/bronze",
     "#forge:plates/constantan",
     "#forge:plates/electrum",
-    "#forge:plates/invar"
+    "#forge:plates/invar",
+    "#forge:plates/rose_gold",
+    "#forge:plates/steel"
   ]
 }

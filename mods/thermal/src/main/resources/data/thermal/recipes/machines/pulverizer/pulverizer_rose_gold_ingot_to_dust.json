@@ -1,0 +1,19 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermal:flag",
+      "flag": "rose_gold"
+    }
+  ],
+  "type": "thermal:pulverizer",
+  "ingredient": {
+    "tag": "forge:ingots/rose_gold"
+  },
+  "result": [
+    {
+      "item": "thermal:rose_gold_dust",
+      "count": 1
+    }
+  ],
+  "energy_mod": 0.5
+}

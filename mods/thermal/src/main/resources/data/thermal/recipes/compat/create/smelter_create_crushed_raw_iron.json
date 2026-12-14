@@ -1,0 +1,20 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermal:flag",
+      "flag": "mod_create"
+    }
+  ],
+  "type": "thermal:smelter",
+  "ingredient": {
+    "item": "create:crushed_raw_iron"
+  },
+  "result": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 1
+    }
+  ],
+  "energy_mod": 0.5,
+  "experience": 0.1
+}

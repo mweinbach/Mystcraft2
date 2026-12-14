@@ -1,0 +1,19 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermal:flag",
+      "flag": "steel"
+    }
+  ],
+  "type": "thermal:smelter",
+  "ingredient": {
+    "tag": "forge:dusts/steel"
+  },
+  "result": [
+    {
+      "item": "thermal:steel_ingot",
+      "count": 1
+    }
+  ],
+  "energy_mod": 0.5
+}

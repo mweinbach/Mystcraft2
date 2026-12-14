@@ -1,0 +1,13 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermal:flag",
+      "flag": "rose_gold"
+    }
+  ],
+  "type": "thermal:numismatic_fuel",
+  "ingredient": {
+    "tag": "forge:coins/rose_gold"
+  },
+  "energy": 48000
+}

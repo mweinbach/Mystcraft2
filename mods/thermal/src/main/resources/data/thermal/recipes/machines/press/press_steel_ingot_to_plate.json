@@ -1,0 +1,17 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermal:flag",
+      "flag": "steel"
+    }
+  ],
+  "type": "thermal:press",
+  "ingredient": {
+    "tag": "forge:ingots/steel"
+  },
+  "result": [
+    {
+      "item": "thermal:steel_plate"
+    }
+  ]
+}

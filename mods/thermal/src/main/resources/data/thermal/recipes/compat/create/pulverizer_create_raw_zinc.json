@@ -1,0 +1,23 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermal:flag",
+      "flag": "mod_create"
+    }
+  ],
+  "type": "thermal:pulverizer",
+  "ingredient": {
+    "item": "create:raw_zinc"
+  },
+  "result": [
+    {
+      "item": "create:crushed_raw_zinc",
+      "chance": 1.25
+    },
+    {
+      "item": "thermal:sulfur",
+      "chance": 0.2
+    }
+  ],
+  "experience": 0.1
+}

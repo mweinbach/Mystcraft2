@@ -1,0 +1,22 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermal:flag",
+      "flag": "mod_farmersdelight"
+    }
+  ],
+  "type": "thermal:insolator",
+  "ingredient": {
+    "item": "farmersdelight:rice"
+  },
+  "result": [
+    {
+      "item": "farmersdelight:rice_panicle",
+      "chance": 2.0
+    },
+    {
+      "item": "farmersdelight:rice",
+      "chance": 1.1
+    }
+  ]
+}
