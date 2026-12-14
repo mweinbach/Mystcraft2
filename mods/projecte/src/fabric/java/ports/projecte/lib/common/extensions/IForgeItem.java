@@ -34,7 +34,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
@@ -232,10 +231,6 @@ public interface IForgeItem {
     @Nullable
     default String projecte$getCreatorModId(ItemStack stack) {
         return Registry.ITEM.getKey(stack.getItem()).getNamespace();
-    }
-
-    default int projecte$getBurnTime(ItemStack stack, @Nullable RecipeType<?> recipeType) {
-        return -1;
     }
 
     default <T extends LivingEntity> int projecte$damageItem(ItemStack stack, int amount, T entity, Consumer<T> onBroken) {

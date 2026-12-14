@@ -12,6 +12,8 @@ import com.mojang.math.Matrix4f;
 import moze_intel.projecte.config.ProjectEConfig;
 import moze_intel.projecte.gameObjs.items.PhilosophersStone;
 import moze_intel.projecte.utils.WorldTransmutations;
+import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandler;
+import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
@@ -27,12 +29,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import org.jetbrains.annotations.Nullable;
 
 public class TransmutationRenderingOverlay {
@@ -53,9 +55,13 @@ public class TransmutationRenderingOverlay {
 
 	private void render(PoseStack mStack, float partialTicks) {
 		if (!mc.options.hideGui && transmutationResult != null) {
-			if (transmutationResult.getBlock() instanceof LiquidBlock liquidBlock) {
-				IClientFluidTypeExtensions properties = IClientFluidTypeExtensions.of(liquidBlock.getFluid());
-				int color = properties.getTintColor();
+			FluidRenderHandler fluidRenderer = transmutationResult.getBlock() instanceof LiquidBlock ?
+					FluidRenderHandlerRegistry.INSTANCE.get(transmutationResult.getFluidState().getType()) : null;
+			if (fluidRenderer != null) {
+				//Fabric: the fluid's still sprite and tint come from its Fabric fluid render handler
+				FluidState fluidState = transmutationResult.getFluidState();
+				int tint = fluidRenderer.getFluidColor(null, null, fluidState);
+				int color = tint == -1 ? 0xFFFFFFFF : tint | 0xFF000000;
 				float red = (color >> 16 & 0xFF) / 255.0F;
 				float green = (color >> 8 & 0xFF) / 255.0F;
 				float blue = (color & 0xFF) / 255.0F;
@@ -63,7 +69,7 @@ public class TransmutationRenderingOverlay {
 				RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 				RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
 				RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
-				TextureAtlasSprite sprite = mc.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(properties.getStillTexture());
+				TextureAtlasSprite sprite = fluidRenderer.getFluidSprites(null, null, fluidState)[0];
 				BufferBuilder wr = Tesselator.getInstance().getBuilder();
 				wr.begin(Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
 				wr.vertex(0, 0, mc.gui.getBlitOffset()).uv(sprite.getU0(), sprite.getV0()).color(red, green, blue, alpha).endVertex();

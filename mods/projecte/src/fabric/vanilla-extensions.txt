@@ -42,4 +42,3 @@ getCloneItemStack WorldTransmuteEntry\.java
 getFlammability ProjectETNT\.java
 isFlammable (PECore|WorldHelper)\.java
 isRepairable ItemHelper\.java
-getSlotUnderMouse GUITransmutation\.java

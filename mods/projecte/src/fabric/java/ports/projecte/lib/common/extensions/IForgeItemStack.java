@@ -13,7 +13,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
 import org.jetbrains.annotations.Nullable;
 import ports.projecte.lib.common.util.INBTSerializable;
@@ -43,10 +42,6 @@ public interface IForgeItemStack extends INBTSerializable<CompoundTag> {
 
     default boolean projecte$hasCraftingRemainingItem() {
         return self().getItem().projecte$hasCraftingRemainingItem(self());
-    }
-
-    default int projecte$getBurnTime(@Nullable RecipeType<?> recipeType) {
-        return self().getItem().projecte$getBurnTime(self(), recipeType);
     }
 
     default int projecte$getEnchantmentLevel(Enchantment enchantment) {

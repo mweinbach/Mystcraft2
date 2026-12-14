@@ -2,12 +2,13 @@ package moze_intel.projecte.gameObjs.items.blocks;
 
 import moze_intel.projecte.gameObjs.EnumFuelType;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
+/**
+ * A block of alchemical fuel, burning nine times as long as the fuel. Its burn time is registered in Fabric's fuel
+ * registry by the port's entrypoint (upstream overrode Forge's {@code getBurnTime}).
+ */
 public class ItemFuelBlock extends BlockItem {
 
 	@NotNull
@@ -18,9 +19,8 @@ public class ItemFuelBlock extends BlockItem {
 		this.type = type;
 	}
 
-	@Override
-	public int getBurnTime(ItemStack stack, @Nullable RecipeType<?> recipeType) {
-		int burnTime = type.getBurnTime();
-		return burnTime == -1 ? -1 : burnTime * 9;
+	@NotNull
+	public EnumFuelType getFuelType() {
+		return type;
 	}
 }

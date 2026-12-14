@@ -166,23 +166,9 @@ java {
 
 // The shared sources are upstream Forge code. On Fabric their Forge API references point at the port's mirror in
 // src/fabric/java/ports/projecte/lib; the rewrite keeps line numbers unchanged. Methods Forge adds to vanilla classes
-// are injected interfaces, but Java has no way to add constructors, static methods or fields to a vanilla class, so
-// those uses are rewritten to the port's equivalents in ports.projecte.lib.patched or to accessor methods.
-def patched = 'ports.projecte.lib.patched.'
+// are injected interfaces.
 def forgeOnlyVanillaMembers = [
     [~/\bnet\.minecraftforge\./, 'ports.projecte.lib.'],
-    [~/\bextends AbstractContainerScreen</, "extends ${patched}ForgeAbstractContainerScreen<"],
-    [~/\bItemProperties\.register\(/, "${patched}ForgeItemProperties.register("],
-    [~/\bextends KeyMapping\b/, 'extends ports.projecte.lib.client.settings.ForgeKeyMapping'],
-    [~/\bItemTags\.create\(/, "${patched}ForgeTagKeys.item("],
-    [~/\bBlockTags\.create\(/, "${patched}ForgeTagKeys.block("],
-    [~/\bFluidTags\.create\(/, "${patched}ForgeTagKeys.fluid("],
-    [~/\bItemBlockRenderTypes\.setRenderLayer\(/, "${patched}ForgeRenderLayers.setRenderLayer("],
-    // Forge-only constructors, builder methods and static helpers, rewritten only in the files that use them.
-    [~/\bnew KeyMapping\(/, 'new ports.projecte.lib.client.settings.ForgeKeyMapping(', ~/ClientKeyHelper\.java$/],
-    // Forge methods whose names the same files also use for other, non-Forge methods.
-    [~/\bliquidBlock\.getFluid\(/, 'liquidBlock.projecte\\$getFluid(', ~/(WorldTransmuteEntry|TransmutationRenderingOverlay)\.java$/],
-    [~/\bpublic int getBurnTime\(ItemStack\b/, 'public int projecte\\$getBurnTime(ItemStack', ~/(AlchemicalFuel|ItemFuelBlock)\.java$/],
 ]
 // Every method the port's Forge API layer adds to a vanilla class is named projecte$<name> on Fabric, so it can never
 // clash with the same Forge-shaped method another mod's layer adds to that class: Mekanism's port, Porting Lib (which

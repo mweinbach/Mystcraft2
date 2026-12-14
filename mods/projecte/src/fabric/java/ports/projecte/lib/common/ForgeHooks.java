@@ -4,7 +4,6 @@
  */
 package ports.projecte.lib.common;
 
-import net.fabricmc.fabric.api.registry.FuelRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
@@ -13,7 +12,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
@@ -49,22 +47,6 @@ public final class ForgeHooks {
     @Nullable
     public static Player getCraftingPlayer() {
         return CRAFTING_PLAYER.get();
-    }
-
-    /**
-     * The burn time of a fuel in ticks. An item that overrides {@code getBurnTime} wins when it returns zero or more;
-     * {@code -1} means Fabric's fuel registry, which includes the vanilla fuels.
-     */
-    public static int getBurnTime(ItemStack stack, @Nullable RecipeType<?> recipeType) {
-        if (stack.isEmpty()) {
-            return 0;
-        }
-        int burnTime = stack.getItem().projecte$getBurnTime(stack, recipeType);
-        if (burnTime >= 0) {
-            return burnTime;
-        }
-        Integer registered = FuelRegistry.INSTANCE.get(stack.getItem());
-        return registered == null ? 0 : registered;
     }
 
     /**

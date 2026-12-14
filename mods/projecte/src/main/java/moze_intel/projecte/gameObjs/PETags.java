@@ -5,8 +5,6 @@ import moze_intel.projecte.integration.IntegrationHelper;
 import moze_intel.projecte.utils.LazyTagLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
@@ -92,15 +90,15 @@ public class PETags {
 		public static final LazyTagLookup<Item> RAW_ORES_LOOKUP = LazyTagLookup.create(Registry.ITEM, CommonTags.Items.RAW_MATERIALS);
 
 		private static TagKey<Item> tag(String name) {
-			return ItemTags.create(PECore.rl(name));
+			return TagKey.create(Registry.ITEM_REGISTRY, PECore.rl(name));
 		}
 
 		private static TagKey<Item> curiosTag(String name) {
-			return ItemTags.create(new ResourceLocation(IntegrationHelper.CURIO_MODID, name));
+			return TagKey.create(Registry.ITEM_REGISTRY, new ResourceLocation(IntegrationHelper.CURIO_MODID, name));
 		}
 
 		private static TagKey<Item> forgeTag(String name) {
-			return ItemTags.create(new ResourceLocation("forge", name));
+			return TagKey.create(Registry.ITEM_REGISTRY, new ResourceLocation("forge", name));
 		}
 	}
 
@@ -136,11 +134,11 @@ public class PETags {
 
 
 		private static TagKey<Block> tag(String name) {
-			return BlockTags.create(PECore.rl(name));
+			return TagKey.create(Registry.BLOCK_REGISTRY, PECore.rl(name));
 		}
 
 		private static TagKey<Block> forgeTag(String name) {
-			return BlockTags.create(new ResourceLocation("forge", name));
+			return TagKey.create(Registry.BLOCK_REGISTRY, new ResourceLocation("forge", name));
 		}
 	}
 

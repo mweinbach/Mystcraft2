@@ -12,6 +12,7 @@ import moze_intel.projecte.gameObjs.registration.impl.BlockEntityTypeRegistryObj
 import moze_intel.projecte.gameObjs.registries.PEBlockEntityTypes;
 import moze_intel.projecte.utils.WorldHelper;
 import moze_intel.projecte.utils.text.PELang;
+import net.fabricmc.fabric.api.registry.FuelRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -30,7 +31,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.DropperBlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.ForgeHooks;
 import moze_intel.projecte.gameObjs.CommonTags;
 import com.google.common.base.Suppliers;
 import java.util.function.Supplier;
@@ -281,7 +281,12 @@ public class DMFurnaceBlockEntity extends CapabilityEmcBlockEntity implements Me
 	}
 
 	private int getItemBurnTime(ItemStack stack) {
-		return ForgeHooks.getBurnTime(stack, RecipeType.SMELTING) * ticksBeforeSmelt / 200 * efficiencyBonus;
+		if (stack.isEmpty()) {
+			return 0;
+		}
+		//Fabric: fuel values come from Fabric's fuel registry (vanilla fuels and ProjectE's alchemical fuels)
+		Integer burnTime = FuelRegistry.INSTANCE.get(stack.getItem());
+		return burnTime == null ? 0 : burnTime * ticksBeforeSmelt / 200 * efficiencyBonus;
 	}
 
 	public int getBurnTimeRemainingScaled(int value) {

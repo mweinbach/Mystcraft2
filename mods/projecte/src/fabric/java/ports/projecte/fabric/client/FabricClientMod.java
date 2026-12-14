@@ -6,7 +6,6 @@ package ports.projecte.fabric.client;
 
 import moze_intel.projecte.ClientRegistration;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import ports.projecte.fabric.FabricLifecycle;
 
 /**
@@ -17,8 +16,6 @@ public final class FabricClientMod implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         FabricClientNetworking.install();
-        // Key presses with modifiers are counted before any tick listener reads them.
-        ClientTickEvents.START_CLIENT_TICK.register(client -> ports.projecte.lib.client.settings.ForgeKeyMapping.tickAll());
         ClientRegistration.init();
     }
 
