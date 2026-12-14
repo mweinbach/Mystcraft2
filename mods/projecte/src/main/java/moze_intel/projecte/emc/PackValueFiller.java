@@ -66,6 +66,9 @@ public final class PackValueFiller {
 		}
 	}
 
+	public record Result<T>(Map<T, Long> values, Set<T> offered, Set<T> used, Set<T> dropped, int passes) {
+	}
+
 	private PackValueFiller() {
 	}
 
@@ -142,8 +145,7 @@ public final class PackValueFiller {
 	/**
 	 * Pack values behind any conversion through newly valued items that returns more than it costs: an item ProjectE valued on
 	 * its own made for less than that value, or returned containers worth more than the ingredients.
-	 */
-	/**
+	 *
 	 * @param values Every positive value as calculated, fractions included: an ingredient worth less than one EMC still costs
 	 *               its fraction
 	 * @param free   Items usable at no cost, which the generated values leave out
