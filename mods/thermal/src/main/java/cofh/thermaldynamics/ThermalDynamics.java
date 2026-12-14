@@ -1,5 +1,7 @@
 package cofh.thermaldynamics;
 
+import cofh.thermaldynamics.init.TDConfig;
+
 import cofh.thermaldynamics.crafting.RecipeCover;
 import cofh.thermaldynamics.crafting.ShapelessNBTRecipeSerializer;
 import net.minecraft.core.Registry;
@@ -39,6 +41,8 @@ public class ThermalDynamics {
     public static final PacketHandler PACKET_HANDLER = new PacketHandler(new ResourceLocation(MOD_ID, "general"), LOG);
 
     public ThermalDynamics() {
+
+        TDConfig.load();
 
         TDDucts.addDucts();
         TDBlocks.register();

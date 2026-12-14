@@ -21,11 +21,12 @@ BASE = TEXTURES / 'base'
 OUT = TEXTURES / 'generated'
 
 # (base texture, overlays) for every sprite the ducts use; see Duct#getBaseTextureLocation.
-OPAQUE_BASES = ['structure', 'copper', 'invar', 'invar_signalum', 'tin', 'tin_alt', 'tin_signalum', 'tin_alt_signalum']
+OPAQUE_BASES = ['structure', 'copper', 'invar', 'invar_signalum', 'tin', 'tin_alt', 'tin_signalum', 'tin_alt_signalum',
+                'enderium', 'lumium']
 TRANSPARENT_BASES = ['lead', 'invar', 'electrum', 'signalum', 'enderium', 'copper', 'invar_signalum', 'tin',
                      'tin_signalum', 'structure']
 ITEM_BASES = [('tin', True), ('tin', False), ('tin_alt', True), ('tin_signalum', True), ('tin_signalum', False),
-              ('tin_alt_signalum', True)]
+              ('tin_alt_signalum', True), ('enderium', True), ('enderium', False)]
 
 
 def sprites():

@@ -67,10 +67,23 @@ public final class CoverRenderer {
         } else {
             boxes = new float[][][]{{min, max}};
         }
+        emitCover(context.getEmitter(), state, boxes, world, pos);
+    }
+
+    /** 1.12's {@code RenderItemCover}: the cover of {@code state} on the north side of an empty duct space. */
+    public static void renderItem(QuadEmitter emitter, BlockState state) {
+
+        Cuboid6 bounds = Cover.bounds[Direction.NORTH.ordinal()];
+        float[] min = {(float) bounds.min.x, (float) bounds.min.y, (float) bounds.min.z};
+        float[] max = {(float) bounds.max.x, (float) bounds.max.y, (float) bounds.max.z};
+        emitCover(emitter, state, new float[][][]{{min, max}}, null, null);
+    }
+
+    private static void emitCover(QuadEmitter emitter, BlockState state, float[][][] boxes, @javax.annotation.Nullable BlockAndTintGetter world, @javax.annotation.Nullable BlockPos pos) {
+
         BakedModel model = Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
         RenderMaterial material = RendererAccess.INSTANCE.getRenderer() == null ? null : RendererAccess.INSTANCE.getRenderer().materialFinder()
                 .blendMode(0, BlendMode.fromRenderLayer(ItemBlockRenderTypes.getChunkRenderType(state))).find();
-        QuadEmitter emitter = context.getEmitter();
         RandomSource random = RandomSource.create(42L);
         for (int d = 0; d <= 6; d++) {
             Direction face = d < 6 ? Direction.from3DDataValue(d) : null;

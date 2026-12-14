@@ -45,8 +45,14 @@ public final class ThermalDynamicsClient {
                 }
             }
         }
+        // Warp Itemducts show a starfield when powered; Omniducts show items and fluid.
+        BlockEntityRendererRegistry.register(TDDucts.itemEnder.tileType, cofh.thermaldynamics.render.RenderDuctItemsEnder::new);
+        BlockEntityRendererRegistry.register(TDDucts.itemOmni.tileType, cofh.thermaldynamics.render.RenderDuctOmni::new);
         // Every duct block state and item uses the same dynamic model; no blockstate or item model files are needed.
         ModelLoadingRegistry.INSTANCE.registerVariantProvider(manager -> (ModelVariantProvider) (modelId, context) -> {
+            if (modelId.getNamespace().equals(ThermalDynamics.MOD_ID) && modelId.getPath().equals("cover") && "inventory".equals(modelId.getVariant())) {
+                return new cofh.thermaldynamics.render.CoverItemModel();
+            }
             Duct duct = ducts.get(new ResourceLocation(modelId.getNamespace(), modelId.getPath()));
             return duct == null ? null : new DuctUnbakedModel(duct);
         });

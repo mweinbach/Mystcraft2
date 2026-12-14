@@ -49,9 +49,24 @@ def shapeless(name, result, *ingredients):
     RECIPES[name] = {'type': 'minecraft:crafting_shapeless', 'ingredients': list(ingredients), 'result': result}
 
 
+TRANSPOSER = {'condition': 'thermaldynamics:config', 'option': 'UseFluidTransposer'}
+BUCKETS = {'thermal:redstone': 'thermal:redstone_bucket', 'thermal:glowstone': 'thermal:glowstone_bucket',
+           'thermal:ender': 'thermal:ender_bucket'}
+
+
 def bottler(name, ingredient, fluid, amount, result, energy):
-    RECIPES[name] = {'type': 'thermal:bottler', 'ingredients': [ingredient, {'fluid': fluid, 'amount': amount}],
-                     'result': [result], 'energy': energy}
+    """A 1.12 Fluid Transposer fill. With the UseFluidTransposer option on (default) it is a Fluid Encapsulator
+    recipe; with it off, 1.12's no-Transposer fallback: as many ducts as a bucket fills (1,000 mB / amount, 1 to 8)
+    crafted with a bucket of the fluid."""
+    RECIPES[name] = {'fabric:load_conditions': [TRANSPOSER], 'type': 'thermal:bottler',
+                     'ingredients': [ingredient, {'fluid': fluid, 'amount': amount}], 'result': [result], 'energy': energy}
+    count = max(1, min(8, 1000 // amount))
+    crafted = dict(result)
+    if count != 1:
+        crafted['count'] = count
+    RECIPES[name + '_crafting'] = {'fabric:load_conditions': [{'condition': 'fabric:not', 'value': TRANSPOSER}],
+                                   'type': 'minecraft:crafting_shapeless',
+                                   'ingredients': [ingredient] * count + [item(BUCKETS[fluid])], 'result': crafted}
 
 
 def energy():
@@ -170,6 +185,35 @@ def transport():
 
 
 GROUPS = [energy, fluid, items, attachments, structure, transport]
+
+
+def extra_ducts():
+    """The ducts 1.12 left unregistered (PARITY.md, "Ducts 1.12 never registered").
+
+    Warp Itemduct: Thermal Dynamics 1.7.10's recipes (two Itemducts and three enderium nuggets, or six and an enderium
+    ingot). Omniduct: 1.10.2 - 1.12 kept commented-out recipes for it that were the Warp Itemduct's, so it is made from
+    one Itemduct, one Hardened Fluiduct and one Leadstone Fluxduct (the three things it carries) with the same
+    enderium. Luxduct: 1.7.10's (and 1.12's commented-out) "LIL" recipe. Both kinds of item duct get the windowed /
+    opaque conversions and the dense and vacuum variants of the other itemducts.
+    """
+    for suffix in ('', '_opaque'):
+        warp, basic = 'item_duct_ender' + suffix, 'item_duct_basic' + suffix
+        shapeless(warp, stack(warp, 2), item(basic), item(basic), *[tag('nuggets/enderium')] * 3)
+        shapeless(warp + '_6', stack(warp, 6), *[item(basic)] * 6, tag('ingots/enderium'))
+        omni, fluid_duct = 'item_duct_omni' + suffix, 'fluid_duct_hardened' + suffix
+        shapeless(omni, stack(omni, 2), item(basic), item(fluid_duct), item('energy_duct_leadstone'),
+                  *[tag('nuggets/enderium')] * 3)
+        shapeless(omni + '_6', stack(omni, 6), *[item(basic)] * 2, *[item(fluid_duct)] * 2,
+                  *[item('energy_duct_leadstone')] * 2, tag('ingots/enderium'))
+    conversions([('item_duct_ender', 'item_duct_ender_opaque'), ('item_duct_omni', 'item_duct_omni_opaque')],
+                GLASS_HARDENED)
+    for duct in ('item_duct_ender', 'item_duct_ender_opaque', 'item_duct_omni', 'item_duct_omni_opaque'):
+        shapeless_nbt(duct + '_dense', stack(duct, nbt='{DenseType:1b}'), item(duct), *[tag('nuggets/lead')] * 3)
+        shapeless_nbt(duct + '_vacuum', stack(duct, nbt='{DenseType:2b}'), item(duct), *[tag('nuggets/silver')] * 3)
+    shaped('light_duct', stack('light_duct', 6), ['LIL'], {'L': tag('ingots/lumium'), 'I': tag('ingots/lead')})
+
+
+GROUPS.append(extra_ducts)
 
 
 def main():

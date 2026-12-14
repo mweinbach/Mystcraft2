@@ -4,6 +4,7 @@ import cofh.thermaldynamics.duct.entity.DuctUnitTransport;
 import com.google.common.base.Strings;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -15,24 +16,27 @@ public final class DirectoryEntry {
     public final String name;
     public final int x, y, z;
     public final ItemStack icon;
+    /** The end point's dimension; other than the directory's own only through a dimensional link (not in 1.12). */
+    public final ResourceLocation dimension;
 
-    public DirectoryEntry(String name, int x, int y, int z, ItemStack icon) {
+    public DirectoryEntry(String name, int x, int y, int z, ItemStack icon, ResourceLocation dimension) {
 
         this.name = name;
         this.x = x;
         this.y = y;
         this.z = z;
         this.icon = icon;
+        this.dimension = dimension;
     }
 
     public DirectoryEntry(FriendlyByteBuf buffer) {
 
-        this(buffer.readUtf(), buffer.readInt(), buffer.readInt(), buffer.readInt(), buffer.readItem());
+        this(buffer.readUtf(), buffer.readInt(), buffer.readInt(), buffer.readInt(), buffer.readItem(), buffer.readResourceLocation());
     }
 
     public static DirectoryEntry of(DuctUnitTransport endPoint) {
 
-        return new DirectoryEntry(endPoint.data.name, endPoint.x(), endPoint.y(), endPoint.z(), endPoint.data.item);
+        return new DirectoryEntry(endPoint.data.name, endPoint.x(), endPoint.y(), endPoint.z(), endPoint.data.item, endPoint.world().dimension().location());
     }
 
     public void write(FriendlyByteBuf buffer) {
@@ -42,6 +46,12 @@ public final class DirectoryEntry {
         buffer.writeInt(y);
         buffer.writeInt(z);
         buffer.writeItem(icon);
+        buffer.writeResourceLocation(dimension);
+    }
+
+    public boolean sameAs(DirectoryEntry other) {
+
+        return name.equals(other.name) && x == other.x && y == other.y && z == other.z && dimension.equals(other.dimension) && ItemStack.matches(icon, other.icon);
     }
 
     public Component getName() {
@@ -55,7 +65,7 @@ public final class DirectoryEntry {
     @Override
     public String toString() {
 
-        return "DirectoryEntry{" + "name='" + name + '\'' + ", x=" + x + ", y=" + y + ", z=" + z + ", icon=" + icon + '}';
+        return "DirectoryEntry{" + "name='" + name + '\'' + ", x=" + x + ", y=" + y + ", z=" + z + ", dimension=" + dimension + ", icon=" + icon + '}';
     }
 
 }

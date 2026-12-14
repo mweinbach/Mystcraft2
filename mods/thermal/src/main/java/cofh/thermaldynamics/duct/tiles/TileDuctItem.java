@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * Itemducts. 1.12's {@code Basic/Fast/Energy/EnergyFast} x {@code Transparent/Opaque} subclasses are the static
  * factories below; speed comes from the duct type's {@code type} (see {@code DuctUnitItem._DUCT_LEN}), the windowed
- * or opaque look from the duct type. The Warp (ender) itemduct was commented out upstream and is not ported.
+ * or opaque look from the duct type. The Warp (ender) itemduct, commented out in 1.12, is {@link TileDuctItemWarp}.
  */
 public class TileDuctItem extends TileGridStructureBase {
 

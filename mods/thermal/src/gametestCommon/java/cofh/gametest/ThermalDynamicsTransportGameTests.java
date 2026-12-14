@@ -20,13 +20,20 @@ import cofh.thermaldynamics.init.TDSounds;
 import cofh.thermaldynamics.multiblock.Route;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -300,6 +307,136 @@ public class ThermalDynamicsTransportGameTests implements FabricGameTest {
             assertTrue(loaded.getPath() != null && Arrays.equals(loaded.getPath().toByteArray(), vehicle.getPath().toByteArray()), "The vehicle's route was not saved");
             helper.succeed();
         });
+    }
+
+    private static void assertNear(Entity entity, double x, double y, double z, String what) {
+
+        double dx = entity.getX() - x, dy = entity.getY() - y, dz = entity.getZ() - z;
+        assertTrue(dx * dx + dy * dy + dz * dz < 0.01, what + " is at " + entity.position() + ", not (" + x + ", " + y + ", " + z + ")");
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE, timeoutTicks = 120)
+    public void riderIsShrunkWhileRidingAndRestoredAfter(GameTestHelper helper) {
+
+        placeLine(helper, 2, "transport_duct_basic", "transport_duct_basic", "transport_duct_basic", "transport_duct_basic", "transport_duct_basic");
+        BlockPos a = new BlockPos(1, 2, 1);
+        BlockPos b = new BlockPos(5, 2, 1);
+        Player player = helper.makeMockPlayer();
+        float width = player.getBbWidth(), height = player.getBbHeight(), eyes = player.getEyeHeight();
+        helper.runAfterDelay(3, () -> {
+            makeEndPoint(helper, a, UP);
+            makeEndPoint(helper, b, UP);
+        });
+        helper.runAfterDelay(7, () -> {
+            BlockPos dest = helper.absolutePos(b);
+            assertTrue(endPoint(helper, a).sendPlayerToDest(player, dest.getX(), dest.getY(), dest.getZ()), "The trip did not start");
+            EntityTransport transport = (EntityTransport) player.getVehicle();
+            assertTrue(transport != null, "The traveller is not riding");
+            // 1.12's EntityTransport#updateRider: 0.25 by 0.25 blocks, eyes 0.35 up.
+            assertTrue(player.getBbWidth() == EntityTransport.DEFAULT_WIDTH && player.getBbHeight() == EntityTransport.DEFAULT_HEIGHT, "The rider is " + player.getBbWidth() + " x " + player.getBbHeight() + " while riding");
+            assertTrue(player.getEyeHeight() == EntityTransport.RIDER_EYE_HEIGHT, "The rider's eye height is " + player.getEyeHeight() + " while riding");
+            assertTrue(transport.originalWidth == width && transport.originalHeight == height, "The vehicle did not keep the rider's own size");
+            assertNear(player, transport.getX(), transport.getY() - EntityTransport.RIDER_EYE_HEIGHT, transport.getZ(), "The rider");
+
+            helper.succeedWhen(() -> {
+                assertTrue(!player.isPassenger(), "The traveller is still riding");
+                assertTrue(player.getBbWidth() == width && player.getBbHeight() == height && player.getEyeHeight() == eyes, "The rider's size was not restored: " + player.getBbWidth() + " x " + player.getBbHeight() + ", eyes " + player.getEyeHeight());
+            });
+        });
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE, timeoutTicks = 400)
+    public void dimensionalLinkCarriesATravellerToTheNetherAndBack(GameTestHelper helper) {
+
+        ServerLevel overworld = helper.getLevel();
+        ServerLevel nether = overworld.getServer().getLevel(Level.NETHER);
+        assertTrue(nether != null, "No nether");
+        placeLine(helper, 2, "transport_duct_basic", "transport_duct_linking");
+        BlockPos a = new BlockPos(1, 2, 1);
+        BlockPos linkA = new BlockPos(2, 2, 1);
+        BlockPos absA = helper.absolutePos(a);
+
+        BlockPos linkB = new BlockPos(absA.getX(), 64, absA.getZ());
+        BlockPos b = linkB.east();
+        ChunkPos chunk = new ChunkPos(linkB);
+        ChunkPos chunk2 = new ChunkPos(b);
+        nether.setChunkForced(chunk.x, chunk.z, true);
+        nether.setChunkForced(chunk2.x, chunk2.z, true);
+        for (BlockPos pos : BlockPos.betweenClosed(linkB.offset(-1, -1, -1), b.offset(1, 2, 1))) {
+            nether.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        }
+        nether.setBlock(linkB, block("transport_duct_linking").defaultBlockState(), Block.UPDATE_ALL);
+        nether.setBlock(b, block("transport_duct_basic").defaultBlockState(), Block.UPDATE_ALL);
+
+        Player player = helper.makeMockPlayer();
+        ArmorStand[] traveller = new ArmorStand[1];
+        Runnable cleanUp = () -> {
+            if (traveller[0] != null) {
+                Entity there = nether.getEntity(traveller[0].getUUID());
+                if (there != null) {
+                    there.discard();
+                }
+            }
+            nether.setBlock(linkB, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            nether.setBlock(b, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            nether.setChunkForced(chunk.x, chunk.z, false);
+            nether.setChunkForced(chunk2.x, chunk2.z, false);
+        };
+
+        helper.startSequence()
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    makeEndPoint(helper, a, UP);
+                    DuctUnitTransport farEnd = (DuctUnitTransport) ((TileGrid) nether.getBlockEntity(b)).getDuct(DuctToken.TRANSPORT);
+                    assertTrue(farEnd != null && farEnd.onWrench(null, UP), "Could not make the nether Viaduct an end point");
+                    if (farEnd.getGrid() != null) {
+                        farEnd.getGrid().destroyAndRecreate();
+                    }
+                    // Use the overworld Linking Viaduct, then the nether one.
+                    DuctUnitTransportLinking near = (DuctUnitTransportLinking) unit(helper, linkA);
+                    DuctUnitTransportLinking far = (DuctUnitTransportLinking) ((TileGrid) nether.getBlockEntity(linkB)).getDuct(DuctToken.TRANSPORT);
+                    near.link(player);
+                    assertTrue(near.getDimensionalLinkPos() == null, "One use linked the Linking Viaduct");
+                    far.link(player);
+                    assertTrue(far.getDimensionalLinkPos() != null && far.getDimensionalLinkPos().equals(GlobalPos.of(Level.OVERWORLD, helper.absolutePos(linkA))), "The nether Linking Viaduct did not link to the overworld one");
+                    assertTrue(near.getDimensionalLink(false) == far, "The overworld Linking Viaduct is not linked back");
+                })
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    DuctUnitTransport start = endPoint(helper, a);
+                    List<DirectoryEntry> directory = start.getDirectory();
+                    assertTrue(directory.size() == 1 && directory.get(0).dimension.equals(Level.NETHER.location()) && directory.get(0).x == b.getX() && directory.get(0).y == b.getY(), "The directory does not list the nether end point: " + directory);
+
+                    ArmorStand stand = helper.spawn(EntityType.ARMOR_STAND, new BlockPos(1, 3, 1));
+                    traveller[0] = stand;
+                    assertTrue(start.sendEntityToDest(stand, b.getX(), b.getY(), b.getZ(), Level.NETHER), "The trip to the nether did not start");
+                    assertTrue(stand.getVehicle() instanceof EntityTransport && stand.getBbWidth() == EntityTransport.DEFAULT_WIDTH, "The traveller is not riding, shrunk");
+                })
+                .thenWaitUntil(() -> {
+                    Entity there = nether.getEntity(traveller[0].getUUID());
+                    assertTrue(there instanceof ArmorStand && !there.isPassenger(), "The traveller has not arrived in the nether");
+                    assertNear(there, b.getX() + 0.5, b.getY() + 1, b.getZ() + 0.5, "The traveller in the nether");
+                    assertTrue(there.getBbWidth() == 0.5F, "The traveller's size was not restored in the nether");
+                    assertTrue(traveller[0].isRemoved(), "The overworld traveller is still there");
+                })
+                .thenExecute(() -> {
+                    ArmorStand there = (ArmorStand) nether.getEntity(traveller[0].getUUID());
+                    DuctUnitTransport farEnd = (DuctUnitTransport) ((TileGrid) nether.getBlockEntity(b)).getDuct(DuctToken.TRANSPORT);
+                    assertTrue(farEnd.sendEntityToDest(there, absA.getX(), absA.getY(), absA.getZ(), Level.OVERWORLD), "The trip back did not start");
+                })
+                .thenWaitUntil(() -> {
+                    Entity back = overworld.getEntity(traveller[0].getUUID());
+                    assertTrue(back instanceof ArmorStand && !back.isPassenger() && !back.isRemoved(), "The traveller has not come back");
+                    assertNear(back, absA.getX() + 0.5, absA.getY() + 1, absA.getZ() + 0.5, "The traveller back in the overworld");
+                })
+                .thenExecute(() -> {
+                    Entity back = overworld.getEntity(traveller[0].getUUID());
+                    if (back != null) {
+                        back.discard();
+                    }
+                    cleanUp.run();
+                })
+                .thenSucceed();
     }
 
 }

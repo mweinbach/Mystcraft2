@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:item_duct_omni"
+    },
+    {
+      "item": "thermaldynamics:item_duct_omni"
+    },
+    {
+      "item": "thermaldynamics:item_duct_omni"
+    },
+    {
+      "item": "thermaldynamics:item_duct_omni"
+    },
+    {
+      "item": "thermaldynamics:item_duct_omni"
+    },
+    {
+      "item": "thermaldynamics:item_duct_omni"
+    },
+    {
+      "tag": "forge:ingots/lead"
+    }
+  ],
+  "result": {
+    "item": "thermaldynamics:item_duct_omni_opaque",
+    "count": 6
+  }
+}

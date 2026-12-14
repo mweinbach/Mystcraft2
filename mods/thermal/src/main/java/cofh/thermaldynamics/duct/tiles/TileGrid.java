@@ -130,6 +130,24 @@ public abstract class TileGrid extends BlockEntity implements IDuctHolder, IHand
         super.setRemoved();
     }
 
+    private boolean initialLightChecked;
+
+    /**
+     * Light that depends on the block entity (luminous fluids in windowed Fluiducts, Luxducts) is not part of the light a
+     * chunk is loaded or relit with, because the light engine only sees block states. Once the duct has joined its
+     * grid after loading, re-check the light at its position so it is right without waiting for the next change.
+     */
+    public void checkInitialLight() {
+
+        if (initialLightChecked || level == null || Utils.isClientWorld(level)) {
+            return;
+        }
+        initialLightChecked = true;
+        if (getLightValue() > 0) {
+            level.getChunkSource().getLightEngine().checkBlock(worldPosition);
+        }
+    }
+
     protected void onAttachmentsChanged() {
 
         for (DuctUnit ductUnit : getDuctUnits()) {

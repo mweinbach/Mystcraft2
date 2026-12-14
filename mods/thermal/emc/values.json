@@ -2901,6 +2901,16 @@
       "itemalchemy": 105,
       "source": "recipe"
     },
+    "thermaldynamics:item_duct_ender": {
+      "projecte": 1032,
+      "itemalchemy": 508,
+      "source": "recipe"
+    },
+    "thermaldynamics:item_duct_ender_opaque": {
+      "projecte": 1020,
+      "itemalchemy": 508,
+      "source": "recipe"
+    },
     "thermaldynamics:item_duct_energy": {
       "projecte": 633,
       "itemalchemy": 621,
@@ -2930,6 +2940,21 @@
       "projecte": 412,
       "itemalchemy": 412,
       "source": "explicit"
+    },
+    "thermaldynamics:item_duct_omni": {
+      "projecte": 1053,
+      "itemalchemy": 533,
+      "source": "recipe"
+    },
+    "thermaldynamics:item_duct_omni_opaque": {
+      "projecte": 1045,
+      "itemalchemy": 533,
+      "source": "recipe"
+    },
+    "thermaldynamics:light_duct": {
+      "projecte": 195,
+      "itemalchemy": 195,
+      "source": "recipe"
     },
     "thermaldynamics:relay": {
       "projecte": 443,

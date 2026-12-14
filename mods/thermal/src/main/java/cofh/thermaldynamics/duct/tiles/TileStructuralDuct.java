@@ -1,6 +1,7 @@
 package cofh.thermaldynamics.duct.tiles;
 
 import cofh.thermaldynamics.duct.Duct;
+import cofh.thermaldynamics.duct.TDDucts;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import cofh.thermaldynamics.duct.DuctUnitStructural;
@@ -16,14 +17,15 @@ public class TileStructuralDuct extends TileGrid {
 
     /**
      * 1.12 used this block entity for the structural duct, the empty Fluxduct crafting stages and the untreated
-     * Viaduct frame, but always reported the structural duct type. The port keeps the placed duct's own type, so a
-     * placed empty Fluxduct still looks like one.
+     * Viaduct frame, and it always reported the structural duct type: a placed empty Fluxduct looked, connected and
+     * selected like a Structuralduct while still dropping itself (1.12 dropped by block metadata, the port by block).
+     * The port does the same for the empty Fluxducts; the Viaduct frame keeps its own large frame.
      */
     public TileStructuralDuct(Duct ductType, BlockPos pos, BlockState state) {
 
         super(ductType, pos, state);
-        this.ductType = ductType;
-        this.structural = new DuctUnitStructural(this, ductType);
+        this.ductType = ductType.ductType == Duct.Type.CRAFTING && TDDucts.structure != null ? TDDucts.structure : ductType;
+        this.structural = new DuctUnitStructural(this, this.ductType);
     }
 
     @Nullable

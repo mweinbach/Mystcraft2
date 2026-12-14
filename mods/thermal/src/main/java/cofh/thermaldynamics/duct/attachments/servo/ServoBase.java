@@ -17,6 +17,12 @@ public abstract class ServoBase extends ConnectionBase {
 
     protected BlockEntity myTile;
 
+    /** 1.12's {@code Attachment.Servo.<Tier>.RedstoneControl} config value. */
+    public static void setCanAlterRS(int type, boolean value) {
+
+        redstoneControl[type % redstoneControl.length] = value;
+    }
+
     public static boolean canAlterRS(int type) {
 
         return redstoneControl[type % redstoneControl.length];

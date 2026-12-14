@@ -33,7 +33,8 @@ license ([`LICENSE`](LICENSE)), ported with Team CoFH's permission as recorded t
   in [`emc/README.md`](emc/README.md).
 
 Thermal Dynamics is the classic 1.12 version (tiered Fluxducts, Fluiducts, Itemducts, servos, filters, retrievers,
-relays, covers and Viaducts); its status, design and gaps are in
+relays, covers and Viaducts, plus the Warp Itemduct, Omniduct and Luxduct that 1.12 left unregistered); its status,
+design and gaps are in
 [`PARITY.md`](PARITY.md#thermal-dynamics-112-classic-ducts). It replaced the 1.19 Thermal Dynamics module
 (`cofh.thermal.dynamics`: `thermal:energy_duct`, `thermal:fluid_duct`, `thermal:fluid_duct_windowed`, the
 `thermal:*_attachment` items and `thermal:item_buffer`), which was removed together with its `thermal_dynamics` mod id;
@@ -107,3 +108,8 @@ python3 mods/thermal/scripts/generate_duct_textures.py --check
 python3 mods/thermal/scripts/generate_td_recipes.py --check
 ./scripts/gradle.sh -p mods/thermal/fabric runGametest
 ```
+
+Thermal Dynamics rendering is checked in a client: `./scripts/gradle.sh -p mods/thermal/fabric runAutotestClient`
+opens a game window, builds a superflat-like test scene of every duct, attachment, cover and menu (plus a Viaduct
+ride) and writes screenshots and a report to `mods/thermal/fabric/build/autotest-client/autotest/`. Its config files
+are `config/thermaldynamics-server.toml` and `config/thermaldynamics-client.toml`.

@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 
 /**
  * The Viaduct destination directory (1.12's {@code ContainerTransport}). It has no slots; the server sends the
@@ -37,6 +38,9 @@ public class ContainerTransport extends ContainerCoFH {
     @Nullable
     private RouteCache<?, ?> cache;
     private boolean sent;
+    private int ticks;
+    @Nullable
+    private List<DirectoryEntry> lastSent;
     boolean needsResort = false;
 
     public ContainerTransport(int windowId, Inventory inventory, @Nullable DuctUnitTransport transportDuct) {
@@ -91,15 +95,33 @@ public class ContainerTransport extends ContainerCoFH {
         if (transportDuct == null || !(player instanceof ServerPlayer serverPlayer)) {
             return;
         }
-        if (!sent || cache == null || cache.invalid) {
+        // Also re-checked every second: entries beyond a dimensional link change without this network's routes changing.
+        if (!sent || cache == null || cache.invalid || ++ticks % 20 == 0) {
             if (transportDuct.getGrid() == null) {
                 cache = null;
             } else {
                 cache = transportDuct.getCache();
-                transportDuct.getDirectoryPacket().sendToPlayer(serverPlayer);
-                sent = true;
+                List<DirectoryEntry> directory = transportDuct.getDirectory();
+                if (!sent || !sameEntries(directory, lastSent)) {
+                    transportDuct.getDirectoryPacket().sendToPlayer(serverPlayer);
+                    lastSent = directory;
+                    sent = true;
+                }
             }
         }
+    }
+
+    private static boolean sameEntries(List<DirectoryEntry> a, @Nullable List<DirectoryEntry> b) {
+
+        if (b == null || a.size() != b.size()) {
+            return false;
+        }
+        for (int i = 0; i < a.size(); i++) {
+            if (!a.get(i).sameAs(b.get(i))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     @Override

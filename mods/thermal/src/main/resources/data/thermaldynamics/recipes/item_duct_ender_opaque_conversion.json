@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:item_duct_ender"
+    },
+    {
+      "item": "thermaldynamics:item_duct_ender"
+    },
+    {
+      "item": "thermaldynamics:item_duct_ender"
+    },
+    {
+      "item": "thermaldynamics:item_duct_ender"
+    },
+    {
+      "item": "thermaldynamics:item_duct_ender"
+    },
+    {
+      "item": "thermaldynamics:item_duct_ender"
+    },
+    {
+      "tag": "forge:ingots/lead"
+    }
+  ],
+  "result": {
+    "item": "thermaldynamics:item_duct_ender_opaque",
+    "count": 6
+  }
+}

@@ -38,6 +38,10 @@ public class RecipeCover extends CustomRecipe {
     @Override
     public boolean matches(CraftingContainer craft, Level level) {
 
+        if (!cofh.thermaldynamics.init.TDConfig.enableCoverRecipes) {
+            return false;
+        }
+
         boolean a = false;
         boolean b = false;
         for (int i = 0; i < craft.getContainerSize(); i++) {
