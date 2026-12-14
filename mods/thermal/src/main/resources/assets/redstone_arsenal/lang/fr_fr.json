@@ -1,6 +1,7 @@
 {
   "itemGroup.redstone_arsenal": "Arsenal Redstone",
 
+  "itemGroup.redstone_arsenal.redstone_arsenal": "Arsenal Redstone",
   "info.redstone_arsenal.mode.0": "Atténué",
   "info.redstone_arsenal.mode.1": "Énergisé",
 

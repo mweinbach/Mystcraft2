@@ -1,5 +1,6 @@
 {
   "itemGroup.redstone_arsenal": "Redstone Arsenal",
+  "itemGroup.redstone_arsenal.redstone_arsenal": "Redstone Arsenal",
   "info.redstone_arsenal.mode.0": "Подавлен",
   "info.redstone_arsenal.mode.1": "Усилен",
   "death.attack.flux": "%2$s убит силой флакса %1$s!",
