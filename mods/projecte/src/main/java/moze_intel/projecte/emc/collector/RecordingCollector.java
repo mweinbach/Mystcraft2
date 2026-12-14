@@ -33,14 +33,14 @@ public class RecordingCollector<T, A extends IValueArithmetic<?>> extends Abstra
 
 	@Override
 	public void addConversion(int outnumber, T output, Map<T, Integer> ingredientsWithAmount, A arithmeticForConversion) {
-		Map<T, Integer> ingredients = new HashMap<>(ingredientsWithAmount);
+		Map<T, Integer> ingredients = validated(ingredientsWithAmount);
 		operations.add(collector -> collector.addConversion(outnumber, output, new HashMap<>(ingredients), arithmeticForConversion));
 		conversions.add(new RecordedConversion<>(outnumber, output, Collections.unmodifiableMap(ingredients)));
 	}
 
 	@Override
 	public void setValueFromConversion(int outnumber, T something, Map<T, Integer> ingredientsWithAmount) {
-		Map<T, Integer> ingredients = new HashMap<>(ingredientsWithAmount);
+		Map<T, Integer> ingredients = validated(ingredientsWithAmount);
 		operations.add(collector -> collector.setValueFromConversion(outnumber, something, new HashMap<>(ingredients)));
 		conversions.add(new RecordedConversion<>(outnumber, something, Collections.unmodifiableMap(ingredients)));
 	}
@@ -62,6 +62,17 @@ public class RecordingCollector<T, A extends IValueArithmetic<?>> extends Abstra
 	public void setValueAfter(T something, Long value) {
 		valuesAfter.add(something);
 		operations.add(collector -> collector.setValueAfter(something, value));
+	}
+
+	/**
+	 * Rejects what {@link MappingCollector} would reject only on replay, so the error stays with the mapper that caused it.
+	 */
+	private static <T> Map<T, Integer> validated(Map<T, Integer> ingredientsWithAmount) {
+		Map<T, Integer> ingredients = new HashMap<>(ingredientsWithAmount);
+		if (ingredients.containsValue(null)) {
+			throw new IllegalArgumentException("Conversion has an ingredient without an amount: " + ingredients);
+		}
+		return ingredients;
 	}
 
 	/**
