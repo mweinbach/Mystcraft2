@@ -63,6 +63,9 @@ Forge API call was rewritten onto vanilla and Fabric API; nothing in the jar ref
 - Thermal Innovation's Flux Pump, Flux Grapple (and its hook entity and renderer) and wireless charger block entity,
   which upstream ships but never registers, and their item models stay unused.
 - The data folders of the three addon modules' `forge` and `thermal` global loot modifiers (replaced in Java, above).
+- `TntBlockCoFH#getWeakChanges` (true). Forge reads it only in `Level#updateNeighbourForOutputSignal`, to call
+  `onNeighborChange` on the block behind a redstone conductor, and neither the CoFH TNT blocks nor vanilla's `TntBlock`
+  implement `onNeighborChange` (Forge's default does nothing), so it had no effect.
 
 ## Behaviour fixes
 
