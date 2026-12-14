@@ -8,9 +8,7 @@ import mekanism.tools.common.registries.ToolsItems;
 import net.minecraft.client.renderer.item.ItemPropertyFunction;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
-import net.minecraftforge.client.event.TextureStitchEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.fabricmc.fabric.api.event.client.ClientSpriteRegistryCallback;
 
 public class ToolsClientRegistration {
 
@@ -21,6 +19,7 @@ public class ToolsClientRegistration {
      * Client setup, called from the module's {@link mekanism.common.base.IModLifecycle#clientSetup()}.
      */
     public static void init() {
+        registerClientReloadListeners();
         addShieldPropertyOverrides(MekanismTools.rl("blocking"),
               (stack, world, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F,
               ToolsItems.BRONZE_SHIELD, ToolsItems.LAPIS_LAZULI_SHIELD, ToolsItems.OSMIUM_SHIELD, ToolsItems.REFINED_GLOWSTONE_SHIELD,
@@ -33,17 +32,22 @@ public class ToolsClientRegistration {
         }
     }
 
-    @SubscribeEvent
-    public static void registerClientReloadListeners(RegisterClientReloadListenersEvent event) {
-        event.registerReloadListener(RenderMekanismShieldItem.RENDERER);
+    /**
+     * Port note: upstream received these registrations as Forge mod bus events. On Fabric the module's client entrypoint
+     * calls this once, and each registration goes straight to the Fabric API registry.
+     */
+    public static void registerClientHooks() {
+        ClientSpriteRegistryCallback.event(TextureAtlas.LOCATION_BLOCKS).register((atlas, registry) -> onStitch(registry));
     }
 
-    @SubscribeEvent
-    public static void onStitch(TextureStitchEvent.Pre event) {
-        if (event.getAtlas().location().equals(TextureAtlas.LOCATION_BLOCKS)) {
-            for (ShieldTextures textures : ShieldTextures.values()) {
-                event.addSprite(textures.getBase().texture());
-            }
+    //Port note: called from client setup, just before the first resource reload, where Forge fired its reload listener event
+    private static void registerClientReloadListeners() {
+        ClientRegistrationUtil.registerClientReloadListeners(MekanismTools.MODID, RenderMekanismShieldItem.RENDERER);
+    }
+
+    private static void onStitch(ClientSpriteRegistryCallback.Registry registry) {
+        for (ShieldTextures textures : ShieldTextures.values()) {
+            registry.register(textures.getBase().texture());
         }
     }
 }

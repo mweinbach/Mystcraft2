@@ -1,0 +1,6 @@
+{
+  "mekanism.key.modifier.shift": "SHIFT + %s",
+  "mekanism.key.modifier.control": "CTRL + %s",
+  "mekanism.key.modifier.control.mac": "CMD + %s",
+  "mekanism.key.modifier.alt": "ALT + %s"
+}

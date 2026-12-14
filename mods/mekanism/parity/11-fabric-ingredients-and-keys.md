@@ -38,24 +38,18 @@ partial NBT, intersection and a mixed array, and reject an unknown type and `for
 
 Key mappings:
 
-- A press sets down every mapping on that key whose context and modifier are active. A release clears every mapping on
-  the key, including one that is no longer active, so a chord cannot stick. Forge 43.5.0 only updates the active ones
-  on release. `click` still updates the single vanilla mapping; Forge 43.5.0 does not fan that call out.
-- `NONE` stays active in game and in a universal context while another modifier is held, so sneak plus the hand-mode
-  key still changes mode in reverse. In a screen, a held modifier blocks an unmodified key, so Shift+N shows the
-  description instead of the details key.
-- The options string is the key name plus `:SHIFT`, `:CONTROL` or `:ALT`. Clearing a modifier whose default is not
-  `NONE` writes `:NONE`, so reloading does not put the default modifier back. A file saved before modifiers existed,
-  whose value is the bare default key, still keeps the mapping's default modifier. Forge would clear the modifier
-  whenever the colon is absent.
-- The controls screen stores the modifier that is held, and leaves the row selected when the pressed key is itself a
-  modifier, so Shift then N can be bound. Releasing that modifier without a following key finishes the binding as the
-  modifier alone. Reset restores the default key and the default modifier. Binding with the mouse keeps the modifier
-  already stored.
-- The displayed name uses Forge's `forge.controlsgui` translations. Control matches the command key on macOS.
-- `same` reports a conflict when contexts conflict and a modifier matches the other key, or when an in-game context
-  shares a key with an unmodified binding. The controls list marks that conflict. Forge 43.5.0 draws a modifier-only
-  conflict in gold and any other conflict in red; both are drawn as a conflict here. The binding buttons are not widened.
-- Sorting tolerates a category that is not in vanilla's order, which is Mekanism's category.
-- These vanilla keys use the in-game conflict context, matching Forge 43.5.0: movement (up, left, down, right, jump,
-  sneak, sprint), attack, chat, the player list, command, toggle perspective and smooth camera.
+- Mekanism's bindings are vanilla `KeyMapping`s that stay out of vanilla's key lookup: the port's `KeyMappingMixin`
+  hands their key back to the vanilla (or other mod's) mapping on it whenever vanilla rebuilds the lookup. Vanilla
+  mappings, including sprint on left control and sneak on left shift, behave exactly as without Mekanism. The earlier
+  port changed every key mapping, vanilla's included; that is gone.
+- Each Mekanism binding polls its own key once per client tick and applies its conflict context (universal, GUI or in
+  game) and modifier itself, as upstream's `MekKeyBinding` did through Forge. Toggleable bindings flip on a press while
+  their context and modifier are active. A held modifier blocks an unmodified binding in a screen, so Shift+N shows
+  the description instead of the details key; in game an unmodified binding stays active while a modifier is held.
+- Modifiers are fixed at their defaults. The controls screen rebinds the key but cannot change or clear a modifier,
+  which Forge allowed. Options files written by the earlier port keep the key; a saved `:SHIFT`-style suffix is
+  dropped when it is read.
+- The displayed name is the key with the modifier in front (`mekanism.key.modifier.*`, `CMD` for control on macOS).
+- The controls screen marks a Mekanism binding as conflicting with Forge's rules (contexts conflict and a modifier
+  matches the other key, or an in-game binding shares a key with an unmodified one). Other mappings use vanilla's
+  plain key comparison.

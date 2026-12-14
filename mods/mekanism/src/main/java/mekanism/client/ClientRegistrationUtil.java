@@ -1,6 +1,7 @@
 package mekanism.client;
 
 import java.lang.ref.WeakReference;
+import java.util.HashMap;
 import mekanism.api.providers.IBlockProvider;
 import mekanism.api.providers.IItemProvider;
 import mekanism.api.text.EnumColor;
@@ -24,7 +25,6 @@ import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -39,13 +39,14 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
-import net.minecraftforge.client.event.RegisterColorHandlersEvent;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.minecraftforge.client.model.DynamicFluidContainerModel;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import ports.mekanism.fabric.client.ClientReloadListeners;
 
 public class ClientRegistrationUtil {
 
@@ -83,12 +84,12 @@ public class ClientRegistrationUtil {
     }
 
     @SafeVarargs
-    public static <T extends BlockEntity> void bindTileEntityRenderer(EntityRenderersEvent.RegisterRenderers event, BlockEntityRendererProvider<T> rendererProvider,
+    public static <T extends BlockEntity> void bindTileEntityRenderer(BlockEntityRendererProvider<T> rendererProvider,
           TileEntityTypeRegistryObject<? extends T>... tileEntityTypeROs) {
         if (tileEntityTypeROs.length == 0) {
             throw new IllegalArgumentException("No renderers provided.");
         } else if (tileEntityTypeROs.length == 1) {
-            event.registerBlockEntityRenderer(tileEntityTypeROs[0].get(), rendererProvider);
+            BlockEntityRendererRegistry.register(tileEntityTypeROs[0].get(), rendererProvider);
         } else {
             BlockEntityRendererProvider<T> provider = new BlockEntityRendererProvider<>() {
                 @Nullable
@@ -111,14 +112,14 @@ public class ClientRegistrationUtil {
                 }
             };
             for (TileEntityTypeRegistryObject<? extends T> tileTypeRO : tileEntityTypeROs) {
-                event.registerBlockEntityRenderer(tileTypeRO.get(), provider);
+                BlockEntityRendererRegistry.register(tileTypeRO.get(), provider);
             }
         }
     }
 
-    public static void registerClientReloadListeners(RegisterClientReloadListenersEvent event, PreparableReloadListener... listeners) {
+    public static void registerClientReloadListeners(String modId, PreparableReloadListener... listeners) {
         for (PreparableReloadListener listener : listeners) {
-            event.registerReloadListener(listener);
+            ClientReloadListeners.register(modId, listener);
         }
     }
 
@@ -150,50 +151,49 @@ public class ClientRegistrationUtil {
         });
     }
 
-    public static void registerKeyBindings(RegisterKeyMappingsEvent event, KeyMapping... keys) {
+    public static void registerKeyBindings(KeyMapping... keys) {
         for (KeyMapping key : keys) {
-            event.register(key);
+            KeyBindingHelper.registerKeyBinding(key);
         }
     }
 
     public static void setPropertyOverride(IItemProvider itemProvider, ResourceLocation override, ItemPropertyFunction propertyGetter) {
-        ItemProperties.register(itemProvider.asItem(), override, propertyGetter);
+        //Port note: vanilla's register is private and clamps the value to [0, 1] (the Geiger counter reads 0-4), so this adds
+        // the unclamped function to the property map directly, as Forge's public register does
+        ItemProperties.PROPERTIES.computeIfAbsent(itemProvider.asItem(), item -> new HashMap<>()).put(override, propertyGetter);
     }
 
-    public static void registerItemColorHandler(RegisterColorHandlersEvent.Item event, ItemColor itemColor, IItemProvider... items) {
+    public static void registerItemColorHandler(ItemColor itemColor, IItemProvider... items) {
         for (IItemProvider itemProvider : items) {
-            event.register(itemColor, itemProvider.asItem());
+            ColorProviderRegistry.ITEM.register(itemColor, itemProvider.asItem());
         }
     }
 
-    public static void registerBlockColorHandler(RegisterColorHandlersEvent.Block event, BlockColor blockColor, IBlockProvider... blocks) {
+    public static void registerBlockColorHandler(BlockColor blockColor, IBlockProvider... blocks) {
         for (IBlockProvider blockProvider : blocks) {
-            event.register(blockColor, blockProvider.getBlock());
+            ColorProviderRegistry.BLOCK.register(blockColor, blockProvider.getBlock());
         }
     }
 
-    public static void registerBucketColorHandler(RegisterColorHandlersEvent.Item event, FluidDeferredRegister register) {
+    public static void registerBucketColorHandler(FluidDeferredRegister register) {
         for (FluidRegistryObject<? extends MekanismFluidType, ?, ?, ?, ?> fluidRO : register.getAllFluids()) {
-            event.register(BUCKET_ITEM_COLOR, fluidRO.getBucket());
+            ColorProviderRegistry.ITEM.register(BUCKET_ITEM_COLOR, fluidRO.getBucket());
         }
     }
 
-    public static void registerIColoredBlockHandler(RegisterColorHandlersEvent event, IBlockProvider... blocks) {
-        if (event instanceof RegisterColorHandlersEvent.Block blockEvent) {
-            registerBlockColorHandler(blockEvent, COLORED_BLOCK_COLOR, blocks);
-        } else if (event instanceof RegisterColorHandlersEvent.Item itemEvent) {
-            registerItemColorHandler(itemEvent, COLORED_BLOCK_ITEM_COLOR, blocks);
-        }
+    //Port note: upstream called this from both color events; Fabric's color registries take blocks and items at once
+    public static void registerIColoredBlockHandler(IBlockProvider... blocks) {
+        registerBlockColorHandler(COLORED_BLOCK_COLOR, blocks);
+        registerItemColorHandler(COLORED_BLOCK_ITEM_COLOR, blocks);
     }
 
-    public static void registerIColoredItemHandler(RegisterColorHandlersEvent.Item event, IItemProvider... items) {
-        registerItemColorHandler(event, COLORED_ITEM_COLOR, items);
+    public static void registerIColoredItemHandler(IItemProvider... items) {
+        registerItemColorHandler(COLORED_ITEM_COLOR, items);
     }
 
     public static void setRenderLayer(RenderType type, FluidRegistryObject<?, ?, ?, ?, ?>... fluidROs) {
         for (FluidRegistryObject<?, ?, ?, ?, ?> fluidRO : fluidROs) {
-            ItemBlockRenderTypes.setRenderLayer(fluidRO.getStillFluid(), type);
-            ItemBlockRenderTypes.setRenderLayer(fluidRO.getFlowingFluid(), type);
+            BlockRenderLayerMap.INSTANCE.putFluids(type, fluidRO.getStillFluid(), fluidRO.getFlowingFluid());
         }
     }
 }

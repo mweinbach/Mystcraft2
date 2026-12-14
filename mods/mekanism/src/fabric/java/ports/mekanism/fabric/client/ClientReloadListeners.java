@@ -1,9 +1,11 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - Fabric client hooks.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.client.event;
+package ports.mekanism.fabric.client;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
@@ -13,24 +15,22 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
-import ports.mekanism.lib.eventbus.api.Event;
 
 /**
- * Fired once on the mod buses during client setup. Listeners run after vanilla's client reload listeners, in
- * registration order.
+ * Adds client resource reload listeners through Fabric API, which needs an id for each. Listeners run after vanilla's,
+ * in the order they were added, as with Forge's client reload listener registration.
  */
-public class RegisterClientReloadListenersEvent extends Event {
+public final class ClientReloadListeners {
 
-    private final String namespace;
-    private int count;
+    private static final Map<String, Integer> COUNTS = new HashMap<>();
 
-    public RegisterClientReloadListenersEvent(String namespace) {
-        this.namespace = namespace;
+    private ClientReloadListeners() {
     }
 
-    public void registerReloadListener(PreparableReloadListener reloadListener) {
-        ResourceLocation id = new ResourceLocation(namespace, "client_reload_listener_" + count++);
-        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new Identified(id, reloadListener));
+    public static synchronized void register(String modId, PreparableReloadListener listener) {
+        int index = COUNTS.merge(modId, 1, Integer::sum) - 1;
+        ResourceLocation id = new ResourceLocation(modId, "client_reload_listener_" + index);
+        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new Identified(id, listener));
     }
 
     private record Identified(ResourceLocation id, PreparableReloadListener listener) implements IdentifiableResourceReloadListener {

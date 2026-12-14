@@ -25,6 +25,9 @@
   "entrypoints": {
     "main": [
       "ports.mekanism.additions.fabric.AdditionsFabricMod"
+    ],
+    "client": [
+      "ports.mekanism.additions.fabric.AdditionsFabricClient"
     ]
   },
   "depends": {

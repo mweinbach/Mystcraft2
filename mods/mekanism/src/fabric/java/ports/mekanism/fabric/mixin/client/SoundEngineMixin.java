@@ -1,5 +1,5 @@
 /*
- * Mekanism 1.19.2 port - Fabric mixins applying the port's Forge API shapes to vanilla classes.
+ * Mekanism 1.19.2 port - Fabric client mixins.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
 package ports.mekanism.fabric.mixin.client;
@@ -12,9 +12,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import ports.mekanism.fabric.FabricLifecycle;
-import ports.mekanism.lib.client.ForgeHooksClient;
-import ports.mekanism.lib.client.event.sound.SoundEngineLoadEvent;
+import ports.mekanism.fabric.client.MekanismClientEvents;
 
 /**
  * Fires Forge's sound engine load event and lets the play sound event replace or cancel a sound before it plays.
@@ -34,7 +32,7 @@ public abstract class SoundEngineMixin {
     @Inject(method = "loadLibrary", at = @At("TAIL"))
     private void mekanism$loaded(CallbackInfo ci) {
         if (loaded) {
-            FabricLifecycle.postToMods(new SoundEngineLoadEvent((SoundEngine) (Object) this));
+            MekanismClientEvents.SOUND_ENGINE_LOADED.invoker().onLoaded((SoundEngine) (Object) this);
         }
     }
 
@@ -43,7 +41,7 @@ public abstract class SoundEngineMixin {
         if (!loaded || mekanism$playingReplacement) {
             return;
         }
-        SoundInstance replacement = ForgeHooksClient.playSound((SoundEngine) (Object) this, sound);
+        SoundInstance replacement = MekanismClientEvents.PLAY_SOUND.invoker().onPlaySound(sound, sound);
         if (replacement != sound) {
             ci.cancel();
             if (replacement != null) {

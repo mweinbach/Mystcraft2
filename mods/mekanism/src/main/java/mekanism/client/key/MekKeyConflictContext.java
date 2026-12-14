@@ -1,12 +1,16 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - native Fabric replacement for Forge's key conflict contexts.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.client.settings;
+package mekanism.client.key;
 
 import net.minecraft.client.Minecraft;
 
-public enum KeyConflictContext implements IKeyConflictContext {
+/**
+ * Where a {@link MekKeyBinding} is active. Upstream used Forge's {@code KeyConflictContext}; vanilla key mappings have no
+ * contexts, so only Mekanism's own bindings carry one.
+ */
+public enum MekKeyConflictContext {
     /**
      * Active everywhere; conflicts with every context.
      */
@@ -17,7 +21,7 @@ public enum KeyConflictContext implements IKeyConflictContext {
         }
 
         @Override
-        public boolean conflicts(IKeyConflictContext other) {
+        public boolean conflicts(MekKeyConflictContext other) {
             return true;
         }
     },
@@ -31,7 +35,7 @@ public enum KeyConflictContext implements IKeyConflictContext {
         }
 
         @Override
-        public boolean conflicts(IKeyConflictContext other) {
+        public boolean conflicts(MekKeyConflictContext other) {
             return this == other;
         }
     },
@@ -45,8 +49,12 @@ public enum KeyConflictContext implements IKeyConflictContext {
         }
 
         @Override
-        public boolean conflicts(IKeyConflictContext other) {
+        public boolean conflicts(MekKeyConflictContext other) {
             return this == other;
         }
-    }
+    };
+
+    public abstract boolean isActive();
+
+    public abstract boolean conflicts(MekKeyConflictContext other);
 }

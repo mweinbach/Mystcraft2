@@ -9,9 +9,6 @@ import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.text.IHasTranslationKey;
 import mekanism.common.MekanismLang;
 import net.minecraft.client.KeyMapping;
-import net.minecraftforge.client.settings.IKeyConflictContext;
-import net.minecraftforge.client.settings.KeyConflictContext;
-import net.minecraftforge.client.settings.KeyModifier;
 import org.jetbrains.annotations.Nullable;
 
 @NothingNullByDefault
@@ -19,8 +16,8 @@ public class MekKeyBindingBuilder {
 
     @Nullable
     private String description;
-    private IKeyConflictContext keyConflictContext = KeyConflictContext.UNIVERSAL;
-    private KeyModifier keyModifier = KeyModifier.NONE;
+    private MekKeyConflictContext keyConflictContext = MekKeyConflictContext.UNIVERSAL;
+    private MekKeyModifier keyModifier = MekKeyModifier.NONE;
     @Nullable
     private InputConstants.Key key;
     private String category = MekanismLang.MEKANISM.getTranslationKey();
@@ -42,19 +39,19 @@ public class MekKeyBindingBuilder {
     }
 
     public MekKeyBindingBuilder conflictInGame() {
-        return conflictContext(KeyConflictContext.IN_GAME);
+        return conflictContext(MekKeyConflictContext.IN_GAME);
     }
 
     public MekKeyBindingBuilder conflictInGui() {
-        return conflictContext(KeyConflictContext.GUI);
+        return conflictContext(MekKeyConflictContext.GUI);
     }
 
-    public MekKeyBindingBuilder conflictContext(IKeyConflictContext keyConflictContext) {
+    public MekKeyBindingBuilder conflictContext(MekKeyConflictContext keyConflictContext) {
         this.keyConflictContext = Objects.requireNonNull(keyConflictContext, "Key conflict context cannot be null.");
         return this;
     }
 
-    public MekKeyBindingBuilder modifier(KeyModifier keyModifier) {
+    public MekKeyBindingBuilder modifier(MekKeyModifier keyModifier) {
         this.keyModifier = Objects.requireNonNull(keyModifier, "Key modifier cannot be null.");
         return this;
     }

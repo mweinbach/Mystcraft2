@@ -1,6 +1,5 @@
 package mekanism.client.gui;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import mekanism.common.inventory.container.slot.IVirtualSlot;
 import net.minecraft.ChatFormatting;
@@ -25,6 +24,28 @@ public abstract class VirtualSlotContainerScreen<T extends AbstractContainerMenu
     }
 
     protected abstract boolean isMouseOverSlot(@NotNull Slot slot, double mouseX, double mouseY);
+
+    //Port note: Forge adds these getters to every AbstractContainerScreen; on Fabric Mekanism's screens declare them
+    @Nullable
+    public Slot getSlotUnderMouse() {
+        return hoveredSlot;
+    }
+
+    public int getGuiLeft() {
+        return leftPos;
+    }
+
+    public int getGuiTop() {
+        return topPos;
+    }
+
+    public int getXSize() {
+        return imageWidth;
+    }
+
+    public int getYSize() {
+        return imageHeight;
+    }
 
     @Nullable
     @Override
@@ -126,8 +147,8 @@ public abstract class VirtualSlotContainerScreen<T extends AbstractContainerMenu
 
     public boolean slotClicked(@NotNull Slot slot, int button) {
         //Copy of super.mouseClicked, minus the call to all the sub elements as we know how we are interacting with it
-        InputConstants.Key mouseKey = InputConstants.Type.MOUSE.getOrCreate(button);
-        boolean pickBlockButton = minecraft.options.keyPickItem.isActiveAndMatches(mouseKey);
+        //Port note: vanilla's matchesMouse instead of Forge's isActiveAndMatches; vanilla key mappings have no conflict context
+        boolean pickBlockButton = minecraft.options.keyPickItem.matchesMouse(button);
         long time = Util.getMillis();
         this.doubleclick = this.lastClickSlot == slot && time - this.lastClickTime < 250L && this.lastClickButton == button;
         this.skipNextRelease = false;

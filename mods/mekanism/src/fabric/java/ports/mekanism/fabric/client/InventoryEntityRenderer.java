@@ -1,8 +1,8 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - Fabric client hooks.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.patched;
+package ports.mekanism.fabric.client;
 
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -16,12 +16,12 @@ import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Forge's {@code InventoryScreen.renderEntityInInventoryRaw}: vanilla's inventory entity preview, turned by angle
- * components the caller gives instead of ones derived from the mouse position.
+ * Draws an entity in a GUI with explicit angles, as Forge's {@code InventoryScreen.renderEntityInInventoryRaw} does.
+ * Vanilla 1.19.2 only has the variant that aims the entity at the mouse. Used by the Robit skin preview.
  */
-public final class ForgeInventoryScreen {
+public final class InventoryEntityRenderer {
 
-    private ForgeInventoryScreen() {
+    private InventoryEntityRenderer() {
     }
 
     public static void renderEntityInInventoryRaw(int x, int y, int scale, float angleXComponent, float angleYComponent, LivingEntity entity) {

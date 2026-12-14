@@ -1,5 +1,5 @@
 /*
- * Mekanism 1.19.2 port - Fabric mixins applying the port's Forge API shapes to vanilla classes.
+ * Mekanism 1.19.2 port - Fabric client mixins.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
 package ports.mekanism.fabric.mixin.client;
@@ -16,12 +16,12 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import ports.mekanism.lib.client.ForgeHooksClient;
+import ports.mekanism.fabric.client.MekanismClientEvents;
 
 /**
  * Hands block entity data packets to {@code onDataPacket}, as Forge does. The lambda in
- * {@code handleBlockEntityData} loads the packet's tag. Recipe sync posts {@code RecipesUpdatedEvent} after the
- * client recipe book is rebuilt, which is where Forge posts it.
+ * {@code handleBlockEntityData} loads the packet's tag. Recipe sync fires {@code MekanismClientEvents.RECIPES_UPDATED} after the
+ * client recipe book is rebuilt, which is where Forge posted {@code RecipesUpdatedEvent}.
  */
 @Mixin(ClientPacketListener.class)
 public abstract class ClientPacketListenerMixin {
@@ -33,6 +33,6 @@ public abstract class ClientPacketListenerMixin {
 
     @Inject(method = "handleUpdateRecipes", at = @At("RETURN"))
     private void mekanism$recipesUpdated(ClientboundUpdateRecipesPacket packet, CallbackInfo ci) {
-        ForgeHooksClient.onRecipesUpdated(((ClientPacketListener) (Object) this).getRecipeManager());
+        MekanismClientEvents.RECIPES_UPDATED.invoker().onRecipesUpdated(((ClientPacketListener) (Object) this).getRecipeManager());
     }
 }

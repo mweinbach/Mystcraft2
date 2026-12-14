@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import java.util.Locale;
 import mekanism.common.registration.impl.ItemRegistryObject;
+import mekanism.tools.client.ToolsClientRegistration;
 import mekanism.tools.client.render.item.RenderMekanismShieldItem;
 import mekanism.tools.common.item.ItemMekanismShield;
 import mekanism.tools.common.registries.ToolsItems;
@@ -52,6 +53,7 @@ public final class ToolsFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        ToolsClientRegistration.registerClientHooks();
         BuiltinItemRendererRegistry.DynamicItemRenderer shieldRenderer = (stack, mode, matrices, consumers, light, overlay) ->
               RenderMekanismShieldItem.RENDERER.renderByItem(stack, mode, matrices, consumers, light, overlay);
         for (ItemRegistryObject<ItemMekanismShield> shield : SHIELDS) {

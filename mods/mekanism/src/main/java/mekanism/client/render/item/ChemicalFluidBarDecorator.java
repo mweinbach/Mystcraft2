@@ -13,13 +13,13 @@ import mekanism.common.util.StorageUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.client.IItemDecorator;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.IFluidHandlerItem;
+import ports.mekanism.fabric.client.MekanismItemDecorators;
 
-public class ChemicalFluidBarDecorator implements IItemDecorator {
+public class ChemicalFluidBarDecorator implements MekanismItemDecorators.Decorator {
 
     private final Capability<? extends IChemicalHandler<?, ?>>[] chemicalCaps;
     private final boolean showFluid;

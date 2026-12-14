@@ -8,7 +8,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.List;
 import mekanism.client.render.armor.ISpecialGear;
-import mekanism.client.render.layer.MekanismArmorLayer;
 import mekanism.common.item.gear.GearArmorPieces;
 import mekanism.common.registration.impl.ItemRegistryObject;
 import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
@@ -27,14 +26,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.Nullable;
-import ports.mekanism.lib.client.event.EntityRenderersEvent;
 import ports.mekanism.lib.client.extensions.common.IClientItemExtensions;
 
 /**
  * Worn gear on Fabric. {@link ArmorRenderer} replaces vanilla's armor piece, then calls the same
- * {@code ICustomArmor} Forge's {@code MekanismArmorLayer} calls. That layer is still attached by the shared
- * {@code AddLayers} listener; it is removed here so the model is drawn once. Hazmat has no custom model: it is the
+ * {@code ICustomArmor} Forge's {@code MekanismArmorLayer} calls, so that layer is not attached on Fabric. Hazmat has no custom model: it is the
  * vanilla armor mesh with the namespaced hazmat texture. The HDPE elytra stays on the elytra layer.
  */
 public final class FabricArmorRendering {
@@ -57,25 +53,6 @@ public final class FabricArmorRendering {
         }
         ArmorRenderer.register(FabricArmorRendering::renderCustom, custom);
         ArmorRenderer.register(FabricArmorRendering::renderHazmat, items(GearArmorPieces.hazmat()));
-    }
-
-    /**
-     * Runs after the shared listener has added {@link MekanismArmorLayer}. Fabric's armor renderer already drew
-     * those pieces from the vanilla armor layer.
-     */
-    public static void dropDuplicateArmorLayer(EntityRenderersEvent.AddLayers event) {
-        for (String skin : event.getSkins()) {
-            removeArmorLayer(event.getSkin(skin));
-        }
-        for (EntityRenderer<?> renderer : Minecraft.getInstance().getEntityRenderDispatcher().renderers.values()) {
-            removeArmorLayer(renderer);
-        }
-    }
-
-    private static void removeArmorLayer(@Nullable EntityRenderer<?> renderer) {
-        if (renderer instanceof LivingEntityRenderer<?, ?> living) {
-            living.layers.removeIf(layer -> layer instanceof MekanismArmorLayer<?, ?, ?>);
-        }
     }
 
     /**
