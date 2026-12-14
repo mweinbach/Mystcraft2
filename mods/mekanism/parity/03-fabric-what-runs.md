@@ -1,7 +1,7 @@
 ## Fabric: what runs
 
 The Fabric JAR loads on a dedicated server and in a development client. Its entry points construct Mekanism and fire
-Forge's mod-bus events in Forge's order; configs, the network channel and menus work, and entity spawn packets are
+Forge's mod-bus events in Forge's order; configs, the network channels and menus work, and entity spawn packets are
 wired but not yet exercised. In the
 client the enrichment chamber, crusher, energized smelter and metallurgic infuser process their recipes, powered by
 creative energy cubes directly and through universal cables, and energy cubes and transmitters render with their

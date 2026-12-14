@@ -3,8 +3,8 @@ package mekanism.additions.common.network.to_client;
 import java.util.UUID;
 import mekanism.additions.client.AdditionsClient;
 import mekanism.common.network.IMekanismPacket;
+import mekanism.common.network.PacketContext;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
 
 /**
  * The one-time voice-socket token for the receiving player. It travels on the game connection, which is already
@@ -19,7 +19,7 @@ public class PacketVoiceSession implements IMekanismPacket {
     }
 
     @Override
-    public void handle(NetworkEvent.Context context) {
+    public void handle(PacketContext context) {
         AdditionsClient.acceptVoiceSession(token);
     }
 
