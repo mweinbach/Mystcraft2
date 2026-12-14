@@ -12,6 +12,8 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import moze_intel.projecte.config.PEConfigType;
+import moze_intel.projecte.config.ProjectEConfig;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
@@ -28,13 +30,10 @@ import ports.projecte.lib.fml.ModContainer;
 import ports.projecte.lib.fml.ModList;
 import ports.projecte.lib.fml.ModLoadingContext;
 import ports.projecte.lib.fml.common.Mod;
-import ports.projecte.lib.fml.config.ConfigTracker;
-import ports.projecte.lib.fml.config.ModConfig;
 import ports.projecte.lib.fml.event.lifecycle.FMLClientSetupEvent;
 import ports.projecte.lib.fml.event.lifecycle.FMLCommonSetupEvent;
 import ports.projecte.lib.fml.event.lifecycle.InterModEnqueueEvent;
 import ports.projecte.lib.fml.event.lifecycle.InterModProcessEvent;
-import ports.projecte.lib.fml.loading.FMLPaths;
 import ports.projecte.lib.fml.loading.moddiscovery.ModAnnotation;
 import ports.projecte.lib.forgespi.language.ModFileScanData;
 import ports.projecte.lib.common.capabilities.RegisterCapabilitiesEvent;
@@ -122,9 +121,9 @@ public final class FabricLifecycle {
         // Capabilities are name-keyed here and created on first use; the event only lets mods name theirs, as on Forge.
         postToMods(new RegisterCapabilitiesEvent());
         if (Platform.dist() == Dist.CLIENT) {
-            ConfigTracker.INSTANCE.loadConfigs(ModConfig.Type.CLIENT, FMLPaths.CONFIGDIR.get());
+            ProjectEConfig.loadConfigs(PEConfigType.CLIENT);
         }
-        ConfigTracker.INSTANCE.loadConfigs(ModConfig.Type.COMMON, FMLPaths.CONFIGDIR.get());
+        ProjectEConfig.loadConfigs(PEConfigType.COMMON);
         forEachMod(container -> container.getEventBus().post(new FMLCommonSetupEvent(container)));
         if (Platform.dist() == Dist.DEDICATED_SERVER) {
             finishLoading();

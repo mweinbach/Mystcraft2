@@ -4,11 +4,9 @@
  */
 package ports.projecte.fabric;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Map;
+import moze_intel.projecte.config.PEConfigType;
+import moze_intel.projecte.config.ProjectEConfig;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -33,7 +31,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.BlockHitResult;
 import ports.projecte.lib.common.ForgeHooks;
 import ports.projecte.lib.common.MinecraftForge;
@@ -52,9 +49,6 @@ import ports.projecte.lib.event.server.ServerStoppedEvent;
 import ports.projecte.lib.event.server.ServerStoppingEvent;
 import ports.projecte.lib.eventbus.api.Event;
 import ports.projecte.lib.fml.LogicalSide;
-import ports.projecte.lib.fml.config.ConfigTracker;
-import ports.projecte.lib.fml.config.ModConfig;
-import ports.projecte.lib.fml.loading.FMLPaths;
 
 /**
  * Fires the port's Forge game events from Fabric API callbacks. Events without a Fabric callback are fired by the
@@ -119,35 +113,14 @@ public final class FabricGameEvents {
 
     private static void serverStarting(MinecraftServer server) {
         FabricPlatform.INSTANCE.setServer(server);
-        Path serverConfigs = server.getWorldPath(LevelResource.ROOT).resolve("serverconfig");
-        copyDefaultServerConfigs(serverConfigs);
-        ConfigTracker.INSTANCE.loadConfigs(ModConfig.Type.SERVER, serverConfigs);
+        ProjectEConfig.loadConfigs(PEConfigType.SERVER);
         post(new ServerStartingEvent(server));
     }
 
     private static void serverStopped(MinecraftServer server) {
         post(new ServerStoppedEvent(server));
-        ConfigTracker.INSTANCE.unloadConfigs(ModConfig.Type.SERVER, server.getWorldPath(LevelResource.ROOT).resolve("serverconfig"));
+        ProjectEConfig.unloadConfigs(PEConfigType.SERVER);
         FabricPlatform.INSTANCE.setServer(null);
-    }
-
-    /**
-     * Forge seeds a world's server configs from {@code defaultconfigs/} the first time the world loads.
-     */
-    private static void copyDefaultServerConfigs(Path serverConfigs) {
-        Path defaults = FMLPaths.GAMEDIR.get().resolve("defaultconfigs");
-        for (ModConfig config : ConfigTracker.INSTANCE.configs(ModConfig.Type.SERVER)) {
-            Path source = defaults.resolve(config.getFileName());
-            Path target = serverConfigs.resolve(config.getFileName());
-            if (Files.isRegularFile(source) && !Files.exists(target)) {
-                try {
-                    Files.createDirectories(target.getParent());
-                    Files.copy(source, target);
-                } catch (IOException e) {
-                    throw new UncheckedIOException("Failed to copy the default config " + source, e);
-                }
-            }
-        }
     }
 
     /**
@@ -157,7 +130,7 @@ public final class FabricGameEvents {
         if (server.isSingleplayerOwner(player.getGameProfile())) {
             return;
         }
-        for (Map.Entry<String, byte[]> entry : ConfigTracker.INSTANCE.syncConfigs().entrySet()) {
+        for (Map.Entry<String, byte[]> entry : ProjectEConfig.serverConfigContents().entrySet()) {
             FriendlyByteBuf payload = PacketByteBufs.create();
             payload.writeUtf(entry.getKey());
             payload.writeByteArray(entry.getValue());

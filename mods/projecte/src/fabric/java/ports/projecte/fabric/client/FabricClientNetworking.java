@@ -5,6 +5,7 @@
 package ports.projecte.fabric.client;
 
 import java.util.concurrent.CompletableFuture;
+import moze_intel.projecte.config.ProjectEConfig;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
@@ -22,7 +23,6 @@ import ports.projecte.fabric.FabricGameEvents;
 import ports.projecte.fabric.FabricNetworking;
 import ports.projecte.fabric.FabricPlatform;
 import ports.projecte.lib.entity.IEntityAdditionalSpawnData;
-import ports.projecte.lib.fml.config.ConfigTracker;
 import ports.projecte.lib.network.IContainerFactory;
 import ports.projecte.lib.network.NetworkDirection;
 import ports.projecte.platform.Platform;
@@ -65,9 +65,9 @@ final class FabricClientNetworking implements FabricPlatform.ClientSide {
         ClientPlayNetworking.registerGlobalReceiver(FabricGameEvents.CONFIG_SYNC, (client, handler, buf, responseSender) -> {
             String fileName = buf.readUtf();
             byte[] contents = buf.readByteArray();
-            client.execute(() -> ConfigTracker.INSTANCE.receiveSyncedConfig(fileName, contents));
+            client.execute(() -> ProjectEConfig.acceptSyncedConfig(fileName, contents));
         });
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(ConfigTracker.INSTANCE::clearSyncedConfigs));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(ProjectEConfig::clearSyncedConfigs));
     }
 
     @Override

@@ -4,11 +4,8 @@
  */
 package ports.projecte.lib.fml;
 
-import java.util.EnumMap;
-import java.util.Map;
 import ports.projecte.lib.eventbus.api.EventBus;
 import ports.projecte.lib.eventbus.api.IEventBus;
-import ports.projecte.lib.fml.config.ModConfig;
 import ports.projecte.lib.forgespi.language.IModInfo;
 import ports.projecte.platform.ModMetadata;
 
@@ -19,7 +16,6 @@ public class ModContainer {
 
     private final IModInfo modInfo;
     private final IEventBus eventBus;
-    private final Map<ModConfig.Type, ModConfig> configs = new EnumMap<>(ModConfig.Type.class);
 
     public ModContainer(ModMetadata metadata) {
         this.modInfo = new IModInfo(metadata);
@@ -40,13 +36,5 @@ public class ModContainer {
 
     public IEventBus getEventBus() {
         return eventBus;
-    }
-
-    public void addConfig(ModConfig modConfig) {
-        configs.put(modConfig.getType(), modConfig);
-    }
-
-    public Map<ModConfig.Type, ModConfig> getConfigs() {
-        return configs;
     }
 }

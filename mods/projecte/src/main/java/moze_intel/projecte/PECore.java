@@ -20,7 +20,6 @@ import moze_intel.projecte.api.capabilities.item.IPedestalItem;
 import moze_intel.projecte.api.capabilities.item.IProjectileShooter;
 import moze_intel.projecte.api.nss.AbstractNSSTag;
 import moze_intel.projecte.config.CustomEMCParser;
-import moze_intel.projecte.config.PEModConfig;
 import moze_intel.projecte.config.ProjectEConfig;
 import moze_intel.projecte.emc.EMCMappingHandler;
 import moze_intel.projecte.emc.json.NSSSerializer;
@@ -104,8 +103,6 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -149,7 +146,6 @@ public class PECore {
 		modEventBus.addListener(this::commonSetup);
 		modEventBus.addListener(this::imcQueue);
 		modEventBus.addListener(IMCHandler::handleMessages);
-		modEventBus.addListener(this::onConfigLoad);
 		modEventBus.addListener(this::registerCapabilities);
 		modEventBus.addListener(this::registerRecipeSerializers);
 		PEBlocks.BLOCKS.register(modEventBus);
@@ -310,16 +306,6 @@ public class PECore {
 		WorldTransmutations.init();
 		NSSSerializer.init();
 		IntegrationHelper.sendIMCMessages(event);
-	}
-
-	private void onConfigLoad(ModConfigEvent configEvent) {
-		//Note: We listen to both the initial load and the reload, so as to make sure that we fix any accidentally
-		// cached values from calls before the initial loading
-		ModConfig config = configEvent.getConfig();
-		//Make sure it is for the same modid as us
-		if (config.getModId().equals(MODID) && config instanceof PEModConfig peConfig) {
-			peConfig.clearCache(configEvent);
-		}
 	}
 
 	private void tagsUpdated(TagsUpdatedEvent event) {
