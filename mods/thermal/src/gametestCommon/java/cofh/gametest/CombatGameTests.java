@@ -228,14 +228,21 @@ public class CombatGameTests implements FabricGameTest {
         Zombie attacker = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new Vec3(3.0, 2, 3.5));
 
         helper.runAfterDelay(8, () -> {
-            for (Pig pig : List.of(half, cancel, full)) {
+            float[] taken = new float[3];
+            List<Pig> pigs = List.of(half, cancel, full);
+            for (int i = 0; i < 3; ++i) {
+                Pig pig = pigs.get(i);
                 assertTrue(pig.isBlocking(), "The pig does not raise its shield");
+                // Start from a known state, whatever else in the test world reached the pig in the meantime.
+                pig.setHealth(pig.getMaxHealth());
+                pig.invulnerableTime = 0;
                 attacker.moveTo(pig.getX(), pig.getY(), pig.getZ() + 2.0D);
                 pig.hurt(DamageSource.mobAttack(attacker), 4.0F);
+                taken[i] = pig.getMaxHealth() - pig.getHealth();
             }
-            assertTrue(full.getHealth() == full.getMaxHealth(), "A raised shield did not block the whole hit: " + full.getHealth());
-            assertTrue(Math.abs(half.getHealth() - (half.getMaxHealth() - 2.0F)) < 1.0E-4F, "Half blocked, the pig should take 2 damage: " + half.getHealth());
-            assertTrue(Math.abs(cancel.getHealth() - (cancel.getMaxHealth() - 4.0F)) < 1.0E-4F, "A cancelled block should let the whole hit through: " + cancel.getHealth());
+            assertTrue(taken[2] == 0.0F, "A raised shield did not block the whole hit: " + taken[2] + " damage taken");
+            assertTrue(Math.abs(taken[0] - 2.0F) < 1.0E-4F, "Half blocked, the pig should take 2 damage, took " + taken[0]);
+            assertTrue(Math.abs(taken[1] - 4.0F) < 1.0E-4F, "A cancelled block should let the whole hit (4) through, took " + taken[1]);
             helper.succeed();
         });
     }

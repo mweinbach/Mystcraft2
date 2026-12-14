@@ -15,8 +15,8 @@ import java.util.Collection;
  * {@code Entity#spawnAtLocation}), before they are added to the level. Listeners may add, change or remove drops, or
  * return {@code true} to drop nothing. Ensorcellation adds Hunter's Bounty, Outlaw and Vorpal drops here, as upstream.
  * <p>
- * With Porting Lib installed the collection is Porting Lib's own capture list (it fires its {@code LivingEntityLootEvents}
- * afterwards over the same list), so both mods' listeners edit the same drops. A player's inventory, dropped by
+ * With Porting Lib installed CoFH's event is fired from Porting Lib's {@code LivingEntityEvents.DROPS_WITH_LEVEL} over
+ * Porting Lib's capture list, so both mods' listeners edit the same drops. A player's inventory, dropped by
  * {@code Inventory#dropAll}, is not in the list.
  */
 @FunctionalInterface
