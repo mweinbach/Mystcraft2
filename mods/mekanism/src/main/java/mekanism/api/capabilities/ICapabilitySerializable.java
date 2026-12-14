@@ -1,8 +1,8 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - Mekanism's own capability API on Fabric.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.common.capabilities;
+package mekanism.api.capabilities;
 
 import net.minecraft.nbt.Tag;
 import ports.mekanism.lib.common.util.INBTSerializable;

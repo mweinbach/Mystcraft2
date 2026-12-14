@@ -45,7 +45,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.capabilities.Capability;
+import mekanism.api.capabilities.Capability;
 import org.jetbrains.annotations.NotNull;
 
 /**

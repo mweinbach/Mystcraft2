@@ -1,5 +1,6 @@
 package mekanism.common.tile.qio;
 
+import mekanism.common.capabilities.Capabilities;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
@@ -37,8 +38,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.items.IItemHandler;
+import mekanism.api.inventory.IItemHandler;
 
 public class TileEntityQIOExporter extends TileEntityQIOFilterHandler {
 
@@ -184,7 +184,7 @@ public class TileEntityQIOExporter extends TileEntityQIOFilterHandler {
             Object2IntMap<HashedItem> removed = new Object2IntOpenHashMap<>();
             int amountRemoved = 0;
 
-            Optional<IItemHandler> capability = CapabilityUtils.getCapability(tile, ForgeCapabilities.ITEM_HANDLER, getDirection()).resolve();
+            Optional<IItemHandler> capability = CapabilityUtils.getCapability(tile, Capabilities.ITEM_HANDLER, getDirection()).resolve();
 
             if (capability.isPresent()) {
                 IItemHandler inventory = capability.get();

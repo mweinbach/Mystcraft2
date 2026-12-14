@@ -5,9 +5,9 @@ import mekanism.api.energy.IStrictEnergyHandler;
 import mekanism.common.capabilities.Capabilities;
 import mekanism.common.util.CapabilityUtils;
 import net.minecraft.core.Direction;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ICapabilityProvider;
-import net.minecraftforge.common.util.LazyOptional;
+import mekanism.api.capabilities.Capability;
+import mekanism.api.capabilities.ICapabilityProvider;
+import mekanism.api.capabilities.LazyOptional;
 import org.jetbrains.annotations.Nullable;
 
 @NothingNullByDefault

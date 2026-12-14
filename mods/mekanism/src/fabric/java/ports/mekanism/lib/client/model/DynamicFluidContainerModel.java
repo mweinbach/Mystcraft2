@@ -51,7 +51,7 @@ import ports.mekanism.lib.client.extensions.common.IClientFluidTypeExtensions;
 import ports.mekanism.lib.client.model.geometry.IGeometryBakingContext;
 import ports.mekanism.lib.client.model.geometry.IGeometryLoader;
 import ports.mekanism.lib.client.model.geometry.IUnbakedGeometry;
-import ports.mekanism.lib.fluids.FluidUtil;
+import mekanism.common.fluid.FluidUtil;
 
 /**
  * The {@code forge:fluid_container} item model: a base texture, the contained fluid's still texture clipped to a

@@ -13,7 +13,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import ports.mekanism.fabric.api.MekanismChemicalLookups;
-import ports.mekanism.lib.common.capabilities.Capability;
+import mekanism.api.capabilities.Capability;
 
 /**
  * Publishes the port's chemical and heat capabilities on {@link MekanismChemicalLookups}. Transfer between Mekanism

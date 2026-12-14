@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import ports.mekanism.lib.common.MinecraftForge;
-import ports.mekanism.lib.common.capabilities.AttachedCapabilities;
+import mekanism.common.capabilities.AttachedCapabilities;
 import ports.mekanism.lib.common.extensions.IForgeBlockEntity;
 import ports.mekanism.lib.event.AttachCapabilitiesEvent;
 

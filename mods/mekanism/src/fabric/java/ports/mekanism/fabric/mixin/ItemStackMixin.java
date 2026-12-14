@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.mekanism.lib.common.capabilities.AttachedCapabilities;
+import mekanism.common.capabilities.AttachedCapabilities;
 import ports.mekanism.lib.common.extensions.IForgeItem;
 import ports.mekanism.lib.common.extensions.IForgeItemStack;
 
