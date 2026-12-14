@@ -161,7 +161,10 @@ public class CoFHCore {
         CustomIngredients.setup();
         cofh.core.block.SoilBlock.registerTillables();
 
+        cofh.core.util.helpers.ArcheryHelper.addValidBow(net.minecraft.world.item.Items.BOW);
+
         ArmorEvents.register();
+        cofh.core.event.AreaEffectEvents.register();
         CoreCommonEvents.register();
         EffectEvents.register();
 
@@ -188,6 +191,7 @@ public class CoFHCore {
 
         CoreClientSetupEvents.register();
         CoreClientEvents.register();
+        cofh.core.event.AreaEffectClientEvents.register();
         cofh.core.init.CoreShaders.register();
         cofh.core.client.gui.CoreTextures.register();
         CoreClientEvents.addNamespace(ID_COFH_CORE);
