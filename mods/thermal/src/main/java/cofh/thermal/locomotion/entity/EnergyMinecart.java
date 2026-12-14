@@ -121,6 +121,20 @@ public class EnergyMinecart extends AugmentableMinecart implements MenuProvider 
     }
 
     @Override
+    public void destroy(net.minecraft.world.damagesource.DamageSource source) {
+
+        super.destroy(source);
+        // Port fix: upstream dropped only the cart, so items in its two slots were lost. Drop them as vanilla's
+        // container minecarts do.
+        if (this.level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOENTITYDROPS)) {
+            this.spawnAtLocation(inputSlot.getItemStack().copy());
+            this.spawnAtLocation(outputSlot.getItemStack().copy());
+            inputSlot.clear();
+            outputSlot.clear();
+        }
+    }
+
+    @Override
     protected Item getDropItem() {
 
         return ITEMS.get(ID_ENERGY_CART);

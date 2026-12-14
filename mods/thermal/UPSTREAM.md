@@ -72,6 +72,7 @@ Forge API call was rewritten onto vanilla and Fabric API; nothing in the jar ref
 - **Watering can across dimensions.** Upstream queued watered plants in one static set and grew them on whichever
   level ticked next, so a can used in the Nether could tick blocks at the same spot in the Overworld. The queue is
   per dimension, and a plant changed since watering is skipped.
+- **Energy and fluid minecarts** drop the items in their two slots when broken; upstream dropped only the cart.
 - **Fluid Reservoir** picks fluids up only from source blocks it can hold a full bucket of, and places them through
   the fluid's bucket item, so it follows vanilla's bucket rules (waterlogging, the Nether). When active, it fills other mods' containers in the
   hands and armor slots by writing the filled stack back (one container at a time, as Forge's bucket wrapper did).

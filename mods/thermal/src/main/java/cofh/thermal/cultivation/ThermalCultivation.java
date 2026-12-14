@@ -3,6 +3,7 @@ package cofh.thermal.cultivation;
 import cofh.thermal.cultivation.config.TCulToolConfig;
 import cofh.thermal.cultivation.config.ThermalCropConfig;
 import cofh.thermal.cultivation.init.TCulBlocks;
+import cofh.thermal.cultivation.init.TCulFoods;
 import cofh.thermal.cultivation.init.TCulItems;
 import cofh.thermal.cultivation.init.TCulTileEntities;
 import cofh.thermal.cultivation.event.TCulClientSetupEvents;
@@ -62,6 +63,7 @@ public class ThermalCultivation {
     public void commonSetup() {
 
         TCulBlocks.setup();
+        TCulFoods.setup();
     }
 
     @Environment (EnvType.CLIENT)
