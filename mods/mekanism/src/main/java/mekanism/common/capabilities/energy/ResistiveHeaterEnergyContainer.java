@@ -37,15 +37,15 @@ public class ResistiveHeaterEnergyContainer extends MachineEnergyContainer<TileE
     }
 
     @Override
-    public CompoundTag serializeNBT() {
-        CompoundTag nbt = super.serializeNBT();
+    public CompoundTag mekanism$serializeNBT() {
+        CompoundTag nbt = super.mekanism$serializeNBT();
         nbt.putString(NBTConstants.ENERGY_USAGE, getEnergyPerTick().toString());
         return nbt;
     }
 
     @Override
-    public void deserializeNBT(CompoundTag nbt) {
-        super.deserializeNBT(nbt);
+    public void mekanism$deserializeNBT(CompoundTag nbt) {
+        super.mekanism$deserializeNBT(nbt);
         NBTUtils.setFloatingLongIfPresent(nbt, NBTConstants.ENERGY_USAGE, this::updateEnergyUsage);
     }
 }

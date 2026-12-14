@@ -464,11 +464,11 @@ public abstract class TileEntityFactory<RECIPE extends MekanismRecipe> extends T
             setControlType(data.controlType);
             getEnergyContainer().setEnergy(data.energyContainer.getEnergy());
             sorting = data.sorting;
-            energySlot.deserializeNBT(data.energySlot.serializeNBT());
+            energySlot.mekanism$deserializeNBT(data.energySlot.mekanism$serializeNBT());
             System.arraycopy(data.progress, 0, progress, 0, data.progress.length);
             for (int i = 0; i < data.inputSlots.size(); i++) {
                 //Copy the stack using NBT so that if it is not actually valid due to a reload we don't crash
-                inputSlots.get(i).deserializeNBT(data.inputSlots.get(i).serializeNBT());
+                inputSlots.get(i).mekanism$deserializeNBT(data.inputSlots.get(i).mekanism$serializeNBT());
             }
             for (int i = 0; i < data.outputSlots.size(); i++) {
                 outputSlots.get(i).setStack(data.outputSlots.get(i).getStack());

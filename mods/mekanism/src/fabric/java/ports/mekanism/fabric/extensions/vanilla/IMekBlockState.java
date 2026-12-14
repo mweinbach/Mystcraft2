@@ -1,8 +1,8 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - Fabric support code for Mekanism.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.common.extensions;
+package ports.mekanism.fabric.extensions.vanilla;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -29,7 +29,7 @@ import ports.mekanism.fabric.common.tool.ToolAction;
 /**
  * Methods Forge adds to {@link BlockState}, injected into it on Fabric. Each one asks the state's block.
  */
-public interface IForgeBlockState {
+public interface IMekBlockState {
 
     private BlockState self() {
         return (BlockState) this;

@@ -95,7 +95,7 @@ public class BronzeMaterialDefaults extends BaseMekanismMaterial {
 
     @Nullable
     @Override
-    public TagKey<Block> getTag() {
+    public TagKey<Block> mekanism$getTag() {
         return ToolsTags.Blocks.NEEDS_BRONZE_TOOL;
     }
 

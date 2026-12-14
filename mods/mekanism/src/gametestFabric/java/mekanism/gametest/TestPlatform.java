@@ -41,7 +41,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
 import ports.mekanism.fabric.api.MekanismChemicalLookups;
-import ports.mekanism.lib.common.extensions.IForgeBlockEntity;
+import ports.mekanism.fabric.extensions.vanilla.IMekBlockEntity;
 import ports.mekanism.fabric.common.world.MekanismChunkManager;
 import mekanism.api.fluid.FluidStack;
 import mekanism.api.inventory.ItemHandlerHelper;
@@ -60,7 +60,7 @@ public final class TestPlatform {
     }
 
     public static AABB renderBounds(BlockEntity blockEntity) {
-        return ((IForgeBlockEntity) blockEntity).getRenderBoundingBox();
+        return ((IMekBlockEntity) blockEntity).getRenderBoundingBox();
     }
 
     public static long insertEnergy(BlockEntity blockEntity, Direction side, long amount) {

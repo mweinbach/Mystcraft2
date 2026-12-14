@@ -91,14 +91,14 @@ public class DefaultRadiationEntity implements IRadiationEntity {
     }
 
     @Override
-    public CompoundTag serializeNBT() {
+    public CompoundTag mekanism$serializeNBT() {
         CompoundTag ret = new CompoundTag();
         ret.putDouble(NBTConstants.RADIATION, radiation);
         return ret;
     }
 
     @Override
-    public void deserializeNBT(CompoundTag nbt) {
+    public void mekanism$deserializeNBT(CompoundTag nbt) {
         set(nbt.getDouble(NBTConstants.RADIATION));
     }
 
@@ -123,13 +123,13 @@ public class DefaultRadiationEntity implements IRadiationEntity {
         }
 
         @Override
-        public CompoundTag serializeNBT() {
-            return defaultImpl.serializeNBT();
+        public CompoundTag mekanism$serializeNBT() {
+            return defaultImpl.mekanism$serializeNBT();
         }
 
         @Override
-        public void deserializeNBT(CompoundTag nbt) {
-            defaultImpl.deserializeNBT(nbt);
+        public void mekanism$deserializeNBT(CompoundTag nbt) {
+            defaultImpl.mekanism$deserializeNBT(nbt);
         }
     }
 }

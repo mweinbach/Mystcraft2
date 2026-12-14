@@ -13,13 +13,13 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.mekanism.lib.common.extensions.IForgeSlot;
+import ports.mekanism.fabric.extensions.vanilla.IMekSlot;
 
 /**
  * Stores the background Forge lets any slot set, and shows it when the slot is empty.
  */
 @Mixin(Slot.class)
-public abstract class SlotMixin implements IForgeSlot {
+public abstract class SlotMixin implements IMekSlot {
 
     @Unique
     @Nullable

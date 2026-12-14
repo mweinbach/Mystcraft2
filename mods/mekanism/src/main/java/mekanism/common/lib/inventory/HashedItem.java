@@ -79,7 +79,7 @@ public class HashedItem implements IHashedItem {
      */
     @NotNull
     public CompoundTag internalToNBT() {
-        return itemStack.serializeNBT();
+        return itemStack.mekanism$serializeNBT();
     }
 
     @Override

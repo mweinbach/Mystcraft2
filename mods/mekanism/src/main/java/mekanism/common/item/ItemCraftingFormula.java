@@ -124,7 +124,7 @@ public class ItemCraftingFormula extends Item {
         for (int slotCount = 0; slotCount < 9; slotCount++) {
             ItemStack slotStack = inv.get(slotCount);
             if (!slotStack.isEmpty()) {
-                CompoundTag tagCompound = slotStack.serializeNBT();
+                CompoundTag tagCompound = slotStack.mekanism$serializeNBT();
                 tagCompound.putByte(NBTConstants.SLOT, (byte) slotCount);
                 tagList.add(tagCompound);
             }

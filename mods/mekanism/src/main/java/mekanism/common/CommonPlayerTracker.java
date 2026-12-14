@@ -90,8 +90,8 @@ public class CommonPlayerTracker {
     private void cloneEvent(ServerPlayer original, ServerPlayer player) {
         original.reviveCaps();
         original.getCapability(Capabilities.RADIATION_ENTITY).ifPresent(cap ->
-              player.getCapability(Capabilities.RADIATION_ENTITY).ifPresent(c -> c.deserializeNBT(cap.serializeNBT())));
-        original.invalidateCaps();
+              player.getCapability(Capabilities.RADIATION_ENTITY).ifPresent(c -> c.mekanism$deserializeNBT(cap.mekanism$serializeNBT())));
+        original.mekanism$invalidateCaps();
     }
 
     private void respawnEvent(ServerPlayer player, boolean endConquered) {

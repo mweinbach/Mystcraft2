@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.mekanism.lib.common.extensions.IForgeItem;
+import ports.mekanism.fabric.extensions.vanilla.IMekItem;
 
 @Mixin(Enchantment.class)
 public abstract class EnchantmentMixin {
@@ -20,7 +20,7 @@ public abstract class EnchantmentMixin {
         // Only Mekanism's items answer: for any other item the default would replace the enchantment's own canEnchant
         // (Sharpness on axes) and cancel other mods' answers for their items (ProjectE's matter tools).
         if (stack.getItem().getClass().getName().startsWith("mekanism.")) {
-            cir.setReturnValue(((IForgeItem) stack.getItem()).canApplyAtEnchantingTable(stack, (Enchantment) (Object) this));
+            cir.setReturnValue(((IMekItem) stack.getItem()).canApplyAtEnchantingTable(stack, (Enchantment) (Object) this));
         }
     }
 }

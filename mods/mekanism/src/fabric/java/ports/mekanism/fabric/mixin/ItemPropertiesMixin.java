@@ -4,10 +4,10 @@
  */
 package ports.mekanism.fabric.mixin;
 
-import ports.mekanism.lib.common.extensions.IForgeItemProperties;
+import ports.mekanism.fabric.extensions.vanilla.IMekItemProperties;
 import net.minecraft.world.item.Item;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(Item.Properties.class)
-public abstract class ItemPropertiesMixin implements IForgeItemProperties {
+public abstract class ItemPropertiesMixin implements IMekItemProperties {
 }

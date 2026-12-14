@@ -255,9 +255,9 @@ public class ItemMekaTool extends ItemEnergized implements IModuleContainerItem,
     }
 
     @Override
-    public boolean onBlockStartBreak(ItemStack stack, BlockPos pos, Player player) {
+    public boolean mekanism$onBlockStartBreak(ItemStack stack, BlockPos pos, Player player) {
         if (player.level.isClientSide || player.isCreative()) {
-            return super.onBlockStartBreak(stack, pos, player);
+            return super.mekanism$onBlockStartBreak(stack, pos, player);
         }
         IEnergyContainer energyContainer = StorageUtils.getEnergyContainer(stack, 0);
         if (energyContainer != null) {
@@ -283,7 +283,7 @@ public class ItemMekaTool extends ItemEnergized implements IModuleContainerItem,
                 }
             }
         }
-        return super.onBlockStartBreak(stack, pos, player);
+        return super.mekanism$onBlockStartBreak(stack, pos, player);
     }
 
     private FloatingLong getDestroyEnergy(boolean silk) {

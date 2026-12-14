@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import ports.mekanism.fabric.common.tool.ToolActions;
-import ports.mekanism.lib.common.extensions.IForgeItem;
+import ports.mekanism.fabric.extensions.vanilla.IMekItem;
 
 /**
  * Forge gates {@link HoeItem#useOn} on {@link ToolActions#HOE_TILL}. The vanilla body still tills, so rooted dirt
@@ -25,7 +25,7 @@ public abstract class HoeItemMixin {
     @Inject(method = "useOn", at = @At("HEAD"), cancellable = true)
     private void mekanism$requireTill(UseOnContext context, CallbackInfoReturnable<InteractionResult> cir) {
         ItemStack stack = context.getItemInHand();
-        if (!((IForgeItem) stack.getItem()).canPerformAction(stack, ToolActions.HOE_TILL)) {
+        if (!((IMekItem) stack.getItem()).canPerformAction(stack, ToolActions.HOE_TILL)) {
             cir.setReturnValue(InteractionResult.PASS);
         }
     }

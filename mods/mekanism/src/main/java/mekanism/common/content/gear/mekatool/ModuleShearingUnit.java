@@ -135,10 +135,10 @@ public class ModuleShearingUnit implements ICustomModule<ModuleShearingUnit> {
 
     private boolean shearEntity(@Nullable IEnergyContainer energyContainer, LivingEntity entity, @Nullable Player player, ItemStack stack, Level world, BlockPos pos) {
         IMekShearable target = (IMekShearable) entity;
-        if (target.isShearable(stack, world, pos)) {
+        if (target.mekanism$isShearable(stack, world, pos)) {
             if (!world.isClientSide) {
-                List<ItemStack> drops = target.onSheared(player, stack, world, pos, stack.getEnchantmentLevel(Enchantments.BLOCK_FORTUNE));
-                //Note: Shear game event is handled by the target in onSheared
+                List<ItemStack> drops = target.mekanism$onSheared(player, stack, world, pos, stack.getEnchantmentLevel(Enchantments.BLOCK_FORTUNE));
+                //Note: Shear game event is handled by the target in mekanism$onSheared
                 for (ItemStack drop : drops) {
                     ItemEntity ent = entity.spawnAtLocation(drop, 1.0F);
                     if (ent != null) {

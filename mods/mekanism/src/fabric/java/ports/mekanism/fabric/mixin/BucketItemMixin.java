@@ -6,8 +6,8 @@ package ports.mekanism.fabric.mixin;
 
 import net.minecraft.world.item.BucketItem;
 import org.spongepowered.asm.mixin.Mixin;
-import ports.mekanism.lib.common.extensions.IForgeBucketItem;
+import ports.mekanism.fabric.extensions.vanilla.IMekBucketItem;
 
 @Mixin(BucketItem.class)
-public abstract class BucketItemMixin implements IForgeBucketItem {
+public abstract class BucketItemMixin implements IMekBucketItem {
 }

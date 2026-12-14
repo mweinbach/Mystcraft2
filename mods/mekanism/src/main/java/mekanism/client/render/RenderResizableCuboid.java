@@ -141,19 +141,19 @@ public class RenderResizableCuboid {
         for (int y = 0; y <= yDelta; y += yIncrement) {
             SpriteInfo upSprite = y == yDelta ? sprites[Direction.UP.ordinal()] : null;
             SpriteInfo downSprite = y == 0 ? sprites[Direction.DOWN.ordinal()] : null;
-            from.setY(yBounds[y]);
-            to.setY(yBounds[y + 1]);
+            from.mekanism$setY(yBounds[y]);
+            to.mekanism$setY(yBounds[y + 1]);
             for (int z = 0; z <= zDelta; z += zIncrement) {
                 SpriteInfo northSprite = z == 0 ? sprites[Direction.NORTH.ordinal()] : null;
                 SpriteInfo southSprite = z == zDelta ? sprites[Direction.SOUTH.ordinal()] : null;
-                from.setZ(zBounds[z]);
-                to.setZ(zBounds[z + 1]);
+                from.mekanism$setZ(zBounds[z]);
+                to.mekanism$setZ(zBounds[z + 1]);
                 for (int x = 0; x <= xDelta; x += xIncrement) {
                     SpriteInfo westSprite = x == 0 ? sprites[Direction.WEST.ordinal()] : null;
                     SpriteInfo eastSprite = x == xDelta ? sprites[Direction.EAST.ordinal()] : null;
                     //Set bounds
-                    from.setX(xBounds[x]);
-                    to.setX(xBounds[x + 1]);
+                    from.mekanism$setX(xBounds[x]);
+                    to.mekanism$setX(xBounds[x + 1]);
                     putTexturedQuad(buffer, matrix4f, westSprite, from, to, Direction.WEST, colors, light, overlay, faceDisplay, normal);
                     putTexturedQuad(buffer, matrix4f, eastSprite, from, to, Direction.EAST, colors, light, overlay, faceDisplay, normal);
                     putTexturedQuad(buffer, matrix4f, northSprite, from, to, Direction.NORTH, colors, light, overlay, faceDisplay, normal);

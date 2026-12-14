@@ -71,76 +71,76 @@
     },
     "loom:injected_interfaces": {
       "net/minecraft/class_1792": [
-        "ports/mekanism/lib/common/extensions/IForgeItem"
+        "ports/mekanism/fabric/extensions/vanilla/IMekItem"
       ],
       "net/minecraft/class_1832": [
-        "ports/mekanism/lib/common/extensions/IForgeTier"
+        "ports/mekanism/fabric/extensions/vanilla/IMekTier"
       ],
       "net/minecraft/class_1799": [
-        "ports/mekanism/lib/common/extensions/IForgeItemStack"
+        "ports/mekanism/fabric/extensions/vanilla/IMekItemStack"
       ],
       "net/minecraft/class_2248": [
-        "ports/mekanism/lib/common/extensions/IForgeBlock"
+        "ports/mekanism/fabric/extensions/vanilla/IMekBlock"
       ],
       "net/minecraft/class_2680": [
-        "ports/mekanism/lib/common/extensions/IForgeBlockState"
+        "ports/mekanism/fabric/extensions/vanilla/IMekBlockState"
       ],
       "net/minecraft/class_2586": [
-        "ports/mekanism/lib/common/extensions/IForgeBlockEntity"
+        "ports/mekanism/fabric/extensions/vanilla/IMekBlockEntity"
       ],
       "net/minecraft/class_1297": [
-        "ports/mekanism/lib/common/extensions/IForgeEntity"
+        "ports/mekanism/fabric/extensions/vanilla/IMekEntity"
       ],
       "net/minecraft/class_3611": [
-        "ports/mekanism/lib/common/extensions/IForgeFluid"
+        "ports/mekanism/fabric/extensions/vanilla/IMekFluid"
       ],
       "net/minecraft/class_3610": [
-        "ports/mekanism/lib/common/extensions/IForgeFluidState"
+        "ports/mekanism/fabric/extensions/vanilla/IMekFluidState"
       ],
       "net/minecraft/class_2263": [
-        "ports/mekanism/lib/common/extensions/IForgeBucketPickup"
+        "ports/mekanism/fabric/extensions/vanilla/IMekBucketPickup"
       ],
       "net/minecraft/class_1293": [
-        "ports/mekanism/lib/common/extensions/IForgeMobEffectInstance"
+        "ports/mekanism/fabric/extensions/vanilla/IMekMobEffectInstance"
       ],
       "net/minecraft/class_6880$class_6883": [
-        "ports/mekanism/lib/common/extensions/IForgeHolder<TT;>"
+        "ports/mekanism/fabric/extensions/vanilla/IMekHolder<TT;>"
       ],
       "net/minecraft/class_6880$class_6881": [
-        "ports/mekanism/lib/common/extensions/IForgeHolder<TT;>"
+        "ports/mekanism/fabric/extensions/vanilla/IMekHolder<TT;>"
       ],
       "net/minecraft/class_1937": [
-        "ports/mekanism/lib/common/extensions/IForgeLevel"
+        "ports/mekanism/fabric/extensions/vanilla/IMekLevel"
       ],
       "net/minecraft/class_1792$class_1793": [
-        "ports/mekanism/lib/common/extensions/IForgeItemProperties"
+        "ports/mekanism/fabric/extensions/vanilla/IMekItemProperties"
       ],
       "net/minecraft/class_1299": [
-        "ports/mekanism/lib/common/extensions/IForgeEntityType"
+        "ports/mekanism/fabric/extensions/vanilla/IMekEntityType"
       ],
       "net/minecraft/class_1927": [
-        "ports/mekanism/lib/common/extensions/IForgeExplosion"
+        "ports/mekanism/fabric/extensions/vanilla/IMekExplosion"
       ],
       "net/minecraft/class_1869": [
-        "ports/mekanism/lib/common/extensions/IForgeShapedRecipe"
+        "ports/mekanism/fabric/extensions/vanilla/IMekShapedRecipe"
       ],
       "net/minecraft/class_1856": [
-        "ports/mekanism/lib/common/extensions/IForgeIngredient"
+        "ports/mekanism/fabric/extensions/vanilla/IMekIngredient"
       ],
       "net/minecraft/class_1735": [
-        "ports/mekanism/lib/common/extensions/IForgeSlot"
+        "ports/mekanism/fabric/extensions/vanilla/IMekSlot"
       ],
       "net/minecraft/class_2535": [
-        "ports/mekanism/lib/common/extensions/IForgeConnection"
+        "ports/mekanism/fabric/extensions/vanilla/IMekConnection"
       ],
       "net/minecraft/class_1744": [
-        "ports/mekanism/lib/common/extensions/IForgeArrowItem"
+        "ports/mekanism/fabric/extensions/vanilla/IMekArrowItem"
       ],
       "net/minecraft/class_1753": [
-        "ports/mekanism/lib/common/extensions/IForgeBowItem"
+        "ports/mekanism/fabric/extensions/vanilla/IMekBowItem"
       ],
       "net/minecraft/class_2540": [
-        "ports/mekanism/lib/common/extensions/IForgeFriendlyByteBuf"
+        "ports/mekanism/fabric/extensions/vanilla/IMekFriendlyByteBuf"
       ],
       "net/minecraft/class_437": [
         "ports/mekanism/fabric/client/extensions/vanilla/IMekScreen"
@@ -179,10 +179,10 @@
         "ports/mekanism/fabric/client/extensions/vanilla/IMekBlockModel"
       ],
       "net/minecraft/class_1755": [
-        "ports/mekanism/lib/common/extensions/IForgeBucketItem"
+        "ports/mekanism/fabric/extensions/vanilla/IMekBucketItem"
       ],
       "net/minecraft/class_2404": [
-        "ports/mekanism/lib/common/extensions/IForgeLiquidBlock"
+        "ports/mekanism/fabric/extensions/vanilla/IMekLiquidBlock"
       ],
       "net/minecraft/class_979": [
         "ports/mekanism/fabric/client/extensions/vanilla/IMekElytraLayer<TT;>"

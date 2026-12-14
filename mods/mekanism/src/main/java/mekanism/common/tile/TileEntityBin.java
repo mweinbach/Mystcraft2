@@ -169,14 +169,14 @@ public class TileEntityBin extends TileEntityMekanism implements IConfigurable {
     @Override
     public CompoundTag getReducedUpdateTag() {
         CompoundTag updateTag = super.getReducedUpdateTag();
-        updateTag.put(NBTConstants.ITEM, binSlot.serializeNBT());
+        updateTag.put(NBTConstants.ITEM, binSlot.mekanism$serializeNBT());
         return updateTag;
     }
 
     @Override
     public void handleUpdateTag(@NotNull CompoundTag tag) {
         super.handleUpdateTag(tag);
-        NBTUtils.setCompoundIfPresent(tag, NBTConstants.ITEM, nbt -> binSlot.deserializeNBT(nbt));
+        NBTUtils.setCompoundIfPresent(tag, NBTConstants.ITEM, nbt -> binSlot.mekanism$deserializeNBT(nbt));
     }
 
     //Methods relating to IComputerTile

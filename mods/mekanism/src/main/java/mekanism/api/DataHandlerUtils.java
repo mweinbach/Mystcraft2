@@ -40,7 +40,7 @@ public class DataHandlerUtils {
             CompoundTag tagCompound = storedContents.getCompound(tagCount);
             byte id = tagCompound.getByte(key);
             if (id >= 0 && id < size) {
-                contents.get(id).deserializeNBT(tagCompound);
+                contents.get(id).mekanism$deserializeNBT(tagCompound);
             }
         }
     }
@@ -51,7 +51,7 @@ public class DataHandlerUtils {
     public static ListTag writeContents(List<? extends INBTSerializable<CompoundTag>> contents, String key) {
         ListTag storedContents = new ListTag();
         for (int tank = 0; tank < contents.size(); tank++) {
-            CompoundTag tagCompound = contents.get(tank).serializeNBT();
+            CompoundTag tagCompound = contents.get(tank).mekanism$serializeNBT();
             if (!tagCompound.isEmpty()) {
                 tagCompound.putByte(key, (byte) tank);
                 storedContents.add(tagCompound);

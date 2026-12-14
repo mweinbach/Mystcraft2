@@ -132,12 +132,12 @@ public abstract class ChemicalTankWrapper<CHEMICAL extends Chemical<CHEMICAL>, S
     }
 
     @Override
-    public CompoundTag serializeNBT() {
-        return internal.serializeNBT();
+    public CompoundTag mekanism$serializeNBT() {
+        return internal.mekanism$serializeNBT();
     }
 
     @Override
-    public void deserializeNBT(CompoundTag nbt) {
-        internal.deserializeNBT(nbt);
+    public void mekanism$deserializeNBT(CompoundTag nbt) {
+        internal.mekanism$deserializeNBT(nbt);
     }
 }

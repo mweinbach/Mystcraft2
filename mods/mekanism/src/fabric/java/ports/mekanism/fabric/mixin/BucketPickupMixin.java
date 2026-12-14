@@ -4,10 +4,10 @@
  */
 package ports.mekanism.fabric.mixin;
 
-import ports.mekanism.lib.common.extensions.IForgeBucketPickup;
+import ports.mekanism.fabric.extensions.vanilla.IMekBucketPickup;
 import net.minecraft.world.level.block.BucketPickup;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(BucketPickup.class)
-public interface BucketPickupMixin extends IForgeBucketPickup {
+public interface BucketPickupMixin extends IMekBucketPickup {
 }

@@ -124,7 +124,7 @@ public class TileEntityEnergyCube extends TileEntityConfigurableMachine {
             getEnergyContainer().setEnergy(data.energyContainer.getEnergy());
             chargeSlot.setStack(data.chargeSlot.getStack());
             //Copy the contents using NBT so that if it is not actually valid due to a reload we don't crash
-            dischargeSlot.deserializeNBT(data.dischargeSlot.serializeNBT());
+            dischargeSlot.mekanism$deserializeNBT(data.dischargeSlot.mekanism$serializeNBT());
             for (ITileComponent component : getComponents()) {
                 component.read(data.components);
             }

@@ -128,7 +128,7 @@ public class TileEntityCombiningFactory extends TileEntityItemToItemFactory<Comb
             //Generic factory upgrade data handling
             super.parseUpgradeData(upgradeData);
             //Copy the stack using NBT so that if it is not actually valid due to a reload we don't crash
-            extraSlot.deserializeNBT(data.extraSlot.serializeNBT());
+            extraSlot.mekanism$deserializeNBT(data.extraSlot.mekanism$serializeNBT());
         } else {
             Mekanism.logger.warn("Unhandled upgrade data.", new Throwable());
         }

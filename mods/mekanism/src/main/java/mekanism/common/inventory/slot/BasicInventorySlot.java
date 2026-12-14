@@ -310,10 +310,10 @@ public class BasicInventorySlot implements IInventorySlot {
     }
 
     @Override
-    public CompoundTag serializeNBT() {
+    public CompoundTag mekanism$serializeNBT() {
         CompoundTag nbt = new CompoundTag();
         if (!isEmpty()) {
-            nbt.put(NBTConstants.ITEM, current.serializeNBT());
+            nbt.put(NBTConstants.ITEM, current.mekanism$serializeNBT());
             if (getCount() > current.getMaxStackSize()) {
                 nbt.putInt(NBTConstants.SIZE_OVERRIDE, getCount());
             }
@@ -322,7 +322,7 @@ public class BasicInventorySlot implements IInventorySlot {
     }
 
     @Override
-    public void deserializeNBT(CompoundTag nbt) {
+    public void mekanism$deserializeNBT(CompoundTag nbt) {
         ItemStack stack = ItemStack.EMPTY;
         if (nbt.contains(NBTConstants.ITEM, Tag.TAG_COMPOUND)) {
             stack = ItemStack.of(nbt.getCompound(NBTConstants.ITEM));

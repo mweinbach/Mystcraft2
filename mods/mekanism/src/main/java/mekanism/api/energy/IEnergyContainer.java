@@ -157,7 +157,7 @@ public interface IEnergyContainer extends INBTSerializable<CompoundTag>, IConten
     }
 
     @Override
-    default CompoundTag serializeNBT() {
+    default CompoundTag mekanism$serializeNBT() {
         CompoundTag nbt = new CompoundTag();
         if (!isEmpty()) {
             nbt.putString(NBTConstants.STORED, getEnergy().toString());

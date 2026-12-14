@@ -206,13 +206,13 @@ public class MatrixEnergyContainer implements IEnergyContainer {
     }
 
     @Override
-    public CompoundTag serializeNBT() {
+    public CompoundTag mekanism$serializeNBT() {
         //Note: We don't actually have any specific serialization
         return new CompoundTag();
     }
 
     @Override
-    public void deserializeNBT(CompoundTag nbt) {
+    public void mekanism$deserializeNBT(CompoundTag nbt) {
 
     }
 

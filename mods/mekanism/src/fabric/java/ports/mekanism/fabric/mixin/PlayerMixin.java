@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import ports.mekanism.fabric.common.MekanismGameHooks;
 import ports.mekanism.fabric.common.MekanismAttributes;
 import ports.mekanism.fabric.common.tool.ToolActions;
-import ports.mekanism.lib.common.extensions.IForgeItemStack;
+import ports.mekanism.fabric.extensions.vanilla.IMekItemStack;
 
 @Mixin(Player.class)
 public abstract class PlayerMixin {
@@ -91,7 +91,7 @@ public abstract class PlayerMixin {
           target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/world/item/Item;)Z"))
     private boolean mekanism$shieldBlock(ItemStack stack, Item item) {
         if (item == Items.SHIELD) {
-            return ((IForgeItemStack) (Object) stack).canPerformAction(ToolActions.SHIELD_BLOCK);
+            return ((IMekItemStack) (Object) stack).canPerformAction(ToolActions.SHIELD_BLOCK);
         }
         return stack.is(item);
     }
@@ -107,6 +107,6 @@ public abstract class PlayerMixin {
     @Redirect(method = "tryToStartFallFlying", at = @At(value = "INVOKE",
           target = "Lnet/minecraft/world/item/ElytraItem;isFlyEnabled(Lnet/minecraft/world/item/ItemStack;)Z"))
     private boolean mekanism$canElytraFly(ItemStack stack) {
-        return ((IForgeItemStack) (Object) stack).canElytraFly((Player) (Object) this);
+        return ((IMekItemStack) (Object) stack).canElytraFly((Player) (Object) this);
     }
 }

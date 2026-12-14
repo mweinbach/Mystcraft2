@@ -805,8 +805,8 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
     }
 
     @Override
-    public void invalidateCaps() {
-        super.invalidateCaps();
+    public void mekanism$invalidateCaps() {
+        super.mekanism$invalidateCaps();
         //When the capabilities on our tile get invalidated, make sure to also invalidate all our cached ones
         capabilityCache.invalidateAll();
     }

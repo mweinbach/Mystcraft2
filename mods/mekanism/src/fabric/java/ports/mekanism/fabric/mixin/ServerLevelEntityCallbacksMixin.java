@@ -9,10 +9,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import ports.mekanism.lib.common.extensions.IForgeEntity;
+import ports.mekanism.fabric.extensions.vanilla.IMekEntity;
 
 /**
- * Forge calls {@link IForgeEntity#onRemovedFromWorld} at the end of the server's tracking callback, after the entity
+ * Forge calls {@link IMekEntity#onRemovedFromWorld} at the end of the server's tracking callback, after the entity
  * has left the world's ticking lists. Chunk unloads take that path without {@link Entity#remove}.
  */
 @Mixin(targets = "net.minecraft.server.level.ServerLevel$EntityCallbacks")
@@ -20,6 +20,6 @@ public abstract class ServerLevelEntityCallbacksMixin {
 
     @Inject(method = "onTrackingEnd(Lnet/minecraft/world/entity/Entity;)V", at = @At("TAIL"))
     private void mekanism$removedFromWorld(Entity entity, CallbackInfo callback) {
-        ((IForgeEntity) entity).onRemovedFromWorld();
+        ((IMekEntity) entity).onRemovedFromWorld();
     }
 }

@@ -267,7 +267,7 @@ public abstract class BasicChemicalTank<CHEMICAL extends Chemical<CHEMICAL>, STA
      * @implNote Overwritten so that if we decide to change to returning a cached/copy of our stack in {@link #getStack()}, we can optimize out the copying.
      */
     @Override
-    public CompoundTag serializeNBT() {
+    public CompoundTag mekanism$serializeNBT() {
         CompoundTag nbt = new CompoundTag();
         if (!isEmpty()) {
             nbt.put(NBTConstants.STORED, stored.write(new CompoundTag()));

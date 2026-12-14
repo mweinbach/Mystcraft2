@@ -4,10 +4,10 @@
  */
 package ports.mekanism.fabric.mixin;
 
-import ports.mekanism.lib.common.extensions.IForgeBowItem;
+import ports.mekanism.fabric.extensions.vanilla.IMekBowItem;
 import net.minecraft.world.item.BowItem;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(BowItem.class)
-public abstract class BowItemMixin implements IForgeBowItem {
+public abstract class BowItemMixin implements IMekBowItem {
 }

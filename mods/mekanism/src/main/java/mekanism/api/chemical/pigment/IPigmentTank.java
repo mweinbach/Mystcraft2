@@ -18,7 +18,7 @@ public interface IPigmentTank extends IChemicalTank<Pigment, PigmentStack>, IEmp
     }
 
     @Override
-    default void deserializeNBT(CompoundTag nbt) {
+    default void mekanism$deserializeNBT(CompoundTag nbt) {
         if (nbt.contains(NBTConstants.STORED, Tag.TAG_COMPOUND)) {
             setStackUnchecked(PigmentStack.readFromNBT(nbt.getCompound(NBTConstants.STORED)));
         }

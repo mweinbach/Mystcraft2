@@ -6,8 +6,8 @@ package ports.mekanism.fabric.mixin;
 
 import net.minecraft.core.Holder;
 import org.spongepowered.asm.mixin.Mixin;
-import ports.mekanism.lib.common.extensions.IForgeHolder;
+import ports.mekanism.fabric.extensions.vanilla.IMekHolder;
 
 @Mixin(Holder.Direct.class)
-public abstract class HolderDirectMixin<T> implements IForgeHolder<T> {
+public abstract class HolderDirectMixin<T> implements IMekHolder<T> {
 }

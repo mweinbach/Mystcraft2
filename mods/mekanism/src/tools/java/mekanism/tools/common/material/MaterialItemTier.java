@@ -50,7 +50,7 @@ final class MaterialItemTier extends IItemTierHelper {
 
     @Nullable
     @Override
-    public TagKey<Block> getTag() {
-        return material.getTag();
+    public TagKey<Block> mekanism$getTag() {
+        return material.mekanism$getTag();
     }
 }

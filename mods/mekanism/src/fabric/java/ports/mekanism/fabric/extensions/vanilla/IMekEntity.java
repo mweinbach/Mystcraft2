@@ -1,8 +1,8 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - Fabric support code for Mekanism.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.common.extensions;
+package ports.mekanism.fabric.extensions.vanilla;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -37,7 +37,7 @@ import ports.mekanism.lib.fluids.FluidTypes;
  * entity. Mixins invalidate them from {@link Entity#remove}. {@link #onRemovedFromWorld} runs when the entity leaves
  * the level's tracking lists, including a chunk unload, which is where Forge calls it.
  */
-public interface IForgeEntity extends ICapabilitySerializable<CompoundTag> {
+public interface IMekEntity extends ICapabilitySerializable<CompoundTag> {
 
     private Entity self() {
         return (Entity) this;

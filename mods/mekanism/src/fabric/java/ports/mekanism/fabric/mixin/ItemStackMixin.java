@@ -20,15 +20,15 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import mekanism.common.capabilities.AttachedCapabilities;
-import ports.mekanism.lib.common.extensions.IForgeItem;
-import ports.mekanism.lib.common.extensions.IForgeItemStack;
+import ports.mekanism.fabric.extensions.vanilla.IMekItem;
+import ports.mekanism.fabric.extensions.vanilla.IMekItemStack;
 
 /**
  * Gives item stacks the capabilities of their item, and routes max damage and tooltip hide flags through the item
  * hooks Forge calls from {@code ItemStack}.
  */
 @Mixin(ItemStack.class)
-public abstract class ItemStackMixin implements IForgeItemStack, AttachedCapabilities.Holder {
+public abstract class ItemStackMixin implements IMekItemStack, AttachedCapabilities.Holder {
 
     @Unique
     @Nullable
@@ -48,14 +48,14 @@ public abstract class ItemStackMixin implements IForgeItemStack, AttachedCapabil
     private <T extends LivingEntity> boolean mekanism$damageItem(ItemStack stack, int amount, RandomSource random, @Nullable ServerPlayer player,
           Operation<Boolean> original, @Local(ordinal = 0) T entity, @Local(ordinal = 0) Consumer<T> onBroken) {
         // The generic signature of hurtAndBreak makes ModifyVariable see an extra int, so the damage hook wraps hurt.
-        int modified = ((IForgeItem) stack.getItem()).damageItem(stack, amount, entity, onBroken);
+        int modified = ((IMekItem) stack.getItem()).damageItem(stack, amount, entity, onBroken);
         return original.call(stack, modified, random, player);
     }
 
     @Inject(method = "getMaxDamage", at = @At("HEAD"), cancellable = true)
     private void mekanism$maxDamage(CallbackInfoReturnable<Integer> cir) {
         ItemStack self = (ItemStack) (Object) this;
-        cir.setReturnValue(((IForgeItem) self.getItem()).getMaxDamage(self));
+        cir.setReturnValue(((IMekItem) self.getItem()).getMaxDamage(self));
     }
 
     @Inject(method = "getHideFlags", at = @At("HEAD"), cancellable = true)
@@ -65,6 +65,6 @@ public abstract class ItemStackMixin implements IForgeItemStack, AttachedCapabil
         if (tag != null && tag.contains("HideFlags", 99)) {
             return;
         }
-        cir.setReturnValue(((IForgeItem) self.getItem()).mekanism$getDefaultTooltipHideFlags(self));
+        cir.setReturnValue(((IMekItem) self.getItem()).mekanism$getDefaultTooltipHideFlags(self));
     }
 }

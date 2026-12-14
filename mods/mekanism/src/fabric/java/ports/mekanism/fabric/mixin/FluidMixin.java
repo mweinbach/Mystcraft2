@@ -4,10 +4,10 @@
  */
 package ports.mekanism.fabric.mixin;
 
-import ports.mekanism.lib.common.extensions.IForgeFluid;
+import ports.mekanism.fabric.extensions.vanilla.IMekFluid;
 import net.minecraft.world.level.material.Fluid;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(Fluid.class)
-public abstract class FluidMixin implements IForgeFluid {
+public abstract class FluidMixin implements IMekFluid {
 }

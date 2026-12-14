@@ -6,8 +6,8 @@ package ports.mekanism.fabric.mixin;
 
 import net.minecraft.world.level.block.LiquidBlock;
 import org.spongepowered.asm.mixin.Mixin;
-import ports.mekanism.lib.common.extensions.IForgeLiquidBlock;
+import ports.mekanism.fabric.extensions.vanilla.IMekLiquidBlock;
 
 @Mixin(LiquidBlock.class)
-public abstract class LiquidBlockMixin implements IForgeLiquidBlock {
+public abstract class LiquidBlockMixin implements IMekLiquidBlock {
 }

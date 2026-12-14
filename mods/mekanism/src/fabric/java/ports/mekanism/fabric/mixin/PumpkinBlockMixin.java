@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import ports.mekanism.fabric.common.tool.ToolActions;
-import ports.mekanism.lib.common.extensions.IForgeItem;
+import ports.mekanism.fabric.extensions.vanilla.IMekItem;
 
 /**
  * Forge lets any item that can {@link ToolActions#SHEARS_CARVE} carve a pumpkin. The vanilla body still carves it.
@@ -21,6 +21,6 @@ public abstract class PumpkinBlockMixin {
 
     @Redirect(method = "use", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/world/item/Item;)Z"))
     private boolean mekanism$shearsCarve(ItemStack stack, Item item) {
-        return stack.is(item) || ((IForgeItem) stack.getItem()).canPerformAction(stack, ToolActions.SHEARS_CARVE);
+        return stack.is(item) || ((IMekItem) stack.getItem()).canPerformAction(stack, ToolActions.SHEARS_CARVE);
     }
 }

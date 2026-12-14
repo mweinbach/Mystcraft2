@@ -13,7 +13,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import ports.mekanism.fabric.common.crafting.CraftingHelper;
-import ports.mekanism.lib.common.extensions.IForgeIngredient;
+import ports.mekanism.fabric.extensions.vanilla.IMekIngredient;
 
 /**
  * Reads and writes Forge's ingredient types wherever vanilla reads an ingredient. A leading varint of {@code -1} marks
@@ -32,7 +32,7 @@ import ports.mekanism.lib.common.extensions.IForgeIngredient;
  * every Forge type it saw first.
  */
 @Mixin(Ingredient.class)
-public abstract class IngredientMixin implements IForgeIngredient {
+public abstract class IngredientMixin implements IMekIngredient {
 
     @WrapMethod(method = "fromJson")
     private static Ingredient mekanism$readForgeIngredient(@Nullable JsonElement json, Operation<Ingredient> original) {

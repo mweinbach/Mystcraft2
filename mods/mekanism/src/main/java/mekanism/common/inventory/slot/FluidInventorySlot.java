@@ -227,8 +227,8 @@ public class FluidInventorySlot extends BasicInventorySlot implements IFluidHand
     }
 
     @Override
-    public CompoundTag serializeNBT() {
-        CompoundTag nbt = super.serializeNBT();
+    public CompoundTag mekanism$serializeNBT() {
+        CompoundTag nbt = super.mekanism$serializeNBT();
         if (isDraining) {
             nbt.putBoolean(NBTConstants.DRAINING, true);
         }
@@ -239,10 +239,10 @@ public class FluidInventorySlot extends BasicInventorySlot implements IFluidHand
     }
 
     @Override
-    public void deserializeNBT(CompoundTag nbt) {
+    public void mekanism$deserializeNBT(CompoundTag nbt) {
         //Grab the booleans regardless if they are present as if they aren't that means they are false
         isDraining = nbt.getBoolean(NBTConstants.DRAINING);
         isFilling = nbt.getBoolean(NBTConstants.FILLING);
-        super.deserializeNBT(nbt);
+        super.mekanism$deserializeNBT(nbt);
     }
 }

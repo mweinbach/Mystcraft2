@@ -1,8 +1,8 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - Fabric support code for Mekanism.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.common.extensions;
+package ports.mekanism.fabric.extensions.vanilla;
 
 import java.util.Objects;
 import net.minecraft.network.FriendlyByteBuf;
@@ -16,7 +16,7 @@ import ports.mekanism.lib.registries.RegistryManager;
  * Methods Forge adds to {@link FriendlyByteBuf}, injected into it on Fabric. Registry entries travel by name rather
  * than by Forge's synced numeric ids; only Fabric peers read them.
  */
-public interface IForgeFriendlyByteBuf {
+public interface IMekFriendlyByteBuf {
 
     private FriendlyByteBuf self() {
         return (FriendlyByteBuf) this;

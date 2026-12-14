@@ -120,7 +120,7 @@ public class RenderPropertiesProvider {
                                 case EAST -> x = pos.getX() + axisalignedbb.maxX + 0.1;
                             }
                             manager.add(new TerrainParticle((ClientLevel) world, x, y, z, 0, 0, 0, mainState)
-                                  .updateSprite(mainState, mainPos).setPower(0.2F).scale(0.6F));
+                                  .mekanism$updateSprite(mainState, mainPos).setPower(0.2F).scale(0.6F));
                             return true;
                         }
                     }
@@ -175,7 +175,7 @@ public class RenderPropertiesProvider {
                                 double d8 = d5 * yDif + minY;
                                 double d9 = d6 * zDif + minZ;
                                 manager.add(new TerrainParticle((ClientLevel) Level, pos.getX() + d7, pos.getY() + d8,
-                                      pos.getZ() + d9, d4 - 0.5, d5 - 0.5, d6 - 0.5, state).updateSprite(state, pos));
+                                      pos.getZ() + d9, d4 - 0.5, d5 - 0.5, d6 - 0.5, state).mekanism$updateSprite(state, pos));
                             }
                         }
                     }

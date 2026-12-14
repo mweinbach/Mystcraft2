@@ -103,8 +103,8 @@ public class TileEntityOredictionificator extends TileEntityConfigurableMachine 
     }
 
     @Override
-    public void onLoad() {
-        super.onLoad();
+    public void mekanism$onLoad() {
+        super.mekanism$onLoad();
         MekanismConfig.general.validOredictionificatorFilters.addInvalidationListener(validFiltersListener);
     }
 

@@ -28,8 +28,7 @@ water scaled to Fabric's `FluidConstants.WATER_VISCOSITY`) and lighter-than-air 
 | `pathType` | `WATER` |
 | `adjacentPathType` | `WATER_BORDER` |
 
-`canDrown` defaults to true, as in Forge 1.19.2. `IForgeEntity`'s per-type queries (still on the Forge API mirror until
-step 8 of the native rewrite) measure non-vanilla fluids in the entity's bounding box, so the hydrostatic repulsor's
+`canDrown` defaults to true, as in Forge 1.19.2. The port's per-type entity queries (`IMekEntity`, injected into `Entity`) measure non-vanilla fluids in the entity's bounding box, so the hydrostatic repulsor's
 swim boost sees Mekanism fluids. The MekaSuit breathing unit and geothermal generator group the fluids around the player
 by source fluid instead of fluid type, read water as `Fluids.WATER`, and read temperatures from `FluidVariantAttributes`.
 

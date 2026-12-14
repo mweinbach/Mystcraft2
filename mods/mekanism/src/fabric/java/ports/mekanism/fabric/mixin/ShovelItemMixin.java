@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import ports.mekanism.fabric.common.tool.ToolActions;
-import ports.mekanism.lib.common.extensions.IForgeItem;
+import ports.mekanism.fabric.extensions.vanilla.IMekItem;
 
 /**
  * Forge gates {@link ShovelItem#useOn} on {@link ToolActions#SHOVEL_FLATTEN}. The vanilla body still flattens blocks
@@ -25,7 +25,7 @@ public abstract class ShovelItemMixin {
     @Inject(method = "useOn", at = @At("HEAD"), cancellable = true)
     private void mekanism$requireFlatten(UseOnContext context, CallbackInfoReturnable<InteractionResult> cir) {
         ItemStack stack = context.getItemInHand();
-        if (!((IForgeItem) stack.getItem()).canPerformAction(stack, ToolActions.SHOVEL_FLATTEN)) {
+        if (!((IMekItem) stack.getItem()).canPerformAction(stack, ToolActions.SHOVEL_FLATTEN)) {
             cir.setReturnValue(InteractionResult.PASS);
         }
     }

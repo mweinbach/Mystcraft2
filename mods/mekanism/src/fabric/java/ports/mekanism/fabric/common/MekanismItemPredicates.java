@@ -1,8 +1,8 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - Fabric support code for Mekanism.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.patched;
+package ports.mekanism.fabric.common;
 
 import com.google.gson.JsonObject;
 import java.util.Map;
@@ -16,11 +16,11 @@ import org.jetbrains.annotations.Nullable;
  * Forge's custom item predicates: {@code ItemPredicate.register}, read by a mixin on {@code ItemPredicate.fromJson}
  * for objects whose {@code type} names a registered predicate.
  */
-public final class ForgeItemPredicates {
+public final class MekanismItemPredicates {
 
     private static final Map<ResourceLocation, Function<JsonObject, ItemPredicate>> PREDICATES = new ConcurrentHashMap<>();
 
-    private ForgeItemPredicates() {
+    private MekanismItemPredicates() {
     }
 
     public static void register(ResourceLocation name, Function<JsonObject, ItemPredicate> deserializer) {

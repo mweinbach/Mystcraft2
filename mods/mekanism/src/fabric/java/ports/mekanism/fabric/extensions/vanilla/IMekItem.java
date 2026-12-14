@@ -1,8 +1,8 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - Fabric support code for Mekanism.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.common.extensions;
+package ports.mekanism.fabric.extensions.vanilla;
 
 import com.google.common.collect.Multimap;
 import java.util.Map;
@@ -58,7 +58,7 @@ import mekanism.api.capabilities.ICapabilityProvider;
  * Methods Forge adds to {@link Item}, injected into it on Fabric. The port's mixins call them where Forge's patches
  * do; Fabric API's item hooks are used where they cover the same behavior.
  */
-public interface IForgeItem {
+public interface IMekItem {
 
     private Item self() {
         return (Item) this;

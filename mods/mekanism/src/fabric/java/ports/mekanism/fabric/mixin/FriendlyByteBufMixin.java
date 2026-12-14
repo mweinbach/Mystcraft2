@@ -4,10 +4,10 @@
  */
 package ports.mekanism.fabric.mixin;
 
-import ports.mekanism.lib.common.extensions.IForgeFriendlyByteBuf;
+import ports.mekanism.fabric.extensions.vanilla.IMekFriendlyByteBuf;
 import net.minecraft.network.FriendlyByteBuf;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(FriendlyByteBuf.class)
-public abstract class FriendlyByteBufMixin implements IForgeFriendlyByteBuf {
+public abstract class FriendlyByteBufMixin implements IMekFriendlyByteBuf {
 }

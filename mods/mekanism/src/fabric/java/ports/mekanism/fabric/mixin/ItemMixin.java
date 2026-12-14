@@ -14,14 +14,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
-import ports.mekanism.lib.common.extensions.IForgeItem;
+import ports.mekanism.fabric.extensions.vanilla.IMekItem;
 
 /**
  * Answers Fabric API's item hooks with the matching Forge methods, so items overriding the Forge methods behave the
  * same on Fabric.
  */
 @Mixin(Item.class)
-public abstract class ItemMixin implements IForgeItem, FabricItem {
+public abstract class ItemMixin implements IMekItem, FabricItem {
 
     @Override
     public boolean allowNbtUpdateAnimation(Player player, InteractionHand hand, ItemStack oldStack, ItemStack newStack) {

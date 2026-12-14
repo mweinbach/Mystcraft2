@@ -232,7 +232,7 @@ public interface IExtendedFluidTank extends IFluidTank, INBTSerializable<Compoun
     }
 
     @Override
-    default CompoundTag serializeNBT() {
+    default CompoundTag mekanism$serializeNBT() {
         CompoundTag nbt = new CompoundTag();
         if (!isEmpty()) {
             nbt.put(NBTConstants.STORED, getFluid().writeToNBT(new CompoundTag()));

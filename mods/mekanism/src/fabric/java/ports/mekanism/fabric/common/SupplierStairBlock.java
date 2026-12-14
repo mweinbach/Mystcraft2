@@ -1,8 +1,8 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - Fabric support code for Mekanism.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.patched;
+package ports.mekanism.fabric.common;
 
 import java.util.function.Supplier;
 import net.minecraft.world.level.block.StairBlock;
@@ -14,9 +14,9 @@ import net.minecraft.world.level.block.state.BlockState;
  * block's registry object is created. The supplier is resolved when the stair is constructed, which is during block
  * registration, after the base block in the same register.
  */
-public class ForgeStairBlock extends StairBlock {
+public class SupplierStairBlock extends StairBlock {
 
-    public ForgeStairBlock(Supplier<BlockState> state, BlockBehaviour.Properties properties) {
+    public SupplierStairBlock(Supplier<BlockState> state, BlockBehaviour.Properties properties) {
         super(state.get(), properties);
     }
 }
