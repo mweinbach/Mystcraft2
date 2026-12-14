@@ -1,5 +1,6 @@
 package mekanism.common.capabilities.fluid.item;
 
+import mekanism.common.capabilities.Capabilities;
 import java.util.List;
 import java.util.function.Consumer;
 import mekanism.api.NBTConstants;
@@ -13,7 +14,6 @@ import mekanism.common.util.ItemDataUtils;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import mekanism.api.fluid.IFluidHandlerItem;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -60,6 +60,6 @@ public abstract class ItemStackMekanismFluidHandler extends ItemCapability imple
 
     @Override
     protected void gatherCapabilityResolvers(Consumer<ICapabilityResolver> consumer) {
-        consumer.accept(BasicCapabilityResolver.constant(ForgeCapabilities.FLUID_HANDLER_ITEM, this));
+        consumer.accept(BasicCapabilityResolver.constant(Capabilities.FLUID_HANDLER_ITEM, this));
     }
 }

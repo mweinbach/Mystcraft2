@@ -4,6 +4,7 @@
  */
 package ports.mekanism.fabric;
 
+import mekanism.common.capabilities.Capabilities;
 import mekanism.common.Mekanism;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -13,14 +14,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import ports.mekanism.lib.common.capabilities.Capability;
-import ports.mekanism.lib.common.capabilities.ForgeCapabilities;
-import ports.mekanism.lib.common.capabilities.ICapabilityProvider;
-import ports.mekanism.lib.common.util.LazyOptional;
+import mekanism.api.capabilities.Capability;
+import mekanism.api.capabilities.ICapabilityProvider;
+import mekanism.api.capabilities.LazyOptional;
 import ports.mekanism.lib.event.AttachCapabilitiesEvent;
 import ports.mekanism.lib.eventbus.api.SubscribeEvent;
-import ports.mekanism.lib.items.IItemHandler;
-import ports.mekanism.lib.items.ItemHandlerHelper;
+import mekanism.api.inventory.IItemHandler;
+import mekanism.api.inventory.ItemHandlerHelper;
 
 /**
  * Forge exposes a player's inventory as an item handler. The chargepad reads that handler. The stacks are the live
@@ -72,7 +72,7 @@ public final class FabricPlayerInventory {
             if (!handler.isPresent()) {
                 handler = inventory();
             }
-            return ForgeCapabilities.ITEM_HANDLER.orEmpty(capability, handler);
+            return Capabilities.ITEM_HANDLER.orEmpty(capability, handler);
         }
     }
 

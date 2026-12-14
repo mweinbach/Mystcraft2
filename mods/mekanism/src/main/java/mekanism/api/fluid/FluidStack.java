@@ -23,7 +23,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import ports.mekanism.lib.fluids.FluidUtil;
+import mekanism.common.fluid.FluidUtil;
 
 /**
  * Mekanism's mutable fluid stack: a fluid, an amount in millibuckets and an optional tag. Mekanism's tanks, recipes and

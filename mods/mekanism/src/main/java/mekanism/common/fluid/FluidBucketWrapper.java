@@ -1,9 +1,10 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - Mekanism-owned replacement for the Forge fluid helper of the same name.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.fluids.capability.wrappers;
+package mekanism.common.fluid;
 
+import mekanism.common.capabilities.Capabilities;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
@@ -12,12 +13,10 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import ports.mekanism.lib.common.capabilities.Capability;
-import ports.mekanism.lib.common.capabilities.ForgeCapabilities;
-import ports.mekanism.lib.common.capabilities.ICapabilityProvider;
-import ports.mekanism.lib.common.util.LazyOptional;
+import mekanism.api.capabilities.Capability;
+import mekanism.api.capabilities.ICapabilityProvider;
+import mekanism.api.capabilities.LazyOptional;
 import mekanism.api.fluid.FluidStack;
-import ports.mekanism.lib.fluids.FluidType;
 import mekanism.api.fluid.IFluidHandlerItem;
 
 /**
@@ -47,7 +46,7 @@ public class FluidBucketWrapper implements IFluidHandlerItem, ICapabilityProvide
     public FluidStack getFluid() {
         if (container.getItem() instanceof BucketItem bucket) {
             Fluid content = bucket.content;
-            return content == Fluids.EMPTY ? FluidStack.EMPTY : new FluidStack(content, FluidType.BUCKET_VOLUME);
+            return content == Fluids.EMPTY ? FluidStack.EMPTY : new FluidStack(content, FluidStack.BUCKET_VOLUME);
         }
         return FluidStack.EMPTY;
     }
@@ -69,7 +68,7 @@ public class FluidBucketWrapper implements IFluidHandlerItem, ICapabilityProvide
 
     @Override
     public int getTankCapacity(int tank) {
-        return FluidType.BUCKET_VOLUME;
+        return FluidStack.BUCKET_VOLUME;
     }
 
     @Override
@@ -79,19 +78,19 @@ public class FluidBucketWrapper implements IFluidHandlerItem, ICapabilityProvide
 
     @Override
     public int fill(FluidStack resource, FluidAction action) {
-        if (container.getCount() != 1 || resource.getAmount() < FluidType.BUCKET_VOLUME || !getFluid().isEmpty() || !canFillFluidType(resource)) {
+        if (container.getCount() != 1 || resource.getAmount() < FluidStack.BUCKET_VOLUME || !getFluid().isEmpty() || !canFillFluidType(resource)) {
             return 0;
         }
         if (action.execute()) {
             setFluid(resource);
         }
-        return FluidType.BUCKET_VOLUME;
+        return FluidStack.BUCKET_VOLUME;
     }
 
     @NotNull
     @Override
     public FluidStack drain(FluidStack resource, FluidAction action) {
-        if (container.getCount() != 1 || resource.getAmount() < FluidType.BUCKET_VOLUME) {
+        if (container.getCount() != 1 || resource.getAmount() < FluidStack.BUCKET_VOLUME) {
             return FluidStack.EMPTY;
         }
         FluidStack fluidStack = getFluid();
@@ -107,7 +106,7 @@ public class FluidBucketWrapper implements IFluidHandlerItem, ICapabilityProvide
     @NotNull
     @Override
     public FluidStack drain(int maxDrain, FluidAction action) {
-        if (container.getCount() != 1 || maxDrain < FluidType.BUCKET_VOLUME) {
+        if (container.getCount() != 1 || maxDrain < FluidStack.BUCKET_VOLUME) {
             return FluidStack.EMPTY;
         }
         FluidStack fluidStack = getFluid();
@@ -123,6 +122,6 @@ public class FluidBucketWrapper implements IFluidHandlerItem, ICapabilityProvide
     @NotNull
     @Override
     public <T> LazyOptional<T> getCapability(@NotNull Capability<T> capability, @Nullable Direction facing) {
-        return ForgeCapabilities.FLUID_HANDLER_ITEM.orEmpty(capability, holder);
+        return Capabilities.FLUID_HANDLER_ITEM.orEmpty(capability, holder);
     }
 }

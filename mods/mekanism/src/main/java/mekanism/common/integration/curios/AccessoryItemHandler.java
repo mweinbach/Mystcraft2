@@ -2,7 +2,7 @@ package mekanism.common.integration.curios;
 
 import java.util.List;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.IItemHandler;
+import mekanism.api.inventory.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 
 /**

@@ -13,11 +13,11 @@ import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.StackUtils;
 import net.minecraft.world.item.ItemStack;
 import mekanism.api.fluid.FluidStack;
-import net.minecraftforge.fluids.FluidUtil;
+import mekanism.common.fluid.FluidUtil;
 import mekanism.api.fluid.IFluidHandler;
 import mekanism.api.fluid.IFluidHandler.FluidAction;
 import mekanism.api.fluid.IFluidHandlerItem;
-import net.minecraftforge.items.ItemHandlerHelper;
+import mekanism.api.inventory.ItemHandlerHelper;
 
 public interface IFluidHandlerSlot extends IInventorySlot {
 

@@ -1,5 +1,6 @@
 package mekanism.common.content.network.transmitter;
 
+import mekanism.common.capabilities.Capabilities;
 import java.util.Arrays;
 import mekanism.api.IIncrementalEnum;
 import mekanism.api.NBTConstants;
@@ -20,7 +21,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -61,7 +61,7 @@ public class DiversionTransporter extends LogisticalTransporterBase {
             for (Direction direction : EnumUtils.DIRECTIONS) {
                 if (super.exposesInsertCap(direction)) {
                     if (!modeReqsMet(direction)) {
-                        transmitterTile.invalidateCapability(ForgeCapabilities.ITEM_HANDLER, direction);
+                        transmitterTile.invalidateCapability(Capabilities.ITEM_HANDLER, direction);
                     }
                     WorldUtils.notifyNeighborOfChange(transmitterTile.getLevel(), direction, transmitterTile.getTilePos());
                 }
@@ -120,7 +120,7 @@ public class DiversionTransporter extends LogisticalTransporterBase {
                 if (nowExposes != modeReqsMet(oldMode)) {
                     //If the only thing that changed whether the cap should be exposed is the mode we need to invalidate the cap
                     if (!nowExposes) {
-                        transmitterTile.invalidateCapability(ForgeCapabilities.ITEM_HANDLER, side);
+                        transmitterTile.invalidateCapability(Capabilities.ITEM_HANDLER, side);
                     }
                     WorldUtils.notifyNeighborOfChange(transmitterTile.getLevel(), side, transmitterTile.getTilePos());
                 }

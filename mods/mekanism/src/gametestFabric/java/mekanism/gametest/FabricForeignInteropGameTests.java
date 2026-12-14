@@ -39,8 +39,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import ports.mekanism.lib.common.capabilities.ForgeCapabilities;
-import ports.mekanism.lib.items.IItemHandler;
+import mekanism.api.inventory.IItemHandler;
 
 /**
  * Fabric only: other mods' items and tags reach Mekanism through Fabric's conventions. A foreign item's gas comes from
@@ -100,7 +99,7 @@ public class FabricForeignInteropGameTests {
     @GameTest(template = TEMPLATE)
     public static void foreignItemStorageAnswersTheItemCapability(GameTestHelper helper) {
         ItemStack pouch = new ItemStack(FabricTestItems.FOREIGN_POUCH);
-        IItemHandler handler = pouch.getCapability(ForgeCapabilities.ITEM_HANDLER).resolve().orElse(null);
+        IItemHandler handler = pouch.getCapability(Capabilities.ITEM_HANDLER).resolve().orElse(null);
         check(handler != null, "Another mod's item-storage item has no item handler");
         check(handler.getSlots() == 1, "The pouch's handler has " + handler.getSlots() + " slots");
         ItemStack simulated = handler.insertItem(0, new ItemStack(Items.COBBLESTONE, 16), true);
@@ -117,7 +116,7 @@ public class FabricForeignInteropGameTests {
         check(FabricTestItems.pouchContents(pouch).getCount() == 12, "The pouch holds " + FabricTestItems.pouchContents(pouch) + " after the extract");
         ItemStack dirt = handler.insertItem(0, new ItemStack(Items.DIRT), false);
         check(dirt.getCount() == 1, "A pouch holding cobblestone took dirt");
-        check(!new ItemStack(Items.IRON_INGOT).getCapability(ForgeCapabilities.ITEM_HANDLER).isPresent(), "An iron ingot exposed an item handler");
+        check(!new ItemStack(Items.IRON_INGOT).getCapability(Capabilities.ITEM_HANDLER).isPresent(), "An iron ingot exposed an item handler");
         helper.succeed();
     }
 

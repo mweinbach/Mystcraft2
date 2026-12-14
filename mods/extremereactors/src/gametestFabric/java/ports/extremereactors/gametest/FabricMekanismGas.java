@@ -13,7 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import ports.mekanism.lib.common.capabilities.ICapabilityProvider;
+import mekanism.api.capabilities.ICapabilityProvider;
 
 import javax.annotation.Nullable;
 import java.util.Optional;
