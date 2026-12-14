@@ -1,13 +1,22 @@
 package moze_intel.projecte.api.event;
 
-import net.minecraftforge.eventbus.api.Event;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.EventFactory;
 
 /**
- * This event is fired on the server after all EMC values are recalculated
+ * Fired on the server after all EMC values are recalculated.
  * <p>
- * This event is not {@link net.minecraftforge.eventbus.api.Cancelable}, and has no result
- * <p>
- * This event is fired on {@link net.minecraftforge.common.MinecraftForge#EVENT_BUS}
+ * Register a listener with {@code EMCRemapEvent.EVENT.register(() -> ...)}.
  */
-public class EMCRemapEvent extends Event {
+@FunctionalInterface
+public interface EMCRemapEvent {
+
+	Event<EMCRemapEvent> EVENT = EventFactory.createArrayBacked(EMCRemapEvent.class, () -> {
+	}, listeners -> () -> {
+		for (EMCRemapEvent listener : listeners) {
+			listener.onRemap();
+		}
+	});
+
+	void onRemap();
 }

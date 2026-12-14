@@ -3,6 +3,7 @@ package moze_intel.projecte.gameObjs.items.armor;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import moze_intel.projecte.events.PEEvents;
 import moze_intel.projecte.utils.WorldHelper;
 import moze_intel.projecte.utils.text.PELang;
 import net.minecraft.network.chat.Component;
@@ -15,8 +16,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.living.LivingEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,7 +23,7 @@ public class GemLegs extends GemArmorBase {
 
 	public GemLegs(Properties props) {
 		super(EquipmentSlot.LEGS, props);
-		MinecraftForge.EVENT_BUS.addListener(this::onJump);
+		PEEvents.LIVING_JUMP.register(this::onJump);
 	}
 
 	@Override
@@ -35,8 +34,8 @@ public class GemLegs extends GemArmorBase {
 
 	private final Map<Integer, Long> lastJumpTracker = new HashMap<>();
 
-	private void onJump(LivingEvent.LivingJumpEvent evt) {
-		if (evt.getEntity() instanceof Player player && player.getCommandSenderWorld().isClientSide) {
+	private void onJump(LivingEntity entity) {
+		if (entity instanceof Player player && player.getCommandSenderWorld().isClientSide) {
 			lastJumpTracker.put(player.getId(), player.getCommandSenderWorld().getGameTime());
 		}
 	}

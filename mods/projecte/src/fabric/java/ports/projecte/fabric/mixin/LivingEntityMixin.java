@@ -4,9 +4,11 @@
  */
 package ports.projecte.fabric.mixin;
 
+import moze_intel.projecte.events.PEEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -14,11 +16,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.projecte.lib.common.ForgeHooks;
 import ports.projecte.lib.common.ForgeMod;
 
 /**
- * The living events ProjectE listens to (attack, hurt and jump) and the step height attribute its Gem boots use.
+ * Fires ProjectE's living hooks in {@link PEEvents} (attack, hurt and jump) where Forge posted its living events, and
+ * adds the step height attribute its Gem boots use.
  * Players override hurt and the damage application, so their hooks live on {@link PlayerMixin}.
  * <p>
  * Only injections are used here: other Forge API layers in a pack (Mekanism's port) patch the same vanilla methods,
@@ -41,7 +43,8 @@ public abstract class LivingEntityMixin {
 
     @Inject(method = "hurt", at = @At("HEAD"), cancellable = true)
     private void projecte$livingAttack(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-        if (!ForgeHooks.onLivingAttack((LivingEntity) (Object) this, source, amount)) {
+        // Players override hurt; PlayerMixin fires their attack hook
+        if (!((Object) this instanceof Player) && !PEEvents.LIVING_ATTACK.invoker().allowAttack((LivingEntity) (Object) this, source, amount)) {
             cir.setReturnValue(false);
         }
     }
@@ -55,7 +58,7 @@ public abstract class LivingEntityMixin {
         if (self.isInvulnerableTo(source)) {
             return;
         }
-        float hurt = ForgeHooks.onLivingHurt(self, source, amount);
+        float hurt = PEEvents.LIVING_HURT.invoker().onHurt(self, source, amount);
         if (hurt <= 0.0F) {
             ci.cancel();
             return;
@@ -73,6 +76,6 @@ public abstract class LivingEntityMixin {
 
     @Inject(method = "jumpFromGround", at = @At("TAIL"))
     private void projecte$livingJump(CallbackInfo ci) {
-        ForgeHooks.onLivingJump((LivingEntity) (Object) this);
+        PEEvents.LIVING_JUMP.invoker().onJump((LivingEntity) (Object) this);
     }
 }

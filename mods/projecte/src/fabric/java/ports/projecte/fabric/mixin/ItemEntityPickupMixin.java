@@ -5,6 +5,7 @@
 package ports.projecte.fabric.mixin;
 
 import java.util.UUID;
+import moze_intel.projecte.events.PEEvents;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
@@ -13,10 +14,8 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import ports.projecte.lib.common.MinecraftForge;
-import ports.projecte.lib.event.entity.player.EntityItemPickupEvent;
 
-/** Posts Forge's {@code EntityItemPickupEvent} when a player could pick an item up; canceling it skips vanilla's pickup. */
+/** Fires {@link PEEvents#ITEM_PICKUP} when a player could pick an item up; a listener handling it skips vanilla's pickup. */
 @Mixin(ItemEntity.class)
 public abstract class ItemEntityPickupMixin {
 
@@ -33,7 +32,7 @@ public abstract class ItemEntityPickupMixin {
         if (self.level.isClientSide || pickupDelay != 0 || owner != null && !owner.equals(player.getUUID()) || self.getItem().isEmpty()) {
             return;
         }
-        if (MinecraftForge.EVENT_BUS.post(new EntityItemPickupEvent(player, self))) {
+        if (PEEvents.ITEM_PICKUP.invoker().onPickup(player, self)) {
             ci.cancel();
         }
     }

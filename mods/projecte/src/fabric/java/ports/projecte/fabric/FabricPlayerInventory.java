@@ -18,8 +18,6 @@ import ports.projecte.lib.common.capabilities.ForgeCapabilities;
 import ports.projecte.lib.common.capabilities.ICapabilityProvider;
 import ports.projecte.lib.common.util.LazyOptional;
 import ports.projecte.lib.event.AttachCapabilitiesEvent;
-import ports.projecte.lib.eventbus.api.SubscribeEvent;
-import ports.projecte.lib.fml.common.Mod;
 import ports.projecte.lib.items.IItemHandler;
 import ports.projecte.lib.items.ItemHandlerHelper;
 
@@ -28,7 +26,6 @@ import ports.projecte.lib.items.ItemHandlerHelper;
  * inventory slots, so an energy write stays on the item the player is holding, and the handler is not serialized:
  * the inventory already is.
  */
-@Mod.EventBusSubscriber(modid = PECore.MODID)
 public final class FabricPlayerInventory {
 
     private static final ResourceLocation KEY = new ResourceLocation(PECore.MODID, "player_inventory");
@@ -36,7 +33,6 @@ public final class FabricPlayerInventory {
     private FabricPlayerInventory() {
     }
 
-    @SubscribeEvent
     public static void attach(AttachCapabilitiesEvent<Entity> event) {
         if (!(event.getObject() instanceof Player player)) {
             return;

@@ -8,16 +8,16 @@ import moze_intel.projecte.PECore;
 import moze_intel.projecte.api.imc.CustomEMCRegistration;
 import moze_intel.projecte.api.imc.IMCMethods;
 import moze_intel.projecte.api.imc.NSSCreatorInfo;
+import moze_intel.projecte.api.imc.ProjectEIMC;
 import moze_intel.projecte.api.imc.WorldTransmutationEntry;
 import moze_intel.projecte.api.nss.NSSCreator;
 import moze_intel.projecte.emc.json.NSSSerializer;
 import moze_intel.projecte.emc.mappers.APICustomEMCMapper;
 import moze_intel.projecte.utils.WorldTransmutations;
-import net.minecraftforge.fml.event.lifecycle.InterModProcessEvent;
 
 public class IMCHandler {
 
-	public static void handleMessages(InterModProcessEvent event) {
+	public static void handleMessages(ProjectEIMC.MessageStream event) {
 		List<WorldTransmutationEntry> entries = new ArrayList<>();
 		event.getIMCStream(IMCMethods.REGISTER_WORLD_TRANSMUTATION::equals)
 				.filter(msg -> msg.messageSupplier().get() instanceof WorldTransmutationEntry)

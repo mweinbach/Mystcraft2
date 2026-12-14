@@ -1,34 +1,25 @@
 package moze_intel.projecte.api.event;
 
 import java.util.UUID;
-import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.eventbus.api.Event;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.EventFactory;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * This event is fired serverside after a players transmutation knowledge is changed
- * <p>
- * This event is not {@link net.minecraftforge.eventbus.api.Cancelable}, and has no result
- * <p>
- * This event is fired on {@link net.minecraftforge.common.MinecraftForge#EVENT_BUS}
+ * Fired on the server after a player's transmutation knowledge is changed.
  */
-public class PlayerKnowledgeChangeEvent extends Event {
+@FunctionalInterface
+public interface PlayerKnowledgeChangeEvent {
 
-	private final UUID playerUUID;
-
-	public PlayerKnowledgeChangeEvent(@NotNull Player player) {
-		this(player.getUUID());
-	}
-
-	public PlayerKnowledgeChangeEvent(@NotNull UUID playerUUID) {
-		this.playerUUID = playerUUID;
-	}
+	Event<PlayerKnowledgeChangeEvent> EVENT = EventFactory.createArrayBacked(PlayerKnowledgeChangeEvent.class, playerUUID -> {
+	}, listeners -> playerUUID -> {
+		for (PlayerKnowledgeChangeEvent listener : listeners) {
+			listener.onKnowledgeChange(playerUUID);
+		}
+	});
 
 	/**
-	 * @return The player UUID whose knowledge changed. The associated player may or may not be logged in when this event fires.
+	 * @param playerUUID The UUID of the player whose knowledge changed. The associated player may or may not be logged in.
 	 */
-	@NotNull
-	public UUID getPlayerUUID() {
-		return playerUUID;
-	}
+	void onKnowledgeChange(@NotNull UUID playerUUID);
 }

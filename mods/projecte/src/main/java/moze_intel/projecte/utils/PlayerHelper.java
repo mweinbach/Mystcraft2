@@ -8,10 +8,12 @@ import moze_intel.projecte.integration.IntegrationHelper;
 import moze_intel.projecte.integration.curios.CuriosIntegration;
 import moze_intel.projecte.network.PacketHandler;
 import moze_intel.projecte.network.packets.to_client.CooldownResetPKT;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -21,15 +23,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.GameMasterBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.util.BlockSnapshot;
-import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.items.IItemHandler;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.apache.commons.lang3.tuple.Pair;
@@ -43,7 +41,8 @@ public final class PlayerHelper {
 	public final static ObjectiveCriteria SCOREBOARD_EMC = new ReadOnlyScoreCriteria(PECore.MODID + ":emc_score");
 
 	/**
-	 * Tries placing a block and fires an event for it.
+	 * Tries placing a block where the player may edit. Fabric has no block place event for protection mods to cancel; they
+	 * are consulted through {@link #hasBreakPermission} when a block is replaced.
 	 *
 	 * @return Whether the block was successfully placed
 	 */
@@ -51,20 +50,7 @@ public final class PlayerHelper {
 		if (!hasEditPermission(player, pos)) {
 			return false;
 		}
-		Level level = player.getCommandSenderWorld();
-		BlockSnapshot before = BlockSnapshot.create(level.dimension(), level, pos);
-		level.setBlockAndUpdate(pos, state);
-		BlockEvent.EntityPlaceEvent evt = new BlockEvent.EntityPlaceEvent(before, Blocks.AIR.defaultBlockState(), player);
-		MinecraftForge.EVENT_BUS.post(evt);
-		if (evt.isCanceled()) {
-			level.restoringBlockSnapshots = true;
-			before.restore(true, false);
-			level.restoringBlockSnapshots = false;
-			//PELogger.logInfo("Checked place block got canceled, restoring snapshot.");
-			return false;
-		}
-		//PELogger.logInfo("Checked place block passed!");
-		return true;
+		return player.getCommandSenderWorld().setBlockAndUpdate(pos, state);
 	}
 
 	public static boolean checkedReplaceBlock(ServerPlayer player, BlockPos pos, BlockState state) {
@@ -126,7 +112,20 @@ public final class PlayerHelper {
 	}
 
 	public static boolean hasBreakPermission(ServerPlayer player, BlockPos pos) {
-		return hasEditPermission(player, pos) && ForgeHooks.onBlockBreakEvent(player.getCommandSenderWorld(), player.gameMode.getGameModeForPlayer(), player, pos) != -1;
+		if (!hasEditPermission(player, pos)) {
+			return false;
+		}
+		Level level = player.getCommandSenderWorld();
+		ItemStack held = player.getMainHandItem();
+		BlockState state = level.getBlockState(pos);
+		//The checks ServerPlayerGameMode makes before a player breaks a block, then the break event protection mods listen to
+		if (!held.isEmpty() && !held.getItem().canAttackBlock(state, level, pos, player) || player.blockActionRestricted(level, pos, player.gameMode.getGameModeForPlayer())
+			|| state.getBlock() instanceof GameMasterBlock && !player.canUseGameMasterBlocks()
+			|| !PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(level, player, pos, state, level.getBlockEntity(pos))) {
+			player.connection.send(new ClientboundBlockUpdatePacket(level, pos));
+			return false;
+		}
+		return true;
 	}
 
 	public static boolean hasEditPermission(ServerPlayer player, BlockPos pos) {

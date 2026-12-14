@@ -171,7 +171,6 @@ java {
 def patched = 'ports.projecte.lib.patched.'
 def forgeOnlyVanillaMembers = [
     [~/\bnet\.minecraftforge\./, 'ports.projecte.lib.'],
-    [~/\bclass (\w+) extends CreativeModeTab\b/, "class \$1 extends ${patched}ForgeCreativeModeTab"],
     [~/\bextends AbstractContainerScreen</, "extends ${patched}ForgeAbstractContainerScreen<"],
     [~/\bItemProperties\.register\(/, "${patched}ForgeItemProperties.register("],
     [~/\bextends KeyMapping\b/, 'extends ports.projecte.lib.client.settings.ForgeKeyMapping'],
@@ -179,7 +178,6 @@ def forgeOnlyVanillaMembers = [
     [~/\bBlockTags\.create\(/, "${patched}ForgeTagKeys.block("],
     [~/\bFluidTags\.create\(/, "${patched}ForgeTagKeys.fluid("],
     [~/\bItemBlockRenderTypes\.setRenderLayer\(/, "${patched}ForgeRenderLayers.setRenderLayer("],
-    [~/\.restoringBlockSnapshots = (true|false)\b/, '.setRestoringBlockSnapshots($1)'],
     // Forge-only constructors, builder methods and static helpers, rewritten only in the files that use them.
     [~/\bnew KeyMapping\(/, 'new ports.projecte.lib.client.settings.ForgeKeyMapping(', ~/ClientKeyHelper\.java$/],
     // Forge methods whose names the same files also use for other, non-Forge methods.

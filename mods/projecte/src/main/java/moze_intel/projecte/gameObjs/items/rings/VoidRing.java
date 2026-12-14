@@ -23,8 +23,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult.Type;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.EntityTeleportEvent;
 import net.minecraftforge.items.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 
@@ -66,18 +64,15 @@ public class VoidRing extends GemEternalDensity implements IPedestalItem, IExtra
 		} else {
 			c = lookingAt.getBlockPos();
 		}
-		EntityTeleportEvent event = new EntityTeleportEvent(player, c.getX(), c.getY(), c.getZ());
-		if (!MinecraftForge.EVENT_BUS.post(event)) {
-			if (player.isPassenger()) {
-				player.stopRiding();
-			}
-			player.teleportTo(event.getTargetX(), event.getTargetY(), event.getTargetZ());
-			player.getCommandSenderWorld().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1, 1);
-			player.fallDistance = 0.0F;
-			player.getCooldowns().addCooldown(this, 10);
-			return true;
+		//Fabric has no teleport event for other mods to cancel
+		if (player.isPassenger()) {
+			player.stopRiding();
 		}
-		return false;
+		player.teleportTo(c.getX(), c.getY(), c.getZ());
+		player.getCommandSenderWorld().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1, 1);
+		player.fallDistance = 0.0F;
+		player.getCooldowns().addCooldown(this, 10);
+		return true;
 	}
 
 	@Override

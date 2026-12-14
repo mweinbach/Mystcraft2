@@ -30,7 +30,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.items.ItemStackHandler;
@@ -58,7 +57,7 @@ public final class KnowledgeImpl {
 
 		private void fireChangedEvent() {
 			if (player != null && !player.level.isClientSide) {
-				MinecraftForge.EVENT_BUS.post(new PlayerKnowledgeChangeEvent(player));
+				PlayerKnowledgeChangeEvent.EVENT.invoker().onKnowledgeChange(player.getUUID());
 			}
 		}
 

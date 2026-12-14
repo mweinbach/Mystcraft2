@@ -17,7 +17,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
-import ports.projecte.lib.fml.event.lifecycle.InterModEnqueueEvent;
 import ports.projecte.lib.items.IItemHandler;
 import ports.projecte.lib.items.IItemHandlerModifiable;
 import ports.projecte.lib.items.wrapper.CombinedInvWrapper;
@@ -50,7 +49,7 @@ public class CuriosIntegration {
 	 * Trinkets asks each item's registered {@link Trinket} what to do. ProjectE's items answer through the capability
 	 * {@link CurioItemCapability} attaches, so one delegate serves them all and does nothing for items without it.
 	 */
-	public static void sendIMC(InterModEnqueueEvent event) {
+	public static void sendIMC() {
 		Trinket delegate = new Trinket() {
 			@Override
 			public void tick(ItemStack stack, SlotReference slot, LivingEntity entity) {

@@ -40,7 +40,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ReloadableServerResources;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraftforge.common.MinecraftForge;
 import org.apache.commons.math3.fraction.BigFraction;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Range;
@@ -194,7 +193,7 @@ public final class EMCMappingHandler {
 				});
 			}
 		}
-		MinecraftForge.EVENT_BUS.post(new EMCRemapEvent());
+		EMCRemapEvent.EVENT.invoker().onRemap();
 	}
 
 	public static int getLoadIndex() {
