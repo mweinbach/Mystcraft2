@@ -111,7 +111,7 @@ public final class FabricLifecycle {
         }
         postToMods(new NewRegistryEvent(builder -> Platform.backend().createRegistry(builder)));
         registerContent();
-        FabricFluidPhysics.registerAll(MODS.stream().map(OwnMod::modId).collect(Collectors.toSet()));
+        FabricFluids.registerAll(MODS.stream().map(OwnMod::modId).collect(Collectors.toSet()));
         FabricTransfer.registerBlockEntityLookups(MODS.stream().map(OwnMod::modId).collect(Collectors.toSet()));
         postToMods(new EntityAttributeCreationEvent());
         boolean client = FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT;

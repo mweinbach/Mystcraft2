@@ -9,7 +9,6 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 import mekanism.common.Mekanism;
-import mekanism.common.tags.MekanismTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -35,12 +34,14 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraftforge.common.SoundActions;
 import mekanism.api.fluid.FluidStack;
-import net.minecraftforge.fluids.FluidType;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.tags.FluidTags;
 
 public class WorldUtils {
 
@@ -412,8 +413,7 @@ public class WorldUtils {
 
     public static boolean tryPlaceContainedLiquid(@Nullable Player player, Level world, BlockPos pos, @NotNull FluidStack fluidStack, @Nullable Direction side) {
         Fluid fluid = fluidStack.getFluid();
-        FluidType fluidType = fluid.getFluidType();
-        if (!fluidType.canBePlacedInLevel(world, pos, fluidStack)) {
+        if (fluidStack.isEmpty() || fluid.defaultFluidState().createLegacyBlock().isAir()) {
             //If there is no fluid, or it cannot be placed in the world just
             return false;
         }
@@ -421,19 +421,20 @@ public class WorldUtils {
         boolean isReplaceable = state.canBeReplaced(fluid);
         boolean canContainFluid = state.getBlock() instanceof LiquidBlockContainer liquidBlockContainer && liquidBlockContainer.canPlaceLiquid(world, pos, state, fluid);
         if (state.isAir() || isReplaceable || canContainFluid) {
-            if (world.dimensionType().ultraWarm() && fluidType.isVaporizedOnPlacement(world, pos, fluidStack)) {
-                fluidType.onVaporize(player, world, pos, fluidStack);
+            //Fabric: vanilla's rule for buckets, water boils away in ultra warm dimensions
+            if (world.dimensionType().ultraWarm() && fluid.is(FluidTags.WATER)) {
+                vaporize(player, world, pos);
             } else if (canContainFluid) {
-                if (!((LiquidBlockContainer) state.getBlock()).placeLiquid(world, pos, state, fluidType.getStateForPlacement(world, pos, fluidStack))) {
+                if (!((LiquidBlockContainer) state.getBlock()).placeLiquid(world, pos, state, fluid.defaultFluidState())) {
                     //If something went wrong return that we couldn't actually place it
                     return false;
                 }
-                playEmptySound(player, world, pos, fluidType, fluidStack);
+                playEmptySound(player, world, pos, fluidStack);
             } else {
                 if (!world.isClientSide() && isReplaceable && !state.getMaterial().isLiquid()) {
                     world.destroyBlock(pos, true);
                 }
-                playEmptySound(player, world, pos, fluidType, fluidStack);
+                playEmptySound(player, world, pos, fluidStack);
                 world.setBlock(pos, fluid.defaultFluidState().createLegacyBlock(), Block.UPDATE_ALL_IMMEDIATE);
             }
             return true;
@@ -441,18 +442,22 @@ public class WorldUtils {
         return side != null && tryPlaceContainedLiquid(player, world, pos.relative(side), fluidStack, null);
     }
 
-    private static void playEmptySound(@Nullable Player player, LevelAccessor world, BlockPos pos, FluidType fluidType, @NotNull FluidStack fluidStack) {
-        SoundEvent soundevent = fluidType.getSound(player, world, pos, SoundActions.BUCKET_EMPTY);
-        if (soundevent == null) {
-            soundevent = MekanismTags.Fluids.LAVA_LOOKUP.contains(fluidStack.getFluid()) ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.BUCKET_EMPTY;
+    //Fabric: vanilla's BucketItem#emptyContents effect for water in ultra warm dimensions
+    private static void vaporize(@Nullable Player player, Level world, BlockPos pos) {
+        world.playSound(player, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F);
+        for (int l = 0; l < 8; ++l) {
+            world.addAlwaysVisibleParticle(ParticleTypes.LARGE_SMOKE, pos.getX() + Math.random(), pos.getY() + Math.random(), pos.getZ() + Math.random(), 0, 0, 0);
         }
-        world.playSound(player, pos, soundevent, SoundSource.BLOCKS, 1.0F, 1.0F);
+    }
+
+    private static void playEmptySound(@Nullable Player player, LevelAccessor world, BlockPos pos, @NotNull FluidStack fluidStack) {
+        world.playSound(player, pos, FluidVariantAttributes.getEmptySound(fluidStack.toVariant()), SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 
     public static void playFillSound(@Nullable Player player, LevelAccessor world, BlockPos pos, @NotNull FluidStack fluidStack, @Nullable SoundEvent soundEvent) {
         if (soundEvent == null) {
             Fluid fluid = fluidStack.getFluid();
-            soundEvent = fluid.getPickupSound().orElseGet(() -> fluid.getFluidType().getSound(player, world, pos, SoundActions.BUCKET_FILL));
+            soundEvent = fluid.getPickupSound().orElseGet(() -> FluidVariantAttributes.getFillSound(FluidVariant.of(fluid)));
         }
         if (soundEvent != null) {
             world.playSound(player, pos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);

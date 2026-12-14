@@ -9,6 +9,8 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
 import mekanism.common.Mekanism;
+import mekanism.common.fluid.MekanismFlowingFluid;
+import mekanism.common.registration.impl.FluidDeferredRegister.MekanismFluidType;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandler;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
@@ -26,11 +28,9 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import org.jetbrains.annotations.Nullable;
-import ports.mekanism.lib.client.extensions.common.IClientFluidTypeExtensions;
-import ports.mekanism.lib.fluids.FluidType;
 
 /**
- * Registers Fabric fluid renderers from fluid-type client extensions, and marks Mekanism blocks that ask for the
+ * Registers Fabric fluid renderers from each Mekanism fluid's {@link MekanismFluidType}, and marks Mekanism blocks that ask for the
  * fluid overlay as transparent. Forge does both inside its fluid renderer; Fabric reads a render-handler registry
  * and a transparent-block set instead.
  */
@@ -42,21 +42,16 @@ public final class FabricFluidRendering {
     }
 
     public static void register() {
-        Map<FluidType, FluidRenderHandler> byType = new IdentityHashMap<>();
+        Map<MekanismFluidType, FluidRenderHandler> byType = new IdentityHashMap<>();
         for (Fluid fluid : Registry.FLUID) {
-            FluidType type = fluid.getFluidType();
-            type.initializeClientOnce();
-            if (!(type.getRenderPropertiesInternal() instanceof IClientFluidTypeExtensions extensions)
-                  || extensions == IClientFluidTypeExtensions.DEFAULT) {
+            if (!(fluid instanceof MekanismFlowingFluid mekanismFluid)) {
                 continue;
             }
-            ResourceLocation still = extensions.getStillTexture();
-            ResourceLocation flowing = extensions.getFlowingTexture();
-            if (still == null || flowing == null) {
-                continue;
-            }
-            ResourceLocation overlay = extensions.getOverlayTexture();
-            FluidRenderHandler handler = byType.computeIfAbsent(type, ignored -> new FluidTypeRenderHandler(extensions, still, flowing, overlay));
+            MekanismFluidType type = mekanismFluid.getMekanismFluidType();
+            ResourceLocation still = type.getStillTexture();
+            ResourceLocation flowing = type.getFlowingTexture();
+            ResourceLocation overlay = type.getOverlayTexture();
+            FluidRenderHandler handler = byType.computeIfAbsent(type, ignored -> new FluidTypeRenderHandler(type.getTintColor(), still, flowing, overlay));
             FluidRenderHandlerRegistry.INSTANCE.register(fluid, handler);
             BlockRenderLayerMap.INSTANCE.putFluid(fluid, RenderType.translucent());
             SPRITES.add(still);
@@ -95,16 +90,16 @@ public final class FabricFluidRendering {
      */
     private static final class FluidTypeRenderHandler implements FluidRenderHandler {
 
-        private final IClientFluidTypeExtensions extensions;
+        private final int tint;
         private final ResourceLocation still;
         private final ResourceLocation flowing;
         @Nullable
         private final ResourceLocation overlay;
         private final TextureAtlasSprite[] sprites;
 
-        private FluidTypeRenderHandler(IClientFluidTypeExtensions extensions, ResourceLocation still, ResourceLocation flowing,
+        private FluidTypeRenderHandler(int tint, ResourceLocation still, ResourceLocation flowing,
               @Nullable ResourceLocation overlay) {
-            this.extensions = extensions;
+            this.tint = tint;
             this.still = still;
             this.flowing = flowing;
             this.overlay = overlay;
@@ -118,7 +113,7 @@ public final class FabricFluidRendering {
 
         @Override
         public int getFluidColor(@Nullable BlockAndTintGetter view, @Nullable BlockPos pos, FluidState state) {
-            return extensions.getTintColor(state, view, pos);
+            return tint;
         }
 
         @Override

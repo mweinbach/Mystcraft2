@@ -17,7 +17,6 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import mekanism.api.fluid.FluidStack;
-import net.minecraftforge.fluids.FluidType;
 import org.jetbrains.annotations.NotNull;
 
 public interface IStateFluidLoggable extends BucketPickup, LiquidBlockContainer {
@@ -108,7 +107,7 @@ public interface IStateFluidLoggable extends BucketPickup, LiquidBlockContainer 
         IFluidLogType fluidLogged = state.getValue(getFluidLoggedProperty());
         if (!fluidLogged.isEmpty()) {
             Fluid fluid = fluidLogged.getFluid();
-            ItemStack bucket = fluid.getFluidType().getBucket(new FluidStack(fluid, FluidType.BUCKET_VOLUME));
+            ItemStack bucket = fluid.getFluidType().getBucket(new FluidStack(fluid, FluidStack.BUCKET_VOLUME));
             if (!bucket.isEmpty()) {
                 world.setBlock(pos, setState(state, Fluids.EMPTY), Block.UPDATE_ALL);
                 return bucket;

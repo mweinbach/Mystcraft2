@@ -97,11 +97,13 @@ import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.common.UsernameCache;
 import mekanism.api.fluid.FluidStack;
-import net.minecraftforge.fluids.FluidType;
 import net.minecraftforge.items.IItemHandler;
 import ports.mekanism.platform.Platform;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FlowingFluid;
 
 /**
  * Utilities used by Mekanism. All miscellaneous methods are located here.
@@ -388,7 +390,7 @@ public final class MekanismUtils {
     }
 
     public static boolean lighterThanAirGas(FluidStack stack) {
-        return stack.getFluid().is(Tags.Fluids.GASEOUS) && stack.getFluid().getFluidType().getDensity(stack) <= 0;
+        return stack.getFluid().is(Tags.Fluids.GASEOUS) && FluidVariantAttributes.isLighterThanAir(stack.toVariant());
     }
 
     public static int getEnchantmentLevel(ListTag enchantments, Enchantment enchantment) {
@@ -743,7 +745,7 @@ public final class MekanismUtils {
      * Similar in concept to {@link net.minecraft.world.entity.Entity#updateFluidHeightAndDoFluidPushing()} except calculates if a given portion of the player is in the
      * fluids.
      */
-    public static Map<FluidType, FluidInDetails> getFluidsIn(Player player, UnaryOperator<AABB> modifyBoundingBox) {
+    public static Map<Fluid, FluidInDetails> getFluidsIn(Player player, UnaryOperator<AABB> modifyBoundingBox) {
         AABB bb = modifyBoundingBox.apply(player.getBoundingBox().deflate(0.001));
         int xMin = Mth.floor(bb.minX);
         int xMax = Mth.ceil(bb.maxX);
@@ -755,7 +757,7 @@ public final class MekanismUtils {
             //If the position isn't actually loaded, just return there isn't any fluids
             return Collections.emptyMap();
         }
-        Map<FluidType, FluidInDetails> fluidsIn = new IdentityHashMap<>();
+        Map<Fluid, FluidInDetails> fluidsIn = new IdentityHashMap<>();
         BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
         for (int x = xMin; x < xMax; ++x) {
             for (int y = yMin; y < yMax; ++y) {
@@ -766,7 +768,7 @@ public final class MekanismUtils {
                         double fluidY = y + fluidState.getHeight(player.level, mutablePos);
                         if (bb.minY <= fluidY) {
                             //The fluid intersects the bounding box
-                            FluidInDetails details = fluidsIn.computeIfAbsent(fluidState.getFluidType(), f -> new FluidInDetails());
+                            FluidInDetails details = fluidsIn.computeIfAbsent(sourceFluid(fluidState.getType()), f -> new FluidInDetails());
                             details.positions.put(mutablePos.immutable(), fluidState);
                             double actualFluidHeight;
                             if (fluidY > bb.maxY) {
@@ -786,6 +788,14 @@ public final class MekanismUtils {
             }
         }
         return fluidsIn;
+    }
+
+    /**
+     * Fabric: the key {@link #getFluidsIn} groups a fluid's still and flowing forms under, as Forge grouped them under their
+     * shared fluid type.
+     */
+    private static Fluid sourceFluid(Fluid fluid) {
+        return fluid instanceof FlowingFluid flowing ? flowing.getSource() : fluid;
     }
 
     public static void veinMineArea(IEnergyContainer energyContainer, FloatingLong energyRequired, Level world, BlockPos pos, ServerPlayer player, ItemStack stack, Item usedTool,

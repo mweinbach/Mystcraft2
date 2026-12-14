@@ -9,6 +9,8 @@ import static mekanism.gametest.CoreMachineGameTests.check;
 
 import java.util.List;
 import mekanism.common.registries.MekanismFluids;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import mekanism.generators.common.registries.GeneratorsFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -20,10 +22,10 @@ import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import ports.fluidphysics.FluidPhysics;
 import ports.fluidphysics.FluidProperties;
-import ports.mekanism.fabric.FabricFluidPhysics;
+import ports.mekanism.fabric.FabricFluids;
 
 /**
- * Fabric only: Mekanism's fluids are registered with the Fluid Physics library from their {@code FluidType}, and a
+ * Fabric only: Mekanism's fluids are registered with the Fluid Physics library and Fabric's fluid attributes from their {@code MekanismFluidType}, and a
  * fluid whose type turns the physics off gets none of them. Forge applies {@code FluidType} itself, so these checks
  * have no Forge counterpart; the shared behavior is in {@link FluidEntityGameTests}.
  */
@@ -34,7 +36,7 @@ public class FabricFluidPhysicsGameTests {
         int count = 0;
         for (var fluids : List.of(MekanismFluids.FLUIDS, GeneratorsFluids.FLUIDS)) {
             for (var fluid : fluids.getAllFluids()) {
-                FluidProperties expected = FabricFluidPhysics.properties(fluid.getFluidType());
+                FluidProperties expected = FabricFluids.properties(fluid.getFluidType());
                 for (Fluid instance : List.<Fluid>of(fluid.getStillFluid(), fluid.getFlowingFluid())) {
                     FluidProperties actual = FluidPhysics.propertiesOf(instance);
                     check(actual != null, instance + " has no fluid physics");
@@ -48,6 +50,12 @@ public class FabricFluidPhysicsGameTests {
                                 && actual.motionScale() == 0.014D && actual.fallDistanceModifier() == 0.5F && actual.pathType() == BlockPathTypes.WATER
                                 && !actual.canExtinguish() && actual.adjacentPathType() == BlockPathTypes.WATER_BORDER,
                           instance + " does not have Forge's default fluid type properties");
+                    FluidVariant variant = FluidVariant.of(instance);
+                    check(FluidVariantAttributes.getTemperature(variant) == fluid.getFluidType().getTemperature()
+                                && FluidVariantAttributes.getLuminance(variant) == fluid.getFluidType().getLightLevel()
+                                && FluidVariantAttributes.isLighterThanAir(variant) == fluid.getFluidType().isLighterThanAir()
+                                && FluidVariantAttributes.getName(variant).getString().equals(fluid.getFluidType().getDescription().getString()),
+                          instance + " does not report its type's Fabric fluid attributes");
                 }
                 count++;
             }

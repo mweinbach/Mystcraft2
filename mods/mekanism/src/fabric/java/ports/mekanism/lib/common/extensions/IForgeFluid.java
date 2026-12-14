@@ -13,8 +13,8 @@ import ports.mekanism.lib.fluids.FluidType;
 import ports.mekanism.lib.fluids.FluidTypes;
 
 /**
- * Methods Forge adds to {@link Fluid}, injected into it on Fabric. Fluids not built on
- * {@link ports.mekanism.lib.fluids.ForgeFlowingFluid} get their type from {@link FluidTypes#of}.
+ * Methods Forge adds to {@link Fluid}, injected into it on Fabric. Every fluid, Mekanism's included, gets its type from
+ * {@link FluidTypes#of}, which reads Fabric's fluid attributes.
  */
 public interface IForgeFluid {
 
