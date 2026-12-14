@@ -88,6 +88,16 @@ public class ThermalGameTests implements FabricGameTest {
     }
 
     @GameTest (template = EMPTY_STRUCTURE)
+    public void everyItemHasAnEmcDecision(GameTestHelper helper) {
+
+        List<String> failures = EmcAudit.run(helper.getLevel().getServer());
+        if (!failures.isEmpty()) {
+            helper.fail(EmcAudit.summary(failures));
+        }
+        helper.succeed();
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
     public void abortedTransfersLeaveHandlersUntouched(GameTestHelper helper) {
 
         cofh.lib.fluid.FluidStorageCoFH tank = new cofh.lib.fluid.FluidStorageCoFH(4000);

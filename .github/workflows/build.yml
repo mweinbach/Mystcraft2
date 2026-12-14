@@ -94,11 +94,11 @@ jobs:
               mods/extremereactors/fabric/build/gametest/logs/latest.log
           - id: thermal
             kind: split
-            # EMC data is not generated yet (see mods/thermal/PARITY.md), so the EMC mods stay out of the run.
-            emc_props: ""
+            emc_props: -PwithItemAlchemy -PwithProjectE
             reports: |
               mods/thermal/fabric/build/gametest-results.xml
               mods/thermal/fabric/build/gametest/logs/latest.log
+              mods/thermal/fabric/build/gametest/emc-registry.txt
           - id: gridwright
             kind: split
             emc_props: -PwithItemAlchemy -PwithProjectE

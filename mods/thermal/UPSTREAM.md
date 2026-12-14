@@ -50,5 +50,6 @@ Forge API call was rewritten onto vanilla and Fabric API; nothing in the jar ref
 - **Improved Mending with merged experience orbs.** Upstream discarded a merged orb after one pickup, losing the
   rest of its count. The port uses one pickup and keeps the orb until its count runs out, as vanilla does.
 
-Kept as upstream: diving armour removes only one of vanilla's two underwater mining penalties when both the chest
-and the leggings apply (upstream takes the larger of the two corrections).
+- **Diving armour mining speed.** Vanilla applies two fivefold underwater mining penalties (eyes in water without
+  Aqua Affinity, and off the ground). Diving chest armour cancels the first and diving leggings the second; upstream
+  took the larger of the two corrections, so wearing both still left one penalty. The port cancels both.

@@ -22,8 +22,9 @@ license ([`LICENSE`](LICENSE)), ported with Team CoFH's permission as recorded t
 - Mod id `thermal`, version `10.3.1-alpha.1`, license `LicenseRef-CoFH-DBAJ-2`.
 - **In progress.** The whole suite compiles on Fabric and its data loads through Fabric's systems,
   but it has not been played through. Energy crosses blocks as Team Reborn Energy, items and fluids
-  through the Fabric Transfer API. Gaps (EMC, Innovation/Cultivation/Locomotion, recipe viewers,
-  fluid fog) are in [`PARITY.md`](PARITY.md).
+  through the Fabric Transfer API. Gaps (Innovation/Cultivation/Locomotion, recipe viewers,
+  fluid fog, machine recipes that gain EMC by design) are in [`PARITY.md`](PARITY.md). EMC values are
+  in [`emc/README.md`](emc/README.md).
 
 ## Layout
 

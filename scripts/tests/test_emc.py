@@ -137,6 +137,21 @@ class ConditionTests(unittest.TestCase):
             with self.assertRaises(emc.PolicyError):
                 emc.validate_policy({**base, "conditions": bad})
 
+    def test_port_conditions_may_depend_on_a_field(self):
+        entry = {"field": "flag", "default": True, "holds": {"armor": False}, "why": "w"}
+        custom = emc.custom_conditions({"conditions": {"a:flag": entry}})
+        self.assertFalse(emc.condition_holds({"condition": "a:flag", "flag": "armor"}, "fabric", self.tags, set(), custom))
+        self.assertTrue(emc.condition_holds({"condition": "a:flag", "flag": "tools"}, "fabric", self.tags, set(), custom))
+        self.assertEqual(emc.condition_possible({"condition": "a:flag", "flag": "armor"}, "fabric", set(), custom),
+                         (False, True))
+        base = {"namespace": "a", "loaders": {"projecte": "fabric", "itemalchemy": "fabric"},
+                "resources": {"projecte": ["r"], "itemalchemy": ["r"]}}
+        emc.validate_policy({**base, "conditions": {"a:flag": entry}})
+        for bad in ({**entry, "default": "yes"}, {k: v for k, v in entry.items() if k != "field"},
+                    {**entry, "holds": {"armor": "no"}}):
+            with self.assertRaises(emc.PolicyError):
+                emc.validate_policy({**base, "conditions": {"a:flag": bad}})
+
 
 class PolicyTests(unittest.TestCase):
     def test_exact_ids_beat_patterns_and_ties_are_reported(self):
@@ -475,6 +490,51 @@ class PortTests(unittest.TestCase):
         self.add_fuse_recipe("testmod:unknown")
         port, _outputs = self.build()
         self.assertTrue(any("uses gasInput testmod:unknown" in p for p in port.problems), port.problems)
+
+    def thermal_process(self, **extra):
+        return [{"name": "pulverizing", "why": "w", "type": "testmod:pulverize", "format": "thermal",
+                 "fluids": {"testmod:slurry": {"item": "testmod:dust", "per": 100}}, **extra}]
+
+    def add_thermal_recipe(self, name, recipe):
+        write(self.dir / "res" / "data" / "testmod" / "recipes" / f"{name}.json", {"type": "testmod:pulverize", **recipe})
+
+    def test_thermal_recipes_price_chances_fluids_and_free_inputs(self):
+        # 2 dirt (2 EMC) -> 1.5 expected dust (7.5): a gain.
+        self.add_thermal_recipe("chance", {"ingredient": {"item": "minecraft:dirt", "count": 2},
+                                           "result": [{"item": "testmod:dust", "chance": 1.5}]})
+        # 100 mB slurry (5) plus a kept stick -> 0.5 dust (2.5): no gain, the stick costs nothing.
+        self.add_thermal_recipe("fluid", {"ingredients": [{"fluid": "testmod:slurry", "amount": 100},
+                                                          {"item": "minecraft:stick"}],
+                                          "result": [{"item": "testmod:dust", "chance": 0.5}]})
+        # Dirt -> 200 mB slurry (10): a gain through a fluid output.
+        self.add_thermal_recipe("melt", {"ingredient": {"value": [{"item": "minecraft:dirt"}]},
+                                         "result": [{"fluid": "testmod:slurry", "amount": 200}]})
+        self.policy["recipe_processes"] = self.thermal_process(free=["testmod:rods"])
+        port, _outputs = self.build()
+        gains = sorted(p for p in port.problems if "testmod:pulverize recipe" in p)
+        self.assertEqual(len(gains), 4, port.problems)
+        self.assertTrue(any("testmod:chance turns 2 EMC of input into 7.5 EMC" in p for p in gains), gains)
+        self.assertTrue(any("testmod:melt turns 1 EMC of input into 10 EMC" in p for p in gains), gains)
+        self.assertEqual(port.recipe_process_stats["pulverizing"]["checked"], 6)
+
+    def test_thermal_recipes_between_vanilla_items_are_skipped(self):
+        self.add_thermal_recipe("vanilla", {"ingredient": {"item": "minecraft:dirt"},
+                                            "result": [{"item": "minecraft:diamond"},
+                                                       {"fluid": "minecraft:water", "amount": 10}]})
+        self.policy["recipe_processes"] = self.thermal_process()
+        port, _outputs = self.build()
+        self.assertEqual(port.problems, [])
+        self.assertEqual(port.recipe_process_stats["pulverizing"]["vanilla"], {"testmod:vanilla"})
+
+    def test_thermal_recipes_with_unpriced_fluids_are_problems(self):
+        self.add_thermal_recipe("odd", {"ingredient": {"fluid_tag": "c:odd", "amount": 100},
+                                        "result": [{"item": "testmod:dust"}]})
+        self.policy["recipe_processes"] = self.thermal_process()
+        port, _outputs = self.build()
+        self.assertTrue(any("uses fluid #c:odd" in p for p in port.problems), port.problems)
+        self.policy["recipe_processes"] = self.thermal_process(outputs=["output"])
+        with self.assertRaises(emc.PolicyError):
+            self.build()
 
     def test_recipe_process_grammar(self):
         self.policy["recipe_processes"] = self.fuse_process("testmod:dust")
