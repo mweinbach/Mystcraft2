@@ -1,0 +1,65 @@
+package cofh.thermaldynamics.block;
+
+import cofh.thermaldynamics.duct.Duct;
+import cofh.thermaldynamics.duct.TDDucts;
+import cofh.thermaldynamics.duct.energy.GridEnergy;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.List;
+
+/**
+ * The shift-detail tooltip of 1.12's {@code ItemBlockDuct#addInformation}.
+ */
+final class DuctTooltips {
+
+    private DuctTooltips() {
+
+    }
+
+    static void addInformation(Duct duct, ItemStack stack, List<Component> tooltip) {
+
+        switch (duct.ductType) {
+            case ENERGY -> {
+                tooltip.add(plain("info.thermaldynamics.duct.energy"));
+                if (duct != TDDucts.energySuperCond) {
+                    tooltip.add(transfer(GridEnergy.XFER[duct.type], ChatFormatting.YELLOW));
+                } else {
+                    tooltip.add(Component.translatable("info.thermaldynamics.transfer").append(": ").withStyle(ChatFormatting.GRAY)
+                            .append(Component.translatable("info.cofh.infinite").withStyle(ChatFormatting.AQUA))
+                            .append(Component.literal(" RF/t.").withStyle(ChatFormatting.GRAY)));
+                    tooltip.add(ItemBlockDuct.info("block.thermaldynamics.energy_duct_super.info"));
+                }
+                tooltip.add(notice("info.thermaldynamics.transferConnection"));
+            }
+            case STRUCTURAL -> {
+                if (duct == TDDucts.structure) {
+                    tooltip.add(plain("info.thermaldynamics.duct.structure"));
+                    tooltip.add(ItemBlockDuct.info("info.thermaldynamics.duct.cover"));
+                }
+            }
+            case CRAFTING -> tooltip.add(plain("info.thermaldynamics.duct.crafting"));
+            default -> {
+            }
+        }
+    }
+
+    static Component plain(String key) {
+
+        return Component.translatable(key).withStyle(ChatFormatting.GRAY);
+    }
+
+    static Component notice(String key) {
+
+        return Component.translatable(key).withStyle(ChatFormatting.YELLOW, ChatFormatting.ITALIC);
+    }
+
+    static Component transfer(Object amount, ChatFormatting color) {
+
+        return Component.translatable("info.thermaldynamics.transfer").append(": ").withStyle(ChatFormatting.GRAY)
+                .append(Component.literal(String.valueOf(amount)).withStyle(color))
+                .append(Component.literal(" RF/t.").withStyle(ChatFormatting.GRAY));
+    }
+
+}

@@ -33,6 +33,26 @@ Per the license, this port's source stays public in this repository, Team CoFH k
 and this port claims no ownership of either. Only the Fabric adaptation work (the changes listed in `UPSTREAM.md`)
 was written for this repository.
 
+## Thermal Dynamics 1.12 (classic ducts)
+
+The `thermaldynamics` content (package `cofh.thermaldynamics`, assets and data under the `thermaldynamics` namespace)
+is a port of Team CoFH's Thermal Dynamics for Minecraft 1.12:
+
+| Mod | Repository | Revision | Upstream version |
+| --- | --- | --- | --- |
+| Thermal Dynamics (1.12 legacy) | https://github.com/CoFH/ThermalDynamics-1.12-Legacy | `c9b70757b1a6` (branch `1.12`) | 2.5.6 |
+
+Its code is © Team CoFH under the same "Don't Be a Jerk" license; its art and sounds (duct, attachment, GUI and item
+textures, `woosh.ogg`) are © Team CoFH under Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+(https://creativecommons.org/licenses/by-nc-sa/4.0/), and the generated duct textures in
+`textures/block/duct/generated` are derived from them under the same license. Only Team CoFH's official
+repositories were used as references.
+
+The 1.12 code was added at the repository owner's request under the same permission arrangement recorded above.
+That arrangement was reported for porting the Thermal Series to Fabric; the repository owner should confirm with
+Team CoFH that it also covers redistributing this 1.12 legacy code. This notice does not claim that Team CoFH
+approved the 1.12 port specifically.
+
 ## Bundled libraries
 
 The Fabric jar nests Team Reborn Energy 2.3.0 (MIT), MixinExtras 0.4.1 (MIT), night-config 3.6.6 (LGPL-3.0) and this

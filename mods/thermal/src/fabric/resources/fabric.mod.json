@@ -40,7 +40,8 @@
     "thermal_dynamics",
     "thermal_innovation",
     "thermal_cultivation",
-    "thermal_locomotion"
+    "thermal_locomotion",
+    "thermaldynamics"
   ],
   "depends": {
     "fabricloader": ">=0.16.14",

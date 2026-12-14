@@ -1,0 +1,46 @@
+package cofh.thermaldynamics;
+
+import cofh.thermaldynamics.block.BlockDuct;
+import cofh.thermaldynamics.duct.Duct;
+import cofh.thermaldynamics.duct.TDDucts;
+import cofh.thermaldynamics.render.DuctUnbakedModel;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.model.ModelLoadingRegistry;
+import net.fabricmc.fabric.api.client.model.ModelVariantProvider;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceLocation;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Client setup: duct models, render layers, block entity renderers and screens. 1.12's {@code ProxyClient}.
+ */
+@Environment (EnvType.CLIENT)
+public final class ThermalDynamicsClient {
+
+    private ThermalDynamicsClient() {
+
+    }
+
+    public static void setup() {
+
+        Map<ResourceLocation, Duct> ducts = new HashMap<>();
+        for (Duct duct : TDDucts.getSortedDucts()) {
+            if (duct.block != null) {
+                ducts.put(Registry.BLOCK.getKey(duct.block), duct);
+                BlockRenderLayerMap.INSTANCE.putBlock(duct.block, RenderType.cutout());
+            }
+        }
+        // Every duct block state and item uses the same dynamic model; no blockstate or item model files are needed.
+        ModelLoadingRegistry.INSTANCE.registerVariantProvider(manager -> (ModelVariantProvider) (modelId, context) -> {
+            Duct duct = ducts.get(new ResourceLocation(modelId.getNamespace(), modelId.getPath()));
+            return duct == null ? null : new DuctUnbakedModel(duct);
+        });
+    }
+
+
+}

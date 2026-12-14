@@ -38,3 +38,60 @@ come.
 - **`getWeakChanges`** (comparator updates through blocks for gunpowder/TNT blocks) has no vanilla hook.
 - **Key conflict context** for the mode-change keys: vanilla only fires key mappings in game, which matches
   upstream's `IN_GAME` context.
+
+## Thermal Dynamics 1.12 (classic ducts)
+
+Team CoFH's ThermalDynamics-1.12-Legacy (`1.12` branch, rev `c9b70757b1a6`) is ported into the same jar under its
+1.12 namespace `thermaldynamics` (package `cofh.thermaldynamics`). Status per item is kept current below; "done" means
+covered by `ThermalDynamicsLegacyGameTests`, never "played through". **Rendering is unverified**: GameTests run on a
+dedicated server and cannot see models, and no client run has been inspected.
+
+### Design
+
+| 1.12 | 1.19.2 Fabric |
+| --- | --- |
+| Four metadata blocks `duct_0` .. `duct_64`, one `TileGrid` subclass per duct | One block, block item and block entity type per duct, `thermaldynamics:<name>`; the block entity factory comes from the duct's `Duct` entry |
+| Multiblock grids (`MultiBlockGrid`, `MultiBlockFormer`), ticked by `TickHandler`/`WorldGridList` on Forge tick events | Same classes, ticked from Fabric's `ServerTickEvents` (world start/end, server end) and cleared on `ServerWorldEvents.UNLOAD`/server stop. Grids are rebuilt from block entities on load, as in 1.12, so there is no saved grid data and no duplicate-registration path: queuing a duct twice is a no-op |
+| `invalidate()` / `onChunkUnload()` | `BlockEntity#setRemoved` (vanilla calls it for both) |
+| Forge capabilities (`IEnergyReceiver`, `IItemHandler`, `IFluidHandler`) | `cofh.lib.transfer` handlers through `IHandlerHost`; `FabricTransfer` exposes them as Team Reborn Energy and Fabric Transfer API storages and wraps other mods' storages |
+| `onNeighborTileChange` (Forge comparator hook) | Not available; neighbour caches refresh on block updates |
+| CoFH `PacketTileInfo`, tile description packets | `cofh.thermaldynamics.network.PacketTileInfo` on `thermaldynamics:general`; the 1.12 description stream travels as a byte array in the vanilla block entity update tag |
+| CodeChickenLib raytracer sub-hits (`IndexedCuboid6`) | CoFH's `IndexedVoxelShape`/`MultiIndexedVoxelShape`, same sub-hit numbers (0-13 duct, 14-19 attachments, 20-25 covers) |
+| CCL models (`CCModel`, `Vector3`, `Cuboid6`, rotations) | Port-owned minimal equivalents in `cofh.thermaldynamics.util.vec` and `render.model`; `ModelHelper` and `RenderDuct` geometry ported unchanged |
+| CCL block renderer / item bakery | `DuctBakedModel` (Fabric Renderer API, render attachment `DuctRenderData`) for blocks and items; translucent fills use a translucent material where 1.12 rendered a second pass |
+| Runtime-composited duct sprites (`TextureOverlay`), faded fluid sprites (`TextureTransparent`) | `scripts/generate_duct_textures.py` writes the composites to `textures/block/duct/generated`; fill transparency is vertex alpha |
+| `.lang` files | JSON lang files with 1.19 keys (`block.thermaldynamics.<name>`, `item.thermaldynamics.<item>_<tier>`), converted from all 14 1.12 languages |
+| Recipes in `TDCrafting` and the item classes | `scripts/generate_td_recipes.py` writes JSON recipes; ore dictionary names became `forge:` tags |
+
+### Content
+
+| 1.12 content | Id | Status |
+| --- | --- | --- |
+| Leadstone, Hardened, Redstone Energy, Signalum, Resonant Fluxducts | `energy_duct_leadstone`, `_hardened`, `_reinforced`, `_signalum`, `_resonant` | Done: grids, tiers do not mix, 1,000/4,000/9,000/16,000/25,000 RF/t, energy saved per node |
+| Cryo-Stabilized Fluxduct | `energy_duct_super` | Ported (no buffer, direct delivery); transfer not yet tested |
+| Empty Fluxduct crafting stages | `energy_duct_reinforced_empty`, `_signalum_empty`, `_resonant_empty`, `_super_empty` | Done (structural block entity) |
+| Structuralduct | `structure_duct` | Done (grid) |
+| Fluiducts (basic, hardened, energy, super-laminar; windowed and opaque) | `fluid_duct_*`, `fluid_duct_*_opaque` | Phase 3 |
+| Itemducts (basic, impulse, signalum-plated, both; windowed and opaque; dense/vacuum) | `item_duct_*` | Phase 4 |
+| Servos, filters, retrievers (five tiers), GUIs | `servo_<tier>`, `filter_<tier>`, `retriever_<tier>` | Phase 4 |
+| Redstone Relay | `relay` | Logic ported; item and GUI phase 5 |
+| Covers | `cover` | Data ported; item, recipe and rendering phase 5 |
+| Viaducts (basic, long range, linking, untreated frame), player transport | `transport_duct_*` | Phase 5 |
+| Luxduct, Warp and Ender itemducts | | Not ported: upstream 1.12 never registered them |
+
+### Recipe substitutions
+
+| 1.12 | 1.19.2 |
+| --- | --- |
+| Fluid Transposer: empty Redstone Energy / Signalum / Resonant Fluxduct + 200 mB Destabilized Redstone, 800 RF | Fluid Encapsulator (`thermal:bottler`) with 200 mB `thermal:redstone`, 800 RF |
+| Fluid Transposer: empty Cryo-Stabilized Fluxduct + 500 mB Gelid Cryotheum | Crafting: empty duct + 2 Blizz Powder + Snowball + Redstone (1.19 Thermal has no cryotheum fluid; 500 mB was two cryotheum dust) |
+| `blockGlassHardened` | `#thermal:glass/hardened` |
+
+### Known gaps
+
+- **Config.** 1.12's `ShowDebugInfo`, `BaseTransfer`, model scaling, servo redstone control and cover options keep
+  their defaults; there is no config file yet.
+- **Neighbour tile changes** without a block update (Forge's `onNeighborTileChange`) are not seen.
+- **Placed empty Fluxducts** render as their own duct; 1.12 rendered every structural block entity as a Structuralduct.
+- **Large ducts' hit boxes** are large on servers too (1.12 sized them from client-only sprite registration, so
+  dedicated servers used small boxes).

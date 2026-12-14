@@ -30,6 +30,7 @@ public class ThermalSuite implements ModInitializer {
     static ThermalInnovation innovationModule;
     static ThermalCultivation cultivationModule;
     static ThermalLocomotion locomotionModule;
+    static cofh.thermaldynamics.ThermalDynamics legacyDynamicsModule;
 
     @Override
     public void onInitialize() {
@@ -44,6 +45,7 @@ public class ThermalSuite implements ModInitializer {
         innovationModule = new ThermalInnovation();
         cultivationModule = new ThermalCultivation();
         locomotionModule = new ThermalLocomotion();
+        legacyDynamicsModule = new cofh.thermaldynamics.ThermalDynamics();
 
         CoFHCore.CONFIG_MANAGER.setupCommon();
         ThermalCore.CONFIG_MANAGER.setupCommon();
@@ -66,6 +68,7 @@ public class ThermalSuite implements ModInitializer {
         innovationModule.commonSetup();
         cultivationModule.commonSetup();
         locomotionModule.commonSetup();
+        legacyDynamicsModule.commonSetup();
     }
 
 }

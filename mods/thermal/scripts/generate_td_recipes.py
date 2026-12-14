@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Write the crafting and machine recipes of Thermal Dynamics 1.12 (``TDCrafting`` and the attachment items).
+
+1.12 ore dictionary names become forge: tags; Fluid Transposer fills become Thermal Expansion Fluid Encapsulator
+(``thermal:bottler``) recipes with the same fluid amounts and energy where 1.19's Thermal has the fluid, and crafting
+recipes where it does not (cryotheum, aerotheum). PARITY.md lists every substitution.
+
+    python3 mods/thermal/scripts/generate_td_recipes.py          # write
+    python3 mods/thermal/scripts/generate_td_recipes.py --check  # verify the committed files are current
+"""
+from pathlib import Path
+import json
+import sys
+
+MOD = Path(__file__).resolve().parents[1]
+OUT = MOD / 'src/main/resources/data/thermaldynamics/recipes'
+TD = 'thermaldynamics:'
+
+GLASS = {'tag': 'forge:glass'}
+GLASS_HARDENED = {'tag': 'thermal:glass/hardened'}
+REDSTONE = {'tag': 'forge:dusts/redstone'}
+
+
+def tag(name):
+    return {'tag': 'forge:' + name}
+
+
+def item(name):
+    return {'item': name if ':' in name else TD + name}
+
+
+def stack(name, count=1, nbt=None):
+    out = {'item': name if ':' in name else TD + name}
+    if count != 1:
+        out['count'] = count
+    if nbt:
+        out['nbt'] = nbt
+    return out
+
+
+RECIPES = {}
+
+
+def shaped(name, result, pattern, key):
+    RECIPES[name] = {'type': 'minecraft:crafting_shaped', 'pattern': pattern, 'key': key, 'result': result}
+
+
+def shapeless(name, result, *ingredients):
+    RECIPES[name] = {'type': 'minecraft:crafting_shapeless', 'ingredients': list(ingredients), 'result': result}
+
+
+def bottler(name, ingredient, fluid, amount, result, energy):
+    RECIPES[name] = {'type': 'thermal:bottler', 'ingredients': [ingredient, {'fluid': fluid, 'amount': amount}],
+                     'result': [result], 'energy': energy}
+
+
+def energy():
+    shaped('energy_duct_leadstone', stack('energy_duct_leadstone', 6), ['RRR', 'IGI', 'RRR'],
+           {'I': tag('ingots/lead'), 'G': GLASS, 'R': REDSTONE})
+    upgrades = [('energy_duct_hardened', 'energy_duct_leadstone', 'invar'),
+                ('energy_duct_signalum', 'energy_duct_reinforced', 'signalum'),
+                ('energy_duct_resonant', 'energy_duct_signalum', 'enderium'),
+                ('energy_duct_signalum_empty', 'energy_duct_reinforced_empty', 'signalum'),
+                ('energy_duct_resonant_empty', 'energy_duct_signalum_empty', 'enderium')]
+    for out, base, metal in upgrades:
+        shapeless(out, stack(out), item(base), REDSTONE, *[tag('nuggets/' + metal)] * 3)
+        shapeless(out + '_3', stack(out, 3), *[item(base)] * 3, *[REDSTONE] * 3, tag('ingots/' + metal))
+    shaped('energy_duct_reinforced_empty', stack('energy_duct_reinforced_empty', 6), ['IGI'],
+           {'I': tag('ingots/electrum'), 'G': GLASS_HARDENED})
+    shaped('energy_duct_super_empty', stack('energy_duct_super_empty'), ['IGI', 'GEG', 'IGI'],
+           {'I': tag('ingots/electrum'), 'G': GLASS_HARDENED, 'E': item('energy_duct_resonant')})
+    for tier in ('reinforced', 'signalum', 'resonant'):
+        bottler(f'energy_duct_{tier}', item(f'energy_duct_{tier}_empty'), 'thermal:redstone', 200,
+                stack(f'energy_duct_{tier}'), 800)
+    # 1.19's Thermal has no cryotheum fluid: 500 mB of cryotheum was two cryotheum dust, made from blizz powder,
+    # a snowball and redstone.
+    shapeless('energy_duct_super', stack('energy_duct_super'), item('energy_duct_super_empty'),
+              item('thermal:blizz_powder'), item('thermal:blizz_powder'), item('minecraft:snowball'), REDSTONE)
+
+
+def structure():
+    shaped('structure_duct', stack('structure_duct', 6), ['iIi'], {'i': tag('nuggets/iron'), 'I': tag('ingots/lead')})
+
+
+GROUPS = [energy, structure]
+
+
+def main():
+    check = '--check' in sys.argv
+    for group in GROUPS:
+        group()
+    expected = {name + '.json': json.dumps(recipe, indent=2) + '\n' for name, recipe in sorted(RECIPES.items())}
+    stale = [name for name, text in expected.items() if not (OUT / name).exists() or (OUT / name).read_text() != text]
+    extra = sorted(p.name for p in OUT.glob('*.json') if p.name not in expected) if OUT.exists() else []
+    if check:
+        if stale or extra:
+            print(f'Thermal Dynamics recipes out of date: {stale + extra}. Run {Path(__file__).name}.', file=sys.stderr)
+            return 1
+        print(f'PASS: {len(expected)} Thermal Dynamics recipes current.')
+        return 0
+    OUT.mkdir(parents=True, exist_ok=True)
+    for name in stale:
+        (OUT / name).write_text(expected[name])
+    for name in extra:
+        (OUT / name).unlink()
+    print(f'Wrote {len(stale)} of {len(expected)} recipes; removed {len(extra)}.')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -1,0 +1,160 @@
+package cofh.thermaldynamics.duct;
+
+import cofh.thermaldynamics.ThermalDynamics;
+import cofh.thermaldynamics.duct.Duct.Type;
+import cofh.thermaldynamics.duct.tiles.TileDuctEnergy;
+import cofh.thermaldynamics.duct.tiles.TileDuctEnergySuper;
+import cofh.thermaldynamics.duct.tiles.TileStructuralDuct;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Every duct of Thermal Dynamics 1.12, in 1.12's id order. Each gets its own block and item,
+ * {@code thermaldynamics:<name>}; 1.12 packed them as metadata into four {@code duct_N} blocks.
+ */
+public class TDDucts {
+
+    static final String REDSTONE_STILL = "thermal:block/fluids/redstone_still";
+    static final String GLOWSTONE_STILL = "thermal:block/fluids/glowstone_still";
+    static final String CRYOTHEUM_STILL = "thermal:block/fluids/cryotheum_still";
+    static final String GREEN_GLASS = "thermaldynamics:block/duct/base/green_glass";
+    static final IDuctFactory STRUCTURAL = TileStructuralDuct::new;
+    public static ArrayList<Duct> ductList = new ArrayList<>();
+    public static ArrayList<Duct> ductListSorted = null;
+
+    public static int OFFSET_ENERGY = 0 * 16;
+    public static int OFFSET_FLUID = 1 * 16;
+    public static int OFFSET_ITEM = 2 * 16;
+    public static int OFFSET_STRUCTURE = 3 * 16;
+    public static int OFFSET_TRANSPORT = 4 * 16;
+
+    /* ENERGY */
+    public static Duct energyBasic;
+    public static Duct energyHardened;
+    public static Duct energyReinforced;
+    public static Duct energyResonant;
+    public static Duct energySignalum;
+    public static Duct energySuperCond;
+
+    public static Duct energyReinforcedEmpty;
+    public static Duct energyResonantEmpty;
+    public static Duct energySignalumEmpty;
+    public static Duct energySuperCondEmpty;
+
+    /* STRUCTURE */
+    public static Duct structure;
+
+    private TDDucts() {
+
+    }
+
+    static Duct addDuct(int id, String name, boolean opaque, int pathWeight, int type, String unlocalizedName, Type ductType, IDuctFactory factory, String baseTexture, String connectionTexture, String fluidTexture, int fluidTransparency, String frameTexture, String frameFluidTexture, int frameFluidTransparency) {
+
+        return registerDuct(new Duct(id, name, opaque, pathWeight, type, unlocalizedName, ductType, factory, baseTexture, connectionTexture, fluidTexture, fluidTransparency, frameTexture, frameFluidTexture, frameFluidTransparency));
+    }
+
+    static DuctItem addDuctItem(int id, String name, boolean opaque, int pathWeight, int type, String unlocalizedName, Type ductType, IDuctFactory factory, String baseTexture, String connectionTexture, String fluidTexture, int fluidTransparency, String frameTexture, String frameFluidTexture, int frameFluidTransparency) {
+
+        return registerDuct(new DuctItem(id, name, opaque, pathWeight, type, unlocalizedName, ductType, factory, baseTexture, connectionTexture, fluidTexture, fluidTransparency, frameTexture, frameFluidTexture, frameFluidTransparency));
+    }
+
+    static DuctTransport addDuctTransport(int id, String name, boolean opaque, int pathWeight, int type, String unlocalizedName, Type ductType, IDuctFactory factory, String baseTexture, String connectionTexture, String fluidTexture, int fluidTransparency, String frameTexture, String frameFluidTexture, int frameFluidTransparency) {
+
+        return registerDuct(new DuctTransport(id, name, opaque, pathWeight, type, unlocalizedName, ductType, factory, baseTexture, connectionTexture, fluidTexture, fluidTransparency, frameTexture, frameFluidTexture, frameFluidTransparency));
+    }
+
+    static <T extends Duct> T registerDuct(T newDuct) {
+
+        int id = newDuct.id;
+        while (id >= ductList.size()) {
+            ductList.add(null);
+        }
+        Duct oldDuct = ductList.set(id, newDuct);
+        if (oldDuct != null) {
+            ThermalDynamics.LOG.info("Replacing " + oldDuct.name + " with " + newDuct.name);
+        }
+        return newDuct;
+    }
+
+    public static Duct getDuct(int id) {
+
+        if (isValid(id)) {
+            return ductList.get(id);
+        } else {
+            return structure;
+        }
+    }
+
+    public static List<Duct> getSortedDucts() {
+
+        if (ductListSorted == null) {
+            ductListSorted = new ArrayList<>();
+            for (Duct duct : ductList) {
+                if (duct != null) {
+                    ductListSorted.add(duct);
+                }
+            }
+            ductListSorted.sort((o1, o2) -> {
+                int i = o1.ductType.compareTo(o2.ductType);
+                if (i == 0) {
+                    i = o1.compareTo(o2);
+                }
+                return i;
+            });
+        }
+        return ductListSorted;
+    }
+
+    public static boolean isValid(int id) {
+
+        return id >= 0 && id < ductList.size() && ductList.get(id) != null;
+    }
+
+    public static Duct getType(int id) {
+
+        return isValid(id) ? ductList.get(id) : structure;
+    }
+
+    public static void addDucts() {
+
+        if (structure != null) {
+            return;
+        }
+        addEnergyDucts();
+        addSupportDucts();
+    }
+
+    static void addEnergyDucts() {
+
+        final int redstoneFluidTransparency = 192;
+
+        energyBasic = addDuct(OFFSET_ENERGY, "energy_duct_leadstone", false, 1, 0, "energyBasic", Type.ENERGY, TileDuctEnergy::new, "lead", "lead", Duct.REDSTONE_BLOCK, 255, null, null, 0);
+        energyHardened = addDuct(OFFSET_ENERGY + 1, "energy_duct_hardened", false, 1, 1, "energyHardened", Type.ENERGY, TileDuctEnergy::new, "invar", "invar", Duct.REDSTONE_BLOCK, 255, null, null, 0);
+        energyReinforced = addDuct(OFFSET_ENERGY + 2, "energy_duct_reinforced", false, 1, 2, "energyReinforced", Type.ENERGY, TileDuctEnergy::new, "electrum", "electrum", REDSTONE_STILL, redstoneFluidTransparency, null, null, 0);
+        energySignalum = addDuct(OFFSET_ENERGY + 3, "energy_duct_signalum", false, 1, 3, "energySignalum", Type.ENERGY, TileDuctEnergy::new, "signalum", "signalum", REDSTONE_STILL, redstoneFluidTransparency, null, null, 0);
+        energyResonant = addDuct(OFFSET_ENERGY + 4, "energy_duct_resonant", false, 1, 4, "energyResonant", Type.ENERGY, TileDuctEnergy::new, "enderium", "enderium", REDSTONE_STILL, redstoneFluidTransparency, null, null, 0);
+        energySuperCond = addDuct(OFFSET_ENERGY + 5, "energy_duct_super", false, 1, 5, "energySuper", Type.ENERGY, TileDuctEnergySuper::new, "enderium", "enderium", REDSTONE_STILL, 255, "electrum", CRYOTHEUM_STILL, 96);
+
+        energyReinforcedEmpty = addDuct(OFFSET_ENERGY + 6, "energy_duct_reinforced_empty", false, 1, -1, "energyReinforcedEmpty", Type.CRAFTING, STRUCTURAL, "electrum", "electrum", null, 0, null, null, 0);
+        energySignalumEmpty = addDuct(OFFSET_ENERGY + 7, "energy_duct_signalum_empty", false, 1, -1, "energySignalumEmpty", Type.CRAFTING, STRUCTURAL, "signalum", "signalum", null, 0, null, null, 0);
+        energyResonantEmpty = addDuct(OFFSET_ENERGY + 8, "energy_duct_resonant_empty", false, 1, -1, "energyResonantEmpty", Type.CRAFTING, STRUCTURAL, "enderium", "enderium", null, 0, null, null, 0);
+        energySuperCondEmpty = addDuct(OFFSET_ENERGY + 9, "energy_duct_super_empty", false, 1, -1, "energySuperEmpty", Type.CRAFTING, STRUCTURAL, "enderium", "enderium", REDSTONE_STILL, 192, "electrum", null, 0);
+
+        energyReinforced.setRarity(1);
+        energySignalum.setRarity(1);
+        energyResonant.setRarity(2);
+        energySuperCond.setRarity(2);
+
+        energyReinforcedEmpty.setRarity(1);
+        energySignalumEmpty.setRarity(1);
+        energyResonantEmpty.setRarity(2);
+        energySuperCondEmpty.setRarity(2);
+    }
+
+    static void addSupportDucts() {
+
+        structure = addDuct(OFFSET_STRUCTURE, "structure_duct", true, 1, -1, "structure", Type.STRUCTURAL, STRUCTURAL, "structure", null, null, 0, null, null, 0);
+    }
+
+}

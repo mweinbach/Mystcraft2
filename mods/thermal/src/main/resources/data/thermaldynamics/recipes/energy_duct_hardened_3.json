@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:energy_duct_leadstone"
+    },
+    {
+      "item": "thermaldynamics:energy_duct_leadstone"
+    },
+    {
+      "item": "thermaldynamics:energy_duct_leadstone"
+    },
+    {
+      "tag": "forge:dusts/redstone"
+    },
+    {
+      "tag": "forge:dusts/redstone"
+    },
+    {
+      "tag": "forge:dusts/redstone"
+    },
+    {
+      "tag": "forge:ingots/invar"
+    }
+  ],
+  "result": {
+    "item": "thermaldynamics:energy_duct_hardened",
+    "count": 3
+  }
+}

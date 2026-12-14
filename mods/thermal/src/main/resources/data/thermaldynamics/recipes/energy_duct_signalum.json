@@ -1,0 +1,18 @@
+{
+  "type": "thermal:bottler",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:energy_duct_signalum_empty"
+    },
+    {
+      "fluid": "thermal:redstone",
+      "amount": 200
+    }
+  ],
+  "result": [
+    {
+      "item": "thermaldynamics:energy_duct_signalum"
+    }
+  ],
+  "energy": 800
+}

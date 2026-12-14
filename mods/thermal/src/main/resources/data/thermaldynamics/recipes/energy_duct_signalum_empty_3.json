@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:energy_duct_reinforced_empty"
+    },
+    {
+      "item": "thermaldynamics:energy_duct_reinforced_empty"
+    },
+    {
+      "item": "thermaldynamics:energy_duct_reinforced_empty"
+    },
+    {
+      "tag": "forge:dusts/redstone"
+    },
+    {
+      "tag": "forge:dusts/redstone"
+    },
+    {
+      "tag": "forge:dusts/redstone"
+    },
+    {
+      "tag": "forge:ingots/signalum"
+    }
+  ],
+  "result": {
+    "item": "thermaldynamics:energy_duct_signalum_empty",
+    "count": 3
+  }
+}

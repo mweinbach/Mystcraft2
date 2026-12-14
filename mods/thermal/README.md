@@ -18,6 +18,7 @@ One jar carries eight upstream projects and provides their mod ids:
 | Thermal Innovation | `thermal_innovation` | `cofh.thermal.innovation` |
 | Thermal Cultivation | `thermal_cultivation` | `cofh.thermal.cultivation` |
 | Thermal Locomotion | `thermal_locomotion` | `cofh.thermal.locomotion` |
+| Thermal Dynamics 1.12 (classic ducts) | content namespace `thermaldynamics` | `cofh.thermaldynamics` |
 
 Read [`NOTICE.md`](NOTICE.md) first. The code and art are Team CoFH's under the "Don't Be A Jerk"
 license ([`LICENSE`](LICENSE)), ported with Team CoFH's permission as recorded there.
@@ -28,6 +29,9 @@ license ([`LICENSE`](LICENSE)), ported with Team CoFH's permission as recorded t
   through the Fabric Transfer API. Gaps (worn-slot tools, recipe viewers,
   fluid fog, machine recipes that gain EMC by design) are in [`PARITY.md`](PARITY.md). EMC values are
   in [`emc/README.md`](emc/README.md).
+
+The classic 1.12 Thermal Dynamics ducts (Fluxducts, Fluiducts, Itemducts, attachments, Viaducts) are being ported
+alongside; their status, design and gaps are in [`PARITY.md`](PARITY.md#thermal-dynamics-112-classic-ducts).
 
 ## Layout
 
@@ -47,6 +51,9 @@ Run these after changing upstream data; CI runs each with `--check`.
 - `python3 mods/thermal/scripts/generate_fabric_tags.py` writes the `forge:` ↔ `c:` tag bridges.
 - `python3 mods/thermal/scripts/generate_render_layers.py` turns upstream's model `render_type`
   fields into `assets/cofh_core/render_layers.json`, read by the client at startup.
+- `python3 mods/thermal/scripts/generate_duct_textures.py` composites the classic duct textures (1.12 built them at
+  runtime).
+- `python3 mods/thermal/scripts/generate_td_recipes.py` writes the classic Thermal Dynamics recipes.
 
 ## Build and test
 
@@ -56,5 +63,7 @@ python3 mods/thermal/scripts/check_jar.py
 python3 mods/thermal/scripts/convert_conditions.py --check
 python3 mods/thermal/scripts/generate_fabric_tags.py --check
 python3 mods/thermal/scripts/generate_render_layers.py --check
+python3 mods/thermal/scripts/generate_duct_textures.py --check
+python3 mods/thermal/scripts/generate_td_recipes.py --check
 ./scripts/gradle.sh -p mods/thermal/fabric runGametest
 ```

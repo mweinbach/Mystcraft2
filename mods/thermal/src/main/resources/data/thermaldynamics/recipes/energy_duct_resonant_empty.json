@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:energy_duct_signalum_empty"
+    },
+    {
+      "tag": "forge:dusts/redstone"
+    },
+    {
+      "tag": "forge:nuggets/enderium"
+    },
+    {
+      "tag": "forge:nuggets/enderium"
+    },
+    {
+      "tag": "forge:nuggets/enderium"
+    }
+  ],
+  "result": {
+    "item": "thermaldynamics:energy_duct_resonant_empty"
+  }
+}

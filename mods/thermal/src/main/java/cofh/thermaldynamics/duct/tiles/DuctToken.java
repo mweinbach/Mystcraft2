@@ -1,0 +1,56 @@
+package cofh.thermaldynamics.duct.tiles;
+
+import cofh.thermaldynamics.duct.DuctUnitStructural;
+import cofh.thermaldynamics.duct.GridStructural;
+import cofh.thermaldynamics.duct.energy.DuctUnitEnergy;
+import cofh.thermaldynamics.duct.energy.GridEnergy;
+import cofh.thermaldynamics.multiblock.MultiBlockGrid;
+
+import javax.annotation.Nonnull;
+
+public class DuctToken<T extends DuctUnit<T, G, C>, G extends MultiBlockGrid<T>, C> implements Comparable<DuctToken> {
+
+    // Structure grid, for redstone signals relays
+    public static final DuctToken<DuctUnitStructural, GridStructural, Void> STRUCTURAL = new DuctToken<>("Structural", 0);
+
+    // Energy grid, for any energy transfer
+    public static final DuctToken<DuctUnitEnergy, GridEnergy, DuctUnitEnergy.Cache> ENERGY = new DuctToken<>("Energy", 1);
+
+    /**
+     * Indexed by id. The ids are those of 1.12 ({@code STRUCTURAL, ENERGY, ITEMS, FLUID, TRANSPORT, LIGHT}); they
+     * route GUI information packets. Upstream never registered the light duct, so LIGHT is not ported.
+     */
+    public static final DuctToken[] TOKENS = new DuctToken[6];
+
+    static {
+        TOKENS[0] = STRUCTURAL;
+        TOKENS[1] = ENERGY;
+    }
+
+    public final String key;
+    private final byte id;
+
+    public DuctToken(String key, int id) {
+
+        this.key = key;
+        this.id = (byte) id;
+    }
+
+    public byte getId() {
+
+        return id;
+    }
+
+    @Override
+    public String toString() {
+
+        return "[" + key + "=" + id + "]";
+    }
+
+    @Override
+    public int compareTo(@Nonnull DuctToken o) {
+
+        return Integer.compare(id, o.id);
+    }
+
+}

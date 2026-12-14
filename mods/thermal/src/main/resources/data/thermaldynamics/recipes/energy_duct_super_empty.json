@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IGI",
+    "GEG",
+    "IGI"
+  ],
+  "key": {
+    "I": {
+      "tag": "forge:ingots/electrum"
+    },
+    "G": {
+      "tag": "thermal:glass/hardened"
+    },
+    "E": {
+      "item": "thermaldynamics:energy_duct_resonant"
+    }
+  },
+  "result": {
+    "item": "thermaldynamics:energy_duct_super_empty"
+  }
+}
