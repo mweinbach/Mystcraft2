@@ -7,6 +7,8 @@ package mekanism.gametest;
 import static mekanism.gametest.CoreMachineGameTests.TEMPLATE;
 import static mekanism.gametest.CoreMachineGameTests.check;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.authlib.GameProfile;
@@ -27,6 +29,8 @@ import mekanism.common.registries.MekanismBlocks;
 import mekanism.common.registries.MekanismGases;
 import mekanism.common.registries.MekanismPigments;
 import mekanism.common.tile.base.TileEntityMekanism;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -240,6 +244,36 @@ public class CustomIngredientGameTests {
         ItemStackIngredient input = ((NucleosynthesizingRecipe) recipe).getItemInput();
         check(input instanceof SingleItemStackIngredient, path + " input was " + input.getClass().getName());
         return ((SingleItemStackIngredient) input).getInputRaw();
+    }
+
+    /**
+     * Mekanism's data files use Fabric's load conditions: recipes for mods that are not installed are skipped, the rest
+     * load, and {@code mekanism:mod_version_loaded} compares the installed mod's version.
+     */
+    @GameTest(template = TEMPLATE)
+    public static void recipeLoadConditions(GameTestHelper helper) {
+        check(helper.getLevel().getRecipeManager().byKey(new ResourceLocation("mekanism", "nucleosynthesizing/crossbow")).isPresent(),
+              "An unconditioned Mekanism recipe did not load");
+        if (!FabricLoader.getInstance().isModLoaded("byg")) {
+            check(helper.getLevel().getRecipeManager().byKey(new ResourceLocation("mekanism", "compat/byg/sandstone_to_sand/pink")).isEmpty(),
+                  "A recipe for BYG loaded without BYG installed");
+        }
+        check(versionCondition("mekanism", "0"), "mekanism:mod_version_loaded failed for an installed mod at a low minimum");
+        check(!versionCondition("mekanism", "999"), "mekanism:mod_version_loaded passed a minimum above the installed version");
+        check(!versionCondition("mekanism_not_installed", "0"), "mekanism:mod_version_loaded passed for a missing mod");
+        helper.succeed();
+    }
+
+    private static boolean versionCondition(String modid, String minVersion) {
+        JsonObject condition = new JsonObject();
+        condition.addProperty("condition", "mekanism:mod_version_loaded");
+        condition.addProperty("modid", modid);
+        condition.addProperty("minVersion", minVersion);
+        JsonArray conditions = new JsonArray();
+        conditions.add(condition);
+        JsonObject file = new JsonObject();
+        file.add(ResourceConditions.CONDITIONS_KEY, conditions);
+        return ResourceConditions.objectMatchesConditions(file);
     }
 
     private static Ingredient roundTrip(Ingredient ingredient) {

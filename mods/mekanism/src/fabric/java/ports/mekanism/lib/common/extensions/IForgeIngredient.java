@@ -5,8 +5,8 @@
 package ports.mekanism.lib.common.extensions;
 
 import net.minecraft.world.item.crafting.Ingredient;
-import ports.mekanism.lib.common.crafting.IIngredientSerializer;
-import ports.mekanism.lib.common.crafting.VanillaIngredientSerializer;
+import ports.mekanism.fabric.common.crafting.IIngredientSerializer;
+import ports.mekanism.fabric.common.crafting.VanillaIngredientSerializer;
 
 /**
  * Methods Forge adds to {@link Ingredient}, injected into it on Fabric. A simple ingredient matches on item alone, so

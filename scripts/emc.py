@@ -241,11 +241,27 @@ def recipe_ingredients(recipe):
     return None
 
 
+def condition_kind(condition):
+    """A load condition's type: Fabric names it ``condition``, Forge ``type``."""
+    return condition.get("condition", condition.get("type"))
+
+
+def recipe_conditions(recipe, loader):
+    """The load conditions a loader reads from a recipe file.
+
+    A port whose data moved to Fabric's ``fabric:load_conditions`` (Mekanism, since its native Fabric rewrite) keeps
+    those conditions under a ``forge`` pricing loader too: Forge builds of these ports are gone, so a file without
+    Forge ``conditions`` is gated by its Fabric ones."""
+    if loader == "fabric":
+        return recipe.get("fabric:load_conditions", [])
+    return recipe.get("conditions", recipe.get("fabric:load_conditions", []))
+
+
 def condition_holds(condition, loader, tags, mods, custom=None):
     """Evaluate a Forge ``conditions`` or Fabric ``fabric:load_conditions`` entry for a standalone port.
 
     ``custom`` maps a port's own condition types to the outcome the policy fixes for them."""
-    kind = condition.get("condition" if loader == "fabric" else "type")
+    kind = condition_kind(condition)
     if custom and kind in custom:
         return custom_outcome(custom[kind], condition)
     if kind in ("fabric:not", "forge:not"):
@@ -288,7 +304,7 @@ def condition_possible(condition, loader, mods, custom=None):
     A pack's other mods and datapacks decide which tags are populated, so a tag condition may go either way;
     mod and port conditions are fixed. Atoms are treated as independent, which can only widen the answer.
     """
-    kind = condition.get("condition" if loader == "fabric" else "type")
+    kind = condition_kind(condition)
     if custom and kind in custom:
         holds = custom_outcome(custom[kind], condition)
         return holds, not holds
@@ -339,9 +355,8 @@ def iter_recipe_files(roots):
 def load_recipes(roots, loader, tags, mods, custom=None):
     """Recipes ProjectE maps (vanilla types) whose load conditions hold; other types are reported as skipped."""
     recipes, skipped = {}, {}
-    key = "fabric:load_conditions" if loader == "fabric" else "conditions"
     for rid, recipe in iter_recipe_files(roots):
-        if not all(condition_holds(c, loader, tags, mods, custom) for c in recipe.get(key, [])):
+        if not all(condition_holds(c, loader, tags, mods, custom) for c in recipe_conditions(recipe, loader)):
             continue
         if recipe_ingredients(recipe) is None:
             skipped[rid] = recipe.get("type")
@@ -870,8 +885,7 @@ class Port:
         return found
 
     def _foreign_mods(self, recipe, loader):
-        key = "fabric:load_conditions" if loader == "fabric" else "conditions"
-        return condition_mods(recipe.get(key, [])) - self._mods(loader) - {"forge", "fabric"}
+        return condition_mods(recipe_conditions(recipe, loader)) - self._mods(loader) - {"forge", "fabric"}
 
     def recipe_alternatives(self, system):
         """Recipe sets beyond the standalone port's, as ``(label, recipes, tags, priced)`` tuples.
@@ -890,7 +904,6 @@ class Port:
         loader = self.policy["loaders"][system]
         roots = [self.dir / r for r in self.policy["resources"][system]]
         custom = custom_conditions(self.policy)
-        key = "fabric:load_conditions" if loader == "fabric" else "conditions"
         base_tags = self._optional_tags(system, ())
         base, _skipped = load_recipes(roots, loader, base_tags, self._mods(loader), custom)
         optional = sorted(self.policy.get("optional_mods", {}))
@@ -910,7 +923,7 @@ class Port:
                 mods = self._mods(loader) | set(chosen)
                 active, _skipped = load_recipes(roots, loader, tags, mods, custom)
                 for rid, recipe in gated.items():
-                    if all(condition_possible(c, loader, mods, custom)[0] for c in recipe.get(key, [])):
+                    if all(condition_possible(c, loader, mods, custom)[0] for c in recipe_conditions(recipe, loader)):
                         active.setdefault(rid, recipe)
                 found.append((f"with {' and '.join(chosen)}", active, tags, True))
         if undeclared:
@@ -1463,7 +1476,6 @@ class Port:
         tags = self.inputs[system][0]
         mods = {"minecraft", loader, *self.namespaces} | ({"fabric-api"} if loader == "fabric" else set())
         custom = custom_conditions(self.policy)
-        key = "fabric:load_conditions" if loader == "fabric" else "conditions"
         for relative in self.policy["resources"][system]:
             data = self.dir / relative / "data"
             if not data.is_dir():
@@ -1474,7 +1486,7 @@ class Port:
                     continue
                 for file in sorted(folder.rglob("*.json")):
                     recipe = read_json(file)
-                    if not all(condition_holds(c, loader, tags, mods, custom) for c in recipe.get(key, [])):
+                    if not all(condition_holds(c, loader, tags, mods, custom) for c in recipe_conditions(recipe, loader)):
                         continue
                     rid = f"{namespace.name}:{file.relative_to(folder).with_suffix('').as_posix()}"
                     yield rid, recipe

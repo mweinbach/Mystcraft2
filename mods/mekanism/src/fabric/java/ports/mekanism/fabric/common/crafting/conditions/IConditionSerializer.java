@@ -1,8 +1,8 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - Fabric support code for Mekanism.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.common.crafting.conditions;
+package ports.mekanism.fabric.common.crafting.conditions;
 
 import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;

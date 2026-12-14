@@ -1,8 +1,8 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - Fabric support code for Mekanism.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.common.crafting;
+package ports.mekanism.fabric.common.crafting;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -33,15 +33,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.jetbrains.annotations.Nullable;
-import ports.mekanism.lib.common.crafting.conditions.ICondition;
-import ports.mekanism.lib.common.crafting.conditions.IConditionSerializer;
+import ports.mekanism.fabric.common.crafting.conditions.ICondition;
+import ports.mekanism.fabric.common.crafting.conditions.IConditionSerializer;
 import ports.mekanism.lib.common.extensions.IForgeIngredient;
 import ports.mekanism.lib.registries.ForgeRegistries;
 import ports.mekanism.platform.Platform;
 
 /**
- * Forge's data-file conditions and custom ingredient types, read on Fabric by the port's resource and ingredient
- * mixins.
+ * Mekanism's custom ingredient types (Forge's ids, which Mekanism's recipes use), read wherever vanilla reads an
+ * ingredient by the port's ingredient mixin, and the condition serializers Mekanism's data generators write. Data files
+ * are filtered by Fabric's {@code fabric:load_conditions}; Mekanism no longer evaluates Forge {@code conditions}.
  */
 public final class CraftingHelper {
 
@@ -116,10 +117,6 @@ public final class CraftingHelper {
         return array;
     }
 
-    public static boolean isConditionKnown(ResourceLocation type) {
-        return CONDITIONS.containsKey(type);
-    }
-
     public static ICondition getCondition(JsonObject json) {
         ResourceLocation type = new ResourceLocation(GsonHelper.getAsString(json, "type"));
         IConditionSerializer<?> serializer = CONDITIONS.get(type);
@@ -127,19 +124,6 @@ public final class CraftingHelper {
             throw new JsonSyntaxException("Unknown condition type: " + type);
         }
         return serializer.read(json);
-    }
-
-    public static boolean processConditions(JsonObject json, String memberName, ICondition.IContext context) {
-        return !json.has(memberName) || processConditions(GsonHelper.getAsJsonArray(json, memberName), context);
-    }
-
-    public static boolean processConditions(JsonArray conditions, ICondition.IContext context) {
-        for (ICondition condition : conditions(conditions)) {
-            if (!condition.test(context)) {
-                return false;
-            }
-        }
-        return true;
     }
 
     private static List<ICondition> conditions(JsonArray array) {

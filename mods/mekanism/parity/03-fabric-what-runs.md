@@ -128,10 +128,10 @@ registration, crafting, block behaviour, baby mobs and balloons) pass on both lo
   Mekanism chemical units. Mekanism registers its own blocks and items. Other mods can register on the same lookups.
   A Forge chemical or heat capability asked of a foreign block falls back to the matching lookup, which is how a
   pressurized tube pulls gas another mod registered. Mekanism's own block entities are skipped, so the fallback does
-  not call their lookup providers. Forge `conditions` on a data file are applied while JSON is prepared only when
-  every condition is a Forge type this port can read and none is `forge:tag_empty` (tags are not bound yet, and an
-  empty condition context would treat every tag as empty). Unknown types and tag conditions stay in the file for
-  that mod's own loader conditions.
+  not call their lookup providers. Mekanism's data files carry Fabric's `fabric:load_conditions` (converted from
+  upstream's Forge `conditions`: `forge:mod_loaded`/`forge:and` became `fabric:all_mods_loaded`), and
+  `mekanism:mod_version_loaded` is registered as a Fabric resource condition. Mekanism no longer evaluates Forge
+  `conditions` in any mod's data files.
 - `scripts/generate_fabric_tags.py` writes the Fabric tag bridges: the `forge:` tags Forge itself defines (from
   `scripts/forge-tags.json`, Forge 43.5.0's data), each Mekanism `forge:` tag with its `c:` equivalent as an optional
   entry, the `forge:` tags Mekanism's recipes name that another mod defines on Forge (AE2's

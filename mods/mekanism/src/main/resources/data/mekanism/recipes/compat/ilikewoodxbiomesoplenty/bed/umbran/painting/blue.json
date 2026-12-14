@@ -4,22 +4,13 @@
     "amount": 256,
     "pigment": "mekanism:blue"
   },
-  "conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "forge:and",
+      "condition": "fabric:all_mods_loaded",
       "values": [
-        {
-          "type": "forge:mod_loaded",
-          "modid": "ilikewoodxbiomesoplenty"
-        },
-        {
-          "type": "forge:mod_loaded",
-          "modid": "biomesoplenty"
-        },
-        {
-          "type": "forge:mod_loaded",
-          "modid": "ilikewood_beds"
-        }
+        "ilikewoodxbiomesoplenty",
+        "biomesoplenty",
+        "ilikewood_beds"
       ]
     }
   ],
