@@ -1,0 +1,64 @@
+package moze_intel.projecte.emc.collector;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+import moze_intel.projecte.api.mapper.arithmetic.IValueArithmetic;
+import moze_intel.projecte.api.mapper.collector.IExtendedMappingCollector;
+
+/**
+ * Port addition, not in upstream ProjectE. Records what the EMC mappers collect so it can be replayed into more than one
+ * graph (see {@link moze_intel.projecte.emc.PackValueFiller}), and keeps every conversion for inspection.
+ */
+public class RecordingCollector<T, A extends IValueArithmetic<?>> extends AbstractMappingCollector<T, Long, A> {
+
+	public record RecordedConversion<T>(int outnumber, T output, Map<T, Integer> ingredients) {
+	}
+
+	private final List<Consumer<IExtendedMappingCollector<T, Long, A>>> operations = new ArrayList<>();
+	private final List<RecordedConversion<T>> conversions = new ArrayList<>();
+
+	public RecordingCollector(A defaultArithmetic) {
+		super(defaultArithmetic);
+	}
+
+	@Override
+	public void addConversion(int outnumber, T output, Map<T, Integer> ingredientsWithAmount, A arithmeticForConversion) {
+		Map<T, Integer> ingredients = new HashMap<>(ingredientsWithAmount);
+		operations.add(collector -> collector.addConversion(outnumber, output, new HashMap<>(ingredients), arithmeticForConversion));
+		conversions.add(new RecordedConversion<>(outnumber, output, Collections.unmodifiableMap(ingredients)));
+	}
+
+	@Override
+	public void setValueFromConversion(int outnumber, T something, Map<T, Integer> ingredientsWithAmount) {
+		Map<T, Integer> ingredients = new HashMap<>(ingredientsWithAmount);
+		operations.add(collector -> collector.setValueFromConversion(outnumber, something, new HashMap<>(ingredients)));
+		conversions.add(new RecordedConversion<>(outnumber, something, Collections.unmodifiableMap(ingredients)));
+	}
+
+	@Override
+	public void setValueBefore(T something, Long value) {
+		operations.add(collector -> collector.setValueBefore(something, value));
+	}
+
+	@Override
+	public void setValueAfter(T something, Long value) {
+		operations.add(collector -> collector.setValueAfter(something, value));
+	}
+
+	/**
+	 * Sends everything recorded, in order, to {@code target}. Does not call {@link #finishCollection()} on it.
+	 */
+	public void replay(IExtendedMappingCollector<T, Long, A> target) {
+		for (Consumer<IExtendedMappingCollector<T, Long, A>> operation : operations) {
+			operation.accept(target);
+		}
+	}
+
+	public List<RecordedConversion<T>> getConversions() {
+		return Collections.unmodifiableList(conversions);
+	}
+}

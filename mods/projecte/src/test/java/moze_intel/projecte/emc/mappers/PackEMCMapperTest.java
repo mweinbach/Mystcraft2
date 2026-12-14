@@ -92,4 +92,33 @@ class PackEMCMapperTest {
 		PackEMCMapper.addValues(collector, "FAKE|unit", Map.<String, Long>of());
 		Assertions.assertTrue(generator.generateValues().isEmpty());
 	}
+
+	@Test
+	@DisplayName("Corrections replace, drop or add pack values, under the same import rules")
+	void correctionsApply() {
+		Map<ResourceLocation, Long> corrections = PackEMCMapper.parseCorrections(JsonParser.parseString("""
+				{
+				  "values": {
+				    "create:brass_ingot": {"emc": 192, "why": "copper and zinc"},
+				    "techreborn:rubber": {"emc": 0, "why": "drop"},
+				    "ae2:certus_quartz_crystal": {"emc": 256, "why": "missing from the table"},
+				    "minecraft:diamond": {"emc": 1, "why": "never imported"},
+				    "mekanism:ingot_osmium": {"emc": 1, "why": "native"},
+				    "create:bad": {"emc": 1.5},
+				    "create:missing": {"why": "no emc"}
+				  }
+				}""").getAsJsonObject());
+		Assertions.assertEquals(5, corrections.size());
+		Map<ResourceLocation, Long> values = new LinkedHashMap<>();
+		values.put(id("create:brass_ingot"), 32L);
+		values.put(id("techreborn:rubber"), 32L);
+		values.put(id("create:zinc_ingot"), 576L);
+		int applied = PackEMCMapper.applyCorrections(values, corrections, namespace -> !namespace.equals("mekanism"), item -> true);
+		Assertions.assertEquals(3, applied);
+		Map<ResourceLocation, Long> expected = new LinkedHashMap<>();
+		expected.put(id("create:brass_ingot"), 192L);
+		expected.put(id("create:zinc_ingot"), 576L);
+		expected.put(id("ae2:certus_quartz_crystal"), 256L);
+		Assertions.assertEquals(expected, values);
+	}
 }

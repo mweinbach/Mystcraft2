@@ -1,0 +1,112 @@
+package moze_intel.projecte.emc;
+
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
+import moze_intel.projecte.api.mapper.arithmetic.IValueArithmetic;
+import moze_intel.projecte.emc.arithmetic.HiddenBigFractionArithmetic;
+import moze_intel.projecte.emc.collector.LongToBigFractionCollector;
+import moze_intel.projecte.emc.collector.RecordingCollector;
+import moze_intel.projecte.emc.generator.BigFractionToLongGenerator;
+import org.apache.commons.math3.fraction.BigFraction;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Port test for {@link PackValueFiller}, which is not in upstream ProjectE.
+ */
+@DisplayName("Test filling ProjectE's gaps with pack values")
+class PackValueFillerTest {
+
+	private static final String UNIT = "FAKE|unit";
+
+	private RecordingCollector<String, IValueArithmetic<BigFraction>> recorder;
+
+	@BeforeEach
+	void setup() {
+		recorder = new RecordingCollector<>(new HiddenBigFractionArithmetic());
+	}
+
+	private static PackValueFiller.Graph<String, IValueArithmetic<BigFraction>> newGraph() {
+		SimpleGraphMapper<String, BigFraction, IValueArithmetic<BigFraction>> graph = new SimpleGraphMapper<>(new HiddenBigFractionArithmetic());
+		return new PackValueFiller.Graph<>(new LongToBigFractionCollector<>(graph), new BigFractionToLongGenerator<>(graph));
+	}
+
+	private static Map<String, Integer> ingredients(Object... pairs) {
+		Map<String, Integer> map = new HashMap<>();
+		for (int i = 0; i < pairs.length; i += 2) {
+			map.put((String) pairs[i], (Integer) pairs[i + 1]);
+		}
+		return map;
+	}
+
+	private PackValueFiller.Result<String> fill(Map<String, Long> pack) {
+		return PackValueFiller.generate(recorder, PackValueFillerTest::newGraph, pack, UNIT, false);
+	}
+
+	@Test
+	@DisplayName("Pack values fill only unvalued items, and never change ProjectE's own values")
+	void fillsOnlyGaps() {
+		recorder.setValueBefore("copper", 128L);
+		recorder.setValueBefore("zinc", 32L);
+		recorder.addConversion(1, "brass", ingredients("zinc", 2));
+		recorder.addConversion(1, "belt", ingredients("rubber", 3));
+		Map<String, Long> pack = new LinkedHashMap<>();
+		pack.put("brass", 288L);
+		pack.put("copper", 1L);
+		pack.put("rubber", 32L);
+		PackValueFiller.Result<String> result = fill(pack);
+		Assertions.assertEquals(64L, result.values().get("brass"));
+		Assertions.assertEquals(128L, result.values().get("copper"));
+		Assertions.assertEquals(32L, result.values().get("rubber"));
+		Assertions.assertEquals(96L, result.values().get("belt"));
+		Assertions.assertEquals(Set.of("rubber"), result.offered());
+		Assertions.assertEquals(Set.of("rubber"), result.used());
+		Assertions.assertTrue(result.dropped().isEmpty());
+	}
+
+	@Test
+	@DisplayName("A pack value that makes a valued item at a profit is dropped")
+	void dropsDirectLoop() {
+		recorder.setValueBefore("bronze_ingot", 160L);
+		recorder.addConversion(1, "bronze_ingot", ingredients("bronze_nugget", 9));
+		recorder.addConversion(1, "gear", ingredients("rubber", 2));
+		Map<String, Long> pack = new LinkedHashMap<>();
+		pack.put("bronze_nugget", 1L);
+		pack.put("rubber", 32L);
+		PackValueFiller.Result<String> result = fill(pack);
+		Assertions.assertNull(result.values().get("bronze_nugget"));
+		Assertions.assertEquals(160L, result.values().get("bronze_ingot"));
+		Assertions.assertEquals(64L, result.values().get("gear"));
+		Assertions.assertEquals(Set.of("bronze_nugget"), result.dropped());
+		Assertions.assertEquals(Set.of("rubber"), result.used());
+	}
+
+	@Test
+	@DisplayName("A loop through items priced from pack values drops the pack values behind them")
+	void dropsIndirectLoop() {
+		recorder.setValueBefore("ingot", 100L);
+		recorder.addConversion(2, "dust", ingredients("raw", 1));
+		recorder.addConversion(1, "ingot", ingredients("dust", 1));
+		Map<String, Long> pack = Map.of("raw", 10L);
+		PackValueFiller.Result<String> result = fill(pack);
+		Assertions.assertNull(result.values().get("raw"));
+		Assertions.assertNull(result.values().get("dust"));
+		Assertions.assertEquals(100L, result.values().get("ingot"));
+		Assertions.assertEquals(Set.of("raw"), result.dropped());
+	}
+
+	@Test
+	@DisplayName("A pack value that only makes a valued item at a loss is kept")
+	void keepsFairValues() {
+		recorder.setValueBefore("ingot", 100L);
+		recorder.addConversion(1, "ingot", ingredients("ore_chunk", 1));
+		PackValueFiller.Result<String> result = fill(Map.of("ore_chunk", 150L));
+		Assertions.assertEquals(150L, result.values().get("ore_chunk"));
+		Assertions.assertEquals(100L, result.values().get("ingot"));
+		Assertions.assertTrue(result.dropped().isEmpty());
+	}
+}

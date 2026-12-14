@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -28,6 +29,7 @@ import moze_intel.projecte.emc.EMCMappingHandler;
 import net.minecraft.ResourceLocationException;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.ReloadableServerResources;
+import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -40,14 +42,17 @@ import org.jetbrains.annotations.Nullable;
  * <p>
  * The table is a flat {@code {"namespace:item": value}} JSON object. By default it is Item Alchemy's
  * {@code config/itemalchemy/emc_config.json}, which Tekxit 4 ships with values for its own mods whether or not Item
- * Alchemy is enabled. Each value becomes a conversion from a one-EMC fake stack rather than a fixed value, so the graph
- * mapper still takes the cheapest of the pack value and every recipe ProjectE can see. These are never imported:
+ * Alchemy is enabled. ProjectE's mapping uses these values only for items it cannot value on its own, and drops any that
+ * would let an item it does value be crafted at a profit (see {@link moze_intel.projecte.emc.PackValueFiller}). Each is a
+ * conversion from a one-EMC fake stack, so a recipe that makes the item for less still wins. These are never imported:
  * <ul>
  *     <li>vanilla, ProjectE and Item Alchemy items (ProjectE's own defaults decide those);</li>
  *     <li>any namespace that ships a {@code pe_custom_conversions} file, as the ports in this repository do, since that
  *     mod prices its items for ProjectE itself;</li>
  *     <li>items that are not registered, values below one, and keys that are tags or carry NBT.</li>
  * </ul>
+ * Data packs can correct the table with {@code data/<ns>/pe_pack_emc/*.json} (see {@link #parseCorrections}); the port
+ * ships hand-checked corrections for Tekxit 4's table in {@code data/projecte/pe_pack_emc/tekxit4.json}.
  */
 @EMCMapper
 public class PackEMCMapper implements IEMCMapper<NormalizedSimpleStack, Long> {
@@ -55,37 +60,128 @@ public class PackEMCMapper implements IEMCMapper<NormalizedSimpleStack, Long> {
 	public static final String DEFAULT_FILE = "itemalchemy/emc_config.json";
 	private static final Set<String> NEVER_IMPORTED = Set.of("minecraft", "projecte", "itemalchemy");
 
+	/**
+	 * Adds the pack values straight to {@code mapper}, as a plain mapper would. ProjectE's own mapping does not call this:
+	 * {@link moze_intel.projecte.emc.EMCMappingHandler} calls {@link #collect} and hands the values to
+	 * {@link moze_intel.projecte.emc.PackValueFiller}, which only fills items ProjectE cannot value itself.
+	 */
 	@Override
 	public void addMappings(IMappingCollector<NormalizedSimpleStack, Long> mapper, CommentedFileConfig config, ReloadableServerResources serverResources,
 			ResourceManager resourceManager) {
-		String file = EMCMappingHandler.getOrSetDefault(config, "PackEMCMapper.file", "The pack EMC table PackEMCMapper reads, relative to the config "
-																				  + "directory. A flat {\"namespace:item\": emc} JSON object.", DEFAULT_FILE);
-		Path path = FMLPaths.CONFIGDIR.get().resolve(file);
-		if (!Files.isRegularFile(path)) {
-			PECore.debugLog("PackEMCMapper: no pack EMC table at {}", path);
-			return;
-		}
-		JsonObject table;
-		try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
-			JsonElement parsed = JsonParser.parseReader(reader);
-			if (!parsed.isJsonObject()) {
-				PECore.LOGGER.warn("PackEMCMapper: {} is not a JSON object, skipping it", path);
-				return;
-			}
-			table = parsed.getAsJsonObject();
-		} catch (IOException | JsonParseException e) {
-			PECore.LOGGER.error("PackEMCMapper: could not read {}", path, e);
-			return;
-		}
-		Set<String> nativeNamespaces = nativeNamespaces(resourceManager);
-		Map<ResourceLocation, Long> values = select(table, namespace -> !nativeNamespaces.contains(namespace), ForgeRegistries.ITEMS::containsKey);
-		Map<NormalizedSimpleStack, Long> items = new LinkedHashMap<>();
-		values.forEach((id, value) -> items.put(NSSItem.createItem(id), value));
+		addValues(mapper, unit(), collect(config, resourceManager));
+	}
+
+	/**
+	 * The fake stack worth one EMC that pack values are converted from.
+	 */
+	public static NormalizedSimpleStack unit() {
 		NSSFake.setCurrentNamespace("packEMC");
 		NormalizedSimpleStack unit = NSSFake.create("unit");
 		NSSFake.resetNamespace();
-		addValues(mapper, unit, items);
-		PECore.LOGGER.info("PackEMCMapper: {} pack values from {} offered to items of mods without ProjectE data", items.size(), path);
+		return unit;
+	}
+
+	/**
+	 * The pack table's values for items of mods without ProjectE data, with the data pack corrections applied.
+	 */
+	public Map<NormalizedSimpleStack, Long> collect(CommentedFileConfig config, ResourceManager resourceManager) {
+		String file = EMCMappingHandler.getOrSetDefault(config, "PackEMCMapper.file", "The pack EMC table PackEMCMapper reads, relative to the config "
+																				  + "directory. A flat {\"namespace:item\": emc} JSON object.", DEFAULT_FILE);
+		Path path = FMLPaths.CONFIGDIR.get().resolve(file);
+		JsonObject table = readTable(path);
+		Set<String> nativeNamespaces = nativeNamespaces(resourceManager);
+		Predicate<String> allowedNamespace = namespace -> !nativeNamespaces.contains(namespace);
+		Predicate<ResourceLocation> registered = ForgeRegistries.ITEMS::containsKey;
+		Map<ResourceLocation, Long> values = table == null ? new LinkedHashMap<>() : select(table, allowedNamespace, registered);
+		int fromTable = values.size();
+		int corrected = applyCorrections(values, loadCorrections(resourceManager), allowedNamespace, registered);
+		Map<NormalizedSimpleStack, Long> items = new LinkedHashMap<>();
+		values.forEach((id, value) -> items.put(NSSItem.createItem(id), value));
+		PECore.LOGGER.info("PackEMCMapper: {} pack values for items of mods without ProjectE data ({} from {}, {} corrections applied)", items.size(),
+				fromTable, table == null ? "no pack table" : path, corrected);
+		return items;
+	}
+
+	@Nullable
+	private static JsonObject readTable(Path path) {
+		if (!Files.isRegularFile(path)) {
+			PECore.debugLog("PackEMCMapper: no pack EMC table at {}", path);
+			return null;
+		}
+		try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+			JsonElement parsed = JsonParser.parseReader(reader);
+			if (parsed.isJsonObject()) {
+				return parsed.getAsJsonObject();
+			}
+			PECore.LOGGER.warn("PackEMCMapper: {} is not a JSON object, skipping it", path);
+		} catch (IOException | JsonParseException e) {
+			PECore.LOGGER.error("PackEMCMapper: could not read {}", path, e);
+		}
+		return null;
+	}
+
+	/**
+	 * Hand-checked corrections from every {@code data/<ns>/pe_pack_emc/*.json}, lowest priority data pack first so a later
+	 * one wins. Each file is {@code {"values": {"namespace:item": {"emc": n, "why": "..."}}}}; an {@code emc} of 0 drops
+	 * the item's pack value.
+	 */
+	public static Map<ResourceLocation, Long> loadCorrections(ResourceManager resourceManager) {
+		Map<ResourceLocation, Long> corrections = new LinkedHashMap<>();
+		for (Map.Entry<ResourceLocation, List<Resource>> entry : resourceManager.listResourceStacks("pe_pack_emc", name -> name.getPath().endsWith(".json"))
+				.entrySet()) {
+			for (Resource resource : entry.getValue()) {
+				try (Reader reader = resource.openAsReader()) {
+					corrections.putAll(parseCorrections(JsonParser.parseReader(reader)));
+				} catch (IOException | JsonParseException | IllegalStateException e) {
+					PECore.LOGGER.error("PackEMCMapper: could not read corrections {}", entry.getKey(), e);
+				}
+			}
+		}
+		return corrections;
+	}
+
+	/**
+	 * The values of one corrections file, 0 meaning "no pack value". Malformed entries are skipped.
+	 */
+	public static Map<ResourceLocation, Long> parseCorrections(JsonElement json) {
+		Map<ResourceLocation, Long> corrections = new LinkedHashMap<>();
+		if (json instanceof JsonObject root && root.get("values") instanceof JsonObject values) {
+			for (Map.Entry<String, JsonElement> entry : values.entrySet()) {
+				ResourceLocation id = parseItemId(entry.getKey());
+				if (id != null && entry.getValue() instanceof JsonObject correction && correction.get("emc") instanceof JsonPrimitive emc && emc.isNumber()) {
+					if (emc.getAsDouble() == 0) {
+						corrections.put(id, 0L);
+					} else {
+						Long value = parseValue(emc);
+						if (value != null) {
+							corrections.put(id, value);
+						}
+					}
+				}
+			}
+		}
+		return corrections;
+	}
+
+	/**
+	 * Applies corrections to the selected pack values, under the same namespace and registry rules. Returns how many applied.
+	 */
+	public static int applyCorrections(Map<ResourceLocation, Long> values, Map<ResourceLocation, Long> corrections, Predicate<String> allowedNamespace,
+			Predicate<ResourceLocation> registered) {
+		int applied = 0;
+		for (Map.Entry<ResourceLocation, Long> correction : corrections.entrySet()) {
+			ResourceLocation id = correction.getKey();
+			if (NEVER_IMPORTED.contains(id.getNamespace()) || !allowedNamespace.test(id.getNamespace()) || !registered.test(id)) {
+				continue;
+			}
+			if (correction.getValue() == 0) {
+				values.remove(id);
+			} else {
+				values.put(id, correction.getValue());
+			}
+			applied++;
+		}
+		return applied;
 	}
 
 	/**
@@ -169,7 +265,8 @@ public class PackEMCMapper implements IEMCMapper<NormalizedSimpleStack, Long> {
 
 	@Override
 	public String getDescription() {
-		return "Port addition: values items of mods with no ProjectE data from the pack's EMC table (by default Item Alchemy's "
-			   + "config/itemalchemy/emc_config.json, which Tekxit 4 ships). Recipes ProjectE can map still win when cheaper.";
+		return "Port addition: gives items of mods with no ProjectE data that ProjectE cannot value on its own the value in the pack's EMC "
+			   + "table (by default Item Alchemy's config/itemalchemy/emc_config.json, which Tekxit 4 ships). Never changes a value ProjectE "
+			   + "computes itself, and drops pack values that would let such an item be crafted at a profit.";
 	}
 }

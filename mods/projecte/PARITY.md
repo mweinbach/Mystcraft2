@@ -113,7 +113,9 @@ fuels burn for their own times in a vanilla furnace.
   upstream's Curios item tags.
 - Both loaders: `PackEMCMapper` (`emc/mappers`, not upstream) gives items of mods that ship no `pe_custom_conversions`
   data the value in the pack's EMC table, by default Item Alchemy's `config/itemalchemy/emc_config.json`, which Tekxit 4
-  ships. Each value is offered as a conversion from a one-EMC fake stack, so the cheapest loaded recipe still wins.
+  ships, corrected by `data/<ns>/pe_pack_emc/*.json` (the port ships hand-checked Tekxit 4 corrections). `PackValueFiller`
+  uses a pack value only where ProjectE's own mapping leaves the item without one, pins every value ProjectE computed, and
+  drops any pack value that lets a pinned item be crafted for less than its value, mapping again until none does.
   Vanilla, ProjectE and Item Alchemy items are never imported. It does nothing when the file is absent; turn it off
   with `enabledMappers.PackEMCMapper` or point it elsewhere with `PackEMCMapper.file` in `config/ProjectE/mapping.toml`.
   See [docs/emc.md](../../docs/emc.md#items-of-other-mods-in-the-pack).
