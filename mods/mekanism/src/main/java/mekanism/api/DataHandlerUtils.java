@@ -9,7 +9,7 @@ import mekanism.api.inventory.IInventorySlot;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraftforge.common.util.INBTSerializable;
-import net.minecraftforge.fluids.IFluidTank;
+import mekanism.api.fluid.IFluidTank;
 
 @NothingNullByDefault
 public class DataHandlerUtils {

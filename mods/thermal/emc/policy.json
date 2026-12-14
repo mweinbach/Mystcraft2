@@ -45,6 +45,27 @@
         "projecte"
       ],
       "why": "Thermal's fluid buckets leave an empty bucket in the crafting grid, and ProjectE's crafting mapper subtracts it from a recipe's cost (one latex bucket crafts three rubber)."
+    },
+    "thermal:peanut_butter": {
+      "item": "thermal:jar",
+      "systems": [
+        "projecte"
+      ],
+      "why": "Jarred foods leave their jar in the crafting grid, and ProjectE's crafting mapper subtracts it from a recipe's cost."
+    },
+    "thermal:jelly": {
+      "item": "thermal:jar",
+      "systems": [
+        "projecte"
+      ],
+      "why": "Jarred foods leave their jar in the crafting grid, and ProjectE's crafting mapper subtracts it from a recipe's cost."
+    },
+    "thermal:tomato_sauce": {
+      "item": "thermal:jar",
+      "systems": [
+        "projecte"
+      ],
+      "why": "Jarred foods leave their jar in the crafting grid, and ProjectE's crafting mapper subtracts it from a recipe's cost."
     }
   },
   "vanilla": {
@@ -187,6 +208,106 @@
     "thermal:rubber": {
       "emc": 53,
       "why": "A bucket of latex (twenty vines through the press, 160 EMC) crafts three rubber and returns the bucket, so rubber is a third of that, rounded down. Fixing it also keeps ProjectE from pricing it at the bare latex bucket, whose empty bucket the recipe returns."
+    },
+    "thermal:*_seeds": {
+      "like": "minecraft:wheat_seeds",
+      "why": "Thermal Cultivation's seeds sit with vanilla's (wheat, beetroot and melon seeds are all 16): grass drops them in wheat seeds' place and every crop replants from one."
+    },
+    "thermal:amaranth": {
+      "like": "minecraft:wheat",
+      "why": "A grain that, like wheat, mostly goes into flour, cloth and storage blocks."
+    },
+    "thermal:barley": {
+      "like": "minecraft:wheat",
+      "why": "A grain that, like wheat, mostly goes into flour, cloth and storage blocks."
+    },
+    "thermal:flax": {
+      "like": "minecraft:wheat",
+      "why": "A grain that, like wheat, mostly goes into flour, cloth and storage blocks."
+    },
+    "thermal:rice": {
+      "like": "minecraft:wheat",
+      "why": "A grain that, like wheat, mostly goes into flour, cloth and storage blocks."
+    },
+    "thermal:hops": {
+      "like": "minecraft:wheat",
+      "why": "A grain that, like wheat, mostly goes into flour, cloth and storage blocks."
+    },
+    "thermal:corn": {
+      "like": "minecraft:carrot",
+      "why": "A vegetable crop worth what vanilla's carrot, potato and beetroot are."
+    },
+    "thermal:onion": {
+      "like": "minecraft:carrot",
+      "why": "A vegetable crop worth what vanilla's carrot, potato and beetroot are."
+    },
+    "thermal:radish": {
+      "like": "minecraft:carrot",
+      "why": "A vegetable crop worth what vanilla's carrot, potato and beetroot are."
+    },
+    "thermal:sadiroot": {
+      "like": "minecraft:carrot",
+      "why": "A vegetable crop worth what vanilla's carrot, potato and beetroot are."
+    },
+    "thermal:spinach": {
+      "like": "minecraft:carrot",
+      "why": "A vegetable crop worth what vanilla's carrot, potato and beetroot are."
+    },
+    "thermal:bell_pepper": {
+      "like": "minecraft:carrot",
+      "why": "A vegetable crop worth what vanilla's carrot, potato and beetroot are."
+    },
+    "thermal:eggplant": {
+      "like": "minecraft:carrot",
+      "why": "A vegetable crop worth what vanilla's carrot, potato and beetroot are."
+    },
+    "thermal:green_bean": {
+      "like": "minecraft:carrot",
+      "why": "A vegetable crop worth what vanilla's carrot, potato and beetroot are."
+    },
+    "thermal:peanut": {
+      "like": "minecraft:carrot",
+      "why": "A vegetable crop worth what vanilla's carrot, potato and beetroot are."
+    },
+    "thermal:tomato": {
+      "like": "minecraft:carrot",
+      "why": "A vegetable crop worth what vanilla's carrot, potato and beetroot are."
+    },
+    "thermal:strawberry": {
+      "like": "minecraft:sweet_berries",
+      "why": "A berry, worth what sweet berries are."
+    },
+    "thermal:coffee": {
+      "like": "minecraft:cocoa_beans",
+      "why": "A drink crop, worth what cocoa beans are."
+    },
+    "thermal:tea": {
+      "like": "minecraft:cocoa_beans",
+      "why": "A drink crop, worth what cocoa beans are."
+    },
+    "thermal:frost_melon_slice": {
+      "like": "minecraft:melon_slice",
+      "why": "Frost melons grow and slice like melons."
+    },
+    "thermal:frost_melon_seeds": {
+      "like": "minecraft:melon_seeds",
+      "why": "Frost melons grow and slice like melons."
+    },
+    "thermal:peanut_butter": {
+      "emc": 322,
+      "why": "The press fills a jar (2) from five peanuts, one fewer than the crafting recipe, so the jar is valued at the press's cost to keep the press from making EMC."
+    },
+    "thermal:tomato_sauce": {
+      "emc": 322,
+      "why": "The press fills a jar (2) from five tomatoes, one fewer than the crafting recipe, so the jar is valued at the press's cost to keep the press from making EMC."
+    },
+    "thermal:jelly": {
+      "emc": 82,
+      "why": "The press fills a jar (2) from five strawberries, one fewer than the crafting recipe, so the jar is valued at the press's cost to keep the press from making EMC."
+    },
+    "thermal:phytosoil_tilled": {
+      "emc": 313,
+      "why": "Phytosoil (313, from its recipe) tilled with a hoe; it drops itself only with Silk Touch."
     }
   },
   "exclude": {
@@ -220,7 +341,9 @@
     "thermal:laser_diode": "Upstream registers it but ships no recipe, so it cannot be obtained in survival.",
     "thermal:nuke_grenade": "Upstream registers it but ships no recipe, so it cannot be obtained in survival.",
     "thermal:nuke_tnt": "Upstream registers it but ships no recipe, so it cannot be obtained in survival.",
-    "thermal:copper_nugget": "A copper ingot is 128 in both systems, which nine nuggets cannot split evenly; any nugget value lets one of the two crafting recipes gain EMC or devalue the vanilla ingot."
+    "thermal:copper_nugget": "A copper ingot is 128 in both systems, which nine nuggets cannot split evenly; any nugget value lets one of the two crafting recipes gain EMC or devalue the vanilla ingot.",
+    "thermal:nuke_tnt_minecart": "Crafted from a nuke TNT, which has no survival recipe.",
+    "thermal:potion_cake": "Crafted with potions, whose NBT neither ProjectE nor Item Alchemy can price."
   },
   "conversions": [
     {

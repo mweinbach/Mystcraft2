@@ -8,7 +8,8 @@
   "environment": "*",
   "entrypoints": {
     "fabric-gametest": [
-      "cofh.gametest.ThermalGameTests"
+      "cofh.gametest.ThermalGameTests",
+      "cofh.gametest.ThermalAddonGameTests"
     ]
   },
   "depends": {

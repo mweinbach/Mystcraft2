@@ -1,5 +1,7 @@
 {
   "values": [
-    "thermal:sugar_cane_block"
+    "thermal:sugar_cane_block",
+    "thermal:barley_block",
+    "thermal:flax_block"
   ]
 }

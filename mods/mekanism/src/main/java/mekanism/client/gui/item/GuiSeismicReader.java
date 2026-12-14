@@ -30,7 +30,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.minecraftforge.fluids.IFluidBlock;
 import org.jetbrains.annotations.NotNull;
 
 public class GuiSeismicReader extends GuiMekanism<SeismicReaderContainer> {
@@ -104,8 +103,6 @@ public class GuiSeismicReader extends GuiMekanism<SeismicReaderContainer> {
                     Fluid fluid = Fluids.EMPTY;
                     if (state.getBlock() instanceof LiquidBlock liquidBlock) {
                         fluid = liquidBlock.getFluid();
-                    } else if (state.getBlock() instanceof IFluidBlock fluidBlock) {
-                        fluid = fluidBlock.getFluid();
                     } else if (state.getBlock() instanceof BubbleColumnBlock bubbleColumn) {
                         fluid = bubbleColumn.getFluidState(state).getType();
                     }

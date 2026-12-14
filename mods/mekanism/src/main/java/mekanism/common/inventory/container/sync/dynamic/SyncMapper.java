@@ -44,8 +44,8 @@ import mekanism.common.lib.math.voxel.VoxelCuboid;
 import mekanism.common.network.to_client.container.property.PropertyType;
 import mekanism.common.util.LambdaMetaFactoryUtil;
 import net.minecraft.core.BlockPos;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.IFluidTank;
+import mekanism.api.fluid.FluidStack;
+import mekanism.api.fluid.IFluidTank;
 import org.objectweb.asm.Type;
 
 public class SyncMapper extends BaseAnnotationScanner {

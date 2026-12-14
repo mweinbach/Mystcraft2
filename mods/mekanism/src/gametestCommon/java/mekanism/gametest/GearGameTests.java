@@ -89,7 +89,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.fluids.FluidUtil;
-import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
+import mekanism.api.fluid.IFluidHandler.FluidAction;
 
 /**
  * Jetpacks, scuba gear, free runners and the MekaSuit and Meka-Tool modules do the work upstream gives them.

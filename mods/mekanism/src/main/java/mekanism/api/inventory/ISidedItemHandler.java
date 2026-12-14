@@ -97,8 +97,8 @@ public interface ISidedItemHandler extends IItemHandlerModifiable {
      * Inserts an {@link ItemStack} into the given slot and return the remainder. The {@link ItemStack} <em>should not</em> be modified in this function!
      * </p>
      * Note: This behaviour is subtly different from
-     * {@link net.minecraftforge.fluids.capability.IFluidHandler#fill(net.minecraftforge.fluids.FluidStack,
-     * net.minecraftforge.fluids.capability.IFluidHandler.FluidAction)}
+     * {@link mekanism.api.fluid.IFluidHandler#fill(mekanism.api.fluid.FluidStack,
+     * mekanism.api.fluid.IFluidHandler.FluidAction)}
      *
      * @param slot   Slot to insert into.
      * @param stack  {@link ItemStack} to insert. This must not be modified by the item handler.

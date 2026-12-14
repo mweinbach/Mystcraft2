@@ -6,6 +6,21 @@
     "cofh_core:dev_stick": {
       "excluded": "A developer debugging item with no recipe."
     },
+    "thermal:amaranth": {
+      "projecte": 24,
+      "itemalchemy": 24,
+      "source": "explicit"
+    },
+    "thermal:amaranth_block": {
+      "projecte": 216,
+      "itemalchemy": 216,
+      "source": "recipe"
+    },
+    "thermal:amaranth_seeds": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "explicit"
+    },
     "thermal:apatite": {
       "projecte": 48,
       "itemalchemy": 48,
@@ -43,6 +58,21 @@
       "projecte": 288,
       "itemalchemy": 288,
       "source": "recipe"
+    },
+    "thermal:barley": {
+      "projecte": 24,
+      "itemalchemy": 24,
+      "source": "explicit"
+    },
+    "thermal:barley_block": {
+      "projecte": 216,
+      "itemalchemy": 216,
+      "source": "recipe"
+    },
+    "thermal:barley_seeds": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "explicit"
     },
     "thermal:basalz_powder": {
       "projecte": 768,
@@ -86,6 +116,21 @@
       "projecte": 576,
       "itemalchemy": 576,
       "source": "recipe"
+    },
+    "thermal:bell_pepper": {
+      "projecte": 64,
+      "itemalchemy": 64,
+      "source": "explicit"
+    },
+    "thermal:bell_pepper_block": {
+      "projecte": 576,
+      "itemalchemy": 576,
+      "source": "recipe"
+    },
+    "thermal:bell_pepper_seeds": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "explicit"
     },
     "thermal:bitumen": {
       "projecte": 128,
@@ -178,6 +223,11 @@
       "itemalchemy": 576,
       "source": "recipe"
     },
+    "thermal:carrot_cake": {
+      "projecte": 270,
+      "itemalchemy": 270,
+      "source": "recipe"
+    },
     "thermal:charcoal_block": {
       "projecte": 288,
       "itemalchemy": 288,
@@ -186,6 +236,16 @@
     "thermal:charge_bench": {
       "projecte": 11415,
       "itemalchemy": 11400,
+      "source": "recipe"
+    },
+    "thermal:cheese_wedge": {
+      "projecte": 20,
+      "itemalchemy": 20,
+      "source": "recipe"
+    },
+    "thermal:cheese_wheel": {
+      "projecte": 80,
+      "itemalchemy": 80,
       "source": "recipe"
     },
     "thermal:chiller_ball_cast": {
@@ -211,6 +271,11 @@
     "thermal:chiseled_slag": {
       "projecte": 16,
       "itemalchemy": 16,
+      "source": "recipe"
+    },
+    "thermal:chocolate_cake": {
+      "projecte": 272,
+      "itemalchemy": 272,
       "source": "recipe"
     },
     "thermal:cinnabar": {
@@ -240,6 +305,21 @@
       "projecte": 1152,
       "itemalchemy": 35136,
       "source": "recipe"
+    },
+    "thermal:coffee": {
+      "projecte": 64,
+      "itemalchemy": 64,
+      "source": "explicit"
+    },
+    "thermal:coffee_block": {
+      "projecte": 576,
+      "itemalchemy": 576,
+      "source": "recipe"
+    },
+    "thermal:coffee_seeds": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "explicit"
     },
     "thermal:compost": {
       "projecte": 48,
@@ -281,6 +361,21 @@
       "itemalchemy": 252,
       "source": "conversion constantan_plate_from_ingot"
     },
+    "thermal:cooked_corn": {
+      "projecte": 64,
+      "itemalchemy": 64,
+      "source": "recipe"
+    },
+    "thermal:cooked_eggplant": {
+      "projecte": 64,
+      "itemalchemy": 64,
+      "source": "recipe"
+    },
+    "thermal:cooked_mushroom": {
+      "projecte": 32,
+      "itemalchemy": 32,
+      "source": "recipe"
+    },
     "thermal:copper_coin": {
       "projecte": 42,
       "itemalchemy": 42,
@@ -304,6 +399,21 @@
       "itemalchemy": 128,
       "source": "conversion copper_plate_from_ingot"
     },
+    "thermal:corn": {
+      "projecte": 64,
+      "itemalchemy": 64,
+      "source": "explicit"
+    },
+    "thermal:corn_block": {
+      "projecte": 576,
+      "itemalchemy": 576,
+      "source": "recipe"
+    },
+    "thermal:corn_seeds": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "explicit"
+    },
     "thermal:cracked_rich_slag_bricks": {
       "projecte": 128,
       "itemalchemy": 128,
@@ -318,6 +428,11 @@
       "projecte": 768,
       "itemalchemy": 768,
       "source": "conversion creosote_bucket"
+    },
+    "thermal:crossover_rail": {
+      "projecte": 200,
+      "itemalchemy": 188,
+      "source": "recipe"
     },
     "thermal:crude_oil_bucket": {
       "projecte": 768,
@@ -559,6 +674,26 @@
       "itemalchemy": 4032,
       "source": "recipe"
     },
+    "thermal:earth_tnt_minecart": {
+      "projecte": 5312,
+      "itemalchemy": 5292,
+      "source": "recipe"
+    },
+    "thermal:eggplant": {
+      "projecte": 64,
+      "itemalchemy": 64,
+      "source": "explicit"
+    },
+    "thermal:eggplant_block": {
+      "projecte": 576,
+      "itemalchemy": 576,
+      "source": "recipe"
+    },
+    "thermal:eggplant_seeds": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "explicit"
+    },
     "thermal:electrum_block": {
       "projecte": 11421,
       "itemalchemy": 11421,
@@ -624,6 +759,11 @@
       "itemalchemy": 5056,
       "source": "recipe"
     },
+    "thermal:ender_tnt_minecart": {
+      "projecte": 6336,
+      "itemalchemy": 6316,
+      "source": "recipe"
+    },
     "thermal:enderium_block": {
       "projecte": 49410,
       "itemalchemy": 21789,
@@ -684,6 +824,11 @@
       "itemalchemy": 1329,
       "source": "recipe"
     },
+    "thermal:energy_minecart": {
+      "projecte": 8448,
+      "itemalchemy": 8428,
+      "source": "recipe"
+    },
     "thermal:explosive_grenade": {
       "projecte": 257,
       "itemalchemy": 256,
@@ -703,6 +848,26 @@
       "projecte": 4032,
       "itemalchemy": 2496,
       "source": "recipe"
+    },
+    "thermal:fire_tnt_minecart": {
+      "projecte": 5312,
+      "itemalchemy": 3756,
+      "source": "recipe"
+    },
+    "thermal:flax": {
+      "projecte": 24,
+      "itemalchemy": 24,
+      "source": "explicit"
+    },
+    "thermal:flax_block": {
+      "projecte": 216,
+      "itemalchemy": 216,
+      "source": "recipe"
+    },
+    "thermal:flax_seeds": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "explicit"
     },
     "thermal:fluid_cell": {
       "projecte": 2345,
@@ -729,6 +894,16 @@
       "itemalchemy": 336,
       "source": "explicit"
     },
+    "thermal:fluid_minecart": {
+      "projecte": 2443,
+      "itemalchemy": 2423,
+      "source": "recipe"
+    },
+    "thermal:fluid_reservoir": {
+      "projecte": 1463,
+      "itemalchemy": 1459,
+      "source": "recipe"
+    },
     "thermal:fluid_tank_augment": {
       "projecte": 1561,
       "itemalchemy": 1476,
@@ -736,6 +911,41 @@
     },
     "thermal:fluid_tank_creative_augment": {
       "excluded": "Creative-only augment with no survival recipe."
+    },
+    "thermal:flux_capacitor": {
+      "projecte": 3124,
+      "itemalchemy": 3119,
+      "source": "recipe"
+    },
+    "thermal:flux_drill": {
+      "projecte": 14056,
+      "itemalchemy": 13999,
+      "source": "recipe"
+    },
+    "thermal:flux_magnet": {
+      "projecte": 3512,
+      "itemalchemy": 3495,
+      "source": "recipe"
+    },
+    "thermal:flux_saw": {
+      "projecte": 14056,
+      "itemalchemy": 13999,
+      "source": "recipe"
+    },
+    "thermal:frost_melon": {
+      "projecte": 144,
+      "itemalchemy": 144,
+      "source": "recipe"
+    },
+    "thermal:frost_melon_seeds": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "explicit"
+    },
+    "thermal:frost_melon_slice": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "explicit"
     },
     "thermal:glowstone_bucket": {
       "projecte": 2304,
@@ -747,9 +957,19 @@
       "itemalchemy": 639,
       "source": "recipe"
     },
+    "thermal:glowstone_mushroom_spores": {
+      "projecte": 510,
+      "itemalchemy": 510,
+      "source": "recipe"
+    },
     "thermal:glowstone_tnt": {
       "projecte": 2496,
       "itemalchemy": 2496,
+      "source": "recipe"
+    },
+    "thermal:glowstone_tnt_minecart": {
+      "projecte": 3776,
+      "itemalchemy": 3756,
       "source": "recipe"
     },
     "thermal:gold_coin": {
@@ -777,6 +997,26 @@
       "itemalchemy": 20,
       "source": "recipe"
     },
+    "thermal:green_bean": {
+      "projecte": 64,
+      "itemalchemy": 64,
+      "source": "explicit"
+    },
+    "thermal:green_bean_block": {
+      "projecte": 576,
+      "itemalchemy": 576,
+      "source": "recipe"
+    },
+    "thermal:green_bean_pie": {
+      "projecte": 344,
+      "itemalchemy": 344,
+      "source": "recipe"
+    },
+    "thermal:green_bean_seeds": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "explicit"
+    },
     "thermal:green_rockwool": {
       "projecte": 12,
       "itemalchemy": 20,
@@ -785,6 +1025,11 @@
     "thermal:gunpowder_block": {
       "projecte": 1728,
       "itemalchemy": 1728,
+      "source": "recipe"
+    },
+    "thermal:gunpowder_mushroom_spores": {
+      "projecte": 318,
+      "itemalchemy": 318,
       "source": "recipe"
     },
     "thermal:hazmat_boots": {
@@ -812,10 +1057,30 @@
       "itemalchemy": 1009,
       "source": "recipe"
     },
+    "thermal:hearty_stew": {
+      "projecte": 606,
+      "itemalchemy": 608,
+      "source": "recipe"
+    },
     "thermal:heavy_oil_bucket": {
       "projecte": 768,
       "itemalchemy": 768,
       "source": "conversion heavy_oil_bucket"
+    },
+    "thermal:hops": {
+      "projecte": 24,
+      "itemalchemy": 24,
+      "source": "explicit"
+    },
+    "thermal:hops_block": {
+      "projecte": 216,
+      "itemalchemy": 216,
+      "source": "recipe"
+    },
+    "thermal:hops_seeds": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "explicit"
     },
     "thermal:ice_charge": {
       "projecte": 330,
@@ -830,6 +1095,11 @@
     "thermal:ice_tnt": {
       "projecte": 4032,
       "itemalchemy": 4032,
+      "source": "recipe"
+    },
+    "thermal:ice_tnt_minecart": {
+      "projecte": 5312,
+      "itemalchemy": 5292,
       "source": "recipe"
     },
     "thermal:invar_block": {
@@ -896,6 +1166,16 @@
       "projecte": 363,
       "itemalchemy": 363,
       "source": "recipe"
+    },
+    "thermal:jar": {
+      "projecte": 2,
+      "itemalchemy": 2,
+      "source": "recipe"
+    },
+    "thermal:jelly": {
+      "projecte": 82,
+      "itemalchemy": 82,
+      "source": "explicit"
     },
     "thermal:junk_net": {
       "projecte": 164,
@@ -993,6 +1273,11 @@
       "itemalchemy": 4032,
       "source": "recipe"
     },
+    "thermal:lightning_tnt_minecart": {
+      "projecte": 5312,
+      "itemalchemy": 5292,
+      "source": "recipe"
+    },
     "thermal:lime_rockwool": {
       "projecte": 16,
       "itemalchemy": 20,
@@ -1001,6 +1286,11 @@
     "thermal:lock": {
       "projecte": 447,
       "itemalchemy": 447,
+      "source": "recipe"
+    },
+    "thermal:lumium_activator_rail": {
+      "projecte": 497,
+      "itemalchemy": 492,
       "source": "recipe"
     },
     "thermal:lumium_block": {
@@ -1012,6 +1302,16 @@
       "projecte": 153,
       "itemalchemy": 153,
       "source": "conversion lumium_coin_from_nuggets, lumium_coins_from_ingot"
+    },
+    "thermal:lumium_crossover_rail": {
+      "projecte": 658,
+      "itemalchemy": 646,
+      "source": "recipe"
+    },
+    "thermal:lumium_detector_rail": {
+      "projecte": 496,
+      "itemalchemy": 491,
+      "source": "recipe"
     },
     "thermal:lumium_dust": {
       "projecte": 459,
@@ -1042,6 +1342,16 @@
       "projecte": 459,
       "itemalchemy": 459,
       "source": "conversion lumium_plate_from_ingot"
+    },
+    "thermal:lumium_powered_rail": {
+      "projecte": 2288,
+      "itemalchemy": 2279,
+      "source": "recipe"
+    },
+    "thermal:lumium_rail": {
+      "projecte": 325,
+      "itemalchemy": 319,
+      "source": "recipe"
     },
     "thermal:machine_bottler": {
       "projecte": 5754,
@@ -1254,6 +1564,9 @@
     "thermal:nuke_tnt": {
       "excluded": "Upstream registers it but ships no recipe, so it cannot be obtained in survival."
     },
+    "thermal:nuke_tnt_minecart": {
+      "excluded": "Crafted from a nuke TNT, which has no survival recipe."
+    },
     "thermal:obsidian_glass": {
       "projecte": 325,
       "itemalchemy": 256,
@@ -1265,10 +1578,50 @@
     "thermal:oil_sand": {
       "excluded": "Worldgen deposit that the centrifuge splits into sand, bitumen, tar and crude oil. Only those products are valued, as for ores."
     },
+    "thermal:onion": {
+      "projecte": 64,
+      "itemalchemy": 64,
+      "source": "explicit"
+    },
+    "thermal:onion_block": {
+      "projecte": 576,
+      "itemalchemy": 576,
+      "source": "recipe"
+    },
+    "thermal:onion_seeds": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "explicit"
+    },
     "thermal:orange_rockwool": {
       "projecte": 20,
       "itemalchemy": 20,
       "source": "recipe"
+    },
+    "thermal:pbj_sandwich": {
+      "projecte": 236,
+      "itemalchemy": 238,
+      "source": "recipe"
+    },
+    "thermal:peanut": {
+      "projecte": 64,
+      "itemalchemy": 64,
+      "source": "explicit"
+    },
+    "thermal:peanut_block": {
+      "projecte": 576,
+      "itemalchemy": 576,
+      "source": "recipe"
+    },
+    "thermal:peanut_butter": {
+      "projecte": 322,
+      "itemalchemy": 322,
+      "source": "explicit"
+    },
+    "thermal:peanut_seeds": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "explicit"
     },
     "thermal:phyto_grenade": {
       "projecte": 302,
@@ -1280,10 +1633,25 @@
       "itemalchemy": 1144,
       "source": "recipe"
     },
+    "thermal:phyto_tnt_minecart": {
+      "projecte": 2424,
+      "itemalchemy": 2404,
+      "source": "recipe"
+    },
     "thermal:phytogro": {
       "projecte": 46,
       "itemalchemy": 46,
       "source": "recipe"
+    },
+    "thermal:phytosoil": {
+      "projecte": 313,
+      "itemalchemy": 313,
+      "source": "recipe"
+    },
+    "thermal:phytosoil_tilled": {
+      "projecte": 313,
+      "itemalchemy": 313,
+      "source": "explicit"
     },
     "thermal:pink_rockwool": {
       "projecte": 20,
@@ -1310,9 +1678,22 @@
       "itemalchemy": 2744,
       "source": "recipe"
     },
+    "thermal:potion_cake": {
+      "excluded": "Crafted with potions, whose NBT neither ProjectE nor Item Alchemy can price."
+    },
     "thermal:potion_duration_augment": {
       "projecte": 4253,
       "itemalchemy": 4184,
+      "source": "recipe"
+    },
+    "thermal:potion_infuser": {
+      "projecte": 2507,
+      "itemalchemy": 2554,
+      "source": "recipe"
+    },
+    "thermal:potion_quiver": {
+      "projecte": 2519,
+      "itemalchemy": 2566,
       "source": "recipe"
     },
     "thermal:press_coin_die": {
@@ -1340,6 +1721,31 @@
       "itemalchemy": 1088,
       "source": "recipe"
     },
+    "thermal:prismarine_activator_rail": {
+      "projecte": 438,
+      "itemalchemy": 433,
+      "source": "recipe"
+    },
+    "thermal:prismarine_crossover_rail": {
+      "projecte": 540,
+      "itemalchemy": 528,
+      "source": "recipe"
+    },
+    "thermal:prismarine_detector_rail": {
+      "projecte": 437,
+      "itemalchemy": 432,
+      "source": "recipe"
+    },
+    "thermal:prismarine_powered_rail": {
+      "projecte": 2229,
+      "itemalchemy": 2220,
+      "source": "recipe"
+    },
+    "thermal:prismarine_rail": {
+      "projecte": 266,
+      "itemalchemy": 260,
+      "source": "recipe"
+    },
     "thermal:purple_rockwool": {
       "projecte": 20,
       "itemalchemy": 20,
@@ -1354,6 +1760,21 @@
       "projecte": 1024,
       "itemalchemy": 1024,
       "source": "conversion quartz_gear_from_gems"
+    },
+    "thermal:radish": {
+      "projecte": 64,
+      "itemalchemy": 64,
+      "source": "explicit"
+    },
+    "thermal:radish_block": {
+      "projecte": 576,
+      "itemalchemy": 576,
+      "source": "recipe"
+    },
+    "thermal:radish_seeds": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "explicit"
     },
     "thermal:raw_lead": {
       "projecte": 0,
@@ -1439,6 +1860,11 @@
       "itemalchemy": 319,
       "source": "recipe"
     },
+    "thermal:redstone_mushroom_spores": {
+      "projecte": 190,
+      "itemalchemy": 190,
+      "source": "recipe"
+    },
     "thermal:redstone_servo": {
       "projecte": 384,
       "itemalchemy": 380,
@@ -1447,6 +1873,11 @@
     "thermal:redstone_tnt": {
       "projecte": 1216,
       "itemalchemy": 1216,
+      "source": "recipe"
+    },
+    "thermal:redstone_tnt_minecart": {
+      "projecte": 2496,
+      "itemalchemy": 2476,
       "source": "recipe"
     },
     "thermal:refined_fuel_bucket": {
@@ -1486,6 +1917,21 @@
       "projecte": 446,
       "itemalchemy": 446,
       "source": "recipe"
+    },
+    "thermal:rice": {
+      "projecte": 24,
+      "itemalchemy": 24,
+      "source": "explicit"
+    },
+    "thermal:rice_block": {
+      "projecte": 216,
+      "itemalchemy": 216,
+      "source": "recipe"
+    },
+    "thermal:rice_seeds": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "explicit"
     },
     "thermal:rich_slag": {
       "projecte": 32,
@@ -1625,6 +2071,21 @@
     },
     "thermal:ruby_ore": {
       "excluded": "Drops a Fortune-boosted number of ruby. Only the gems are valued, as ProjectE does for ores."
+    },
+    "thermal:sadiroot": {
+      "projecte": 64,
+      "itemalchemy": 64,
+      "source": "explicit"
+    },
+    "thermal:sadiroot_block": {
+      "projecte": 576,
+      "itemalchemy": 576,
+      "source": "recipe"
+    },
+    "thermal:sadiroot_seeds": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "explicit"
     },
     "thermal:sap_bucket": {
       "projecte": 768,
@@ -1787,15 +2248,65 @@
       "itemalchemy": 287,
       "source": "recipe"
     },
+    "thermal:slime_mushroom_spores": {
+      "projecte": 158,
+      "itemalchemy": 158,
+      "source": "recipe"
+    },
     "thermal:slime_tnt": {
       "projecte": 1088,
       "itemalchemy": 1088,
+      "source": "recipe"
+    },
+    "thermal:slime_tnt_minecart": {
+      "projecte": 2368,
+      "itemalchemy": 2348,
       "source": "recipe"
     },
     "thermal:slot_seal": {
       "projecte": 368,
       "itemalchemy": 364,
       "source": "recipe"
+    },
+    "thermal:spice_cake": {
+      "projecte": 334,
+      "itemalchemy": 240,
+      "source": "recipe"
+    },
+    "thermal:spinach": {
+      "projecte": 64,
+      "itemalchemy": 64,
+      "source": "explicit"
+    },
+    "thermal:spinach_block": {
+      "projecte": 576,
+      "itemalchemy": 576,
+      "source": "recipe"
+    },
+    "thermal:spinach_seeds": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "explicit"
+    },
+    "thermal:spring_salad": {
+      "projecte": 325,
+      "itemalchemy": 278,
+      "source": "recipe"
+    },
+    "thermal:strawberry": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "explicit"
+    },
+    "thermal:strawberry_block": {
+      "projecte": 144,
+      "itemalchemy": 144,
+      "source": "recipe"
+    },
+    "thermal:strawberry_seeds": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "explicit"
     },
     "thermal:stripped_rubberwood_log": {
       "projecte": 32,
@@ -1806,6 +2317,16 @@
       "projecte": 32,
       "itemalchemy": 32,
       "source": "tag #minecraft:logs"
+    },
+    "thermal:stuffed_pepper": {
+      "projecte": 236,
+      "itemalchemy": 236,
+      "source": "recipe"
+    },
+    "thermal:stuffed_pumpkin": {
+      "projecte": 832,
+      "itemalchemy": 699,
+      "source": "recipe"
     },
     "thermal:sugar_cane_block": {
       "projecte": 288,
@@ -1830,6 +2351,11 @@
     "thermal:sulfur_ore": {
       "excluded": "Drops a Fortune-boosted number of sulfur. Only the gems are valued, as ProjectE does for ores."
     },
+    "thermal:sushi_maki": {
+      "projecte": 33,
+      "itemalchemy": 33,
+      "source": "recipe"
+    },
     "thermal:syrup_bottle": {
       "projecte": 1,
       "itemalchemy": 48,
@@ -1845,6 +2371,21 @@
     },
     "thermal:tar_block": {
       "excluded": "Nine tar, which has no EMC."
+    },
+    "thermal:tea": {
+      "projecte": 64,
+      "itemalchemy": 64,
+      "source": "explicit"
+    },
+    "thermal:tea_block": {
+      "projecte": 576,
+      "itemalchemy": 576,
+      "source": "recipe"
+    },
+    "thermal:tea_seeds": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "explicit"
     },
     "thermal:tin_block": {
       "projecte": 1701,
@@ -1894,6 +2435,26 @@
       "itemalchemy": 2977,
       "source": "recipe"
     },
+    "thermal:tomato": {
+      "projecte": 64,
+      "itemalchemy": 64,
+      "source": "explicit"
+    },
+    "thermal:tomato_block": {
+      "projecte": 576,
+      "itemalchemy": 576,
+      "source": "recipe"
+    },
+    "thermal:tomato_sauce": {
+      "projecte": 322,
+      "itemalchemy": 322,
+      "source": "explicit"
+    },
+    "thermal:tomato_seeds": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "explicit"
+    },
     "thermal:tree_oil_bucket": {
       "projecte": 768,
       "itemalchemy": 768,
@@ -1902,6 +2463,11 @@
     "thermal:turbo_servo_attachment": {
       "projecte": 508,
       "itemalchemy": 506,
+      "source": "recipe"
+    },
+    "thermal:underwater_minecart": {
+      "projecte": 4357,
+      "itemalchemy": 4337,
       "source": "recipe"
     },
     "thermal:upgrade_augment_1": {
@@ -1919,6 +2485,11 @@
       "itemalchemy": 31142,
       "source": "recipe"
     },
+    "thermal:watering_can": {
+      "projecte": 1280,
+      "itemalchemy": 1280,
+      "source": "recipe"
+    },
     "thermal:white_rockwool": {
       "projecte": 4,
       "itemalchemy": 4,
@@ -1932,6 +2503,11 @@
     "thermal:xp_crystal": {
       "projecte": 34544,
       "itemalchemy": 2800,
+      "source": "recipe"
+    },
+    "thermal:xp_stew": {
+      "projecte": 294,
+      "itemalchemy": 294,
       "source": "recipe"
     },
     "thermal:xp_storage_augment": {

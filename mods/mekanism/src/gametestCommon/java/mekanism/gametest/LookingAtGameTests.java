@@ -29,7 +29,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.fluids.FluidStack;
+import mekanism.api.fluid.FluidStack;
 
 /**
  * Jade and WTHIT write this NBT from {@link LookingAtUtils#addInfo}. The One Probe reads the same tanks through its
