@@ -11,7 +11,8 @@
       "cofh.gametest.ThermalGameTests",
       "cofh.gametest.ThermalAddonGameTests",
       "cofh.gametest.ToolsComplementGameTests",
-      "cofh.gametest.ThermalIntegrationGameTests"
+      "cofh.gametest.ThermalIntegrationGameTests",
+      "cofh.gametest.ArchersParadoxGameTests"
     ]
   },
   "depends": {

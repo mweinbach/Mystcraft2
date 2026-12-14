@@ -42,7 +42,8 @@
     "thermal_cultivation",
     "thermal_locomotion",
     "tools_complement",
-    "thermal_integration"
+    "thermal_integration",
+    "archers_paradox"
   ],
   "depends": {
     "fabricloader": ">=0.16.14",

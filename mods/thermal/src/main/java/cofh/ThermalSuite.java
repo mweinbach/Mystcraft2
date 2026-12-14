@@ -1,5 +1,6 @@
 package cofh;
 
+import cofh.archersparadox.ArchersParadox;
 import cofh.core.CoFHCore;
 import cofh.lib.fluid.FluidCoFH;
 import cofh.lib.transfer.FabricTransfer;
@@ -34,6 +35,7 @@ public class ThermalSuite implements ModInitializer {
     static ThermalLocomotion locomotionModule;
     static ToolsComplement toolsComplementModule;
     static ThermalIntegration integrationModule;
+    static ArchersParadox archersParadoxModule;
 
     @Override
     public void onInitialize() {
@@ -50,6 +52,7 @@ public class ThermalSuite implements ModInitializer {
         locomotionModule = new ThermalLocomotion();
         toolsComplementModule = new ToolsComplement();
         integrationModule = new ThermalIntegration();
+        archersParadoxModule = new ArchersParadox();
 
         CoFHCore.CONFIG_MANAGER.setupCommon();
         ThermalCore.CONFIG_MANAGER.setupCommon();
@@ -64,6 +67,7 @@ public class ThermalSuite implements ModInitializer {
 
         CoFHCore.CONFIG_MANAGER.setupServer();
         ThermalCore.CONFIG_MANAGER.setupServer();
+        ArchersParadox.CONFIG_MANAGER.setupServer();
 
         coreModule.commonSetup();
         thermalModule.commonSetup();
@@ -75,6 +79,7 @@ public class ThermalSuite implements ModInitializer {
         locomotionModule.commonSetup();
         toolsComplementModule.commonSetup();
         integrationModule.commonSetup();
+        archersParadoxModule.commonSetup();
     }
 
 }

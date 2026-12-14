@@ -20,6 +20,7 @@ PROVIDES = {'cofh_core', 'thermal_foundation', 'thermal_expansion', 'thermal_dyn
             'thermal_cultivation', 'thermal_locomotion'}
 PROVIDES |= {'tools_complement'}
 PROVIDES |= {'thermal_integration'}
+PROVIDES |= {'archers_paradox'}
 
 GAMETEST_SOURCES = [MOD / 'src' / name / 'java' for name in ('gametestCommon', 'gametestFabric')]
 
