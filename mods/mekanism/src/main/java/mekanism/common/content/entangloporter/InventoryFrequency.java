@@ -120,27 +120,27 @@ public class InventoryFrequency extends Frequency implements IMekanismInventory,
     @Override
     public void write(CompoundTag nbtTags) {
         super.write(nbtTags);
-        nbtTags.put(NBTConstants.ENERGY_STORED, storedEnergy.serializeNBT());
-        nbtTags.put(NBTConstants.FLUID_STORED, storedFluid.serializeNBT());
-        nbtTags.put(NBTConstants.GAS_STORED, storedGas.serializeNBT());
-        nbtTags.put(NBTConstants.INFUSE_TYPE_STORED, storedInfusion.serializeNBT());
-        nbtTags.put(NBTConstants.PIGMENT_STORED, storedPigment.serializeNBT());
-        nbtTags.put(NBTConstants.SLURRY_STORED, storedSlurry.serializeNBT());
-        nbtTags.put(NBTConstants.ITEM, storedItem.serializeNBT());
-        nbtTags.put(NBTConstants.HEAT_STORED, storedHeat.serializeNBT());
+        nbtTags.put(NBTConstants.ENERGY_STORED, storedEnergy.mekanism$serializeNBT());
+        nbtTags.put(NBTConstants.FLUID_STORED, storedFluid.mekanism$serializeNBT());
+        nbtTags.put(NBTConstants.GAS_STORED, storedGas.mekanism$serializeNBT());
+        nbtTags.put(NBTConstants.INFUSE_TYPE_STORED, storedInfusion.mekanism$serializeNBT());
+        nbtTags.put(NBTConstants.PIGMENT_STORED, storedPigment.mekanism$serializeNBT());
+        nbtTags.put(NBTConstants.SLURRY_STORED, storedSlurry.mekanism$serializeNBT());
+        nbtTags.put(NBTConstants.ITEM, storedItem.mekanism$serializeNBT());
+        nbtTags.put(NBTConstants.HEAT_STORED, storedHeat.mekanism$serializeNBT());
     }
 
     @Override
     protected void read(CompoundTag nbtTags) {
         super.read(nbtTags);
-        storedEnergy.deserializeNBT(nbtTags.getCompound(NBTConstants.ENERGY_STORED));
-        storedFluid.deserializeNBT(nbtTags.getCompound(NBTConstants.FLUID_STORED));
-        storedGas.deserializeNBT(nbtTags.getCompound(NBTConstants.GAS_STORED));
-        storedInfusion.deserializeNBT(nbtTags.getCompound(NBTConstants.INFUSE_TYPE_STORED));
-        storedPigment.deserializeNBT(nbtTags.getCompound(NBTConstants.PIGMENT_STORED));
-        storedSlurry.deserializeNBT(nbtTags.getCompound(NBTConstants.SLURRY_STORED));
-        storedItem.deserializeNBT(nbtTags.getCompound(NBTConstants.ITEM));
-        storedHeat.deserializeNBT(nbtTags.getCompound(NBTConstants.HEAT_STORED));
+        storedEnergy.mekanism$deserializeNBT(nbtTags.getCompound(NBTConstants.ENERGY_STORED));
+        storedFluid.mekanism$deserializeNBT(nbtTags.getCompound(NBTConstants.FLUID_STORED));
+        storedGas.mekanism$deserializeNBT(nbtTags.getCompound(NBTConstants.GAS_STORED));
+        storedInfusion.mekanism$deserializeNBT(nbtTags.getCompound(NBTConstants.INFUSE_TYPE_STORED));
+        storedPigment.mekanism$deserializeNBT(nbtTags.getCompound(NBTConstants.PIGMENT_STORED));
+        storedSlurry.mekanism$deserializeNBT(nbtTags.getCompound(NBTConstants.SLURRY_STORED));
+        storedItem.mekanism$deserializeNBT(nbtTags.getCompound(NBTConstants.ITEM));
+        storedHeat.mekanism$deserializeNBT(nbtTags.getCompound(NBTConstants.HEAT_STORED));
     }
 
     @Override
@@ -152,7 +152,7 @@ public class InventoryFrequency extends Frequency implements IMekanismInventory,
         ChemicalUtils.writeChemicalStack(buffer, storedInfusion.getStack());
         ChemicalUtils.writeChemicalStack(buffer, storedPigment.getStack());
         ChemicalUtils.writeChemicalStack(buffer, storedSlurry.getStack());
-        buffer.writeNbt(storedItem.serializeNBT());
+        buffer.writeNbt(storedItem.mekanism$serializeNBT());
         buffer.writeDouble(storedHeat.getHeat());
     }
 
@@ -166,7 +166,7 @@ public class InventoryFrequency extends Frequency implements IMekanismInventory,
         storedInfusion.setStack(ChemicalUtils.readInfusionStack(dataStream));
         storedPigment.setStack(ChemicalUtils.readPigmentStack(dataStream));
         storedSlurry.setStack(ChemicalUtils.readSlurryStack(dataStream));
-        storedItem.deserializeNBT(dataStream.readNbt());
+        storedItem.mekanism$deserializeNBT(dataStream.readNbt());
         storedHeat.setHeat(dataStream.readDouble());
     }
 

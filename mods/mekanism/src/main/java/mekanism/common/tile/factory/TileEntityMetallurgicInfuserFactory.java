@@ -174,8 +174,8 @@ public class TileEntityMetallurgicInfuserFactory extends TileEntityItemToItemFac
             //Generic factory upgrade data handling
             super.parseUpgradeData(upgradeData);
             //Copy the contents using NBT so that if it is not actually valid due to a reload we don't crash
-            infusionTank.deserializeNBT(data.stored.serializeNBT());
-            extraSlot.deserializeNBT(data.infusionSlot.serializeNBT());
+            infusionTank.mekanism$deserializeNBT(data.stored.mekanism$serializeNBT());
+            extraSlot.mekanism$deserializeNBT(data.infusionSlot.mekanism$serializeNBT());
         } else {
             Mekanism.logger.warn("Unhandled upgrade data.", new Throwable());
         }

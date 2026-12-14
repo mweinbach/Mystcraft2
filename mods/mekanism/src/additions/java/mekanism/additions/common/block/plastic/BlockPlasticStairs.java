@@ -1,5 +1,6 @@
 package mekanism.additions.common.block.plastic;
 
+import ports.mekanism.fabric.common.SupplierStairBlock;
 import java.util.Optional;
 import java.util.function.UnaryOperator;
 import mekanism.additions.common.block.IStateExtendedFluidLoggable;
@@ -23,7 +24,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import org.jetbrains.annotations.NotNull;
 
-public class BlockPlasticStairs extends StairBlock implements IColoredBlock, IStateExtendedFluidLoggable {
+public class BlockPlasticStairs extends SupplierStairBlock implements IColoredBlock, IStateExtendedFluidLoggable {
 
     private final EnumColor color;
 

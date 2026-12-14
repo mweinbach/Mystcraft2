@@ -4,10 +4,10 @@
  */
 package ports.mekanism.fabric.mixin;
 
-import ports.mekanism.lib.common.extensions.IForgeConnection;
+import ports.mekanism.fabric.extensions.vanilla.IMekConnection;
 import net.minecraft.network.Connection;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(Connection.class)
-public abstract class ConnectionMixin implements IForgeConnection {
+public abstract class ConnectionMixin implements IMekConnection {
 }

@@ -1,8 +1,8 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - Fabric support code for Mekanism.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.common.extensions;
+package ports.mekanism.fabric.extensions.vanilla;
 
 import java.util.Collection;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
  * implements. Forge's {@code restoringBlockSnapshots} field becomes accessors the port's build rewrites Mekanism's field
  * accesses to; while it is set, blocks do not drop items.
  */
-public interface IForgeLevel {
+public interface IMekLevel {
 
     default boolean isRestoringBlockSnapshots() {
         throw new IllegalStateException("Level mixin not applied");

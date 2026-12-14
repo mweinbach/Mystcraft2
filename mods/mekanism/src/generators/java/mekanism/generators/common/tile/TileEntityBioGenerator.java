@@ -92,14 +92,14 @@ public class TileEntityBioGenerator extends TileEntityGenerator {
     @Override
     public CompoundTag getReducedUpdateTag() {
         CompoundTag updateTag = super.getReducedUpdateTag();
-        updateTag.put(NBTConstants.FLUID_STORED, bioFuelTank.serializeNBT());
+        updateTag.put(NBTConstants.FLUID_STORED, bioFuelTank.mekanism$serializeNBT());
         return updateTag;
     }
 
     @Override
     public void handleUpdateTag(@NotNull CompoundTag tag) {
         super.handleUpdateTag(tag);
-        NBTUtils.setCompoundIfPresent(tag, NBTConstants.FLUID_STORED, nbt -> bioFuelTank.deserializeNBT(nbt));
+        NBTUtils.setCompoundIfPresent(tag, NBTConstants.FLUID_STORED, nbt -> bioFuelTank.mekanism$deserializeNBT(nbt));
     }
 
     @Override

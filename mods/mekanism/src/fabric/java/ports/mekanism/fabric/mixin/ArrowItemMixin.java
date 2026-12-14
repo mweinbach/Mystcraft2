@@ -4,10 +4,10 @@
  */
 package ports.mekanism.fabric.mixin;
 
-import ports.mekanism.lib.common.extensions.IForgeArrowItem;
+import ports.mekanism.fabric.extensions.vanilla.IMekArrowItem;
 import net.minecraft.world.item.ArrowItem;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(ArrowItem.class)
-public abstract class ArrowItemMixin implements IForgeArrowItem {
+public abstract class ArrowItemMixin implements IMekArrowItem {
 }

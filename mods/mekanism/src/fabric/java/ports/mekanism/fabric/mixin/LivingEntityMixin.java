@@ -30,7 +30,7 @@ import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import ports.mekanism.fabric.common.MekanismAttributes;
-import ports.mekanism.lib.common.extensions.IForgeItemStack;
+import ports.mekanism.fabric.extensions.vanilla.IMekItemStack;
 
 /**
  * Equipment slots, elytra flight, the fall-landing sound, and the Mekanism living events at the points Forge posted its living
@@ -119,7 +119,7 @@ public abstract class LivingEntityMixin {
 
     @Inject(method = "getEquipmentSlotForItem", at = @At("HEAD"), cancellable = true)
     private static void mekanism$equipmentSlot(ItemStack stack, CallbackInfoReturnable<EquipmentSlot> cir) {
-        EquipmentSlot slot = ((IForgeItemStack) (Object) stack).getEquipmentSlot();
+        EquipmentSlot slot = ((IMekItemStack) (Object) stack).getEquipmentSlot();
         if (slot != null) {
             cir.setReturnValue(slot);
         }
@@ -137,7 +137,7 @@ public abstract class LivingEntityMixin {
           target = "Lnet/minecraft/world/item/ElytraItem;isFlyEnabled(Lnet/minecraft/world/item/ItemStack;)Z"))
     private boolean mekanism$elytraTick(ItemStack stack) {
         LivingEntity self = (LivingEntity) (Object) this;
-        return ((IForgeItemStack) (Object) stack).canElytraFly(self) && ((IForgeItemStack) (Object) stack).elytraFlightTick(self, this.fallFlyTicks);
+        return ((IMekItemStack) (Object) stack).canElytraFly(self) && ((IMekItemStack) (Object) stack).elytraFlightTick(self, this.fallFlyTicks);
     }
 
     @Redirect(method = "updateFallFlying", at = @At(value = "INVOKE",

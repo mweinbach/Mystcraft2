@@ -20,14 +20,14 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import ports.mekanism.lib.common.extensions.IForgeLevel;
+import ports.mekanism.fabric.extensions.vanilla.IMekLevel;
 
 /**
  * Holds the state Forge adds to levels: whether block snapshots are being restored, and the block entities whose
  * {@code mekanism$onLoad} is still to run.
  */
 @Mixin(Level.class)
-public abstract class LevelMixin implements IForgeLevel {
+public abstract class LevelMixin implements IMekLevel {
 
     @Unique
     private boolean mekanism$restoringBlockSnapshots;

@@ -10,14 +10,14 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.ComparatorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
-import ports.mekanism.lib.common.extensions.IForgeBlock;
+import ports.mekanism.fabric.extensions.vanilla.IMekBlock;
 
 /**
  * Comparators subscribe to weak redstone changes. {@code Level#updateNeighborsAt} tells every neighbor
  * {@code onNeighborChange} and only steps through a conductor when {@code getWeakChanges} is set, which is this block.
  */
 @Mixin(ComparatorBlock.class)
-public abstract class ComparatorBlockMixin implements IForgeBlock {
+public abstract class ComparatorBlockMixin implements IMekBlock {
 
     @Override
     public boolean getWeakChanges(BlockState state, LevelReader world, BlockPos pos) {

@@ -199,38 +199,14 @@ java {
     toolchain.languageVersion = JavaLanguageVersion.of(17)
     withSourcesJar()
 }
-// The shared sources are upstream Forge code. On Fabric their Forge API references point at the port's mirror in
-// src/fabric/java/ports/mekanism/lib; the rewrite keeps line numbers unchanged. Methods Forge adds to vanilla classes
-// are injected interfaces, but Java has no way to add constructors, static methods or fields to a vanilla class, so
-// those uses are rewritten to the port's equivalents in ports.mekanism.lib.patched or to accessor methods.
-def patched = 'ports.mekanism.lib.patched.'
+// The shared sources are upstream Forge code. Forge references they still make (the event bus, the fluid deferred
+// register and fluid types, which step 9 of the native rewrite removes) point at the port's mirror in
+// src/fabric/java/ports/mekanism/lib; the rewrite keeps line numbers unchanged. The methods the port adds to vanilla
+// classes are injected interfaces in ports.mekanism.fabric.extensions.vanilla, and the ones Porting Lib also adds are
+// named mekanism$<name> in the sources themselves (parity/20-porting-lib.md; scripts/fabric_clashes.py checks the
+// built jars against the Porting Lib versions Create and Flux Networks nest).
 def forgeOnlyVanillaMembers = [
     [~/\bnet\.minecraftforge\./, 'ports.mekanism.lib.'],
-    [~/\bclass (\w+) extends StairBlock\b/, "class \$1 extends ${patched}ForgeStairBlock"],
-    [~/\bItemPredicate\.register\(/, "${patched}ForgeItemPredicates.register("],
-    [~/\.restoringBlockSnapshots = (true|false)\b/, '.setRestoringBlockSnapshots($1)'],
-    [~/\.customData\b/, '.getCustomData()'],
-]
-// Porting Lib, which Create, Flux Networks and many other Fabric mods nest, adds its own Forge-shaped methods to vanilla
-// classes. Where the port's Forge API layer added a method with the same name and descriptor to the same class, the JVM
-// refused the call ("Conflicting default methods") or one mod's mixin replaced the other's method, so each mod's hooks
-// ran the other's code. On Fabric the port names those methods mekanism$<name>: in the API layer and its mixins, and in
-// the shared sources through these rules (parity/20-porting-lib.md). scripts/fabric_clashes.py checks the built
-// jars against the Porting Lib versions Create and Flux Networks nest.
-// These names mean only the Forge methods in the shared sources, so every occurrence is renamed.
-def portingLibClashes = ['onLoad', 'invalidateCaps', 'serializeNBT', 'deserializeNBT', 'getCreatorModId',
-                         'getDefaultTooltipHideFlags', 'onBlockStartBreak', 'getSlotIndex', 'isCurativeItem', 'getExpDrop',
-                         'isShearable', 'onSheared', 'rotateTransform', 'isIdentity', 'updateSprite']
-def mekanismName = 'mekanism\\$'
-forgeOnlyVanillaMembers += [
-    [java.util.regex.Pattern.compile('(?<![\\w$])(' + portingLibClashes.join('|') + ')\\b'), "${mekanismName}\$1"],
-    // These names also mean vanilla or Mekanism methods, so only the Forge overloads, or the files that use them, change.
-    // Forge's VertexConsumer.putBulkData with alpha and readExistingColor; vanilla's overloads take no alpha.
-    [~/\.putBulkData\((?=[^;]*,\s*(true|false)\)\s*;)/, ".${mekanismName}putBulkData("],
-    [~/\bsetBackground\(/, "${mekanismName}setBackground(", ~/\/inventory\/container\/slot\/(ArmorSlot|OffhandSlot)\.java$/],
-    [~/\.set([XYZ])\(/, ".${mekanismName}set\$1(", ~/\/client\/render\/RenderResizableCuboid\.java$/],
-    // Tier.getTag: Mekanism Tools' materials are its only users.
-    [~/\bgetTag\(\)/, "${mekanismName}getTag()", ~/^mekanism\/tools\/common\/material\//],
 ]
 def rewriteForFabric = { String path, String line ->
     forgeOnlyVanillaMembers.inject(line) { String result, rule ->

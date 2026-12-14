@@ -10,14 +10,14 @@ import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.gameevent.GameEvent;
 import org.spongepowered.asm.mixin.Mixin;
-import ports.mekanism.lib.common.extensions.IForgeItem;
+import ports.mekanism.fabric.extensions.vanilla.IMekItem;
 
 /**
  * Vanilla elytra answer the flight hooks. The chest slot check in {@code LivingEntity} calls those hooks and would
  * otherwise leave an elytra unable to fly, because the interface default returns false.
  */
 @Mixin(ElytraItem.class)
-public abstract class ElytraItemMixin implements IForgeItem {
+public abstract class ElytraItemMixin implements IMekItem {
 
     @Override
     public boolean canElytraFly(ItemStack stack, LivingEntity entity) {

@@ -15,10 +15,10 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import ports.mekanism.lib.common.extensions.IForgeBlockEntity;
+import ports.mekanism.fabric.extensions.vanilla.IMekBlockEntity;
 
 /**
- * Forge skips a block entity renderer when its {@link IForgeBlockEntity#getRenderBoundingBox()} misses the frustum.
+ * Forge skips a block entity renderer when its {@link IMekBlockEntity#getRenderBoundingBox()} misses the frustum.
  * The two calls are the chunk's block entities and the global list of renderers that draw while their chunk is off
  * screen. Without the box, a multiblock or miner disappears once its master block leaves the view.
  */
@@ -29,7 +29,7 @@ public abstract class BlockEntityRenderCullMixin {
           target = "Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher;render(Lnet/minecraft/world/level/block/entity/BlockEntity;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;)V"))
     private void mekanism$cullByRenderBoundingBox(BlockEntityRenderDispatcher dispatcher, BlockEntity blockEntity, float partialTick,
           PoseStack poseStack, MultiBufferSource buffer, Operation<Void> original, @Local Frustum frustum) {
-        if (frustum.isVisible(((IForgeBlockEntity) blockEntity).getRenderBoundingBox())) {
+        if (frustum.isVisible(((IMekBlockEntity) blockEntity).getRenderBoundingBox())) {
             original.call(dispatcher, blockEntity, partialTick, poseStack, buffer);
         }
     }

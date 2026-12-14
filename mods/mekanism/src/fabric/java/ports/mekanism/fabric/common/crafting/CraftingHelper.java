@@ -35,7 +35,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import org.jetbrains.annotations.Nullable;
 import ports.mekanism.fabric.common.crafting.conditions.ICondition;
 import ports.mekanism.fabric.common.crafting.conditions.IConditionSerializer;
-import ports.mekanism.lib.common.extensions.IForgeIngredient;
+import ports.mekanism.fabric.extensions.vanilla.IMekIngredient;
 import ports.mekanism.lib.registries.ForgeRegistries;
 import ports.mekanism.platform.Platform;
 
@@ -154,7 +154,7 @@ public final class CraftingHelper {
 
     public static <T extends Ingredient> void write(FriendlyByteBuf buffer, T ingredient) {
         @SuppressWarnings("unchecked")
-        IIngredientSerializer<T> serializer = (IIngredientSerializer<T>) ((IForgeIngredient) ingredient).getSerializer();
+        IIngredientSerializer<T> serializer = (IIngredientSerializer<T>) ((IMekIngredient) ingredient).getSerializer();
         ResourceLocation key = INGREDIENT_IDS.get(serializer);
         if (key == null) {
             throw new IllegalArgumentException("Tried to serialize unregistered Ingredient: " + ingredient + " " + serializer);
@@ -236,7 +236,7 @@ public final class CraftingHelper {
      * to vanilla's writer and the injections other mods make into it.
      */
     public static boolean writesIngredient(Ingredient ingredient) {
-        IForgeIngredient forge = (IForgeIngredient) ingredient;
+        IMekIngredient forge = (IMekIngredient) ingredient;
         if (forge.isVanilla()) {
             return false;
         }

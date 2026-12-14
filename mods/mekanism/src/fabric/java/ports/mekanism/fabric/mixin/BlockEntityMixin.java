@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import ports.mekanism.lib.common.MinecraftForge;
 import mekanism.common.capabilities.AttachedCapabilities;
-import ports.mekanism.lib.common.extensions.IForgeBlockEntity;
+import ports.mekanism.fabric.extensions.vanilla.IMekBlockEntity;
 import ports.mekanism.lib.event.AttachCapabilitiesEvent;
 
 /**
@@ -24,7 +24,7 @@ import ports.mekanism.lib.event.AttachCapabilitiesEvent;
  * Fabric's renderer hands it to the port's models.
  */
 @Mixin(value = BlockEntity.class, priority = 1100)
-public abstract class BlockEntityMixin implements IForgeBlockEntity, AttachedCapabilities.Holder, RenderAttachmentBlockEntity {
+public abstract class BlockEntityMixin implements IMekBlockEntity, AttachedCapabilities.Holder, RenderAttachmentBlockEntity {
 
     @Unique
     @Nullable

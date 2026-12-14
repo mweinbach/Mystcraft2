@@ -45,7 +45,7 @@ public class Quad {
         tintIndex = quad.getTintIndex();
         shade = quad.isShade();
         hasAmbientOcclusion = quad.hasAmbientOcclusion();
-        new BakedQuadUnpacker().putBulkData(new PoseStack().last(), quad, 1, 1, 1, 1, 0, OverlayTexture.NO_OVERLAY, true);
+        new BakedQuadUnpacker().mekanism$putBulkData(new PoseStack().last(), quad, 1, 1, 1, 1, 0, OverlayTexture.NO_OVERLAY, true);
     }
 
     public TextureAtlasSprite getTexture() {

@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import ports.mekanism.fabric.common.MekanismAttributes;
 import ports.mekanism.lib.common.MinecraftForge;
 import mekanism.common.capabilities.AttachedCapabilities;
-import ports.mekanism.lib.common.extensions.IForgeEntity;
+import ports.mekanism.fabric.extensions.vanilla.IMekEntity;
 import ports.mekanism.lib.event.AttachCapabilitiesEvent;
 
 /**
@@ -32,7 +32,7 @@ import ports.mekanism.lib.event.AttachCapabilitiesEvent;
  * Forge's key, invalidated when the entity is removed and revived when it is brought back.
  */
 @Mixin(Entity.class)
-public abstract class EntityMixin implements IForgeEntity, AttachedCapabilities.Holder {
+public abstract class EntityMixin implements IMekEntity, AttachedCapabilities.Holder {
 
     /**
      * Forge steps up by {@code maxUpStep} plus the step-height attribute. Free runners and the MekaSuit write that

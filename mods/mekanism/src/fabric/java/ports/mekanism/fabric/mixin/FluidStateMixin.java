@@ -4,10 +4,10 @@
  */
 package ports.mekanism.fabric.mixin;
 
-import ports.mekanism.lib.common.extensions.IForgeFluidState;
+import ports.mekanism.fabric.extensions.vanilla.IMekFluidState;
 import net.minecraft.world.level.material.FluidState;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(FluidState.class)
-public abstract class FluidStateMixin implements IForgeFluidState {
+public abstract class FluidStateMixin implements IMekFluidState {
 }

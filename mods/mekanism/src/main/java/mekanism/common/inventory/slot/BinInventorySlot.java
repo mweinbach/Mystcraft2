@@ -132,17 +132,17 @@ public class BinInventorySlot extends BasicInventorySlot {
     }
 
     @Override
-    public CompoundTag serializeNBT() {
-        CompoundTag nbt = super.serializeNBT();
+    public CompoundTag mekanism$serializeNBT() {
+        CompoundTag nbt = super.mekanism$serializeNBT();
         if (isLocked()) {
-            nbt.put(NBTConstants.LOCK_STACK, lockStack.serializeNBT());
+            nbt.put(NBTConstants.LOCK_STACK, lockStack.mekanism$serializeNBT());
         }
         return nbt;
     }
 
     @Override
-    public void deserializeNBT(CompoundTag nbt) {
+    public void mekanism$deserializeNBT(CompoundTag nbt) {
         NBTUtils.setItemStackOrEmpty(nbt, NBTConstants.LOCK_STACK, s -> this.lockStack = s);
-        super.deserializeNBT(nbt);
+        super.mekanism$deserializeNBT(nbt);
     }
 }

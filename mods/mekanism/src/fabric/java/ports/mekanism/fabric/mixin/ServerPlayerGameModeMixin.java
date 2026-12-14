@@ -27,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import ports.mekanism.fabric.common.MekanismGameHooks;
-import ports.mekanism.lib.common.extensions.IForgeItem;
+import ports.mekanism.fabric.extensions.vanilla.IMekItem;
 
 /**
  * Breaks and item use follow Forge's {@code ServerPlayerGameMode} patch: break experience, {@code mekanism$onBlockStartBreak},
@@ -48,7 +48,7 @@ public abstract class ServerPlayerGameModeMixin {
           cancellable = true)
     private void mekanism$onBlockStartBreak(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
         ItemStack stack = this.player.getMainHandItem();
-        if (((IForgeItem) stack.getItem()).mekanism$onBlockStartBreak(stack, pos, this.player)) {
+        if (((IMekItem) stack.getItem()).mekanism$onBlockStartBreak(stack, pos, this.player)) {
             cir.setReturnValue(false);
         }
     }
@@ -79,7 +79,7 @@ public abstract class ServerPlayerGameModeMixin {
     @Inject(method = "useItemOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;isSecondaryUseActive()Z"), cancellable = true)
     private void mekanism$onItemUseFirst(ServerPlayer player, Level level, ItemStack stack, InteractionHand hand, BlockHitResult hit,
           CallbackInfoReturnable<InteractionResult> cir) {
-        InteractionResult result = ((IForgeItem) stack.getItem()).onItemUseFirst(stack, new UseOnContext(player, hand, hit));
+        InteractionResult result = ((IMekItem) stack.getItem()).onItemUseFirst(stack, new UseOnContext(player, hand, hit));
         if (result != InteractionResult.PASS) {
             cir.setReturnValue(result);
         }
@@ -94,8 +94,8 @@ public abstract class ServerPlayerGameModeMixin {
         BlockPos pos = hit.getBlockPos();
         ItemStack main = player.getMainHandItem();
         ItemStack off = player.getOffhandItem();
-        boolean bypass = ((IForgeItem) main.getItem()).doesSneakBypassUse(main, level, pos, player)
-              && ((IForgeItem) off.getItem()).doesSneakBypassUse(off, level, pos, player);
+        boolean bypass = ((IMekItem) main.getItem()).doesSneakBypassUse(main, level, pos, player)
+              && ((IMekItem) off.getItem()).doesSneakBypassUse(off, level, pos, player);
         return !bypass;
     }
 }

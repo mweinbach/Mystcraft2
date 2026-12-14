@@ -17,10 +17,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
-import ports.mekanism.lib.common.extensions.IForgeExplosion;
+import ports.mekanism.fabric.extensions.vanilla.IMekExplosion;
 
 @Mixin(Explosion.class)
-public abstract class ExplosionMixin implements IForgeExplosion {
+public abstract class ExplosionMixin implements IMekExplosion {
 
     @Shadow
     private Level level;

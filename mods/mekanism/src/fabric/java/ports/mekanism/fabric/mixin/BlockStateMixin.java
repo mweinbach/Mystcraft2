@@ -4,10 +4,10 @@
  */
 package ports.mekanism.fabric.mixin;
 
-import ports.mekanism.lib.common.extensions.IForgeBlockState;
+import ports.mekanism.fabric.extensions.vanilla.IMekBlockState;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(BlockState.class)
-public abstract class BlockStateMixin implements IForgeBlockState {
+public abstract class BlockStateMixin implements IMekBlockState {
 }

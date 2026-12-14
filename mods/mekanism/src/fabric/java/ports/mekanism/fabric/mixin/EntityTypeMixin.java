@@ -4,10 +4,10 @@
  */
 package ports.mekanism.fabric.mixin;
 
-import ports.mekanism.lib.common.extensions.IForgeEntityType;
+import ports.mekanism.fabric.extensions.vanilla.IMekEntityType;
 import net.minecraft.world.entity.EntityType;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(EntityType.class)
-public abstract class EntityTypeMixin implements IForgeEntityType {
+public abstract class EntityTypeMixin implements IMekEntityType {
 }

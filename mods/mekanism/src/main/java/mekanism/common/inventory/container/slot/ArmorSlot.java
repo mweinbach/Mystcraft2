@@ -19,7 +19,7 @@ public class ArmorSlot extends InsertableSlot {
     public ArmorSlot(Inventory inventory, int index, int x, int y, EquipmentSlot slotType) {
         super(inventory, index, x, y);
         this.slotType = slotType;
-        setBackground(InventoryMenu.BLOCK_ATLAS, ARMOR_SLOT_TEXTURES[this.slotType.getIndex()]);
+        mekanism$setBackground(InventoryMenu.BLOCK_ATLAS, ARMOR_SLOT_TEXTURES[this.slotType.getIndex()]);
     }
 
     @Override

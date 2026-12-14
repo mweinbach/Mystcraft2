@@ -326,7 +326,7 @@ public interface IChemicalTank<CHEMICAL extends Chemical<CHEMICAL>, STACK extend
     }
 
     @Override
-    default CompoundTag serializeNBT() {
+    default CompoundTag mekanism$serializeNBT() {
         CompoundTag nbt = new CompoundTag();
         if (!isEmpty()) {
             nbt.put(NBTConstants.STORED, getStack().write(new CompoundTag()));

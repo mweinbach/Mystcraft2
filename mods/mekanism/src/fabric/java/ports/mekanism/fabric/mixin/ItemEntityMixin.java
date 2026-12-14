@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.mekanism.lib.common.extensions.IForgeItemStack;
+import ports.mekanism.fabric.extensions.vanilla.IMekItemStack;
 
 @Mixin(ItemEntity.class)
 public abstract class ItemEntityMixin {
@@ -29,6 +29,6 @@ public abstract class ItemEntityMixin {
     @WrapOperation(method = "hurt", at = @At(value = "INVOKE",
           target = "Lnet/minecraft/world/item/ItemStack;onDestroyed(Lnet/minecraft/world/entity/item/ItemEntity;)V"))
     private void mekanism$onDestroyed(ItemStack stack, ItemEntity entity, Operation<Void> original, DamageSource source, float amount) {
-        ((IForgeItemStack) (Object) stack).onDestroyed(entity, source);
+        ((IMekItemStack) (Object) stack).onDestroyed(entity, source);
     }
 }

@@ -4,10 +4,10 @@
  */
 package ports.mekanism.fabric.mixin;
 
-import ports.mekanism.lib.common.extensions.IForgeShapedRecipe;
+import ports.mekanism.fabric.extensions.vanilla.IMekShapedRecipe;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(ShapedRecipe.class)
-public abstract class ShapedRecipeMixin implements IForgeShapedRecipe {
+public abstract class ShapedRecipeMixin implements IMekShapedRecipe {
 }

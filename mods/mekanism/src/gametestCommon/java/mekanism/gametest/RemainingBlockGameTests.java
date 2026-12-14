@@ -218,7 +218,7 @@ public class RemainingBlockGameTests {
             if (!revived[0]) {
                 charged[0] = energy;
                 // A dimension change removes the player and then revives the same instance.
-                player.invalidateCaps();
+                player.mekanism$invalidateCaps();
                 player.reviveCaps();
                 revived[0] = true;
                 throw new GameTestAssertException("The player's capabilities were revived");

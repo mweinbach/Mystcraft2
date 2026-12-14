@@ -29,7 +29,7 @@ public abstract class BaseMekanismMaterial implements IArmorMaterialHelper, IPax
     public abstract int getLevel();
 
     @Nullable
-    public abstract TagKey<Block> getTag();
+    public abstract TagKey<Block> mekanism$getTag();
 
     public abstract int getShieldDurability();
 

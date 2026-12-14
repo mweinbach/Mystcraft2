@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import ports.mekanism.lib.common.extensions.IForgeItem;
+import ports.mekanism.fabric.extensions.vanilla.IMekItem;
 
 @Mixin(Inventory.class)
 public abstract class InventoryMixin {
@@ -50,7 +50,7 @@ public abstract class InventoryMixin {
         for (int i = 0; i < 9; ++i) {
             int slot = (this.selected + i) % 9;
             ItemStack stack = this.items.get(slot);
-            if (!((IForgeItem) stack.getItem()).isNotReplaceableByPickAction(stack, this.player, slot)) {
+            if (!((IMekItem) stack.getItem()).isNotReplaceableByPickAction(stack, this.player, slot)) {
                 return slot;
             }
         }
@@ -61,7 +61,7 @@ public abstract class InventoryMixin {
     private void mekanism$armorTick(CallbackInfo ci) {
         Level level = this.player.level;
         for (ItemStack stack : this.armor) {
-            ((IForgeItem) stack.getItem()).onArmorTick(stack, level, this.player);
+            ((IMekItem) stack.getItem()).onArmorTick(stack, level, this.player);
         }
     }
 }

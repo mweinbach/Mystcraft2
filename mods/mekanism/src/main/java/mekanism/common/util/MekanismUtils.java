@@ -150,12 +150,12 @@ public final class MekanismUtils {
     /**
      * Gets the creator's modid if it exists, or falls back to the registry name.
      *
-     * @implNote While the default implementation of getCreatorModId falls back to the registry name, it is possible someone is overriding this and not falling back.
+     * @implNote While the default implementation of mekanism$getCreatorModId falls back to the registry name, it is possible someone is overriding this and not falling back.
      */
     @NotNull
     public static String getModId(@NotNull ItemStack stack) {
         Item item = stack.getItem();
-        String modid = item.getCreatorModId(stack);
+        String modid = item.mekanism$getCreatorModId(stack);
         if (modid == null) {
             ResourceLocation registryName = RegistryUtils.getName(item);
             if (registryName == null) {
@@ -600,7 +600,7 @@ public final class MekanismUtils {
 
     public static boolean shouldSpeedUpEffect(MobEffectInstance effectInstance) {
         //Only allow speeding up effects that can be sped up by milk. Also validate it isn't blacklisted by the modpack
-        return effectInstance.isCurativeItem(MILK) && !MekanismTags.MobEffects.SPEED_UP_BLACKLIST_LOOKUP.contains(effectInstance.getEffect());
+        return effectInstance.mekanism$isCurativeItem(MILK) && !MekanismTags.MobEffects.SPEED_UP_BLACKLIST_LOOKUP.contains(effectInstance.getEffect());
     }
 
     /**

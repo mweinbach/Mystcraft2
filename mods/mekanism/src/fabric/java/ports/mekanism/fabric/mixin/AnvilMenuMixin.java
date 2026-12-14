@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import ports.mekanism.lib.common.extensions.IForgeItem;
+import ports.mekanism.fabric.extensions.vanilla.IMekItem;
 
 /**
  * An enchanted book that the item rejects through {@code isBookEnchantable} leaves the anvil result empty, as Forge's
@@ -34,7 +34,7 @@ public abstract class AnvilMenuMixin {
         ItemStack book = menu.getSlot(1).getItem();
         boolean enchantedBook = book.is(Items.ENCHANTED_BOOK) && !EnchantedBookItem.getEnchantments(book).isEmpty();
         ItemStack result = menu.getSlot(2).getItem();
-        if (enchantedBook && !result.isEmpty() && result.getItem().getClass().getName().startsWith("mekanism.") && !((IForgeItem) result.getItem()).isBookEnchantable(result, book)) {
+        if (enchantedBook && !result.isEmpty() && result.getItem().getClass().getName().startsWith("mekanism.") && !((IMekItem) result.getItem()).isBookEnchantable(result, book)) {
             menu.getSlot(2).set(ItemStack.EMPTY);
             this.cost.set(0);
         }

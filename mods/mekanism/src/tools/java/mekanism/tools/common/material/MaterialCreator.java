@@ -235,8 +235,8 @@ public class MaterialCreator extends BaseMekanismMaterial {
 
     @Nullable
     @Override
-    public TagKey<Block> getTag() {
-        return fallBack.getTag();
+    public TagKey<Block> mekanism$getTag() {
+        return fallBack.mekanism$getTag();
     }
 
     @Override

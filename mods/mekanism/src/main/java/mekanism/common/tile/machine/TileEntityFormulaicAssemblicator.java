@@ -186,8 +186,8 @@ public class TileEntityFormulaicAssemblicator extends TileEntityConfigurableMach
     }
 
     @Override
-    public void onLoad() {
-        super.onLoad();
+    public void mekanism$onLoad() {
+        super.mekanism$onLoad();
         if (!isRemote()) {
             checkFormula();
             recalculateRecipe();

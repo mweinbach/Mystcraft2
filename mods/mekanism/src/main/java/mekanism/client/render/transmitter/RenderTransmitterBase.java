@@ -86,7 +86,7 @@ public abstract class RenderTransmitterBase<TRANSMITTER extends TileEntityTransm
             Pose entry = matrix.last();
             //Get all the sides
             for (BakedQuad quad : getBakedQuads(visible, icon, transmitter.getLevel())) {
-                builder.putBulkData(entry, quad, red, green, blue, alpha, light, overlayLight, false);
+                builder.mekanism$putBulkData(entry, quad, red, green, blue, alpha, light, overlayLight, false);
             }
         }
     }

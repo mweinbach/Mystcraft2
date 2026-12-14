@@ -1,8 +1,8 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - Fabric support code for Mekanism.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.common.extensions;
+package ports.mekanism.fabric.extensions.vanilla;
 
 import net.minecraft.world.item.crafting.Ingredient;
 import ports.mekanism.fabric.common.crafting.IIngredientSerializer;
@@ -12,7 +12,7 @@ import ports.mekanism.fabric.common.crafting.VanillaIngredientSerializer;
  * Methods Forge adds to {@link Ingredient}, injected into it on Fabric. A simple ingredient matches on item alone, so
  * recipe lookups may compare items instead of testing stacks.
  */
-public interface IForgeIngredient {
+public interface IMekIngredient {
 
     /**
      * Forge treats ingredients as simple unless they say otherwise. On Fabric, an ingredient this port did not create

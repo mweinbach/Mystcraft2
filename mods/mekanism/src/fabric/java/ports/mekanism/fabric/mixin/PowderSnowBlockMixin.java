@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.PowderSnowBlock;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
-import ports.mekanism.lib.common.extensions.IForgeItemStack;
+import ports.mekanism.fabric.extensions.vanilla.IMekItemStack;
 
 @Mixin(PowderSnowBlock.class)
 public abstract class PowderSnowBlockMixin {
@@ -22,7 +22,7 @@ public abstract class PowderSnowBlockMixin {
           target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/world/item/Item;)Z"))
     private static boolean mekanism$walk(ItemStack stack, Item item, Entity entity) {
         if (item == Items.LEATHER_BOOTS && entity instanceof LivingEntity living) {
-            return ((IForgeItemStack) (Object) stack).canWalkOnPowderedSnow(living);
+            return ((IMekItemStack) (Object) stack).canWalkOnPowderedSnow(living);
         }
         return stack.is(item);
     }

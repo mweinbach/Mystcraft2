@@ -255,8 +255,8 @@ public class TileEntityItemStackGasToItemStackFactory extends TileEntityItemToIt
             //Generic factory upgrade data handling
             super.parseUpgradeData(upgradeData);
             //Copy the contents using NBT so that if it is not actually valid due to a reload we don't crash
-            gasTank.deserializeNBT(data.stored.serializeNBT());
-            extraSlot.deserializeNBT(data.gasSlot.serializeNBT());
+            gasTank.mekanism$deserializeNBT(data.stored.mekanism$serializeNBT());
+            extraSlot.mekanism$deserializeNBT(data.gasSlot.mekanism$serializeNBT());
             System.arraycopy(data.usedSoFar, 0, usedSoFar, 0, data.usedSoFar.length);
         } else {
             Mekanism.logger.warn("Unhandled upgrade data.", new Throwable());

@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.mekanism.lib.patched.ForgeItemPredicates;
+import ports.mekanism.fabric.common.MekanismItemPredicates;
 
 /**
  * Reads item predicates with a {@code type} through the deserializer registered for it, like Forge.
@@ -27,7 +27,7 @@ public abstract class ItemPredicateMixin {
         if (json != null && json.isJsonObject() && json.getAsJsonObject().has("type")) {
             JsonObject object = json.getAsJsonObject();
             ResourceLocation type = new ResourceLocation(GsonHelper.getAsString(object, "type"));
-            Function<JsonObject, ItemPredicate> deserializer = ForgeItemPredicates.get(type);
+            Function<JsonObject, ItemPredicate> deserializer = MekanismItemPredicates.get(type);
             if (deserializer == null) {
                 throw new IllegalArgumentException("There is no ItemPredicate of type " + type);
             }

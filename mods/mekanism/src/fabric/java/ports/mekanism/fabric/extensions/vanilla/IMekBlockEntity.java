@@ -1,8 +1,8 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - Fabric support code for Mekanism.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.common.extensions;
+package ports.mekanism.fabric.extensions.vanilla;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,7 +32,7 @@ import ports.mekanism.platform.Platform;
  * Capabilities nothing attached fall back to the loader's API, so other mods' storages answer Forge's item, fluid,
  * energy, chemical and heat capabilities.
  */
-public interface IForgeBlockEntity extends ICapabilitySerializable<CompoundTag> {
+public interface IMekBlockEntity extends ICapabilitySerializable<CompoundTag> {
 
     AABB INFINITE_EXTENT_AABB = new AABB(Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY,
           Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY);

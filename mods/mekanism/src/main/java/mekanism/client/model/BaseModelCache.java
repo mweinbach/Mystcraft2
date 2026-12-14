@@ -148,7 +148,7 @@ public class BaseModelCache {
             bakedModel = BaseModelCache.getBakedModel(evt, rl);
             UnbakedModel unbaked = evt.getModelBakery().getModel(rl);
             if (unbaked instanceof BlockModel blockModel) {
-                model = blockModel.customData.getCustomGeometry();
+                model = blockModel.getCustomData().getCustomGeometry();
             }
         }
 

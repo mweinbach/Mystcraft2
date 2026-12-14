@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import ports.mekanism.fabric.common.tool.ToolActions;
-import ports.mekanism.lib.common.extensions.IForgeItem;
+import ports.mekanism.fabric.extensions.vanilla.IMekItem;
 
 /**
  * Forge gates {@link AxeItem#useOn} on the axe strip, scrape and wax-off actions. The vanilla body still strips,
@@ -25,7 +25,7 @@ public abstract class AxeItemMixin {
     @Inject(method = "useOn", at = @At("HEAD"), cancellable = true)
     private void mekanism$requireAxeAction(UseOnContext context, CallbackInfoReturnable<InteractionResult> cir) {
         ItemStack stack = context.getItemInHand();
-        IForgeItem item = (IForgeItem) stack.getItem();
+        IMekItem item = (IMekItem) stack.getItem();
         if (!item.canPerformAction(stack, ToolActions.AXE_STRIP)
               && !item.canPerformAction(stack, ToolActions.AXE_SCRAPE)
               && !item.canPerformAction(stack, ToolActions.AXE_WAX_OFF)) {

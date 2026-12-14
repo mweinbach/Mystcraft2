@@ -8,11 +8,13 @@ same classes, and Mekanism Fabric could not run in a pack with any Porting Lib m
 Where only one side's method was an interface default, the JVM picked the other side's method silently, so one layer's
 hooks ran the other layer's code.
 
-On Fabric the port now names those methods `mekanism$<name>`: in the API layer, in its mixins and, through the build's
-source rewrite (`portingLibClashes` in `fabric/build.gradle`), in the shared upstream sources. Each layer's mixins call
+On Fabric the port now names those methods `mekanism$<name>`: in the injected interfaces
+(`ports.mekanism.fabric.extensions.vanilla`), in its mixins and in the shared upstream sources themselves (until native
+rewrite step 8c a build-time source rewrite, `portingLibClashes` in `fabric/build.gradle`, renamed them; step 8c wrote
+its output into the sources, so a new upstream use of one of these names must be written `mekanism$<name>` by hand). Each layer's mixins call
 only their own methods, so every hook has one caller per layer: Porting Lib calls Porting Lib's `onLoad` on every block
 entity and the port calls `mekanism$onLoad`, which Mekanism's block entities override. Without Porting Lib the port
-behaves as before; only the names in the Fabric jar changed. The Forge jar and the shared sources are unchanged.
+behaves as before; only the names in the Fabric jar changed. There is no Forge jar any more.
 
 | Vanilla class | Method | What clashed with Porting Lib 2.1.1177 and 2.1.1453 | Port's method on Fabric |
 | --- | --- | --- | --- |
@@ -24,7 +26,7 @@ behaves as before; only the names in the Fabric jar changed. The Forge jar and t
 | `Tier`, `Tiers` | `getTag()` | Both interface defaults; Porting Lib also merges one into `Tiers` | `mekanism$getTag` (Mekanism Tools' materials) |
 | `Slot` | `getSlotIndex()`, `setBackground(ResourceLocation, ResourceLocation)` | `getSlotIndex`: both interface defaults. `setBackground`: both mixins merge one; one replaced the other | `mekanism$getSlotIndex`, `mekanism$setBackground` |
 | `MobEffectInstance` | `isCurativeItem(ItemStack)` | Both interface defaults | `mekanism$isCurativeItem` |
-| `Sheep`, `SnowGolem`, `MushroomCow` | `isShearable(...)`, `onSheared(...)` (`IForgeShearable`, `IMekShearable` on Fabric) | Both mixins merge them; one replaced the other | `mekanism$isShearable`, `mekanism$onSheared` |
+| `Sheep`, `SnowGolem`, `MushroomCow` | `isShearable(...)`, `onSheared(...)` (`IForgeShearable`; `IMekShearable` here) | Both mixins merge them; one replaced the other | `mekanism$isShearable`, `mekanism$onSheared` |
 | `Vector3f` (client) | `setX`, `setY`, `setZ` | Both interface defaults | `mekanism$setX` and so on |
 | `Transformation` (client) | `isIdentity()`, `rotateTransform(Direction)` | `isIdentity`: both interface defaults. `rotateTransform`: Porting Lib merges its own | `mekanism$isIdentity`, `mekanism$rotateTransform` |
 | `VertexConsumer` (client) | `putBulkData(Pose, BakedQuad, float, float, float, float, int, int, boolean)` | Both interface defaults | `mekanism$putBulkData`; vanilla's overloads keep their names |

@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.mekanism.lib.common.extensions.IForgeItem;
+import ports.mekanism.fabric.extensions.vanilla.IMekItem;
 
 /**
  * Enchantment lookups go through the stack, so module enchantments stored beside the vanilla tag are visible. The
@@ -47,7 +47,7 @@ public abstract class EnchantmentHelperMixin {
     private static boolean mekanism$enchantingTable(EnchantmentCategory category, Item item, Operation<Boolean> original,
           @Local Enchantment enchantment, @Local ItemStack stack) {
         // Only Mekanism's items answer, so other mods' wrappers of this call (ProjectE's) still run for their items
-        return item.getClass().getName().startsWith("mekanism.") ? ((IForgeItem) stack.getItem()).canApplyAtEnchantingTable(stack, enchantment)
+        return item.getClass().getName().startsWith("mekanism.") ? ((IMekItem) stack.getItem()).canApplyAtEnchantingTable(stack, enchantment)
               : original.call(category, item);
     }
 }

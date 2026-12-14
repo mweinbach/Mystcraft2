@@ -97,7 +97,7 @@ public class OsmiumMaterialDefaults extends BaseMekanismMaterial {
 
     @Nullable
     @Override
-    public TagKey<Block> getTag() {
+    public TagKey<Block> mekanism$getTag() {
         return ToolsTags.Blocks.NEEDS_OSMIUM_TOOL;
     }
 

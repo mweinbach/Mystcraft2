@@ -56,7 +56,7 @@ public class EnergyCubeGeometry implements IUnbakedGeometry<EnergyCubeGeometry> 
         RenderTypeGroup renderTypes = renderTypeHint == null ? RenderTypeGroup.EMPTY : context.getRenderType(renderTypeHint);
 
         Transformation rootTransform = context.getRootTransform();
-        if (!rootTransform.isIdentity()) {
+        if (!rootTransform.mekanism$isIdentity()) {
             modelState = new SimpleModelState(modelState.getRotation().compose(rootTransform), modelState.isUvLocked());
         }
         Function<String, TextureAtlasSprite> rawSpriteGetter = spriteGetter.compose(context::getMaterial);
@@ -84,7 +84,7 @@ public class EnergyCubeGeometry implements IUnbakedGeometry<EnergyCubeGeometry> 
                 BlockElementFace face = faceEntry.getValue();
                 TextureAtlasSprite sprite = spriteGetter.apply(face.texture);
                 //noinspection ConstantConditions (can be null)
-                Direction direction = face.cullForDirection == null ? null : modelState.getRotation().rotateTransform(face.cullForDirection);
+                Direction direction = face.cullForDirection == null ? null : modelState.getRotation().mekanism$rotateTransform(face.cullForDirection);
                 data.addFace(direction, BlockModel.bakeFace(element, face, sprite, faceEntry.getKey(), modelState, modelLocation));
             }
         }

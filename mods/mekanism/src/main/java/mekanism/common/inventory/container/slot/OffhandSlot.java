@@ -7,6 +7,6 @@ public class OffhandSlot extends InsertableSlot {
 
     public OffhandSlot(Container inventory, int index, int x, int y) {
         super(inventory, index, x, y);
-        setBackground(InventoryMenu.BLOCK_ATLAS, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD);
+        mekanism$setBackground(InventoryMenu.BLOCK_ATLAS, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD);
     }
 }

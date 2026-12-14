@@ -1,5 +1,6 @@
 package mekanism.common;
 
+import ports.mekanism.fabric.common.MekanismItemPredicates;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
@@ -344,8 +345,8 @@ public class Mekanism implements IModLifecycle {
         registerDispenseBehavior(new MekaSuitDispenseBehavior(), MekanismItems.MEKASUIT_HELMET, MekanismItems.MEKASUIT_BODYARMOR, MekanismItems.MEKASUIT_PANTS,
               MekanismItems.MEKASUIT_BOOTS);
         //Register custom item predicates
-        ItemPredicate.register(FullCanteenItemPredicate.ID, json -> FullCanteenItemPredicate.INSTANCE);
-        ItemPredicate.register(MaxedModuleContainerItemPredicate.ID, MaxedModuleContainerItemPredicate::fromJson);
+        MekanismItemPredicates.register(FullCanteenItemPredicate.ID, json -> FullCanteenItemPredicate.INSTANCE);
+        MekanismItemPredicates.register(MaxedModuleContainerItemPredicate.ID, MaxedModuleContainerItemPredicate::fromJson);
 
         //Register player tracker
         new CommonPlayerTracker();

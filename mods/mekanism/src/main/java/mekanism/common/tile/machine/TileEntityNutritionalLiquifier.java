@@ -223,7 +223,7 @@ public class TileEntityNutritionalLiquifier extends TileEntityProgressMachine<It
     @Override
     public CompoundTag getReducedUpdateTag() {
         CompoundTag updateTag = super.getReducedUpdateTag();
-        updateTag.put(NBTConstants.FLUID_STORED, fluidTank.serializeNBT());
+        updateTag.put(NBTConstants.FLUID_STORED, fluidTank.mekanism$serializeNBT());
         CompoundTag item = new CompoundTag();
         if (lastPasteItem != null) {
             NBTUtils.writeRegistryEntry(item, NBTConstants.ID, Registry.ITEM, lastPasteItem.getItem());
@@ -239,7 +239,7 @@ public class TileEntityNutritionalLiquifier extends TileEntityProgressMachine<It
     @Override
     public void handleUpdateTag(@NotNull CompoundTag tag) {
         super.handleUpdateTag(tag);
-        NBTUtils.setCompoundIfPresent(tag, NBTConstants.FLUID_STORED, nbt -> fluidTank.deserializeNBT(nbt));
+        NBTUtils.setCompoundIfPresent(tag, NBTConstants.FLUID_STORED, nbt -> fluidTank.mekanism$deserializeNBT(nbt));
         NBTUtils.setCompoundIfPresent(tag, NBTConstants.ITEM, nbt -> {
             if (nbt.isEmpty()) {
                 lastPasteItem = null;

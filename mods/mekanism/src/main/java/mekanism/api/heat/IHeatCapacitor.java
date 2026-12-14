@@ -69,7 +69,7 @@ public interface IHeatCapacitor extends INBTSerializable<CompoundTag>, IContents
     void handleHeat(double transfer);
 
     @Override
-    default CompoundTag serializeNBT() {
+    default CompoundTag mekanism$serializeNBT() {
         CompoundTag nbt = new CompoundTag();
         nbt.putDouble(NBTConstants.STORED, getHeat());
         return nbt;
