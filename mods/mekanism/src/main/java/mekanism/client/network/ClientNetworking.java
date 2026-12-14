@@ -8,7 +8,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.entity.IEntityAdditionalSpawnData;
+import ports.mekanism.fabric.common.entity.IEntityAdditionalSpawnData;
 
 /**
  * The client half of Mekanism's networking: listens on every mod's {@link PacketChannel}, sends packets to the server and spawns entities sent with

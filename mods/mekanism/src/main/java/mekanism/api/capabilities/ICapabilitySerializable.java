@@ -5,7 +5,7 @@
 package mekanism.api.capabilities;
 
 import net.minecraft.nbt.Tag;
-import ports.mekanism.lib.common.util.INBTSerializable;
+import ports.mekanism.fabric.common.util.INBTSerializable;
 
 public interface ICapabilitySerializable<T extends Tag> extends ICapabilityProvider, INBTSerializable<T> {
 }

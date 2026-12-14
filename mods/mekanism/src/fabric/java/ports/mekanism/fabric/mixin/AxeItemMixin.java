@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.mekanism.lib.common.ToolActions;
+import ports.mekanism.fabric.common.tool.ToolActions;
 import ports.mekanism.lib.common.extensions.IForgeItem;
 
 /**

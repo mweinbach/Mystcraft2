@@ -18,10 +18,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.mekanism.lib.common.ForgeHooks;
+import ports.mekanism.fabric.common.MekanismGameHooks;
 
 /**
- * Furnace fuel time asks {@link ForgeHooks#getBurnTime}, which honors an item's {@code getBurnTime} and then Fabric's
+ * Furnace fuel time asks {@link MekanismGameHooks#getBurnTime}, which honors an item's {@code getBurnTime} and then Fabric's
  * fuel registry. Vanilla 1.19.2 does not keep the recipe type; Forge stores it, and so does this mixin.
  */
 @Mixin(AbstractFurnaceBlockEntity.class)
@@ -39,11 +39,11 @@ public abstract class AbstractFurnaceBlockEntityMixin {
 
     @Inject(method = "getBurnDuration", at = @At("HEAD"), cancellable = true)
     private void mekanism$burnDuration(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
-        cir.setReturnValue(ForgeHooks.getBurnTime(stack, this.mekanism$recipeType));
+        cir.setReturnValue(MekanismGameHooks.getBurnTime(stack, this.mekanism$recipeType));
     }
 
     @Inject(method = "isFuel", at = @At("HEAD"), cancellable = true)
     private static void mekanism$isFuel(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
-        cir.setReturnValue(ForgeHooks.getBurnTime(stack, null) > 0);
+        cir.setReturnValue(MekanismGameHooks.getBurnTime(stack, null) > 0);
     }
 }

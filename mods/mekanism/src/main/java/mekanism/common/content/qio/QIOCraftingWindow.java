@@ -44,9 +44,9 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.ForgeHooks;
+import ports.mekanism.fabric.common.MekanismGameHooks;
 import net.minecraftforge.common.crafting.IShapedRecipe;
-import net.minecraftforge.common.util.RecipeMatcher;
+import ports.mekanism.fabric.common.util.RecipeMatcher;
 import mekanism.api.inventory.ItemHandlerHelper;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
@@ -225,11 +225,11 @@ public class QIOCraftingWindow implements IContentsListener {
 
     private void craftingStarted(@NotNull Player player) {
         isCrafting = true;
-        ForgeHooks.setCraftingPlayer(player);
+        MekanismGameHooks.setCraftingPlayer(player);
     }
 
     private void craftingFinished(@NotNull Level world) {
-        ForgeHooks.setCraftingPlayer(null);
+        MekanismGameHooks.setCraftingPlayer(null);
         isCrafting = false;
         if (changedWhileCrafting) {
             //If our inputs changed while crafting then update the output slot

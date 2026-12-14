@@ -7,7 +7,7 @@ import mekanism.api.annotations.NothingNullByDefault;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.util.INBTSerializable;
+import ports.mekanism.fabric.common.util.INBTSerializable;
 import mekanism.api.inventory.IItemHandler;
 import mekanism.api.inventory.ItemHandlerHelper;
 import org.jetbrains.annotations.Nullable;

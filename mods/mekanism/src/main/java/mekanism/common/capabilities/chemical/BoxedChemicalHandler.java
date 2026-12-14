@@ -14,7 +14,7 @@ import mekanism.api.chemical.pigment.IPigmentHandler;
 import mekanism.api.chemical.slurry.ISlurryHandler;
 import mekanism.common.util.CapabilityUtils;
 import mekanism.api.capabilities.LazyOptional;
-import net.minecraftforge.common.util.NonNullConsumer;
+import ports.mekanism.fabric.common.util.NonNullConsumer;
 import org.jetbrains.annotations.Nullable;
 
 @ParametersAreNotNullByDefault

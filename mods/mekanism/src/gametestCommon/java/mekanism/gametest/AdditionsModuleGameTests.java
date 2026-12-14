@@ -107,9 +107,9 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.world.BiomeModifier;
-import net.minecraftforge.common.world.MobSpawnSettingsBuilder;
-import net.minecraftforge.common.world.ModifiableBiomeInfo;
+import ports.mekanism.fabric.common.world.BiomeModifier;
+import ports.mekanism.fabric.common.world.MobSpawnSettingsBuilder;
+import ports.mekanism.fabric.common.world.ModifiableBiomeInfo;
 
 /**
  * Mekanism Additions registers its plastic blocks, obsidian TNT, baby mobs, balloons and the walkie-talkie, crafts

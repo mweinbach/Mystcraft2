@@ -2,7 +2,7 @@ package mekanism.api.radiation.capability;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.common.util.INBTSerializable;
+import ports.mekanism.fabric.common.util.INBTSerializable;
 import org.jetbrains.annotations.NotNull;
 
 /**

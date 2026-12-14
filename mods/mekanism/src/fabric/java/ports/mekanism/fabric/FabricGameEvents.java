@@ -23,7 +23,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerLoginPacketListenerImpl;
 import net.minecraft.world.level.storage.LevelResource;
 import ports.mekanism.lib.common.MinecraftForge;
-import ports.mekanism.lib.common.world.ForgeChunkManager;
+import ports.mekanism.fabric.common.world.MekanismChunkManager;
 import mekanism.common.config.MekanismConfigTracker;
 import mekanism.common.config.MekanismModConfig;
 import net.fabricmc.loader.api.FabricLoader;
@@ -47,7 +47,7 @@ public final class FabricGameEvents {
         ServerLifecycleEvents.SERVER_STOPPED.addPhaseOrdering(Event.DEFAULT_PHASE, AFTER_MODS);
         ServerLifecycleEvents.SERVER_STOPPED.register(AFTER_MODS, FabricGameEvents::serverStopped);
         ServerWorldEvents.LOAD.register((server, level) -> {
-            ForgeChunkManager.reinstatePersistentChunks(level);
+            MekanismChunkManager.reinstatePersistentChunks(level);
             MekanismCommonEvents.LEVEL_LOAD.invoker().onLevelChange(level);
         });
         ServerWorldEvents.UNLOAD.register((server, level) -> MekanismCommonEvents.LEVEL_UNLOAD.invoker().onLevelChange(level));

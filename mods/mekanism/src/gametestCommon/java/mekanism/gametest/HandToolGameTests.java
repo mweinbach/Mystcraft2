@@ -64,7 +64,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.ToolActions;
+import ports.mekanism.fabric.common.tool.ToolActions;
 import mekanism.api.fluid.FluidStack;
 import mekanism.common.fluid.FluidUtil;
 import mekanism.api.fluid.IFluidHandler.FluidAction;

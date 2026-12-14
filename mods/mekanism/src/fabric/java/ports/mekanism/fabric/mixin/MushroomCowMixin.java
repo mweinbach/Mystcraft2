@@ -14,13 +14,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
-import ports.mekanism.lib.common.IForgeShearable;
+import ports.mekanism.fabric.common.IMekShearable;
 
 /**
- * Forge's mooshrooms implement {@link IForgeShearable}. Vanilla {@link MushroomCow#shear} still drops the mushrooms.
+ * Forge's mooshrooms implement {@link IMekShearable}. Vanilla {@link MushroomCow#shear} still drops the mushrooms.
  */
 @Mixin(MushroomCow.class)
-public abstract class MushroomCowMixin implements IForgeShearable {
+public abstract class MushroomCowMixin implements IMekShearable {
 
     @Override
     public boolean mekanism$isShearable(ItemStack item, Level level, BlockPos pos) {

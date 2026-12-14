@@ -14,13 +14,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
-import ports.mekanism.lib.common.IForgeShearable;
+import ports.mekanism.fabric.common.IMekShearable;
 
 /**
- * Forge's snow golems implement {@link IForgeShearable}. Vanilla {@link SnowGolem#shear} still drops the pumpkin.
+ * Forge's snow golems implement {@link IMekShearable}. Vanilla {@link SnowGolem#shear} still drops the pumpkin.
  */
 @Mixin(SnowGolem.class)
-public abstract class SnowGolemMixin implements IForgeShearable {
+public abstract class SnowGolemMixin implements IMekShearable {
 
     @Override
     public boolean mekanism$isShearable(ItemStack item, Level level, BlockPos pos) {

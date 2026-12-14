@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.Nullable;
-import ports.mekanism.lib.common.ToolAction;
+import ports.mekanism.fabric.common.tool.ToolAction;
 
 /**
  * Methods Forge adds to {@link BlockState}, injected into it on Fabric. Each one asks the state's block.

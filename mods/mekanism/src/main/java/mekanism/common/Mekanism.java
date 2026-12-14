@@ -115,7 +115,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.common.world.ForgeChunkManager;
+import ports.mekanism.fabric.common.world.MekanismChunkManager;
 import net.minecraftforge.eventbus.api.IEventBus;
 import org.slf4j.Logger;
 
@@ -330,7 +330,7 @@ public class Mekanism implements IModLifecycle {
         //Register advancement criteria
         MekanismCriteriaTriggers.init();
         //Add chunk loading callbacks
-        ForgeChunkManager.setForcedChunkLoadingCallback(Mekanism.MODID, ChunkValidationCallback.INSTANCE);
+        MekanismChunkManager.setForcedChunkLoadingCallback(Mekanism.MODID, ChunkValidationCallback.INSTANCE);
         //Register dispenser behaviors
         MekanismFluids.FLUIDS.registerBucketDispenserBehavior();
         registerFluidTankBehaviors(MekanismBlocks.BASIC_FLUID_TANK, MekanismBlocks.ADVANCED_FLUID_TANK, MekanismBlocks.ELITE_FLUID_TANK,

@@ -15,8 +15,8 @@ import org.jetbrains.annotations.Nullable;
 import mekanism.api.capabilities.Capability;
 import mekanism.api.capabilities.ICapabilityProvider;
 import mekanism.api.capabilities.LazyOptional;
-import ports.mekanism.lib.common.util.INBTSerializable;
-import ports.mekanism.lib.common.util.INBTSerializable;
+import ports.mekanism.fabric.common.util.INBTSerializable;
+import ports.mekanism.fabric.common.util.INBTSerializable;
 import mekanism.api.capabilities.LazyOptional;
 
 /**

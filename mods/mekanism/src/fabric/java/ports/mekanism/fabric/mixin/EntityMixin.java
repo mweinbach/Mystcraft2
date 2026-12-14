@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.mekanism.lib.common.ForgeMod;
+import ports.mekanism.fabric.common.MekanismAttributes;
 import ports.mekanism.lib.common.MinecraftForge;
 import mekanism.common.capabilities.AttachedCapabilities;
 import ports.mekanism.lib.common.extensions.IForgeEntity;
@@ -43,7 +43,7 @@ public abstract class EntityMixin implements IForgeEntity, AttachedCapabilities.
     private float mekanism$stepHeight(float step) {
         Entity entity = (Entity) (Object) this;
         if (entity instanceof LivingEntity living) {
-            AttributeInstance attribute = living.getAttribute(ForgeMod.STEP_HEIGHT_ADDITION.get());
+            AttributeInstance attribute = living.getAttribute(MekanismAttributes.STEP_HEIGHT_ADDITION.get());
             if (attribute != null) {
                 step += (float) attribute.getValue();
             }

@@ -4,7 +4,7 @@ import mekanism.common.registration.ForgeOnlyRegistries;
 import com.mojang.serialization.Codec;
 import java.util.function.Supplier;
 import mekanism.common.registration.WrappedDeferredRegister;
-import net.minecraftforge.common.world.StructureModifier;
+import ports.mekanism.fabric.common.world.StructureModifier;
 
 public class StructureModifierSerializerDeferredRegister extends WrappedDeferredRegister<Codec<? extends StructureModifier>> {
 

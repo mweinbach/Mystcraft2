@@ -4,7 +4,7 @@ import net.minecraft.core.Direction;
 import mekanism.api.capabilities.Capability;
 import mekanism.api.capabilities.ICapabilityProvider;
 import mekanism.api.capabilities.LazyOptional;
-import net.minecraftforge.common.util.NonNullConsumer;
+import ports.mekanism.fabric.common.util.NonNullConsumer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

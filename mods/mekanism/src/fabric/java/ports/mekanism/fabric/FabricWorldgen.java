@@ -35,9 +35,9 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.GenerationStep.Decoration;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
-import ports.mekanism.lib.common.world.BiomeGenerationSettingsBuilder.AddedFeature;
-import ports.mekanism.lib.common.world.BiomeModifier;
-import ports.mekanism.lib.common.world.ModifiableBiomeInfo;
+import ports.mekanism.fabric.common.world.BiomeGenerationSettingsBuilder.AddedFeature;
+import ports.mekanism.fabric.common.world.BiomeModifier;
+import ports.mekanism.fabric.common.world.ModifiableBiomeInfo;
 
 /**
  * Applies Mekanism's {@code data/mekanism/forge/biome_modifier} files through Fabric's biome modification API.

@@ -7,8 +7,8 @@ import mekanism.common.capabilities.Capabilities;
 import net.minecraft.core.Direction;
 import mekanism.api.capabilities.Capability;
 import mekanism.api.capabilities.LazyOptional;
-import net.minecraftforge.common.util.NonNullLazy;
-import net.minecraftforge.common.util.NonNullSupplier;
+import ports.mekanism.fabric.common.util.NonNullLazy;
+import ports.mekanism.fabric.common.util.NonNullSupplier;
 import org.jetbrains.annotations.Nullable;
 
 @NothingNullByDefault

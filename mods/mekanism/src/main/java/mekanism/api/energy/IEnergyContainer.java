@@ -7,7 +7,7 @@ import mekanism.api.NBTConstants;
 import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.math.FloatingLong;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraftforge.common.util.INBTSerializable;
+import ports.mekanism.fabric.common.util.INBTSerializable;
 
 @NothingNullByDefault
 public interface IEnergyContainer extends INBTSerializable<CompoundTag>, IContentsListener {

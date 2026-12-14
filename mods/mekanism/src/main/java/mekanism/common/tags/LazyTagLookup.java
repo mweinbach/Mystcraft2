@@ -4,7 +4,7 @@ import mekanism.api.chemical.Chemical;
 import mekanism.api.chemical.ChemicalTags;
 import net.minecraft.core.Registry;
 import net.minecraft.tags.TagKey;
-import net.minecraftforge.common.util.Lazy;
+import ports.mekanism.fabric.common.util.Lazy;
 
 public record LazyTagLookup<TYPE>(TagKey<TYPE> key, Lazy<RegistryTag<TYPE>> lazyTag) {
 

@@ -8,7 +8,7 @@ import mekanism.api.heat.IHeatCapacitor;
 import mekanism.api.inventory.IInventorySlot;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraftforge.common.util.INBTSerializable;
+import ports.mekanism.fabric.common.util.INBTSerializable;
 import mekanism.api.fluid.IFluidTank;
 
 @NothingNullByDefault

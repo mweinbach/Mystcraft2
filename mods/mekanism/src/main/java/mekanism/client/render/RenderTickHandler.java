@@ -87,7 +87,7 @@ import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
 import ports.mekanism.fabric.client.extensions.IClientItemExtensions;
 import ports.mekanism.fabric.model.data.ModelData;
-import net.minecraftforge.common.util.Lazy;
+import ports.mekanism.fabric.common.util.Lazy;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;

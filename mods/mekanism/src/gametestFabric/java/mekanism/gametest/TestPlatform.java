@@ -42,7 +42,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
 import ports.mekanism.fabric.api.MekanismChemicalLookups;
 import ports.mekanism.lib.common.extensions.IForgeBlockEntity;
-import ports.mekanism.lib.common.world.ForgeChunkManager;
+import ports.mekanism.fabric.common.world.MekanismChunkManager;
 import mekanism.api.fluid.FluidStack;
 import mekanism.api.inventory.ItemHandlerHelper;
 import team.reborn.energy.api.EnergyStorage;
@@ -448,16 +448,16 @@ public final class TestPlatform {
      * The teleporter's anchor upgrade has a saved non-ticking ticket, and the chunk source is holding that ticket.
      */
     public static boolean anchorChunkLoaded(ServerLevel level, BlockPos owner, ChunkPos chunk) {
-        return ForgeChunkManager.hasBlockTicket(level, Mekanism.MODID, owner, chunk.x, chunk.z, false)
-              && ChunkLoadingGameTests.namesTicket(ChunkLoadingGameTests.chunkTicketDebug(level, chunk), ForgeChunkManager.BLOCK_TICKET);
+        return MekanismChunkManager.hasBlockTicket(level, Mekanism.MODID, owner, chunk.x, chunk.z, false)
+              && ChunkLoadingGameTests.namesTicket(ChunkLoadingGameTests.chunkTicketDebug(level, chunk), MekanismChunkManager.BLOCK_TICKET);
     }
 
     /**
      * The dimensional stabilizer has a saved ticking block ticket, and the chunk source is holding that ticket.
      */
     public static boolean tickingChunkLoaded(ServerLevel level, BlockPos owner, ChunkPos chunk) {
-        return ForgeChunkManager.hasBlockTicket(level, Mekanism.MODID, owner, chunk.x, chunk.z, true)
-              && ChunkLoadingGameTests.namesTicket(ChunkLoadingGameTests.chunkTicketDebug(level, chunk), ForgeChunkManager.BLOCK_TICKING_TICKET);
+        return MekanismChunkManager.hasBlockTicket(level, Mekanism.MODID, owner, chunk.x, chunk.z, true)
+              && ChunkLoadingGameTests.namesTicket(ChunkLoadingGameTests.chunkTicketDebug(level, chunk), MekanismChunkManager.BLOCK_TICKING_TICKET);
     }
 
     /**
@@ -468,11 +468,11 @@ public final class TestPlatform {
         if (!anchorChunkLoaded(level, owner, chunk)) {
             return "Anchor ticket was not loaded before the restart: " + ChunkLoadingGameTests.chunkTicketDebug(level, chunk);
         }
-        ForgeChunkManager.suspendRuntimeTickets(level);
-        if (ChunkLoadingGameTests.namesTicket(ChunkLoadingGameTests.chunkTicketDebug(level, chunk), ForgeChunkManager.BLOCK_TICKET)) {
+        MekanismChunkManager.suspendRuntimeTickets(level);
+        if (ChunkLoadingGameTests.namesTicket(ChunkLoadingGameTests.chunkTicketDebug(level, chunk), MekanismChunkManager.BLOCK_TICKET)) {
             return "Runtime chunk ticket was still present after it was dropped: " + ChunkLoadingGameTests.chunkTicketDebug(level, chunk);
         }
-        ForgeChunkManager.reinstatePersistentChunks(level);
+        MekanismChunkManager.reinstatePersistentChunks(level);
         if (!anchorChunkLoaded(level, owner, chunk)) {
             return "Anchor ticket was not restored from the level save: " + ChunkLoadingGameTests.chunkTicketDebug(level, chunk);
         }

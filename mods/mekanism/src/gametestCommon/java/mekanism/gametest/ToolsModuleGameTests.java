@@ -47,7 +47,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.ToolActions;
+import ports.mekanism.fabric.common.tool.ToolActions;
 
 /**
  * Mekanism Tools registers its items and recipe serializers, crafts them, paxels strip and flatten without tilling,

@@ -10,7 +10,7 @@ import mekanism.common.recipe.lookup.cache.TripleInputRecipeCache;
 import mekanism.common.util.ChemicalUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.util.TriPredicate;
+import ports.mekanism.fabric.common.util.TriPredicate;
 import mekanism.api.fluid.FluidStack;
 import org.jetbrains.annotations.Nullable;
 

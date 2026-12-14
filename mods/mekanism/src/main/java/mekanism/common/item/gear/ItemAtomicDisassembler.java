@@ -57,9 +57,9 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import ports.mekanism.fabric.client.extensions.IClientItemExtensions;
-import net.minecraftforge.common.ToolAction;
-import net.minecraftforge.common.ToolActions;
-import net.minecraftforge.common.util.Lazy;
+import ports.mekanism.fabric.common.tool.ToolAction;
+import ports.mekanism.fabric.common.tool.ToolActions;
+import ports.mekanism.fabric.common.util.Lazy;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

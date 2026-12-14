@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.PumpkinBlock;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
-import ports.mekanism.lib.common.ToolActions;
+import ports.mekanism.fabric.common.tool.ToolActions;
 import ports.mekanism.lib.common.extensions.IForgeItem;
 
 /**

@@ -24,7 +24,7 @@ behaves as before; only the names in the Fabric jar changed. The Forge jar and t
 | `Tier`, `Tiers` | `getTag()` | Both interface defaults; Porting Lib also merges one into `Tiers` | `mekanism$getTag` (Mekanism Tools' materials) |
 | `Slot` | `getSlotIndex()`, `setBackground(ResourceLocation, ResourceLocation)` | `getSlotIndex`: both interface defaults. `setBackground`: both mixins merge one; one replaced the other | `mekanism$getSlotIndex`, `mekanism$setBackground` |
 | `MobEffectInstance` | `isCurativeItem(ItemStack)` | Both interface defaults | `mekanism$isCurativeItem` |
-| `Sheep`, `SnowGolem`, `MushroomCow` | `isShearable(...)`, `onSheared(...)` (`IForgeShearable`) | Both mixins merge them; one replaced the other | `mekanism$isShearable`, `mekanism$onSheared` |
+| `Sheep`, `SnowGolem`, `MushroomCow` | `isShearable(...)`, `onSheared(...)` (`IForgeShearable`, `IMekShearable` on Fabric) | Both mixins merge them; one replaced the other | `mekanism$isShearable`, `mekanism$onSheared` |
 | `Vector3f` (client) | `setX`, `setY`, `setZ` | Both interface defaults | `mekanism$setX` and so on |
 | `Transformation` (client) | `isIdentity()`, `rotateTransform(Direction)` | `isIdentity`: both interface defaults. `rotateTransform`: Porting Lib merges its own | `mekanism$isIdentity`, `mekanism$rotateTransform` |
 | `VertexConsumer` (client) | `putBulkData(Pose, BakedQuad, float, float, float, float, int, int, boolean)` | Both interface defaults | `mekanism$putBulkData`; vanilla's overloads keep their names |

@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.mekanism.lib.common.ForgeHooks;
+import ports.mekanism.fabric.common.MekanismGameHooks;
 
 @Mixin(AbstractFurnaceMenu.class)
 public abstract class AbstractFurnaceMenuMixin {
@@ -25,6 +25,6 @@ public abstract class AbstractFurnaceMenuMixin {
 
     @Inject(method = "isFuel", at = @At("HEAD"), cancellable = true)
     private void mekanism$isFuel(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
-        cir.setReturnValue(ForgeHooks.getBurnTime(stack, this.recipeType) > 0);
+        cir.setReturnValue(MekanismGameHooks.getBurnTime(stack, this.recipeType) > 0);
     }
 }
