@@ -4,6 +4,7 @@
  */
 package ports.mekanism.fabric.mixin;
 
+import mekanism.common.event.MekanismCommonEvents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.Mob;
@@ -14,22 +15,18 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.mekanism.lib.event.ForgeEventFactory;
 
 /**
- * Forge posts {@code LivingSpawnEvent.SpecialSpawn} just before {@code finalizeSpawn}. Posting at the head of that
- * method puts Mekanism armor on the mob before vanilla fills the empty slots. A canceled event skips this method's
- * body. A subclass that keeps going after {@code super.finalizeSpawn} still runs.
+ * Forge posts {@code LivingSpawnEvent.SpecialSpawn} just before {@code finalizeSpawn}. Firing
+ * {@link MekanismCommonEvents#MOB_SPAWN} at the head of that method puts Mekanism armor on the mob before vanilla fills the empty
+ * slots. Forge's event could also skip the method; no Mekanism listener does, so this one cannot.
  */
 @Mixin(Mob.class)
 public abstract class MobMixin {
 
-    @Inject(method = "finalizeSpawn", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "finalizeSpawn", at = @At("HEAD"))
     private void mekanism$specialSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, SpawnGroupData spawnData,
           CompoundTag dataTag, CallbackInfoReturnable<SpawnGroupData> cir) {
-        Mob mob = (Mob) (Object) this;
-        if (ForgeEventFactory.doSpecialSpawn(mob, level, (float) mob.getX(), (float) mob.getY(), (float) mob.getZ(), null, reason)) {
-            cir.setReturnValue(spawnData);
-        }
+        MekanismCommonEvents.MOB_SPAWN.invoker().onMobSpawn((Mob) (Object) this, level, reason);
     }
 }

@@ -4,6 +4,7 @@
  */
 package ports.mekanism.fabric.mixin;
 
+import mekanism.common.event.MekanismCommonEvents;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -21,8 +22,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.mekanism.lib.common.MinecraftForge;
-import ports.mekanism.lib.event.level.ChunkDataEvent;
 
 @Mixin(ChunkSerializer.class)
 public abstract class ChunkSerializerMixin {
@@ -34,7 +33,8 @@ public abstract class ChunkSerializerMixin {
     }
 
     /**
-     * Forge posts {@link ChunkDataEvent.Load} at both returns of {@code read}, with the chunk it built. A full chunk
+     * Fires {@link MekanismCommonEvents#CHUNK_DATA_LOAD} where Forge posts {@code ChunkDataEvent.Load}: at both returns of
+     * {@code read}, with the chunk it built. A full chunk
      * is posted as that {@code LevelChunk}, before vanilla wraps it in an {@link ImposterProtoChunk}.
      */
     @Inject(method = "read", at = @At("RETURN"))
@@ -45,6 +45,6 @@ public abstract class ChunkSerializerMixin {
             return;
         }
         ChunkAccess chunk = returned instanceof ImposterProtoChunk imposter ? imposter.getWrapped() : returned;
-        MinecraftForge.EVENT_BUS.post(new ChunkDataEvent.Load(chunk, tag, chunk.getStatus().getChunkType()));
+        MekanismCommonEvents.CHUNK_DATA_LOAD.invoker().onChunkData(level, chunk, tag);
     }
 }

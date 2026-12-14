@@ -37,6 +37,7 @@ import mekanism.api.robit.IRobit;
 import mekanism.api.robit.RobitSkin;
 import mekanism.api.security.ISecurityObject;
 import mekanism.api.security.SecurityMode;
+import mekanism.common.event.MekanismCommonEvents;
 import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
 import mekanism.common.advancements.MekanismCriteriaTriggers;
@@ -116,12 +117,11 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.model.data.ModelData;
 import net.minecraftforge.client.model.data.ModelProperty;
-import net.minecraftforge.common.ForgeHooks;
 import mekanism.api.capabilities.Capability;
 import net.minecraftforge.common.util.ITeleporter;
 import mekanism.api.capabilities.LazyOptional;
 import mekanism.api.inventory.ItemHandlerHelper;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import ports.mekanism.platform.Platform;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -306,7 +306,7 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
             }
 
             if (tickCount % 20 == 0) {
-                Level serverWorld = ServerLifecycleHooks.getCurrentServer().getLevel(homeLocation.dimension);
+                Level serverWorld = Platform.currentServer().getLevel(homeLocation.dimension);
                 BlockPos homePos = homeLocation.getPos();
                 if (WorldUtils.isBlockLoaded(serverWorld, homePos) && WorldUtils.getTileEntity(TileEntityChargepad.class, serverWorld, homePos) == null) {
                     drop();
@@ -500,7 +500,7 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
 
     @Override
     protected void actuallyHurt(@NotNull DamageSource damageSource, float amount) {
-        amount = ForgeHooks.onLivingHurt(this, damageSource, amount);
+        amount = MekanismCommonEvents.LIVING_HURT.invoker().onLivingHurt(this, damageSource, amount);
         if (amount <= 0) {
             return;
         }

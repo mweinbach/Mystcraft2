@@ -9,18 +9,22 @@ import mekanism.common.network.to_client.PacketPlayerData;
 import mekanism.common.network.to_client.PacketRadiationData;
 import mekanism.common.network.to_client.PacketResetPlayerClient;
 import mekanism.common.network.to_client.PacketSecurityUpdate;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock;
-import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 public class CommonPlayerTracker {
@@ -29,13 +33,25 @@ public class CommonPlayerTracker {
           MekanismLang.ALPHA_WARNING.translate(EnumColor.INDIGO, ChatFormatting.UNDERLINE, new ClickEvent(Action.OPEN_URL,
                 "https://github.com/mekanism/Mekanism#alpha-status"), MekanismLang.ALPHA_WARNING_HERE));*/
 
+    private static boolean registered;
+
     public CommonPlayerTracker() {
+        if (registered) {
+            return;
+        }
+        registered = true;
+        //Capabilities are still attached through the port's capability layer
         MinecraftForge.EVENT_BUS.register(this);
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> onPlayerLoginEvent(handler.getPlayer()));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> onPlayerLogoutEvent(handler.getPlayer()));
+        ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register(this::onPlayerDimChangedEvent);
+        EntityTrackingEvents.START_TRACKING.register(this::onPlayerStartTrackingEvent);
+        ServerPlayerEvents.COPY_FROM.register((oldPlayer, newPlayer, alive) -> cloneEvent(oldPlayer, newPlayer));
+        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> respawnEvent(newPlayer, alive));
+        UseBlockCallback.EVENT.register(this::rightClickEvent);
     }
 
-    @SubscribeEvent
-    public void onPlayerLoginEvent(PlayerLoggedInEvent event) {
-        Player player = event.getEntity();
+    private void onPlayerLoginEvent(Player player) {
         if (!player.level.isClientSide) {
             ServerPlayer serverPlayer = (ServerPlayer) player;
             Mekanism.packetHandler().sendTo(new PacketSecurityUpdate(), serverPlayer);
@@ -44,25 +60,20 @@ public class CommonPlayerTracker {
         }
     }
 
-    @SubscribeEvent
-    public void onPlayerLogoutEvent(PlayerLoggedOutEvent event) {
-        Player player = event.getEntity();
+    private void onPlayerLogoutEvent(Player player) {
         Mekanism.playerState.clearPlayer(player.getUUID(), false);
         Mekanism.playerState.clearPlayerServerSideOnly(player.getUUID());
     }
 
-    @SubscribeEvent
-    public void onPlayerDimChangedEvent(PlayerChangedDimensionEvent event) {
-        ServerPlayer player = (ServerPlayer) event.getEntity();
+    private void onPlayerDimChangedEvent(ServerPlayer player, ServerLevel origin, ServerLevel destination) {
         Mekanism.playerState.clearPlayer(player.getUUID(), false);
         Mekanism.playerState.reapplyServerSideOnly(player);
         player.getCapability(Capabilities.RADIATION_ENTITY).ifPresent(c -> Mekanism.packetHandler().sendTo(PacketRadiationData.createPlayer(c.getRadiation()), player));
         RadiationManager.INSTANCE.updateClientRadiation(player);
     }
 
-    @SubscribeEvent
-    public void onPlayerStartTrackingEvent(PlayerEvent.StartTracking event) {
-        if (event.getTarget() instanceof Player player && event.getEntity() instanceof ServerPlayer serverPlayer) {
+    private void onPlayerStartTrackingEvent(Entity target, ServerPlayer serverPlayer) {
+        if (target instanceof Player player) {
             Mekanism.packetHandler().sendTo(new PacketPlayerData(player.getUUID()), serverPlayer);
         }
     }
@@ -76,19 +87,16 @@ public class CommonPlayerTracker {
         }
     }
 
-    @SubscribeEvent
-    public void cloneEvent(PlayerEvent.Clone event) {
-        event.getOriginal().reviveCaps();
-        event.getOriginal().getCapability(Capabilities.RADIATION_ENTITY).ifPresent(cap ->
-              event.getEntity().getCapability(Capabilities.RADIATION_ENTITY).ifPresent(c -> c.deserializeNBT(cap.serializeNBT())));
-        event.getOriginal().invalidateCaps();
+    private void cloneEvent(ServerPlayer original, ServerPlayer player) {
+        original.reviveCaps();
+        original.getCapability(Capabilities.RADIATION_ENTITY).ifPresent(cap ->
+              player.getCapability(Capabilities.RADIATION_ENTITY).ifPresent(c -> c.deserializeNBT(cap.serializeNBT())));
+        original.invalidateCaps();
     }
 
-    @SubscribeEvent
-    public void respawnEvent(PlayerEvent.PlayerRespawnEvent event) {
-        ServerPlayer player = (ServerPlayer) event.getEntity();
+    private void respawnEvent(ServerPlayer player, boolean endConquered) {
         player.getCapability(Capabilities.RADIATION_ENTITY).ifPresent(c -> {
-            if (!event.isEndConquered()) {
+            if (!endConquered) {
                 //If the player is returning from the end don't reset radiation
                 c.set(RadiationManager.BASELINE);
             }
@@ -101,13 +109,15 @@ public class CommonPlayerTracker {
     /**
      * If the player is sneaking and the dest block is a cardboard box, ensure onBlockActivated is called, and that the item use is not.
      *
-     * @param blockEvent event
+     * <p>
+     * Forge let the event allow the block and deny the item. Fabric's callback runs before vanilla's sneak check, so the block is used
+     * here, and the item is only skipped when the box consumed the click.
      */
-    @SubscribeEvent
-    public void rightClickEvent(RightClickBlock blockEvent) {
-        if (blockEvent.getEntity().isShiftKeyDown() && blockEvent.getLevel().getBlockState(blockEvent.getPos()).getBlock() instanceof BlockCardboardBox) {
-            blockEvent.setUseBlock(Event.Result.ALLOW);
-            blockEvent.setUseItem(Event.Result.DENY);
+    private InteractionResult rightClickEvent(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+        if (player.isShiftKeyDown() && level.getBlockState(hit.getBlockPos()).getBlock() instanceof BlockCardboardBox) {
+            InteractionResult result = level.getBlockState(hit.getBlockPos()).use(level, player, hand, hit);
+            return result.consumesAction() ? result : InteractionResult.FAIL;
         }
+        return InteractionResult.PASS;
     }
 }

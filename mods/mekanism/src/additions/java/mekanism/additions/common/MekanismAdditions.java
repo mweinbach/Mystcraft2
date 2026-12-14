@@ -19,6 +19,9 @@ import mekanism.common.base.IModLifecycle;
 import mekanism.common.base.IModModule;
 import mekanism.common.lib.Version;
 import mekanism.common.registration.impl.EntityTypeRegistryObject;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.server.MinecraftServer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
@@ -34,11 +37,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent;
-import net.minecraftforge.event.server.ServerStartingEvent;
-import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import org.jetbrains.annotations.NotNull;
 
@@ -63,10 +61,10 @@ public class MekanismAdditions implements IModModule, IModLifecycle {
     public MekanismAdditions(IEventBus modEventBus) {
         Mekanism.addModule(instance = this);
         MekanismAdditionsConfig.registerConfigs();
-        MinecraftForge.EVENT_BUS.addListener(this::serverStarting);
-        MinecraftForge.EVENT_BUS.addListener(this::serverStopping);
-        MinecraftForge.EVENT_BUS.addListener(this::playerLoggedIn);
-        MinecraftForge.EVENT_BUS.addListener(this::playerLoggedOut);
+        ServerLifecycleEvents.SERVER_STARTING.register(this::serverStarting);
+        ServerLifecycleEvents.SERVER_STOPPING.register(this::serverStopping);
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> playerLoggedIn(handler.getPlayer()));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> playerLoggedOut(handler.getPlayer()));
 
         AdditionsItems.ITEMS.register();
         AdditionsBlocks.BLOCKS.register();
@@ -160,7 +158,7 @@ public class MekanismAdditions implements IModModule, IModLifecycle {
         }
     }
 
-    private void serverStarting(ServerStartingEvent event) {
+    private void serverStarting(MinecraftServer server) {
         if (MekanismAdditionsConfig.additions.voiceServerEnabled.get()) {
             if (voiceManager == null) {
                 voiceManager = new VoiceServerManager();
@@ -169,19 +167,19 @@ public class MekanismAdditions implements IModModule, IModLifecycle {
         }
     }
 
-    private void playerLoggedIn(PlayerLoggedInEvent event) {
-        if (voiceManager != null && MekanismAdditionsConfig.additions.voiceServerEnabled.get() && event.getEntity() instanceof ServerPlayer player) {
+    private void playerLoggedIn(ServerPlayer player) {
+        if (voiceManager != null && MekanismAdditionsConfig.additions.voiceServerEnabled.get()) {
             packetHandler.sendTo(new PacketVoiceSession(voiceManager.issueToken(player.getUUID())), player);
         }
     }
 
-    private void playerLoggedOut(PlayerLoggedOutEvent event) {
+    private void playerLoggedOut(ServerPlayer player) {
         if (voiceManager != null) {
-            voiceManager.revokePlayer(event.getEntity().getUUID());
+            voiceManager.revokePlayer(player.getUUID());
         }
     }
 
-    private void serverStopping(ServerStoppingEvent event) {
+    private void serverStopping(MinecraftServer server) {
         if (voiceManager != null) {
             voiceManager.stop();
             voiceManager = null;

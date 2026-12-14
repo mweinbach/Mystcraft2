@@ -10,8 +10,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.ForgeEventFactory;
 import org.jetbrains.annotations.NotNull;
 
 public class EntityBabyCreeper extends Creeper implements IBabyEntity {
@@ -75,7 +75,7 @@ public class EntityBabyCreeper extends Creeper implements IBabyEntity {
     @Override
     protected void explodeCreeper() {
         if (!level.isClientSide) {
-            Explosion.BlockInteraction mode = ForgeEventFactory.getMobGriefingEvent(level, this) ? Explosion.BlockInteraction.DESTROY : Explosion.BlockInteraction.NONE;
+            Explosion.BlockInteraction mode = level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) ? Explosion.BlockInteraction.DESTROY : Explosion.BlockInteraction.NONE;
             float f = isPowered() ? 1 : 0.5F;
             dead = true;
             level.explode(this, getX(), getY(), getZ(), explosionRadius * f, mode);

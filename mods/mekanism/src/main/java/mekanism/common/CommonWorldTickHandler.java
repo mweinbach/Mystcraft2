@@ -13,11 +13,17 @@ import mekanism.api.NBTConstants;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.content.qio.IQIOCraftingWindowHolder;
 import mekanism.common.content.qio.QIOGlobalItemLookup;
+import mekanism.common.event.MekanismCommonEvents;
 import mekanism.common.inventory.container.item.PortableQIODashboardContainer;
 import mekanism.common.lib.frequency.FrequencyManager;
 import mekanism.common.lib.radiation.RadiationManager;
 import mekanism.common.util.WorldUtils;
 import mekanism.common.world.GenHandler;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -25,22 +31,15 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.event.TickEvent.LevelTickEvent;
-import net.minecraftforge.event.TickEvent.Phase;
-import net.minecraftforge.event.TickEvent.ServerTickEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.event.level.ChunkDataEvent;
-import net.minecraftforge.event.level.ChunkEvent;
-import net.minecraftforge.event.level.LevelEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.LevelChunk;
 import org.jetbrains.annotations.Nullable;
 
 public class CommonWorldTickHandler {
@@ -73,124 +72,124 @@ public class CommonWorldTickHandler {
         }
     }
 
+    private boolean registered;
+
+    /**
+     * Hooks this handler to Fabric API's callbacks and Mekanism's own events. Forge's bus ran Mekanism's listeners in priority order;
+     * the entity join and chunk data hooks only have Mekanism listening, so their {@code HIGHEST} priority is kept by Mekanism being
+     * the only listener.
+     */
+    public void register() {
+        if (registered) {
+            return;
+        }
+        registered = true;
+        MekanismCommonEvents.ENTITY_JOIN.register((entity, level, loadedFromDisk) -> onEntitySpawn(entity));
+        PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> onBlockBreak(level, pos, state, player));
+        MekanismCommonEvents.CHUNK_DATA_SAVE.register(this::chunkSave);
+        MekanismCommonEvents.CHUNK_DATA_LOAD.register(this::onChunkDataLoad);
+        ServerChunkEvents.CHUNK_UNLOAD.register(this::chunkUnloadEvent);
+        MekanismCommonEvents.LEVEL_UNLOAD.register(this::worldUnloadEvent);
+        MekanismCommonEvents.LEVEL_LOAD.register(this::worldLoadEvent);
+        ServerTickEvents.END_SERVER_TICK.register(server -> serverTick());
+        ServerTickEvents.END_WORLD_TICK.register(this::tickEnd);
+    }
+
     public void resetChunkData() {
         chunkRegenMap = null;
         chunkVersions = null;
     }
 
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onEntitySpawn(EntityJoinLevelEvent event) {
+    /**
+     * @return {@code false} when the entity must not be added
+     */
+    public boolean onEntitySpawn(Entity entity) {
         //If we are in the middle of breaking a block using a cardboard box, cancel any items
         // that are dropped, we do this at highest priority to ensure we cancel it the same tick
         // before forge replaces items with custom item entities with a tick delay
         // We also cancel any experience orbs from spawning as things like the furnace will store
         // how much xp they have but also try to drop it on replace
         if (monitoringCardboardBox) {
-            Entity entity = event.getEntity();
             if (entity instanceof ItemEntity || entity instanceof ExperienceOrb) {
                 entity.discard();
-                event.setCanceled(true);
+                return false;
             }
-        } else if (fallbackItemCollector != null && event.getEntity() instanceof ItemEntity entity && fallbackItemCollector.test(entity.getItem())) {
+        } else if (fallbackItemCollector != null && entity instanceof ItemEntity item && fallbackItemCollector.test(item.getItem())) {
             //If we have a fallback item collector active and the entity that is being added is an item,
             // try to let our fallback collector handle the item and keep track of it instead of actually adding it to the world
-            entity.discard();
-            event.setCanceled(true);
+            item.discard();
+            return false;
         }
+        return true;
     }
 
-    @SubscribeEvent
-    public void onBlockBreak(BlockEvent.BreakEvent event) {
-        BlockState state = event.getState();
+    /**
+     * @return {@code false} when the block is a locked Mekanism block the player may not access
+     */
+    public boolean onBlockBreak(Level level, BlockPos pos, @Nullable BlockState state, Player player) {
         //Skip empty block, shouldn't be a null state but the BreakEvent still handles that as the empty block,
         // so we need to skip handling it that way, AND skip and blocks that can never have a block entity
         if (state != null && !state.isAir() && state.hasBlockEntity()) {
             //If the block might have a block entity, look it up from the world and see if the player has access to destroy it
-            BlockEntity blockEntity = WorldUtils.getTileEntity(event.getLevel(), event.getPos());
-            if (!MekanismAPI.getSecurityUtils().canAccess(event.getPlayer(), blockEntity)) {
-                //If they don't because it is something that is locked, then cancel the event
-                event.setCanceled(true);
+            BlockEntity blockEntity = WorldUtils.getTileEntity(level, pos);
+            //If they don't because it is something that is locked, then cancel the event
+            return MekanismAPI.getSecurityUtils().canAccess(player, blockEntity);
+        }
+        return true;
+    }
+
+    public synchronized void chunkSave(ServerLevel level, ChunkAccess chunk, CompoundTag data) {
+        int chunkVersion = MekanismConfig.world.userGenVersion.get();
+        if (chunkVersions != null) {
+            chunkVersion = chunkVersions.getOrDefault(level.dimension().location(), Object2IntMaps.emptyMap())
+                  .getOrDefault(chunk.getPos(), chunkVersion);
+        }
+        data.putInt(NBTConstants.WORLD_GEN_VERSION, chunkVersion);
+    }
+
+    public synchronized void onChunkDataLoad(ServerLevel level, ChunkAccess chunk, CompoundTag data) {
+        int version = data.getInt(NBTConstants.WORLD_GEN_VERSION);
+        //When a chunk is loaded, if it has an older version than the latest one
+        if (version < MekanismConfig.world.userGenVersion.get()) {
+            //Track what version it has so that when we save it, if we haven't gotten a chance to update
+            // the chunk yet, then we are able to properly save that we still will need to update it
+            if (chunkVersions == null) {
+                chunkVersions = new Object2ObjectArrayMap<>();
+            }
+            ChunkPos chunkCoord = chunk.getPos();
+            ResourceKey<Level> dimension = level.dimension();
+            chunkVersions.computeIfAbsent(dimension.location(), dim -> new Object2IntOpenHashMap<>())
+                  .put(chunkCoord, version);
+            if (MekanismConfig.world.enableRegeneration.get()) {
+                //If retrogen is enabled, then we also need to mark the chunk as needing retrogen
+                addRegenChunk(dimension, chunkCoord);
             }
         }
     }
 
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public synchronized void chunkSave(ChunkDataEvent.Save event) {
-        LevelAccessor world = event.getLevel();
-        if (!world.isClientSide() && world instanceof Level level) {
-            int chunkVersion = MekanismConfig.world.userGenVersion.get();
-            if (chunkVersions != null) {
-                chunkVersion = chunkVersions.getOrDefault(level.dimension().location(), Object2IntMaps.emptyMap())
-                      .getOrDefault(event.getChunk().getPos(), chunkVersion);
-            }
-            event.getData().putInt(NBTConstants.WORLD_GEN_VERSION, chunkVersion);
-        }
-    }
-
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public synchronized void onChunkDataLoad(ChunkDataEvent.Load event) {
-        if (event.getLevel() instanceof Level level && !level.isClientSide()) {
-            int version = event.getData().getInt(NBTConstants.WORLD_GEN_VERSION);
-            //When a chunk is loaded, if it has an older version than the latest one
-            if (version < MekanismConfig.world.userGenVersion.get()) {
-                //Track what version it has so that when we save it, if we haven't gotten a chance to update
-                // the chunk yet, then we are able to properly save that we still will need to update it
-                if (chunkVersions == null) {
-                    chunkVersions = new Object2ObjectArrayMap<>();
-                }
-                ChunkPos chunkCoord = event.getChunk().getPos();
-                ResourceKey<Level> dimension = level.dimension();
-                chunkVersions.computeIfAbsent(dimension.location(), dim -> new Object2IntOpenHashMap<>())
-                      .put(chunkCoord, version);
-                if (MekanismConfig.world.enableRegeneration.get()) {
-                    //If retrogen is enabled, then we also need to mark the chunk as needing retrogen
-                    addRegenChunk(dimension, chunkCoord);
-                }
-            }
-        }
-    }
-
-    @SubscribeEvent
-    public void chunkUnloadEvent(ChunkEvent.Unload event) {
-        if (event.getLevel() instanceof Level level && !level.isClientSide() && chunkVersions != null) {
+    public void chunkUnloadEvent(ServerLevel level, LevelChunk chunk) {
+        if (chunkVersions != null) {
             //When a chunk unloads, free up the memory tracking what version it has.
             //Dimensions that were never recorded have no map; the empty default is immutable.
             Object2IntMap<ChunkPos> versions = chunkVersions.get(level.dimension().location());
             if (versions != null) {
-                versions.removeInt(event.getChunk().getPos());
+                versions.removeInt(chunk.getPos());
             }
         }
     }
 
-    @SubscribeEvent
-    public void worldUnloadEvent(LevelEvent.Unload event) {
-        LevelAccessor world = event.getLevel();
+    public void worldUnloadEvent(LevelAccessor world) {
         if (!world.isClientSide() && world instanceof Level level && chunkVersions != null) {
             //When a world unloads, free up memory tracking the versions of the chunks in it
             chunkVersions.remove(level.dimension().location());
         }
     }
 
-    @SubscribeEvent
-    public void worldLoadEvent(LevelEvent.Load event) {
-        if (!event.getLevel().isClientSide()) {
+    public void worldLoadEvent(LevelAccessor world) {
+        if (!world.isClientSide()) {
             FrequencyManager.load();
             QIOGlobalItemLookup.INSTANCE.createOrLoad();
             RadiationManager.INSTANCE.createOrLoad();
-        }
-    }
-
-    @SubscribeEvent
-    public void onTick(ServerTickEvent event) {
-        if (event.side.isServer() && event.phase == Phase.END) {
-            serverTick();
-        }
-    }
-
-    @SubscribeEvent
-    public void onTick(LevelTickEvent event) {
-        if (event.side.isServer() && event.phase == Phase.END) {
-            tickEnd((ServerLevel) event.level);
         }
     }
 

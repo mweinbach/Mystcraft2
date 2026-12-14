@@ -12,7 +12,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import ports.mekanism.platform.Platform;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -76,7 +76,7 @@ public class QIOGlobalItemLookup {
         //TODO - 1.19: Figure out if we need to call this on tick if it hasn't loaded yet??? I don't think so but the other ones do so maybe?
         if (dataHandler == null) {
             //Always associate the world with the overworld as the items are the same regardless of dimension
-            DimensionDataStorage savedData = ServerLifecycleHooks.getCurrentServer().overworld().getDataStorage();
+            DimensionDataStorage savedData = Platform.currentServer().overworld().getDataStorage();
             dataHandler = savedData.computeIfAbsent(tag -> {
                 QIOGlobalItemLookupDataHandler handler = new QIOGlobalItemLookupDataHandler();
                 handler.load(tag);

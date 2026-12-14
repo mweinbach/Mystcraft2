@@ -12,11 +12,11 @@ import mekanism.common.Mekanism;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import ports.mekanism.platform.Platform;
 
 public class VoiceConnection extends Thread {
 
-    private final MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+    private final MinecraftServer server = Platform.currentServer();
     private DataOutputStream output;
     private DataInputStream input;
     private boolean open = true;

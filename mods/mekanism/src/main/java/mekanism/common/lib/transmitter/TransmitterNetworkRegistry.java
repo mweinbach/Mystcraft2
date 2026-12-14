@@ -28,11 +28,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent.Phase;
-import net.minecraftforge.event.TickEvent.ServerTickEvent;
-import net.minecraftforge.event.level.ChunkTicketLevelUpdatedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import mekanism.common.event.MekanismCommonEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 import org.jetbrains.annotations.Nullable;
 
 public class TransmitterNetworkRegistry {
@@ -69,7 +68,8 @@ public class TransmitterNetworkRegistry {
     public static void initiate() {
         if (!loaderRegistered) {
             loaderRegistered = true;
-            MinecraftForge.EVENT_BUS.register(INSTANCE);
+            ServerTickEvents.END_SERVER_TICK.register(server -> INSTANCE.onTick());
+            MekanismCommonEvents.CHUNK_TICKET_LEVEL.register(INSTANCE::onTicketLevelChange);
         }
     }
 
@@ -124,23 +124,17 @@ public class TransmitterNetworkRegistry {
         networksToChange.remove(network);
     }
 
-    @SubscribeEvent
-    public void onTick(ServerTickEvent event) {
-        if (event.phase == Phase.END && event.side.isServer()) {
-            handleChangedChunks();
-            removeInvalidTransmitters();
-            assignOrphans();
-            commitChanges();
-            for (DynamicNetwork<?, ?, ?> net : networks) {
-                net.onUpdate();
-            }
+    public void onTick() {
+        handleChangedChunks();
+        removeInvalidTransmitters();
+        assignOrphans();
+        commitChanges();
+        for (DynamicNetwork<?, ?, ?> net : networks) {
+            net.onUpdate();
         }
     }
 
-    @SubscribeEvent
-    public void onTicketLevelChange(ChunkTicketLevelUpdatedEvent event) {
-        int newTicketLevel = event.getNewTicketLevel();
-        int oldTicketLevel = event.getOldTicketLevel();
+    public void onTicketLevelChange(ServerLevel level, ChunkPos chunkPos, int oldTicketLevel, int newTicketLevel) {
         boolean loaded;
         if (oldTicketLevel > ChunkMap.MAX_VIEW_DISTANCE && newTicketLevel <= ChunkMap.MAX_VIEW_DISTANCE) {
             //Went from "unloaded" to loaded
@@ -152,7 +146,7 @@ public class TransmitterNetworkRegistry {
             //Load type stayed the same, just exit
             return;
         }
-        Chunk3D chunk = new Chunk3D(event.getLevel().dimension(), event.getChunkPos());
+        Chunk3D chunk = new Chunk3D(level.dimension(), chunkPos);
         if (transmitters.containsKey(chunk)) {
             //Only track it if we have any transmitters in that chunk
             if (changedTicketChunks.getOrDefault(chunk, loaded) != loaded) {

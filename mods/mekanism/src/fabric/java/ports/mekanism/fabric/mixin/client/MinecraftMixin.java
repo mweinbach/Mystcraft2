@@ -4,6 +4,7 @@
  */
 package ports.mekanism.fabric.mixin.client;
 
+import mekanism.common.event.MekanismCommonEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.main.GameConfig;
@@ -24,7 +25,6 @@ import ports.mekanism.fabric.FabricGameEvents;
 import ports.mekanism.fabric.client.FabricClientMod;
 import ports.mekanism.fabric.client.MekanismClientEvents;
 import ports.mekanism.lib.event.TickEvent;
-import ports.mekanism.lib.event.level.LevelEvent;
 import mekanism.common.config.MekanismConfigTracker;
 
 @Mixin(Minecraft.class)
@@ -104,7 +104,7 @@ public abstract class MinecraftMixin {
     private void mekanism$unloadLevel() {
         ClientLevel level = ((Minecraft) (Object) this).level;
         if (level != null) {
-            FabricGameEvents.post(new LevelEvent.Unload(level));
+            MekanismCommonEvents.LEVEL_UNLOAD.invoker().onLevelChange(level);
         }
     }
 }

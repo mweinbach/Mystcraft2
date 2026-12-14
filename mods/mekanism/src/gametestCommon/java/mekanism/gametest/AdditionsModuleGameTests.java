@@ -108,8 +108,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.world.BiomeModifier;
-import net.minecraftforge.event.server.ServerStartingEvent;
-import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.common.world.MobSpawnSettingsBuilder;
 import net.minecraftforge.common.world.ModifiableBiomeInfo;
 
@@ -773,13 +771,13 @@ public class AdditionsModuleGameTests {
                 MekanismAdditions.voiceManager = null;
             }
             MekanismAdditionsConfig.additions.voiceServerEnabled.set(false);
-            voiceEvent(helper, "serverStarting", ServerStartingEvent.class);
+            voiceEvent(helper, "serverStarting");
             check(MekanismAdditions.voiceManager == null, "The voice server started while disabled");
 
             int port = freePort();
             MekanismAdditionsConfig.additions.voicePort.set(port);
             MekanismAdditionsConfig.additions.voiceServerEnabled.set(true);
-            voiceEvent(helper, "serverStarting", ServerStartingEvent.class);
+            voiceEvent(helper, "serverStarting");
             VoiceServerManager manager = MekanismAdditions.voiceManager;
             check(manager != null, "The voice server did not start");
             ServerSocket socket = (ServerSocket) field(manager, "serverSocket");
@@ -789,12 +787,12 @@ public class AdditionsModuleGameTests {
             sessions(helper, manager);
             frames(helper);
 
-            voiceEvent(helper, "serverStopping", ServerStoppingEvent.class);
+            voiceEvent(helper, "serverStopping");
             check(MekanismAdditions.voiceManager == null, "Stopping left the voice server running");
             check(socket.isClosed(), "Stopping left the voice socket open");
 
             MekanismAdditionsConfig.additions.voiceServerEnabled.set(false);
-            voiceEvent(helper, "serverStarting", ServerStartingEvent.class);
+            voiceEvent(helper, "serverStarting");
             check(MekanismAdditions.voiceManager == null, "The voice server started again while disabled");
         } finally {
             untrack(helper, tracked);
@@ -1009,11 +1007,10 @@ public class AdditionsModuleGameTests {
         }
     }
 
-    private static void voiceEvent(GameTestHelper helper, String name, Class<?> eventType) throws Exception {
-        Method method = MekanismAdditions.class.getDeclaredMethod(name, eventType);
+    private static void voiceEvent(GameTestHelper helper, String name) throws Exception {
+        Method method = MekanismAdditions.class.getDeclaredMethod(name, MinecraftServer.class);
         method.setAccessible(true);
-        Object event = eventType.getConstructor(MinecraftServer.class).newInstance(helper.getLevel().getServer());
-        method.invoke(MekanismAdditions.instance, event);
+        method.invoke(MekanismAdditions.instance, helper.getLevel().getServer());
     }
 
     private static int freePort() throws Exception {

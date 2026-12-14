@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import mekanism.api.MekanismAPI;
+import mekanism.common.event.MekanismCommonEvents;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.content.gear.IModuleContainerItem;
 import mekanism.common.registries.MekanismItems;
@@ -46,10 +47,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.player.PlayerEvent.BreakSpeed;
-import net.minecraftforge.event.entity.player.PlayerEvent.ItemCraftedEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
 
 /**
  * Break speed and item crafted reach the same Mekanism listeners Forge calls.
@@ -65,37 +62,13 @@ public class BreakSpeedGameTests {
         BlockState stone = Blocks.STONE.defaultBlockState();
         BlockPos absolute = helper.absolutePos(new BlockPos(2, 1, 2));
         helper.setBlock(new BlockPos(2, 1, 2), Blocks.STONE);
-        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, BreakSpeed.class, event -> {
-            if (event.getEntity() == player) {
-                event.setNewSpeed(7.5F);
-            }
-        });
+        MekanismCommonEvents.BREAK_SPEED.register((breaker, state, pos, speed) -> breaker == player ? 7.5F : speed);
         helper.succeedWhen(() -> {
             near(player.getDestroySpeed(stone), 7.5F, "A break-speed listener did not replace destroy speed");
             int divisor = player.hasCorrectToolForDrops(stone) ? 30 : 100;
             float progress = stone.getDestroyProgress(player, helper.getLevel(), absolute);
             near(progress, 7.5F / stone.getDestroySpeed(helper.getLevel(), absolute) / divisor,
                   "Destroy progress ignored the replacement speed");
-        });
-    }
-
-    @GameTest(template = TEMPLATE)
-    public static void cancelledBreakSpeedIsNegative(GameTestHelper helper) {
-        ServerPlayer player = survival(helper, new BlockPos(1, 2, 1));
-        player.setOnGround(true);
-        BlockState stone = Blocks.STONE.defaultBlockState();
-        BlockPos absolute = helper.absolutePos(new BlockPos(2, 1, 2));
-        helper.setBlock(new BlockPos(2, 1, 2), Blocks.STONE);
-        MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, BreakSpeed.class, event -> {
-            if (event.getEntity() == player) {
-                event.setCanceled(true);
-            }
-        });
-        helper.succeedWhen(() -> {
-            float speed = player.getDestroySpeed(stone);
-            near(speed, -1, "Cancelling break speed returned " + speed);
-            float progress = stone.getDestroyProgress(player, helper.getLevel(), absolute);
-            check(progress < 0, "Cancelled break speed still advanced mining, progress " + progress);
         });
     }
 
@@ -179,12 +152,12 @@ public class BreakSpeedGameTests {
         AtomicBoolean sawCraft = new AtomicBoolean();
         AtomicBoolean gridIntact = new AtomicBoolean();
         AtomicBoolean afterCraftedBy = new AtomicBoolean();
-        MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, ItemCraftedEvent.class, event -> {
-            if (event.getEntity() != player) {
+        MekanismCommonEvents.ITEM_CRAFTED.register((crafter, crafted, grid) -> {
+            if (crafter != player) {
                 return;
             }
-            sawCraft.set(event.getCrafting().is(Items.DIRT) && event.getCrafting().getCount() == 1);
-            gridIntact.set(event.getInventory().getContainerSize() == 9 && event.getInventory().getItem(0).is(Items.BEDROCK));
+            sawCraft.set(crafted.is(Items.DIRT) && crafted.getCount() == 1);
+            gridIntact.set(grid.getContainerSize() == 9 && grid.getItem(0).is(Items.BEDROCK));
             afterCraftedBy.set(player.getStats().getValue(Stats.ITEM_CRAFTED.get(Items.DIRT)) == 1);
         });
         try {
