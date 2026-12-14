@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:tin_plate",
+    {
+      "id": "#c:tin_plates",
+      "required": false
+    }
+  ]
+}

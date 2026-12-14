@@ -1,0 +1,19 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "cofh_core:tag_exists",
+      "tag": "forge:armor/diamond"
+    }
+  ],
+  "type": "thermal:pulverizer_recycle",
+  "ingredient": {
+    "tag": "forge:armor/diamond"
+  },
+  "result": [
+    {
+      "item": "minecraft:diamond",
+      "count": 3
+    }
+  ],
+  "experience": 1.5
+}

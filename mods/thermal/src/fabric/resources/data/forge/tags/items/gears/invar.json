@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:invar_gear",
+    {
+      "id": "#c:invar_gears",
+      "required": false
+    }
+  ]
+}

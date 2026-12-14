@@ -1,0 +1,23 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "cofh_core:tag_exists",
+      "tag": "forge:tools/diamond"
+    }
+  ],
+  "type": "thermal:pulverizer_recycle",
+  "ingredient": {
+    "tag": "forge:tools/diamond"
+  },
+  "result": [
+    {
+      "item": "minecraft:diamond",
+      "count": 1
+    },
+    {
+      "item": "thermal:sawdust",
+      "count": 1
+    }
+  ],
+  "experience": 0.5
+}

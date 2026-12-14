@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:copper_plate",
+    {
+      "id": "#c:copper_plates",
+      "required": false
+    }
+  ]
+}

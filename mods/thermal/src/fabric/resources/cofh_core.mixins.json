@@ -1,0 +1,44 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "cofh.core.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "thermal.refmap.json",
+  "mixins": [
+    "AbstractTreeGrowerMixin",
+    "BlockLightEngineMixin",
+    "BushBlockMixin",
+    "ChorusFruitItemMixin",
+    "CropBlockMixin",
+    "EnchantmentHelperMixin",
+    "EnderManMixin",
+    "EntityMixin",
+    "ExperienceOrbMixin",
+    "FarmBlockMixin",
+    "FireBlockMixin",
+    "FishingHookMixin",
+    "ItemEntityMixin",
+    "LightningBoltMixin",
+    "LivingEntityMixin",
+    "PlayerMixin",
+    "ServerEntityMixin",
+    "ServerPlayerGameModeMixin",
+    "ShulkerMixin",
+    "StemBlockMixin",
+    "ThrownEnderpearlMixin",
+    "TntBlockMixin"
+  ],
+  "client": [
+    "client.ClientPacketListenerMixin",
+    "client.ItemInHandRendererMixin",
+    "client.LevelRendererMixin",
+    "client.LivingEntityRendererMixin",
+    "client.MouseHandlerMixin",
+    "client.MultiPlayerGameModeMixin",
+    "client.ScreenMixin",
+    "client.TextureAtlasMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

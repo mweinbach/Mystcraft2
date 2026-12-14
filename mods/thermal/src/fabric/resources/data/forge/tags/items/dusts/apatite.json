@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:apatite_dust",
+    {
+      "id": "#c:apatite_dusts",
+      "required": false
+    }
+  ]
+}

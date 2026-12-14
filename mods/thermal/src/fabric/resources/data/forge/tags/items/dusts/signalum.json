@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:signalum_dust",
+    {
+      "id": "#c:signalum_dusts",
+      "required": false
+    }
+  ]
+}

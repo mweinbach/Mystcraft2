@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:niter",
+    {
+      "id": "#c:niter_gems",
+      "required": false
+    }
+  ]
+}

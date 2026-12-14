@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:raw_nickel_block",
+    {
+      "id": "#c:raw_nickel_blocks",
+      "required": false
+    }
+  ]
+}

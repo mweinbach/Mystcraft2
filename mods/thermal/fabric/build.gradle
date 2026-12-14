@@ -1,0 +1,128 @@
+// Thermal Series on Fabric: CoFH Core, Thermal Core, Foundation, Expansion and Dynamics, ported natively from Team CoFH's
+// 1.19.2 Forge sources (../src/main) into one mod. Fabric-only data (tag bridges) lives in ../src/fabric/resources.
+plugins {
+    id 'fabric-loom' version '1.7.4'
+}
+
+def metadata = new Properties()
+file('../port.properties').withInputStream { metadata.load(it) }
+version = metadata.mod_version
+group = metadata.mod_group
+base.archivesName = 'thermal-fabric-1.19.2'
+
+def fluidPhysicsMetadata = new Properties()
+file('../../fluidphysics/port.properties').withInputStream { fluidPhysicsMetadata.load(it) }
+def fluidPhysicsVersion = fluidPhysicsMetadata.getProperty('mod_version')
+// Loom reads the included library's JAR while this build configures. A clean checkout has not produced it yet.
+def fluidPhysicsJar = file("../../fluidphysics/build/libs/fluidphysics-fabric-1.19.2-${fluidPhysicsVersion}.jar")
+if (!fluidPhysicsJar.isFile()) {
+    exec {
+        workingDir file('../../..')
+        commandLine file('../../../gradlew').absolutePath, '--no-daemon', '-p', 'mods/fluidphysics', 'remapJar'
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.fabricmc.net/' }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    // Redstone Flux crosses blocks as Team Reborn Energy, 1 RF = 1 unit.
+    include(modImplementation('teamreborn:energy:2.3.0') { exclude group: 'net.fabricmc.fabric-api' })
+    // Mixin helpers for the Forge hooks the port replaces (WrapOperation, Local, ...).
+    include(modImplementation('io.github.llamalad7:mixinextras-fabric:0.4.1'))
+    annotationProcessor 'io.github.llamalad7:mixinextras-fabric:0.4.1'
+    // TOML configs in the same format as upstream's Forge configs.
+    include(implementation('com.electronwill.night-config:core:3.6.6'))
+    include(implementation('com.electronwill.night-config:toml:3.6.6'))
+    // Forge's FluidType entity physics (swimming, drowning, currents) for Thermal's fluids.
+    include(modImplementation("ports.fluidphysics:fluidphysics-fabric:${fluidPhysicsVersion}"))
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+    // Item Alchemy 1.1.3, the Fabric EMC mod, checks the shipped default_emcs data against real values.
+    if (providers.gradleProperty('withItemAlchemy').isPresent()) {
+        modRuntimeOnly 'maven.modrinth:item-alchemy:1AYUTFS2'
+        modRuntimeOnly 'maven.modrinth:mcpitanlibarch:cTAftMK5'
+        modRuntimeOnly 'maven.modrinth:architectury-api:cde9Su0w'
+    }
+}
+
+// -PwithProjectE: this repository's ProjectE Fabric port in development runs, for the live EMC audit.
+apply from: '../../../gradle/projecte-fabric.gradle'
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+    withSourcesJar()
+}
+sourceSets {
+    main {
+        java.setSrcDirs(['../src/main/java'])
+        // Fabric resources first: the forge: tag bridges replace the shared forge: tags at the same paths.
+        resources.setSrcDirs(['../src/fabric/resources', '../src/main/resources'])
+    }
+    test.java.setSrcDirs([])
+    test.resources.setSrcDirs([])
+    // Server GameTests are a separate development-only mod; they never enter the production JAR.
+    gametest {
+        java.setSrcDirs(['../src/gametestCommon/java', '../src/gametestFabric/java'])
+        resources.setSrcDirs(['../src/gametestFabric/resources'])
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '100000']
+}
+tasks.named('processResources', ProcessResources) {
+    inputs.properties metadata
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    def version = project.version.toString()
+    filesMatching('fabric.mod.json') {
+        filter { String line -> line.replace('${version}', version).replace('${mod_description}', metadata.mod_description) }
+    }
+}
+tasks.named('sourcesJar', Jar) { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
+tasks.named('jar', Jar) {
+    from('../LICENSE')
+    from('../NOTICE.md') { into 'META-INF'; rename { 'Thermal-NOTICE.md' } }
+}
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+loom {
+    accessWidenerPath = file('../src/main/resources/thermal.accesswidener')
+    mixin { defaultRefmapName = 'thermal.refmap.json' }
+    mods {
+        thermal { sourceSet sourceSets.main }
+        thermal_gametest { sourceSet sourceSets.gametest }
+    }
+    runs {
+        client { runDir '../run/fabric-client' }
+        server { runDir '../run/fabric-server'; programArg '--nogui' }
+        gametest {
+            server()
+            name 'Thermal Fabric Game Tests'
+            source sourceSets.gametest
+            runDir 'build/gametest'
+            vmArg '-Dfabric-api.gametest'
+            vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.file('gametest-results.xml').get().asFile}"
+            vmArg "-Demc.values=${file('../emc/values.json')}"
+        }
+    }
+}
+tasks.named('runGametest') {
+    // Item Alchemy only reads default_emcs when it has no saved emc_config.json.
+    doFirst { delete layout.buildDirectory.dir('gametest/world'), layout.buildDirectory.dir('gametest/config/itemalchemy') }
+}

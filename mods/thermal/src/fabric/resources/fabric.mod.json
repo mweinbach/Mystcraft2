@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "thermal",
+  "version": "${version}",
+  "name": "Thermal Series",
+  "description": "${mod_description}",
+  "authors": [
+    "Team CoFH",
+    "King Lemming",
+    "covers1624"
+  ],
+  "contributors": [
+    "1.19.2 Fabric port contributors"
+  ],
+  "contact": {
+    "homepage": "https://teamcofh.com/",
+    "sources": "https://github.com/mweinbach/Mystcraft2/tree/main/mods/thermal",
+    "issues": "https://github.com/mweinbach/Mystcraft2/issues"
+  },
+  "license": "LicenseRef-CoFH-DBAJ-2",
+  "icon": "thermal_series.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "cofh.ThermalSuite"
+    ],
+    "client": [
+      "cofh.ThermalSuiteClient"
+    ]
+  },
+  "mixins": [
+    "cofh_core.mixins.json",
+    "thermal.mixins.json"
+  ],
+  "accessWidener": "thermal.accesswidener",
+  "provides": [
+    "cofh_core",
+    "thermal_foundation",
+    "thermal_expansion",
+    "thermal_dynamics"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "fabric-api": ">=0.77.0",
+    "minecraft": "1.19.2",
+    "java": ">=17",
+    "team_reborn_energy": ">=2.3.0",
+    "mixinextras": ">=0.4.1",
+    "fluidphysics": "*"
+  },
+  "suggests": {
+    "itemalchemy": "*",
+    "projecte": "*"
+  }
+}

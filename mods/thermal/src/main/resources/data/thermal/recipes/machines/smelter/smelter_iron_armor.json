@@ -1,0 +1,19 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "cofh_core:tag_exists",
+      "tag": "forge:armor/iron"
+    }
+  ],
+  "type": "thermal:smelter_recycle",
+  "ingredient": {
+    "tag": "forge:armor/iron"
+  },
+  "result": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    }
+  ],
+  "experience": 0.9
+}

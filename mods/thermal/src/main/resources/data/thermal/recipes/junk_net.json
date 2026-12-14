@@ -1,0 +1,28 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermal:flag",
+      "flag": "device_fisher"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "#": {
+      "tag": "forge:string"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "n": {
+      "tag": "forge:nuggets/iron"
+    }
+  },
+  "pattern": [
+    "n#n",
+    "#S#",
+    "n#n"
+  ],
+  "result": {
+    "item": "thermal:junk_net"
+  }
+}

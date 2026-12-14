@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:creosote",
+    {
+      "id": "#c:creosote",
+      "required": false
+    }
+  ]
+}

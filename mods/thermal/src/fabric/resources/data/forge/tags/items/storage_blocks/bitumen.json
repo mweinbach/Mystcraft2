@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:bitumen_block",
+    {
+      "id": "#c:bitumen_blocks",
+      "required": false
+    }
+  ]
+}

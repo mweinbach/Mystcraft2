@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:cinnabar_ore",
+    "thermal:deepslate_cinnabar_ore",
+    {
+      "id": "#c:cinnabar_ores",
+      "required": false
+    }
+  ]
+}

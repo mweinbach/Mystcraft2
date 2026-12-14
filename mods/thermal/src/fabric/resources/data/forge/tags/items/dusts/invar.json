@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:invar_dust",
+    {
+      "id": "#c:invar_dusts",
+      "required": false
+    }
+  ]
+}

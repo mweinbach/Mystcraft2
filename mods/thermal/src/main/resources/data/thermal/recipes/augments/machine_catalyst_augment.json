@@ -1,0 +1,28 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermal:flag",
+      "flag": "machine_augments"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": {
+      "tag": "forge:gears/constantan"
+    },
+    "L": {
+      "tag": "forge:plates/lead"
+    },
+    "X": {
+      "item": "thermal:redstone_servo"
+    }
+  },
+  "pattern": [
+    " C ",
+    "LXL",
+    " C "
+  ],
+  "result": {
+    "item": "thermal:machine_catalyst_augment"
+  }
+}

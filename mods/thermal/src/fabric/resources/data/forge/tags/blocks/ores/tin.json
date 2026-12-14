@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:tin_ore",
+    "thermal:deepslate_tin_ore",
+    {
+      "id": "#c:tin_ores",
+      "required": false
+    }
+  ]
+}

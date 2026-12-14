@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:lumium_block",
+    {
+      "id": "#c:lumium_blocks",
+      "required": false
+    }
+  ]
+}

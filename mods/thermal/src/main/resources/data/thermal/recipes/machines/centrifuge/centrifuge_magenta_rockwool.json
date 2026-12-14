@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermal:flag",
+      "flag": "rockwool"
+    }
+  ],
+  "type": "thermal:centrifuge",
+  "ingredient": {
+    "item": "thermal:magenta_rockwool"
+  },
+  "result": [
+    {
+      "item": "thermal:white_rockwool"
+    },
+    {
+      "item": "minecraft:magenta_dye"
+    }
+  ],
+  "energy": 1600
+}

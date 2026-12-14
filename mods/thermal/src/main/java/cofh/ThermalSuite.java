@@ -1,0 +1,58 @@
+package cofh;
+
+import cofh.core.CoFHCore;
+import cofh.lib.fluid.FluidCoFH;
+import cofh.lib.transfer.FabricTransfer;
+import cofh.lib.util.DeferredRegisterCoFH;
+import cofh.lib.util.ServerHelper;
+import cofh.thermal.core.ThermalCore;
+import cofh.thermal.dynamics.ThermalDynamics;
+import cofh.thermal.expansion.ThermalExpansion;
+import cofh.thermal.foundation.ThermalFoundation;
+import net.fabricmc.api.ModInitializer;
+
+/**
+ * Fabric entrypoint for the whole suite. Forge loaded CoFH Core, Thermal Core, Foundation, Expansion and Dynamics as
+ * separate mods; here one jar constructs them in dependency order, registers everything they queued, then runs each
+ * module's setup.
+ */
+public class ThermalSuite implements ModInitializer {
+
+    static CoFHCore coreModule;
+    static ThermalCore thermalModule;
+    static ThermalFoundation foundationModule;
+    static ThermalExpansion expansionModule;
+    static ThermalDynamics dynamicsModule;
+
+    @Override
+    public void onInitialize() {
+
+        ServerHelper.register();
+
+        coreModule = new CoFHCore();
+        thermalModule = new ThermalCore();
+        foundationModule = new ThermalFoundation();
+        expansionModule = new ThermalExpansion();
+        dynamicsModule = new ThermalDynamics();
+
+        CoFHCore.CONFIG_MANAGER.setupCommon();
+        ThermalCore.CONFIG_MANAGER.setupCommon();
+        CoFHCore.CONFIG_MANAGER.setupClient();
+        ThermalCore.CONFIG_MANAGER.setupClient();
+
+        DeferredRegisterCoFH.registerAll();
+        FluidCoFH.bindAll();
+        FabricTransfer.register();
+        FabricTransfer.registerItems();
+
+        CoFHCore.CONFIG_MANAGER.setupServer();
+        ThermalCore.CONFIG_MANAGER.setupServer();
+
+        coreModule.commonSetup();
+        thermalModule.commonSetup();
+        foundationModule.commonSetup();
+        expansionModule.commonSetup();
+        dynamicsModule.commonSetup();
+    }
+
+}

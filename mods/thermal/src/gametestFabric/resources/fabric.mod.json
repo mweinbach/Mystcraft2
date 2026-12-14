@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "thermal_gametest",
+  "version": "1.0.0",
+  "name": "Thermal Series Game Tests",
+  "description": "Development-only server tests for the Fabric port of the Thermal Series.",
+  "license": "LicenseRef-CoFH-DBAJ-2",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "cofh.gametest.ThermalGameTests"
+    ]
+  },
+  "depends": {
+    "thermal": "*",
+    "fabric-gametest-api-v1": "*"
+  }
+}

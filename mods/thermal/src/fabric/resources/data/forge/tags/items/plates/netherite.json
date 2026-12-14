@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:netherite_plate",
+    {
+      "id": "#c:netherite_plates",
+      "required": false
+    }
+  ]
+}

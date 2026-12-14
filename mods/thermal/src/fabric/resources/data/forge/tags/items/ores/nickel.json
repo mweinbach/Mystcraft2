@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:nickel_ore",
+    "thermal:deepslate_nickel_ore",
+    {
+      "id": "#c:nickel_ores",
+      "required": false
+    }
+  ]
+}

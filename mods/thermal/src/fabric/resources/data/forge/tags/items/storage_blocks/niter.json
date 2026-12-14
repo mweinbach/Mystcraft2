@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:niter_block",
+    {
+      "id": "#c:niter_blocks",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "values": [
+    "thermal:signalum_block",
+    "thermal:lumium_block",
+    "thermal:enderium_block",
+    "thermal:lead_block",
+    "thermal:nickel_block",
+    "thermal:silver_block",
+    "thermal:tin_block",
+    "thermal:bronze_block",
+    "thermal:constantan_block",
+    "thermal:electrum_block",
+    "thermal:invar_block",
+    "thermal:ruby_block",
+    "thermal:sapphire_block"
+  ]
+}

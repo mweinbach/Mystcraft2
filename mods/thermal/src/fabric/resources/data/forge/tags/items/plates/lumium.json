@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:lumium_plate",
+    {
+      "id": "#c:lumium_plates",
+      "required": false
+    }
+  ]
+}

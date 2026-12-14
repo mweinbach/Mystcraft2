@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:redstone",
+    {
+      "id": "#c:redstone",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:cinnabar",
+    {
+      "id": "#c:cinnabar_gems",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:copper_dust",
+    {
+      "id": "#c:copper_dusts",
+      "required": false
+    }
+  ]
+}

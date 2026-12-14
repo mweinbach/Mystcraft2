@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:tin_dust",
+    {
+      "id": "#c:tin_dusts",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+package cofh.thermal.core.fluid;
+
+import cofh.lib.fluid.FluidCoFH;
+import cofh.thermal.lib.common.ThermalItemGroups;
+import com.mojang.blaze3d.shaders.FogShape;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.math.Vector3f;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.material.FlowingFluid;
+import net.minecraft.world.level.material.Material;
+import net.minecraft.world.level.material.MaterialColor;
+import cofh.lib.client.fluid.IFluidRenderInfo;
+import cofh.lib.fluid.FluidAttributes;
+import cofh.lib.fluid.FlowingFluidCoFH;
+import cofh.lib.util.RegistryObject;
+import javax.annotation.Nonnull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+import static cofh.thermal.core.ThermalCore.*;
+import static cofh.thermal.lib.common.ThermalIDs.ID_FLUID_CRUDE_OIL;
+import static net.minecraft.world.level.block.state.BlockBehaviour.Properties.of;
+
+public class CrudeOilFluid extends FluidCoFH {
+
+    private static final Material OIL_FLUID = (new Material.Builder(MaterialColor.COLOR_BLACK)).noCollider().notSolidBlocking().nonSolid().flammable().destroyOnPush().replaceable().liquid().build();
+
+    private static CrudeOilFluid INSTANCE;
+
+    public static CrudeOilFluid instance() {
+
+        if (INSTANCE == null) {
+            INSTANCE = new CrudeOilFluid();
+        }
+        return INSTANCE;
+    }
+
+    protected CrudeOilFluid() {
+
+        super(FLUIDS, ID_FLUID_CRUDE_OIL);
+
+        particleColor = new Vector3f(0.05F, 0.05F, 0.05F);
+
+        block = BLOCKS.register(fluid(ID_FLUID_CRUDE_OIL), () -> new FluidBlock(stillFluid, of(OIL_FLUID).noCollission().strength(100.0F).noLootTable()));
+        bucket = ITEMS.register(bucket(ID_FLUID_CRUDE_OIL), () -> new BucketItem(stillFluid.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1).tab(ThermalItemGroups.THERMAL_ITEMS)));
+    }
+
+    @Override
+    protected FlowingFluidCoFH.Properties fluidProperties() {
+
+        return new FlowingFluidCoFH.Properties(type(), stillFluid, flowingFluid).block(block).bucket(bucket).levelDecreasePerBlock(2);
+    }
+
+    @Override
+    protected Supplier<FluidAttributes> type() {
+
+        return TYPE;
+    }
+
+    public static final Supplier<FluidAttributes> TYPE = FluidAttributes.lazy(() -> new FluidAttributes(FluidAttributes.Properties.create()
+            .fallDistanceModifier(0F)
+            .density(850)
+            .viscosity(1400)
+            .canDrown(true)
+            .canSwim(false)
+            .supportsBoating(true)
+            .sound(FluidAttributes.SoundAction.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+            .sound(FluidAttributes.SoundAction.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)) {
+
+        @Override
+        public void initializeClient(Consumer<IFluidRenderInfo> consumer) {
+
+            consumer.accept(new IFluidRenderInfo() {
+
+                private static final ResourceLocation
+                        STILL = new ResourceLocation("thermal:block/fluids/crude_oil_still"),
+                        FLOW = new ResourceLocation("thermal:block/fluids/crude_oil_flow");
+
+                @Override
+                public ResourceLocation getStillTexture() {
+
+                    return STILL;
+                }
+
+                @Override
+                public ResourceLocation getFlowingTexture() {
+
+                    return FLOW;
+                }
+
+                @Nullable
+                @Override
+                public ResourceLocation getOverlayTexture() {
+
+                    return WATER_OVERLAY;
+                }
+
+                @Override
+                public ResourceLocation getRenderOverlayTexture(Minecraft mc) {
+
+                    return UNDERWATER_LOCATION;
+                }
+
+                @Override
+                public @Nonnull Vector3f modifyFogColor(Camera camera, float partialTick, ClientLevel level, int renderDistance, float darkenWorldAmount, Vector3f fluidFogColor) {
+
+                    return instance().particleColor;
+                }
+
+                @Override
+                public void modifyFogRender(Camera camera, FogRenderer.FogMode mode, float renderDistance, float partialTick, float nearDistance, float farDistance, FogShape shape) {
+
+                    nearDistance = -8F;
+                    farDistance = 4F;
+
+                    if (farDistance > renderDistance) {
+                        farDistance = renderDistance;
+                        shape = FogShape.CYLINDER;
+                    }
+
+                    RenderSystem.setShaderFogStart(nearDistance);
+                    RenderSystem.setShaderFogEnd(farDistance);
+                    RenderSystem.setShaderFogShape(shape);
+                }
+            });
+        }
+    });
+
+    // region BLOCK CLASS
+    public static class FluidBlock extends LiquidBlock {
+
+        public FluidBlock(Supplier<? extends FlowingFluid> fluidSup, Properties properties) {
+
+            super(fluidSup.get(), properties);
+        }
+
+    }
+    // endregion
+}

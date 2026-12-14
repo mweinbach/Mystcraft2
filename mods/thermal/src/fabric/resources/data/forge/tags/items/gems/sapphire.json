@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:sapphire",
+    {
+      "id": "#c:sapphire_gems",
+      "required": false
+    }
+  ]
+}

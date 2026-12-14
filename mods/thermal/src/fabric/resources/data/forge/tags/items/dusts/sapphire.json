@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:sapphire_dust",
+    {
+      "id": "#c:sapphire_dusts",
+      "required": false
+    }
+  ]
+}

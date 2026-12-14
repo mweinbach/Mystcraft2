@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:raw_nickel",
+    {
+      "id": "#c:raw_nickel_ores",
+      "required": false
+    }
+  ]
+}

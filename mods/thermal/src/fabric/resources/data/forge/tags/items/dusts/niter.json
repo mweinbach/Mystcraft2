@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:niter_dust",
+    {
+      "id": "#c:niter_dusts",
+      "required": false
+    }
+  ]
+}

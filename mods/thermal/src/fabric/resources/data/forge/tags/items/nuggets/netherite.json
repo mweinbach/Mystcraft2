@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:netherite_nugget",
+    {
+      "id": "#c:netherite_nuggets",
+      "required": false
+    }
+  ]
+}

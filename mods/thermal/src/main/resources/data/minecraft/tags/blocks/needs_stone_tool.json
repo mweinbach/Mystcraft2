@@ -1,0 +1,17 @@
+{
+  "values": [
+    "thermal:signalum_block",
+    "thermal:lumium_block",
+    "thermal:apatite_block",
+    "thermal:cinnabar_block",
+    "thermal:apatite_ore",
+    "thermal:cinnabar_ore",
+    "thermal:tin_ore",
+    "thermal:deepslate_apatite_ore",
+    "thermal:deepslate_cinnabar_ore",
+    "thermal:deepslate_tin_ore",
+    "thermal:raw_tin_block",
+    "thermal:tin_block",
+    "thermal:bronze_block"
+  ]
+}

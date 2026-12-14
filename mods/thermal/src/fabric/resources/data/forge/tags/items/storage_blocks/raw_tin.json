@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:raw_tin_block",
+    {
+      "id": "#c:raw_tin_blocks",
+      "required": false
+    }
+  ]
+}

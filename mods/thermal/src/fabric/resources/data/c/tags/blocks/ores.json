@@ -1,0 +1,45 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#c:apatite_ores",
+      "required": false
+    },
+    {
+      "id": "#c:cinnabar_ores",
+      "required": false
+    },
+    {
+      "id": "#c:niter_ores",
+      "required": false
+    },
+    {
+      "id": "#c:sulfur_ores",
+      "required": false
+    },
+    {
+      "id": "#c:lead_ores",
+      "required": false
+    },
+    {
+      "id": "#c:nickel_ores",
+      "required": false
+    },
+    {
+      "id": "#c:silver_ores",
+      "required": false
+    },
+    {
+      "id": "#c:tin_ores",
+      "required": false
+    },
+    {
+      "id": "#c:ruby_ores",
+      "required": false
+    },
+    {
+      "id": "#c:sapphire_ores",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermal:flag",
+      "flag": "diving_armor"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "I": {
+      "tag": "forge:ingots/gold"
+    },
+    "L": {
+      "tag": "forge:leather"
+    },
+    "X": {
+      "item": "thermal:diving_fabric"
+    }
+  },
+  "pattern": [
+    "X X",
+    "LIL"
+  ],
+  "result": {
+    "item": "thermal:diving_boots"
+  }
+}

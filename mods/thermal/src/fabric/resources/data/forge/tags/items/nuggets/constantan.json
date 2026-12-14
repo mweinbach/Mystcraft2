@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:constantan_nugget",
+    {
+      "id": "#c:constantan_nuggets",
+      "required": false
+    }
+  ]
+}

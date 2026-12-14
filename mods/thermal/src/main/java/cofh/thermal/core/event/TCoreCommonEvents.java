@@ -1,0 +1,71 @@
+package cofh.thermal.core.event;
+
+import cofh.core.util.filter.IFilterOptions;
+import cofh.thermal.core.inventory.container.storage.SatchelContainer;
+import cofh.thermal.core.item.DivingArmorItem;
+import cofh.thermal.core.item.SatchelItem;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+
+import static cofh.core.util.references.EnsorcIDs.ID_AIR_AFFINITY;
+import static cofh.lib.util.Utils.getEnchantment;
+import static cofh.lib.util.Utils.getMaxEquippedEnchantmentLevel;
+import static cofh.lib.util.constants.ModIds.ID_ENSORCELLATION;
+import static cofh.lib.util.constants.ModIds.ID_THERMAL;
+
+public class TCoreCommonEvents {
+
+    public static void register() {
+
+    }
+
+    /**
+     * Called from {@code cofh.thermal.core.mixin.PlayerMixin} with the vanilla break speed (Forge: BreakSpeed).
+     */
+    public static float handleBreakSpeedEvent(Player player, float originalSpeed) {
+
+        float newSpeed = originalSpeed;
+        if (player.isEyeInFluid(FluidTags.WATER)) {
+            boolean diveChest = player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof DivingArmorItem;
+            if (!EnchantmentHelper.hasAquaAffinity(player) && diveChest) {
+                newSpeed = Math.max(newSpeed, originalSpeed * 5.0F);
+            }
+            boolean diveLegs = player.getItemBySlot(EquipmentSlot.LEGS).getItem() instanceof DivingArmorItem;
+            if (!player.isOnGround() && diveLegs && (getMaxEquippedEnchantmentLevel(player, getEnchantment(ID_ENSORCELLATION, ID_AIR_AFFINITY)) <= 0)) {
+                newSpeed = Math.max(newSpeed, originalSpeed * 5.0F);
+            }
+        } else if (player.isInWater()) {
+            boolean diveLegs = player.getItemBySlot(EquipmentSlot.LEGS).getItem() instanceof DivingArmorItem;
+            if (!player.isOnGround() && diveLegs && (getMaxEquippedEnchantmentLevel(player, getEnchantment(ID_ENSORCELLATION, ID_AIR_AFFINITY)) <= 0)) {
+                newSpeed = Math.max(newSpeed, originalSpeed * 5.0F);
+            }
+        }
+        return newSpeed;
+    }
+
+    /**
+     * Called from {@code cofh.thermal.core.mixin.ItemEntityMixin} before a player picks up an item. Returns true to
+     * stop the pickup (Forge: EntityItemPickupEvent cancelled).
+     */
+    public static boolean handleEntityItemPickup(Player player, ItemEntity item) {
+
+        if (player.containerMenu instanceof SatchelContainer || player.containerMenu instanceof IFilterOptions) {
+            return false;
+        }
+        Inventory inventory = player.getInventory();
+        final boolean[] cancel = {false};
+        for (int i = 0; i < inventory.getContainerSize(); ++i) {
+            ItemStack stack = inventory.getItem(i);
+            if (stack.getItem() instanceof SatchelItem) {
+                cancel[0] |= SatchelItem.onItemPickup(player, item, stack);
+            }
+        }
+        return cancel[0];
+    }
+
+}

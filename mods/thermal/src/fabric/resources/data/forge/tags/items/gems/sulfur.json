@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:sulfur",
+    {
+      "id": "#c:sulfur_gems",
+      "required": false
+    }
+  ]
+}

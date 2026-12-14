@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:lapis_dust",
+    {
+      "id": "#c:lapis_dusts",
+      "required": false
+    }
+  ]
+}

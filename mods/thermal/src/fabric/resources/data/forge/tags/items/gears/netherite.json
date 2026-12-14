@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:netherite_gear",
+    {
+      "id": "#c:netherite_gears",
+      "required": false
+    }
+  ]
+}

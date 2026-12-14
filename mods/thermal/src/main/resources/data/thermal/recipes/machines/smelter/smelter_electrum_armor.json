@@ -1,0 +1,19 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "cofh_core:tag_exists",
+      "tag": "forge:armor/electrum"
+    }
+  ],
+  "type": "thermal:smelter_recycle",
+  "ingredient": {
+    "tag": "forge:armor/electrum"
+  },
+  "result": [
+    {
+      "item": "thermal:electrum_ingot",
+      "count": 3
+    }
+  ],
+  "experience": 1.2
+}

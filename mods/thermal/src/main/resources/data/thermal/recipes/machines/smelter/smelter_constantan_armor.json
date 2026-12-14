@@ -1,0 +1,19 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "cofh_core:tag_exists",
+      "tag": "forge:armor/constantan"
+    }
+  ],
+  "type": "thermal:smelter_recycle",
+  "ingredient": {
+    "tag": "forge:armor/constantan"
+  },
+  "result": [
+    {
+      "item": "thermal:constantan_ingot",
+      "count": 3
+    }
+  ],
+  "experience": 0.9
+}

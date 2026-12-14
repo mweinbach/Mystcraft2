@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:lead_gear",
+    {
+      "id": "#c:lead_gears",
+      "required": false
+    }
+  ]
+}

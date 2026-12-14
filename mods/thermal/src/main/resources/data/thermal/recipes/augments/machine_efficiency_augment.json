@@ -1,0 +1,28 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermal:flag",
+      "flag": "machine_augments"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "L": {
+      "tag": "forge:plates/lumium"
+    },
+    "N": {
+      "tag": "forge:gears/nickel"
+    },
+    "X": {
+      "item": "thermal:rf_coil"
+    }
+  },
+  "pattern": [
+    " N ",
+    "LXL",
+    " N "
+  ],
+  "result": {
+    "item": "thermal:machine_efficiency_augment"
+  }
+}

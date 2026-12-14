@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:signalum_plate",
+    {
+      "id": "#c:signalum_plates",
+      "required": false
+    }
+  ]
+}

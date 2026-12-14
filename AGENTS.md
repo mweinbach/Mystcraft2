@@ -221,3 +221,20 @@ them whenever `src/main/native` changes. Keep the verified/unverified lists in
 - `./scripts/gradle.sh -p mods/metalrender build` (JUnit, JNI hardware tests and `nativeSelfTest` on macOS)
 - `./scripts/gradle.sh -p mods/metalrender runGametest`
 - `./scripts/gradle.sh -p mods/metalrender runAutotestClient` (macOS, opens a game window; writes `build/autotest-client/autotest/report.txt`)
+
+## Thermal Series
+
+Thermal (`mods/thermal`) is Team CoFH's CoFH Core, Thermal Core, Foundation, Expansion and Dynamics
+(`1.19.x` branches) in one native Fabric jar, mod id `thermal`, ported with Team CoFH's permission
+under their "Don't Be A Jerk" license (`mods/thermal/NOTICE.md`). Upstream sources and assets live in
+`src/main`; Fabric-only descriptors and generated tag bridges in `src/fabric/resources`; the Loom
+build in `mods/thermal/fabric`. There is no Forge emulation layer: energy is Team Reborn Energy,
+items and fluids the Fabric Transfer API. Record upstream edits in `mods/thermal/UPSTREAM.md` and gaps
+in `mods/thermal/PARITY.md`. After Thermal changes, run:
+
+- `./scripts/gradle.sh -p mods/thermal/fabric build`
+- `python3 mods/thermal/scripts/check_jar.py`
+- `python3 mods/thermal/scripts/convert_conditions.py --check`
+- `python3 mods/thermal/scripts/generate_fabric_tags.py --check`
+- `python3 mods/thermal/scripts/generate_render_layers.py --check`
+- `./scripts/gradle.sh -p mods/thermal/fabric runGametest`

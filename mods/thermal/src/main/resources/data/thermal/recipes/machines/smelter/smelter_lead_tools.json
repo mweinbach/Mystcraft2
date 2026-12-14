@@ -1,0 +1,19 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "cofh_core:tag_exists",
+      "tag": "forge:tools/lead"
+    }
+  ],
+  "type": "thermal:smelter_recycle",
+  "ingredient": {
+    "tag": "forge:tools/lead"
+  },
+  "result": [
+    {
+      "item": "thermal:lead_ingot",
+      "count": 1
+    }
+  ],
+  "experience": 0.2
+}
