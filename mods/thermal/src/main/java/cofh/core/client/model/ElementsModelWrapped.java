@@ -46,12 +46,12 @@ public class ElementsModelWrapped implements IUnbakedGeometry<ElementsModelWrapp
     @Override
     public BakedModel bake(IGeometryBakingContext context, ModelBakery bakery, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState, ItemOverrides overrides, ResourceLocation modelLocation) {
 
-        TextureAtlasSprite particle = spriteGetter.apply(context.getMaterial("particle"));
-        SimpleBakedModel.Builder builder = new SimpleBakedModel.Builder(context.useAmbientOcclusion(), context.useBlockLight(), context.isGui3d(), context.getTransforms(), overrides).particle(particle);
+        TextureAtlasSprite particle = spriteGetter.apply(context.getMaterialFor("particle"));
+        SimpleBakedModel.Builder builder = new SimpleBakedModel.Builder(context.useAmbientOcclusion(), context.useBlockLight(), context.isGui3d(), context.getItemTransforms(), overrides).particle(particle);
         for (BlockElement element : elements) {
             for (Direction direction : element.faces.keySet()) {
                 var face = element.faces.get(direction);
-                var sprite = spriteGetter.apply(context.getMaterial(face.texture));
+                var sprite = spriteGetter.apply(context.getMaterialFor(face.texture));
                 var quad = BlockModel.bakeFace(element, face, sprite, direction, modelState, modelLocation);
 
                 if (face.cullForDirection == null) {
@@ -68,10 +68,10 @@ public class ElementsModelWrapped implements IUnbakedGeometry<ElementsModelWrapp
 
         Set<Material> textures = Sets.newHashSet();
         if (context.hasMaterial("particle"))
-            textures.add(context.getMaterial("particle"));
+            textures.add(context.getMaterialFor("particle"));
         for (BlockElement part : elements) {
             for (BlockElementFace face : part.faces.values()) {
-                Material texture = context.getMaterial(face.texture);
+                Material texture = context.getMaterialFor(face.texture);
                 if (texture.texture().equals(MissingTextureAtlasSprite.getLocation()))
                     missingTextureErrors.add(Pair.of(face.texture, context.getModelName()));
                 textures.add(texture);

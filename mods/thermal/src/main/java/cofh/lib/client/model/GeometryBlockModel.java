@@ -82,6 +82,12 @@ public class GeometryBlockModel extends BlockModel implements IGeometryBakingCon
     }
 
     @Override
+    public Material getMaterialFor(String name) {
+
+        return getMaterial(name);
+    }
+
+    @Override
     public boolean isGui3d() {
 
         return true;
@@ -99,10 +105,12 @@ public class GeometryBlockModel extends BlockModel implements IGeometryBakingCon
         return hasAmbientOcclusion();
     }
 
+    // Named apart from BlockModel's getTransforms/getMaterial: production renames vanilla's methods, so an
+    // interface method sharing their names would be left unimplemented.
     @Override
-    public ItemTransforms getTransforms() {
+    public ItemTransforms getItemTransforms() {
 
-        return super.getTransforms();
+        return getTransforms();
     }
 
     @Override

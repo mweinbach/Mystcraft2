@@ -58,7 +58,7 @@ public class DuctModel implements IUnbakedGeometry<DuctModel> {
         // Map<Connection Side, List(FrontFaces & BackFaces)>
         EnumMap<Direction, List<BakedQuad>> connections = buildGroupParts("attach", context, spriteGetter, modelState, modelLocation);
 
-        DuctBakedModel model = new DuctBakedModel(context, spriteGetter.apply(context.getMaterial("particle")), center, centerFill, ductSides, ductFill, connections, isInventory);
+        DuctBakedModel model = new DuctBakedModel(context, spriteGetter.apply(context.getMaterialFor("particle")), center, centerFill, ductSides, ductFill, connections, isInventory);
         bakedModels.add(model);
         return model;
     }
@@ -70,7 +70,7 @@ public class DuctModel implements IUnbakedGeometry<DuctModel> {
         for (Map<String, BlockElement> namedPart : parts.values()) {
             for (BlockElement part : namedPart.values()) {
                 for (BlockElementFace face : part.faces.values()) {
-                    Material mat = context.getMaterial(face.texture);
+                    Material mat = context.getMaterialFor(face.texture);
                     if (MissingTextureAtlasSprite.getLocation().equals(mat.texture())) {
                         missingTextureErrors.add(Pair.of(face.texture, context.getModelName()));
                     }
@@ -140,7 +140,7 @@ public class DuctModel implements IUnbakedGeometry<DuctModel> {
         for (Map.Entry<Direction, BlockElementFace> entry : part.faces.entrySet()) {
             Direction dir = entry.getKey();
             BlockElementFace face = entry.getValue();
-            TextureAtlasSprite sprite = spriteFunc.apply(context.getMaterial(face.texture));
+            TextureAtlasSprite sprite = spriteFunc.apply(context.getMaterialFor(face.texture));
             quads.get(dir).add(BlockModel.bakeFace(part, face, sprite, dir, modelState, modelLoc));
         }
         return quads;
@@ -154,7 +154,7 @@ public class DuctModel implements IUnbakedGeometry<DuctModel> {
         for (Map.Entry<Direction, BlockElementFace> entry : part.faces.entrySet()) {
             Direction dir = entry.getKey();
             BlockElementFace face = entry.getValue();
-            TextureAtlasSprite sprite = spriteFunc.apply(context.getMaterial(face.texture));
+            TextureAtlasSprite sprite = spriteFunc.apply(context.getMaterialFor(face.texture));
             quads.get(dir).add(BackfaceBakedQuad.from(BlockModel.bakeFace(part, face, sprite, dir, modelState, modelLoc)));
         }
         return quads;

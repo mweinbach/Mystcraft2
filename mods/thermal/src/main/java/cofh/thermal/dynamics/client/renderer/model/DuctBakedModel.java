@@ -263,7 +263,7 @@ public class DuctBakedModel implements IDynamicBakedModel {
     @Override public boolean useAmbientOcclusion() { return context.useAmbientOcclusion(); }
     @Override public boolean isGui3d() { return context.isGui3d(); }
     @Override public boolean usesBlockLight() { return context.useBlockLight(); }
-    @Override public ItemTransforms getTransforms() { return context.getTransforms(); }
+    @Override public ItemTransforms getTransforms() { return context.getItemTransforms(); }
     @Override public boolean isCustomRenderer() { return false; }
     @Override public TextureAtlasSprite getParticleIcon() { return particle; }
     @Override public ItemOverrides getOverrides() { return ItemOverrides.EMPTY; }

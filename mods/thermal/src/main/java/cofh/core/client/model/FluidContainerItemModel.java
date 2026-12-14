@@ -71,7 +71,7 @@ public final class FluidContainerItemModel implements IUnbakedGeometry<FluidCont
 
         for (String name : names) {
             if (context.hasMaterial(name)) {
-                return context.getMaterial(name);
+                return context.getMaterialFor(name);
             }
         }
         return null;
@@ -111,7 +111,7 @@ public final class FluidContainerItemModel implements IUnbakedGeometry<FluidCont
             }
         }
         ItemOverrides handler = new ContainedFluidOverrideHandler(bakery, context, this);
-        return new Baked(quads, glowing, particleSprite, context.getTransforms(), handler);
+        return new Baked(quads, glowing, particleSprite, context.getItemTransforms(), handler);
     }
 
     private static void bakeElement(BlockElement element, TextureAtlasSprite sprite, ModelState state, ResourceLocation location, List<BakedQuad> out) {
@@ -167,7 +167,7 @@ public final class FluidContainerItemModel implements IUnbakedGeometry<FluidCont
         Set<Material> texs = Sets.newHashSet();
         for (String name : new String[]{"particle", "fluid_mask", "layer0", "base"}) {
             if (owner.hasMaterial(name)) {
-                texs.add(owner.getMaterial(name));
+                texs.add(owner.getMaterialFor(name));
             }
         }
         return texs;

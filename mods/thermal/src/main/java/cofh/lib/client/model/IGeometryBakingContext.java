@@ -14,7 +14,7 @@ public interface IGeometryBakingContext {
 
     boolean hasMaterial(String name);
 
-    Material getMaterial(String name);
+    Material getMaterialFor(String name);
 
     boolean isGui3d();
 
@@ -22,7 +22,7 @@ public interface IGeometryBakingContext {
 
     boolean useAmbientOcclusion();
 
-    ItemTransforms getTransforms();
+    ItemTransforms getItemTransforms();
 
     default Transformation getRootTransform() {
 
