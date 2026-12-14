@@ -37,6 +37,7 @@ The Forge client still needs a visual check. See the [texture and model notes](t
 | Feature | Forge | Fabric | GameTests |
 | --- | --- | --- | --- |
 | Grid Power (per player or team) | Shared | Shared | `GridGameTests` |
+| Grid Power share groups (`/gridwright share`) | — (added after Forge was removed) | Shared; command registered through Fabric's `CommandRegistrationCallback` | `ShareGameTests` |
 | GP producers | Shared | Shared | `ProducerGameTests` |
 | Generators (FE / TR Energy out) | Forge Energy capability | Team Reborn Energy | `GeneratorGameTests` |
 | Resonator | Shared recipe type and menu | Shared recipe type and menu | `ResonatorGameTests` |
