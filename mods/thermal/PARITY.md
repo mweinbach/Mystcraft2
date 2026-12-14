@@ -38,3 +38,64 @@ come.
 - **`getWeakChanges`** (comparator updates through blocks for gunpowder/TNT blocks) has no vanilla hook.
 - **Key conflict context** for the mode-change keys: vanilla only fires key mappings in game, which matches
   upstream's `IN_GAME` context.
+
+## CoFH add-ons
+
+Status: **in progress**, like the rest of the jar. Every add-on compiles, its data loads and its GameTests pass (see
+[`README.md`](README.md#cofh-add-ons) for what each covers), but none has been played through, and client-side behaviour
+(renderers, HUD overlays, tooltips, FOV, key handling, elytra flight) has no automated coverage.
+
+### Tools Complement
+
+- Upstream's tool and armor config groups are commented out upstream; every tool and armor flag is on, as upstream.
+- Mobs holding a hammer do not disable shields: vanilla's `Mob#maybeDisableShield` only checks axes. Players' hammer
+  attacks do (`PlayerMixin`).
+
+### Thermal Integration
+
+- Not shipped, because the integrated mods have no Fabric 1.19.2 release: Biomes O' Plenty, Dyenamics, Immersive
+  Engineering (and `create_ie`), Mystical Agriculture, Quark, Refined Storage, Tinkers' Construct (and `tconstruct_ie`).
+- The Create, Farmer's Delight and Mekanism recipes load only when that mod is installed and its config switch is on;
+  they have not been tested with those mods installed (Create Fabric and Farmer's Delight Fabric are assumed to keep the
+  Forge item and fluid ids). EMC counts them as not loaded.
+
+### Archer's Paradox
+
+- Upstream has no per-arrow enable flags (only damage, strength, radius and similar options) and no recipe conditions;
+  the port keeps that. Fletcher trades were commented out upstream and are not added.
+- The server config is global (`config/archers_paradox-server.toml`), not per world, and is not synced to clients.
+- No `ProjectileImpactEvent` is posted for the arrows with custom `tick`s, so other mods cannot cancel their impacts.
+- The Potion Quiver only takes plain arrows, as upstream.
+
+### Ensorcellation
+
+- Untested in-world: Gourmand, Quick Draw, Trueshot, Angler's Bounty, Hunter's Bounty, Pilfering, Vorpal, Outlaw,
+  Vigilante, Cavalier, Frost Aspect, Magic Edge, Instigating, Bulwark, Phalanx (FOV is client-only), Displacement,
+  Flaming/Chilling Rebuke, Insight, Frost Walker's lava freezing and horse armor, Preservation.
+- Vanilla enchantments are not replaced in the registry; mods that check `instanceof` against Ensorcellation's override
+  classes, or replace the same vanilla enchantments themselves, see the vanilla classes.
+- Reach adds to the block pick range and the server's block break/use distance checks only; there is no reach attribute
+  for other mods to read, and entity reach is unchanged (as upstream's block-reach attribute).
+- Pilfering fires once per right click that reaches the fishing rod (`UseItemCallback`); upstream fired on
+  RightClickBlock, RightClickItem and the client-only RightClickEmpty.
+- Extra death drops (Hunter's Bounty, Outlaw, Vorpal heads) are spawned directly, not added to a drop list other mods
+  can edit; block experience is only changed when it drops through `Block#popExperience`.
+- Shields from other mods that are neither a `ShieldItem` nor use the `BLOCK` animation are not treated as shields.
+- Preservation keeps upstream's cost rule; an item with no prior-work penalty gives a 0-level result, which vanilla's
+  anvil does not hand out. Not verified against Forge's anvil.
+- Books for the custom-category enchantments are listed in the creative tab of their base vanilla category (Forge
+  listed them only in search).
+
+### Redstone Arsenal
+
+- No Curios on Fabric: flux shielding and the Flux Quiver are found in armor slots and the inventory only.
+- The Flux Trident's extra attack reach while charged (Forge's `ATTACK_RANGE` attribute) is dropped.
+- Shields: vanilla always blocks the whole hit, so a partial block from `IShieldItem#onBlock` is not applied (the Flux
+  Shield always blocks fully, as upstream).
+- The flux shielding HUD row is placed from vanilla's right-hand HUD rows; other mods' rows are not accounted for.
+- Other mods cannot cancel Flux Slash or Flux Wrench impacts (no `ProjectileImpactEvent`).
+- Uncharged Flux Pickaxe/Hammer/Excavator no longer refuse Forge tool actions (nothing in vanilla asks); their harvest
+  checks and dig speeds still need energy.
+- The cape still renders under a worn Flux Elytra (vanilla's `CapeLayer` only hides it for the vanilla elytra).
+- The Flux Hoe is ported but, as upstream, not registered. The Flux Elytra has no EMC (ProjectE leaves the vanilla
+  elytra unvalued).

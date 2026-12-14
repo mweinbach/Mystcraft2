@@ -230,7 +230,9 @@ under their "Don't Be A Jerk" license (`mods/thermal/NOTICE.md`). Upstream sourc
 `src/main`; Fabric-only descriptors and generated tag bridges in `src/fabric/resources`; the Loom
 build in `mods/thermal/fabric`. There is no Forge emulation layer: energy is Team Reborn Energy,
 items and fluids the Fabric Transfer API. Record upstream edits in `mods/thermal/UPSTREAM.md` and gaps
-in `mods/thermal/PARITY.md`. After Thermal changes, run:
+in `mods/thermal/PARITY.md`. The jar also carries the CoFH add-ons Ensorcellation, Archer's Paradox, Tools
+Complement, Redstone Arsenal and Thermal Integration (provenance and the permission caveat in `NOTICE.md`).
+After Thermal changes, run:
 
 - `./scripts/gradle.sh -p mods/thermal/fabric build`
 - `python3 mods/thermal/scripts/check_jar.py`
