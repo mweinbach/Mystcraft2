@@ -169,4 +169,17 @@ public abstract class LivingEntityMixin {
     }
     // endregion
 
+    /**
+     * Port: Forge's {@code IForgeItem#onEntitySwing}; CoFH items may cancel the swing (powered tools animate instead).
+     */
+    @Inject (method = "swing(Lnet/minecraft/world/InteractionHand;Z)V", at = @At ("HEAD"), cancellable = true)
+    private void cofh$onEntitySwing(net.minecraft.world.InteractionHand hand, boolean updateSelf, CallbackInfo ci) {
+
+        LivingEntity living = (LivingEntity) (Object) this;
+        ItemStack stack = living.getItemInHand(hand);
+        if (!stack.isEmpty() && stack.getItem() instanceof cofh.lib.api.item.IItemHooks hooks && hooks.onEntitySwing(stack, living)) {
+            ci.cancel();
+        }
+    }
+
 }

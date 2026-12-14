@@ -75,7 +75,7 @@ public class ThermalGameTests implements FabricGameTest {
     @GameTest (template = EMPTY_STRUCTURE)
     public void innovationCultivationAndLocomotionRecipesLoad(GameTestHelper helper) {
 
-        // Upstream's other Thermal modules turn these flags on; the port does it in ThermalCore.
+        // Upstream's Innovation, Cultivation and Locomotion modules turn these flags on.
         var recipes = helper.getLevel().getRecipeManager();
         for (String recipe : List.of("thermal:armor/diving_helmet", "thermal:armor/hazmat_chestplate",
                 "thermal:armor/beekeeper_boots", "thermal:earth_grenade_4", "thermal:fire_tnt", "thermal:phyto_grenade_4",
