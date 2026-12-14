@@ -6,8 +6,10 @@
   "refmap": "thermal.refmap.json",
   "mixins": [
     "ItemEntityMixin",
+    "LevelNeighbourTileMixin",
     "LivingEntityMixin",
-    "PlayerMixin"
+    "PlayerMixin",
+    "ViaductRiderMixin"
   ],
   "client": [
     "client.ClientPacketListenerMixin",

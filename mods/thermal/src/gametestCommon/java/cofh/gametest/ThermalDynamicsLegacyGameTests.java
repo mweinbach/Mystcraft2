@@ -717,4 +717,24 @@ public class ThermalDynamicsLegacyGameTests implements FabricGameTest {
     }
     // endregion
 
+    // region NEIGHBOUR BLOCK ENTITY CHANGES
+    @GameTest (template = EMPTY_STRUCTURE, timeoutTicks = 60)
+    public void ductsNoticeNeighbourBlockEntityChangesWithoutABlockUpdate(GameTestHelper helper) {
+
+        BlockPos duct = new BlockPos(2, 2, 1);
+        BlockPos chestPos = new BlockPos(1, 2, 1);
+        helper.setBlock(duct, block("item_duct_basic"));
+        helper.runAfterDelay(3, () -> {
+            // No neighbour or shape updates: the duct cannot see the chest yet.
+            helper.getLevel().setBlock(helper.absolutePos(chestPos), Blocks.CHEST.defaultBlockState(), 2 | 16);
+            DuctUnitItem unit = tile(helper, duct).getDuct(DuctToken.ITEMS);
+            assertTrue(unit.tileCache[Direction.WEST.ordinal()] == null, "The duct saw a chest placed without a block update");
+            // A block entity change (Forge's onNeighborChange path) makes ducts refresh their cache of it.
+            helper.getBlockEntity(chestPos).setChanged();
+            assertTrue(unit.tileCache[Direction.WEST.ordinal()] != null, "The duct did not notice the changed chest");
+            helper.succeed();
+        });
+    }
+    // endregion
+
 }
