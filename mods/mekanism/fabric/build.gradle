@@ -206,10 +206,7 @@ java {
 def patched = 'ports.mekanism.lib.patched.'
 def forgeOnlyVanillaMembers = [
     [~/\bnet\.minecraftforge\./, 'ports.mekanism.lib.'],
-    [~/\bBucketItem::new\b/, "${patched}ForgeBucketItem::new"],
-    [~/\bclass (\w+) extends BucketItem\b/, "class \$1 extends ${patched}ForgeBucketItem"],
     [~/\bclass (\w+) extends CreativeModeTab\b/, "class \$1 extends ${patched}ForgeCreativeModeTab"],
-    [~/\bnew LiquidBlock\(/, "new ${patched}ForgeLiquidBlock("],
     [~/\bclass (\w+) extends StairBlock\b/, "class \$1 extends ${patched}ForgeStairBlock"],
     [~/\bItemTags\.create\(/, "${patched}ForgeTagKeys.item("],
     [~/\bBlockTags\.create\(/, "${patched}ForgeTagKeys.block("],
