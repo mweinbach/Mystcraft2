@@ -2,6 +2,7 @@ package cofh.core.util.helpers;
 
 import cofh.core.event.CoreClientEvents;
 import cofh.core.util.helpers.vfx.Color;
+import cofh.lib.client.fluid.IFluidRenderInfo;
 import cofh.lib.util.helpers.MathHelper;
 import com.mojang.blaze3d.platform.GlStateManager.DestFactor;
 import com.mojang.blaze3d.platform.GlStateManager.SourceFactor;
@@ -382,7 +383,7 @@ public final class RenderHelper {
 
     public static TextureAtlasSprite getFluidTexture(FluidStack fluid) {
 
-        return getFluidTexture(fluid);
+        return getTexture(IFluidRenderInfo.of(fluid.getFluid()).getStillTexture(fluid));
     }
 
     public static boolean textureExists(String location) {

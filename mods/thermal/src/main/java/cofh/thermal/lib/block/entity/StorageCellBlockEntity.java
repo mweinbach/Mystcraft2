@@ -111,6 +111,29 @@ public abstract class StorageCellBlockEntity extends AugmentableBlockEntity impl
 
     protected abstract void updateTrackers(boolean send);
 
+    /**
+     * Port: the light of a cell comes from its block entity ({@code StorageCellBlock#getLightEmission}), which the light
+     * engine only reads when the position is checked. Upstream checked it on the client only, so the server's light,
+     * which is saved and sent with chunks, kept the light of the moment the cell was placed. Checks it on the server
+     * when the tracked light changes, and on both sides when the block entity loads.
+     */
+    protected void updateLight(int prevLight) {
+
+        if (level != null && !level.isClientSide && prevLight != getLightValue()) {
+            level.getChunkSource().getLightEngine().checkBlock(worldPosition);
+        }
+    }
+
+    @Override
+    public void onLoad() {
+
+        super.onLoad();
+
+        if (level != null && getLightValue() != getBlockState().getLightEmission()) {
+            level.getChunkSource().getLightEngine().checkBlock(worldPosition);
+        }
+    }
+
     public int getLevelTracker() {
 
         return levelTracker;

@@ -28,8 +28,8 @@ license ([`LICENSE`](LICENSE)), ported with Team CoFH's permission as recorded t
 - Mod id `thermal`, version `10.3.1-alpha.1`, license `LicenseRef-CoFH-DBAJ-2`.
 - **In progress.** The whole suite compiles on Fabric and its data loads through Fabric's systems,
   but it has not been played through. Energy crosses blocks as Team Reborn Energy, items and fluids
-  through the Fabric Transfer API. Gaps (worn-slot tools, recipe viewers,
-  fluid fog, machine recipes that gain EMC by design) are in [`PARITY.md`](PARITY.md). EMC values are
+  through the Fabric Transfer API. Gaps (worn-slot tools, machine recipes that gain EMC by design) are in
+  [`PARITY.md`](PARITY.md). EMC values are
   in [`emc/README.md`](emc/README.md).
 
 Thermal Dynamics is the classic 1.12 version (tiered Fluxducts, Fluiducts, Itemducts, servos, filters, retrievers,
@@ -74,6 +74,16 @@ Merged like the eight modules above, with upstream packages and namespaces; prov
   Mekanism and Redstone Arsenal (the integrations for Forge-only mods are not shipped). `ThermalIntegrationGameTests`
   cover registration, tags, recipes, compat gating and the config file.
 
+## Integrations
+
+Optional; each is compile-only and loads only when that mod is installed.
+
+- **EMI** (1.1.24, Tekxit 4's recipe viewer): every machine, catalyst, dynamo fuel and device category of upstream's JEI
+  plugin, as `emi` entrypoints (`cofh.core.compat.emi`, `cofh.thermal.core.compat.emi`,
+  `cofh.thermal.expansion.compat.emi`).
+- **Patchouli** (Fabric): the Thermal guidebook (`thermal:tools/guidebook` recipe and upstream's book data).
+- **Item Alchemy, ProjectE**: EMC values (`emc/`).
+
 ## Layout
 
 - `src/main/java`, `src/main/resources`: upstream sources and assets, edited where Forge was used.
@@ -107,9 +117,18 @@ python3 mods/thermal/scripts/generate_render_layers.py --check
 python3 mods/thermal/scripts/generate_duct_textures.py --check
 python3 mods/thermal/scripts/generate_td_recipes.py --check
 ./scripts/gradle.sh -p mods/thermal/fabric runGametest
+./scripts/gradle.sh -p mods/thermal/fabric runGametest -PwithEmi -PwithPatchouli
 ```
 
-Thermal Dynamics rendering is checked in a client: `./scripts/gradle.sh -p mods/thermal/fabric runAutotestClient`
+Patchouli 1.19.2-77 cuts a book's path at the first `data/` in its absolute path, so in a checkout below a directory
+containing `data/` (for example `.../userdata/...`) it loads no mod's book in development and
+`guidebookFollowsPatchouli` fails, saying so. Production jars are not affected.
+
+`./scripts/gradle.sh -p mods/thermal/fabric runAutotestClient -PwithEmi` opens a game window, builds a test scene and
+writes screenshots (machines, the camera in each fluid, a boat on crude oil, a machine screen, every Thermal EMI
+category) and `report.txt` to `fabric/build/autotest-client/autotest/`, then quits.
+
+Thermal Dynamics rendering is checked in a client: `./scripts/gradle.sh -p mods/thermal/fabric runDynamicsAutotestClient`
 opens a game window, builds a superflat-like test scene of every duct, attachment, cover and menu (plus a Viaduct
-ride) and writes screenshots and a report to `mods/thermal/fabric/build/autotest-client/autotest/`. Its config files
+ride) and writes screenshots and a report to `mods/thermal/fabric/build/autotest-dynamics-client/autotest/`. Its config files
 are `config/thermaldynamics-server.toml` and `config/thermaldynamics-client.toml`.

@@ -16,7 +16,12 @@ Forge API call was rewritten onto vanilla and Fabric API; nothing in the jar ref
 | `@Mod` classes, mod event bus | `cofh.ThermalSuite` / `cofh.ThermalSuiteClient` construct the eight modules in dependency order, then run each module's setup |
 | `DeferredRegister` | `cofh.lib.util.DeferredRegisterCoFH` queues entries and `registerAll()` registers them in vanilla registry order |
 | Capabilities (`IItemHandler`, `IFluidHandler`, `IEnergyStorage`) | CoFH's own interfaces in `cofh.lib.transfer`; block entities implement `IHandlerHost`, and `FabricTransfer` exposes them as Fabric Transfer API storages and Team Reborn Energy (1 RF = 1 unit, 81 droplets per mB) and wraps other mods' storages |
+| Entity capabilities (energy minecart `IEnergyStorage`, fluid minecart `IFluidHandler`) | Thermal's own Fabric `EntityApiLookup`s, `cofh.lib.transfer.EntityTransfer`: `thermal:energy_storage` (Team Reborn `EnergyStorage`) and `thermal:fluid_storage` (`Storage<FluidVariant>`), context `Void`, backed by the carts' CoFH storages through `FabricTransfer` and registered in `ThermalLocomotion#commonSetup`. Fabric's Transfer API and Team Reborn Energy define no entity lookups |
 | `FluidType`, `FluidStack` | `cofh.lib.fluid.FluidAttributes` and `FluidStack` (mB amounts), rendered through Fabric's fluid rendering API; entity physics through `mods/fluidphysics` |
+| Client fluid hooks: `ForgeHooksClient.getFogColor` and `onFogRender`, `IClientFluidTypeExtensions.renderOverlay` | `cofh.lib.client.fluid.FluidClientHooks`, for CoFH fluids only. `FogRendererMixin` applies the fluid's `modifyFogColor` at the end of `FogRenderer#setupColor` (and sets the clear color again, since vanilla's last `clearColor` has read the color by then) and its `modifyFogRender` at the end of `setupFog`, while the camera is below the fluid's surface; `ScreenEffectRendererMixin` draws its `getRenderOverlayTexture` (vanilla's water overlay code) where vanilla draws the water overlay |
+| JEI plugins (`CoreJeiPlugin`, `TCoreJeiPlugin`, `TExpJeiPlugin` and their categories) | EMI plugins `cofh.core.compat.emi.CoreEmiPlugin`, `cofh.thermal.core.compat.emi.TCoreEmiPlugin` and `cofh.thermal.expansion.compat.emi.TExpEmiPlugin` (`emi` entrypoints; EMI is compile-only). Each category is an EMI recipe class (`cofh.thermal.*.compat.emi`) with upstream's layout; `cofh.thermal.lib.compat.emi` holds `Drawables` (the same `jei_handler.png` regions) and the machine, fuel and catalyst bases. Ghost-slot handler and panel bounds became a generic drag-drop handler and exclusion area; the potion fluid subtype interpreter an NBT comparison; `PotionFluidRecipeManagerPlugin` a bottling recipe per potion |
+| Patchouli processors (`cofh.thermal.core.compat.patchouli`) | Kept, against Patchouli for Fabric (compile-only); `ShapedRecipe#getRecipeWidth` (Forge) is vanilla's `getWidth`. The guidebook recipe (`thermal:tools/guidebook`) uses the port's `thermaldynamics:crafting_shapeless_nbt` serializer, because vanilla 1.19.2 crafting results cannot carry the `patchouli:book` NBT Forge's reader added |
+| Forge stitching every `FluidType`'s still, flowing and overlay textures | `FluidRenderRegistration` adds them to the block atlas (`ClientSpriteRegistryCallback`) |
 | `ForgeConfigSpec` | `cofh.lib.config` writes the same TOML files under `config/` with night-config |
 | Forge networking | Fabric networking (`cofh.lib.network`); `IEntityAdditionalSpawnData` became `ISpawnDataEntity` (`ServerEntityMixin`) |
 | Model loaders, `ModelData`, `IDynamicBakedModel` | `cofh.lib.client.model` on the Fabric model and renderer APIs; render attachment data carries `ModelData` |
@@ -25,6 +30,7 @@ Forge API call was rewritten onto vanilla and Fabric API; nothing in the jar ref
 | Forge block/item/entity hooks | `IItemHooks`, `IEnchantmentHooks`, `IFlammableBlock`, `ILightEmissionBlock`, `IPersistentDataHolder` and the mixins under `cofh.core.mixin` / `cofh.thermal.core.mixin` |
 | `onCaughtFire` | `IFlammableBlock`, called by `FireBlockMixin` and `TntBlockMixin` |
 | Position-aware light emission (cells, windowed Fluiducts) | `ILightEmissionBlock`, applied by `BlockLightEngineMixin` |
+| Glimmercap and Fluxtooth `getLightEmission` (0 while their light option is off) | The options (`Glowstone Mushroom Light`, `Redstone Mushroom Light`) feed the blocks' state light functions, and `ThermalCropConfig#refresh` recomputes the cached light of their states when the config loads (`TCulBlocks.refreshMushroomLight`; the access widener makes `BlockStateBase#lightEmission` mutable), so chunk lighting and light updates both see it |
 | Forge biome modifiers (`data/thermal/forge/biome_modifier`) | `TFndBiomeModifications` registers the same ores, trees and spawns with the Fabric Biome API; `#forge:is_sandy` maps to `#c:desert`, `#c:beach` and `#c:badlands`, `#forge:is_snowy` to `#c:snowy` |
 | Forge recipe `conditions` | `fabric:load_conditions`, converted in place by `scripts/convert_conditions.py`; `thermal:flag` and `cofh_core:tag_exists` are registered as Fabric resource conditions |
 | forge: tags | Kept; `scripts/generate_fabric_tags.py` writes Fabric bridges into `src/fabric/resources` (forge: tags with optional c: members, and c: tags for Thermal's content) |
@@ -43,6 +49,7 @@ Forge API call was rewritten onto vanilla and Fabric API; nothing in the jar ref
 | `IForgeItem#isCorrectToolForDrops(stack, state)`, `onEntitySwing` | `IItemHooks`, through `ItemStackMixin` and `LivingEntityMixin` |
 | `IItemHooks` beside other mods' item hooks | The eight base item classes (`ItemCoFH`, `ArmorItemCoFH`, `BlockItemCoFH`, `SignItemCoFH`, `SwordItemCoFH`, `ShearsItemCoFH`, `HorseArmorItemCoFH`, `DyeableHorseArmorItemCoFH`) declare `IItemHooks`' four `FabricItem` overrides (`allowNbtUpdateAnimation`, `allowContinuingBlockBreaking`, `getAttributeModifiers(ItemStack, EquipmentSlot)`, `getRecipeRemainder`), forwarding to the defaults. Mekanism's `ItemMixin` merges concrete `FabricItem` methods into vanilla `Item`, which would otherwise replace CoFH's remainder, re-equip and attribute hooks on Thermal items. Mekanism's Forge-shaped `IMekItem` methods that overlapped `IItemHooks` now carry the `mekanism$` prefix (`mekanism$hasCraftingRemainingItem`, `mekanism$getCraftingRemainingItem`, `mekanism$getAttributeModifiers`, `mekanism$onItemUseFirst`, `mekanism$doesSneakBypassUse`, `mekanism$canApplyAtEnchantingTable`, `mekanism$shouldCauseReequipAnimation`, `mekanism$shouldCauseBlockBreakReset`), so `IItemHooks`' Forge-named methods no longer have a conflicting default or a class method on `Item` replacing them. `scripts/fabric_clashes.py` and `scripts/tekxit4.py release` check for this |
 | `TierSortingRegistry` | `HarvestHelper` on Fabric's `MiningLevelManager` |
+| `ToolAction`s (`canPerformAction`: the Flux Drill's pickaxe and shovel digging, the Flux Saw's axe actions) | Tool tags: the Flux Drill is in `#c:pickaxes` and `#c:shovels`, the Flux Saw in `#c:axes` (and so in the `forge:tools/*` bridges), written by `scripts/generate_fabric_tags.py` (`TOOL_ACTION_TAGS`). Mining speed and harvest stay the items' own `getDestroySpeed` and `isCorrectToolForDrops` |
 | `forge:item/default` parent model, Forge `fluid_container` loader for the reservoir | `cofh_core:item/default` (vanilla `item/generated` display transforms) and the `thermal:reservoir` model loader |
 | `seeds_from_grass` global loot modifier | `thermal:seeds_from_grass` loot function, added to the grass, tall grass, fern and large fern tables by `LootTableEvents.MODIFY` |
 | `VillagerTradesEvent` (farmer crops and seeds) | `TradeOfferHelper.registerVillagerOffers`, checking the trade config when an offer is rolled |
@@ -55,11 +62,14 @@ Forge API call was rewritten onto vanilla and Fabric API; nothing in the jar ref
 - Item models for items the five mods do not register (biocrude, seed oil and refined biofuel buckets, florb) and
   their `forge:bucket` model loader.
 - `MobEffectEvent.Remove` and `EntityTeleportEvent` posts (no Fabric equivalents for other mods to listen to).
-- Compatibility modules for Forge-only mods (Curios, Quark, Patchouli, JEI plugin, IMC).
+- Compatibility modules for Forge-only mods (Curios, Quark flags, IMC). The JEI plugin became an EMI plugin and the
+  Patchouli processors were restored (see the table).
 - Thermal Innovation's Flux Pump, Flux Grapple (and its hook entity and renderer) and wireless charger block entity,
   which upstream ships but never registers, and their item models stay unused.
 - The data folders of the three addon modules' `forge` and `thermal` global loot modifiers (replaced in Java, above).
-- Config options for Glimmercap and Fluxtooth mushroom light (block light is fixed per state on Fabric).
+- `TntBlockCoFH#getWeakChanges` (true). Forge reads it only in `Level#updateNeighbourForOutputSignal`, to call
+  `onNeighborChange` on the block behind a redstone conductor, and neither the CoFH TNT blocks nor vanilla's `TntBlock`
+  implement `onNeighborChange` (Forge's default does nothing), so it had no effect.
 
 ## Behaviour fixes
 
@@ -80,6 +90,11 @@ Forge API call was rewritten onto vanilla and Fabric API; nothing in the jar ref
 - **Improved Mending with merged experience orbs.** Upstream discarded a merged orb after one pickup, losing the
   rest of its count. The port uses one pickup and keeps the orb until its count runs out, as vanilla does.
 
+- **Storage cell light.** An energy or fluid cell's light comes from its block entity, which the light engine reads
+  only when the position is checked. Upstream checked it on the client only, so the server's light, which is saved
+  and sent with chunks, kept the light of the moment the cell was placed, and a reloaded chunk showed that until the
+  cell's light next changed. Cells check their light on the server when it changes, and on both sides when their
+  block entity loads (`StorageCellBlockEntity#updateLight`, `#onLoad`).
 - **Diving armour mining speed.** Vanilla applies two fivefold underwater mining penalties (eyes in water without
   Aqua Affinity, and off the ground). Diving chest armour cancels the first and diving leggings the second; upstream
   took the larger of the two corrections, so wearing both still left one penalty. The port cancels both.

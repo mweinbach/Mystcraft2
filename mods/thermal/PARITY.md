@@ -18,24 +18,37 @@ come.
   - Upstream left the Flux Pump, Flux Grapple and wireless charger unregistered; they are not ported.
   - The quiver, capacitor, magnet and reservoir work from the inventory only; upstream's Curios (worn slot) support is
     gone, as for the satchel.
-  - Energy, fluid and TNT minecarts expose no Fabric storages to other mods (upstream offered entity capabilities); a
-    cart's own interface and its pickup item work.
-  - The Flux Drill and Saw no longer answer Forge `ToolAction` queries (other mods asking "can this dig or strip?").
-  - Glimmercap and Fluxtooth mushroom light can no longer be turned off by config: Fabric reads block light from the
-    block state, fixed at registration. Fluxtooth's redstone signal option still works.
+  - Energy and fluid minecarts expose their storages through Thermal's own entity lookups, `thermal:energy_storage`
+    (Team Reborn Energy) and `thermal:fluid_storage` (Fabric fluid storage). Fabric's Transfer API and Team Reborn
+    Energy define no shared entity lookup, so only mods that query these two lookups see the storages; upstream's
+    capabilities were Forge's shared ones. TNT minecarts offered no capabilities upstream.
+  - Fabric has no `ToolAction`s. The Flux Drill is tagged `#c:pickaxes` and `#c:shovels` and the Flux Saw `#c:axes`, so
+    other mods' "is this a pickaxe/axe?" tag checks see them; a mod asking about a single action (stripping, scraping)
+    some other way does not.
   - Grass seed drops are added to the grass, tall grass, fern and large fern tables (upstream matched those blocks);
     a datapack can no longer change the seed list through the old global loot modifier JSON.
 - **Items from the other Thermal modules.** The armor sets, elemental and phytogro explosives, potion augments,
   charge bench, hive extractor and soil infuser are craftable, but they have not been played through. The rockwool
   centrifuge recipes stay off, as upstream.
-- **Recipe viewers.** Upstream's JEI plugin is Forge-only and was dropped; no EMI/REI/JEI-Fabric categories yet.
+- **Recipe viewers.** EMI (Tekxit 4's viewer) gets upstream's JEI content as an EMI plugin: the 14 machine, 3 catalyst,
+  7 dynamo fuel and 2 device categories with upstream's backgrounds, slots, tanks, chance and catalyst tooltips, energy
+  bars and animations; converted vanilla recipes (furnace, bottler, brewer, Stirling, Disenchantment and Gourmand
+  fuels) and every potion's bottling recipe; machines and dynamos as workstations, the Composter for composting and
+  the Sequential Fabricator for crafting; side panels as exclusion areas, items and fluid buckets dragged onto ghost
+  slots, and potion fluids told apart by NBT. `runAutotestClient -PwithEmi` opens every category. Not carried over:
+  upstream's recipe click areas on machine screens (EMI 1.1 has no screen click areas; the machine is a workstation
+  instead), and its `jeiBucketTanks` option, which upstream hard-codes on, as here (tanks are drawn as one bucket). No
+  JEI-Fabric or REI plugin is shipped.
 - **Curios.** The satchel's Curios slot and Curios-based pickup are gone (no Curios on 1.19.2 Fabric).
-- **Quark and Patchouli** integration: recipes gated on them stay disabled; the guidebook recipe needs Patchouli.
-- **Fog.** Upstream's fluid fog colors and densities (Forge client fluid extensions) are not applied yet.
-- **Boats in modded fluids**: vanilla only floats boats on water.
-- **Initial light of luminous cells and windowed ducts** after a chunk loads comes from their block state; their
-  block-entity light applies on the next light update.
-- **`getWeakChanges`** (comparator updates through blocks for gunpowder/TNT blocks) has no vanilla hook.
+- **Quark.** Quark has no Fabric 1.19.2 release. Its only recipe gates (Nether Wart packing and unpacking in the press)
+  load when Quark is absent, so they load.
+- **Patchouli.** With Patchouli for Fabric installed, the guidebook recipe loads and the book works (upstream's book
+  data and its three component processors). Not played through page by page.
+- **Fluid fog and overlay.** Upstream's fluid fog colors, fog distances and underwater overlays are applied
+  (`FluidClientHooks`). `runAutotestClient` shows the fog inside Redstone, Resonant Ender and Crude Oil with the
+  vanilla renderer; it has not been checked with Sodium.
+- **Initial light of windowed ducts** after a chunk loads comes from their block state; their block-entity light
+  applies on the next light update. Energy and fluid cells check their light when their block entity loads.
 - **Key conflict context** for the mode-change keys: vanilla only fires key mappings in game, which matches
   upstream's `IN_GAME` context.
 
@@ -107,9 +120,9 @@ Team CoFH's ThermalDynamics-1.12-Legacy (`1.12` branch, rev `c9b70757b1a6`) is p
 covered by `ThermalDynamicsLegacyGameTests`, never "played through". It replaces the 1.19 Thermal Dynamics module, which was removed (with
 its `thermal_dynamics` mod id): worlds made with the earlier jar lose its Fluxducts, Fluiducts, attachments and item
 buffers, and there is no conversion to the 1.12 ducts. GameTests run on a dedicated server and cannot see models;
-rendering is checked in a client with `./scripts/gradle.sh -p mods/thermal/fabric runAutotestClient`, which builds a
+rendering is checked in a client with `./scripts/gradle.sh -p mods/thermal/fabric runDynamicsAutotestClient`, which builds a
 scene of every duct, attachment, cover, fluid, moving item and menu plus a Viaduct ride and screenshots it to
-`fabric/build/autotest-client/autotest/` (looked at by a person; see "In-game check" below).
+`fabric/build/autotest-dynamics-client/autotest/` (looked at by a person; see "In-game check" below).
 
 ### Design
 
@@ -188,7 +201,7 @@ same repository, and the parts no version had are the port's design:
 
 ### In-game check
 
-The autotest client (`runAutotestClient`, `src/gametestFabric/java/cofh/gametest/client/ThermalDynamicsAutotest.java`)
+The autotest client (`runDynamicsAutotestClient`, `src/gametestFabric/java/cofh/gametest/client/ThermalDynamicsAutotest.java`)
 was run on macOS and its screenshots looked at. They show:
 - every Fluxduct tier, the empty stages (as Structuralducts), the Cryo-Stabilized and Super-Laminar large ducts;
 - water and lava inside windowed Fluiducts, opaque Fluiducts without;

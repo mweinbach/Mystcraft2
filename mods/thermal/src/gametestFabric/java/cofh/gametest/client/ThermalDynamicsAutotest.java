@@ -62,7 +62,7 @@ import java.util.function.Consumer;
 
 /**
  * Development-only in-game check of Thermal Dynamics 1.12 rendering, enabled with {@code -Dthermaldynamics.autotest=true}
- * (the {@code runAutotestClient} task). It creates a superflat creative world, builds rows of every duct, attachments,
+ * (the {@code runDynamicsAutotestClient} task). It creates a superflat creative world, builds rows of every duct, attachments,
  * covers, fluids and moving items, then screenshots each row, the attachment menus and a Viaduct ride into
  * {@code autotest/} in the run directory. The screenshots are for a person to look at; the report lists steps and
  * errors. Never part of the production jar.
