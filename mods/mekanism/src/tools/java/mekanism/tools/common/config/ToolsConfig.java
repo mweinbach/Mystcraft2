@@ -17,12 +17,12 @@ import mekanism.tools.common.material.impl.vanilla.IronPaxelMaterialDefaults;
 import mekanism.tools.common.material.impl.vanilla.NetheritePaxelMaterialDefaults;
 import mekanism.tools.common.material.impl.vanilla.StonePaxelMaterialDefaults;
 import mekanism.tools.common.material.impl.vanilla.WoodPaxelMaterialDefaults;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.fml.config.ModConfig.Type;
+import mekanism.common.config.MekanismConfigSpec;
+import mekanism.common.config.MekanismModConfig.Type;
 
 public class ToolsConfig extends BaseMekanismConfig {
 
-    private final ForgeConfigSpec configSpec;
+    private final MekanismConfigSpec configSpec;
 
     public final CachedDoubleValue armorSpawnRate;
     public final ArmorSpawnChanceConfig bronzeSpawnRate;
@@ -45,7 +45,7 @@ public class ToolsConfig extends BaseMekanismConfig {
     public final MaterialCreator steel;
 
     ToolsConfig() {
-        ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
+        MekanismConfigSpec.Builder builder = new MekanismConfigSpec.Builder();
         builder.comment("Mekanism Tools Config. This config is synced from server to client.").push("tools");
 
         builder.push("mobArmorSpawnRate");
@@ -82,7 +82,7 @@ public class ToolsConfig extends BaseMekanismConfig {
     }
 
     @Override
-    public ForgeConfigSpec getConfigSpec() {
+    public MekanismConfigSpec getConfigSpec() {
         return configSpec;
     }
 
@@ -99,7 +99,7 @@ public class ToolsConfig extends BaseMekanismConfig {
         public final CachedDoubleValue leggingsChance;
         public final CachedDoubleValue bootsChance;
 
-        private ArmorSpawnChanceConfig(IMekanismConfig config, ForgeConfigSpec.Builder builder, String armorKey, String armor, double swordChance, double helmetChance,
+        private ArmorSpawnChanceConfig(IMekanismConfig config, MekanismConfigSpec.Builder builder, String armorKey, String armor, double swordChance, double helmetChance,
               double chestplateChance, double leggingsChance, double bootsChance) {
             builder.comment("Spawn chances for pieces of " + armor + " gear. Note: These values are after the general mobArmorSpawnRate has been checked, and " +
                             "after an even split between armor types has been done.").push(armorKey);

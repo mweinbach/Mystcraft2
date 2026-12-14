@@ -1,8 +1,7 @@
 package mekanism.additions.common.config;
 
 import mekanism.common.config.MekanismConfigHelper;
-import net.minecraftforge.fml.ModContainer;
-import net.minecraftforge.fml.ModLoadingContext;
+import mekanism.additions.common.MekanismAdditions;
 
 public class MekanismAdditionsConfig {
 
@@ -12,9 +11,9 @@ public class MekanismAdditionsConfig {
     public static final AdditionsConfig additions = new AdditionsConfig();
     public static final AdditionsClientConfig client = new AdditionsClientConfig();
 
-    public static void registerConfigs(ModLoadingContext modLoadingContext) {
-        ModContainer modContainer = modLoadingContext.getActiveContainer();
-        MekanismConfigHelper.registerConfig(modContainer, client);
-        MekanismConfigHelper.registerConfig(modContainer, additions);
+    public static void registerConfigs() {
+        String modId = MekanismAdditions.MODID;
+        MekanismConfigHelper.registerConfig(modId, client);
+        MekanismConfigHelper.registerConfig(modId, additions);
     }
 }

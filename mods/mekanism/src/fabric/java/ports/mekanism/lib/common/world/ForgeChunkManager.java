@@ -28,7 +28,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
-import ports.mekanism.lib.fml.ModList;
+import ports.mekanism.platform.Platform;
 
 /**
  * Block-owned chunk tickets saved with the level and offered back to the owning mod when the level loads.
@@ -60,7 +60,7 @@ public final class ForgeChunkManager {
     }
 
     public static void setForcedChunkLoadingCallback(String modId, LoadingValidationCallback callback) {
-        if (!ModList.get().isLoaded(modId)) {
+        if (!Platform.isModLoaded(modId)) {
             LOGGER.warn("A mod attempted to set the forced chunk validation callback for an unloaded mod of id: {}", modId);
             return;
         }
@@ -85,7 +85,7 @@ public final class ForgeChunkManager {
     }
 
     public static boolean forceChunk(ServerLevel level, String modId, BlockPos owner, int chunkX, int chunkZ, boolean add, boolean ticking) {
-        if (!ModList.get().isLoaded(modId)) {
+        if (!Platform.isModLoaded(modId)) {
             LOGGER.warn("A mod attempted to force a chunk for an unloaded mod of id: {}", modId);
             return false;
         }

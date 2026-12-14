@@ -15,16 +15,16 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import mekanism.client.render.armor.ICustomArmor;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import ports.mekanism.lib.api.distmarker.Dist;
+import ports.mekanism.fabric.FabricLifecycle;
 import ports.mekanism.lib.eventbus.api.IEventBus;
-import ports.mekanism.lib.fml.event.lifecycle.FMLClientSetupEvent;
-import ports.mekanism.lib.fml.loading.FMLEnvironment;
 import ports.mekanism.lib.items.IItemHandler;
 
 /**
@@ -38,8 +38,8 @@ public final class FabricTrinkets {
 
     public static void addListeners(IEventBus bus) {
         // The renderer references client types. Link it only on the client so a dedicated server never loads it.
-        if (FMLEnvironment.dist == Dist.CLIENT) {
-            bus.addListener((FMLClientSetupEvent event) -> registerRenderers());
+        if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
+            FabricLifecycle.afterClientSetup(FabricTrinkets::registerRenderers);
         }
     }
 
