@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
-import ports.mekanism.lib.common.crafting.CraftingHelper;
+import ports.mekanism.fabric.common.crafting.CraftingHelper;
 import ports.mekanism.lib.common.extensions.IForgeIngredient;
 
 /**

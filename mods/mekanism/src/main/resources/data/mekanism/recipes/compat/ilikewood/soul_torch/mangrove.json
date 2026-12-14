@@ -1,19 +1,16 @@
 {
   "type": "mekanism:sawing",
-  "conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "forge:and",
+      "condition": "fabric:all_mods_loaded",
       "values": [
-        {
-          "type": "mekanism:mod_version_loaded",
-          "minVersion": "1.19-9.0.1.0",
-          "modid": "ilikewood"
-        },
-        {
-          "type": "forge:mod_loaded",
-          "modid": "ilikewood_torches"
-        }
+        "ilikewood_torches"
       ]
+    },
+    {
+      "condition": "mekanism:mod_version_loaded",
+      "modid": "ilikewood",
+      "minVersion": "1.19-9.0.1.0"
     }
   ],
   "input": {

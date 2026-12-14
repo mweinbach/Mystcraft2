@@ -114,7 +114,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.DispenserBlock;
-import net.minecraftforge.common.crafting.CraftingHelper;
+import ports.mekanism.fabric.common.crafting.CraftingHelper;
+import ports.mekanism.fabric.common.crafting.conditions.ICondition;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 import ports.mekanism.fabric.common.world.MekanismChunkManager;
 import net.minecraftforge.eventbus.api.IEventBus;
 import org.slf4j.Logger;
@@ -210,6 +212,9 @@ public class Mekanism implements IModLifecycle {
         registerEmptyChemicals();
         //Register our custom serializer condition
         CraftingHelper.register(ModVersionLoadedCondition.Serializer.INSTANCE);
+        //Port: data files use Fabric's load conditions; mekanism:mod_version_loaded is ours
+        ResourceConditions.register(ModVersionLoadedCondition.Serializer.INSTANCE.getID(),
+              json -> ModVersionLoadedCondition.Serializer.INSTANCE.read(json).test(ICondition.IContext.EMPTY));
         //Set our version number to match the mods.toml file, which matches the one in our build.gradle
         versionNumber = new Version(MODID);
         packetHandler = new PacketHandler();

@@ -45,7 +45,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import ports.mekanism.fabric.common.MekanismGameHooks;
-import net.minecraftforge.common.crafting.IShapedRecipe;
+import ports.mekanism.fabric.common.crafting.IShapedRecipe;
 import ports.mekanism.fabric.common.util.RecipeMatcher;
 import mekanism.api.inventory.ItemHandlerHelper;
 import org.jetbrains.annotations.Contract;

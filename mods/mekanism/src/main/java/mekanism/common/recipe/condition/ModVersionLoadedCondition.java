@@ -5,8 +5,8 @@ import mekanism.common.Mekanism;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
-import net.minecraftforge.common.crafting.conditions.ICondition;
-import net.minecraftforge.common.crafting.conditions.IConditionSerializer;
+import ports.mekanism.fabric.common.crafting.conditions.ICondition;
+import ports.mekanism.fabric.common.crafting.conditions.IConditionSerializer;
 import org.apache.maven.artifact.versioning.ComparableVersion;
 
 public class ModVersionLoadedCondition implements ICondition {

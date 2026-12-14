@@ -4,18 +4,12 @@
     "amount": 256,
     "pigment": "mekanism:white"
   },
-  "conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "forge:and",
+      "condition": "fabric:all_mods_loaded",
       "values": [
-        {
-          "type": "forge:mod_loaded",
-          "modid": "ilikewood"
-        },
-        {
-          "type": "forge:mod_loaded",
-          "modid": "ilikewood_beds"
-        }
+        "ilikewood",
+        "ilikewood_beds"
       ]
     }
   ],
