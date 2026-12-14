@@ -59,6 +59,7 @@ public final class EmcAudit {
             }
         }
         write("emc-registry.txt", String.join("\n", registered) + "\n");
+        LOGGER.info("EMC registry dump: {}", String.join(",", registered)); // TEMP: CI artifacts are unreachable from the cloud sandbox
         for (String namespace : NAMESPACES) {
             for (String directory : List.of("pe_custom_conversions", "default_emcs")) {
                 ResourceLocation file = new ResourceLocation(namespace, directory + "/" + namespace + ".json");
