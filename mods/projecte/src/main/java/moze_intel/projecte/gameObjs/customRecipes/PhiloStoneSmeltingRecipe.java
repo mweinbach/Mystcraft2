@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 import moze_intel.projecte.gameObjs.items.PhilosophersStone;
 import moze_intel.projecte.gameObjs.registries.PERecipeSerializers;
+import moze_intel.projecte.utils.LogicalSides;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.SimpleContainer;
@@ -18,7 +19,6 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.NotNull;
 
 public class PhiloStoneSmeltingRecipe extends CustomRecipe {
@@ -36,7 +36,7 @@ public class PhiloStoneSmeltingRecipe extends CustomRecipe {
 	@NotNull
 	@Override
 	public ItemStack assemble(@NotNull CraftingContainer inv) {
-		Set<SmeltingRecipe> matchingRecipes = getMatchingRecipes(inv, ServerLifecycleHooks.getCurrentServer().overworld());
+		Set<SmeltingRecipe> matchingRecipes = getMatchingRecipes(inv, LogicalSides.currentServer().overworld());
 		if (matchingRecipes.isEmpty()) {
 			return ItemStack.EMPTY;
 		}

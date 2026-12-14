@@ -1,31 +1,19 @@
 package moze_intel.projecte;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
 import java.util.function.Predicate;
+import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.server.permission.PermissionAPI;
-import net.minecraftforge.server.permission.events.PermissionGatherEvent;
-import net.minecraftforge.server.permission.nodes.PermissionDynamicContext;
-import net.minecraftforge.server.permission.nodes.PermissionDynamicContextKey;
-import net.minecraftforge.server.permission.nodes.PermissionNode;
-import net.minecraftforge.server.permission.nodes.PermissionNode.PermissionResolver;
-import net.minecraftforge.server.permission.nodes.PermissionType;
-import net.minecraftforge.server.permission.nodes.PermissionTypes;
-import org.jetbrains.annotations.Nullable;
 
+/**
+ * ProjectE's command permission nodes ({@code projecte.command.<name>}), answered by fabric-permissions-api, which
+ * LuckPerms and other Fabric permission mods implement. Upstream declared the same nodes through Forge's PermissionAPI.
+ */
 public class PEPermissions {
 
-	private static final List<PermissionNode<?>> NODES_TO_REGISTER = new ArrayList<>();
-	private static final PermissionResolver<Boolean> PLAYER_IS_OP = (player, uuid, context) -> player != null && player.hasPermissions(Commands.LEVEL_GAMEMASTERS);
-	private static final PermissionResolver<Boolean> ALWAYS_TRUE = (player, uuid, context) -> true;
-
 	//Commands
-	public static final CommandPermissionNode COMMAND = new CommandPermissionNode(node("command", PermissionTypes.BOOLEAN,
-			(player, uuid, contexts) -> player != null && player.hasPermissions(Commands.LEVEL_ALL)), Commands.LEVEL_ALL);
+	public static final CommandPermissionNode COMMAND = new CommandPermissionNode(node("command"), Commands.LEVEL_ALL, true);
 
 	public static final CommandPermissionNode COMMAND_CLEAR_KNOWLEDGE = nodeOpCommand("clear_knowledge");
 	public static final CommandPermissionNode COMMAND_DUMP_MISSING = nodeOpCommand("dump_missing");
@@ -45,70 +33,32 @@ public class PEPermissions {
 	public static final CommandPermissionNode COMMAND_KNOWLEDGE_UNLEARN = nodeSubCommand(COMMAND_KNOWLEDGE, "unlearn");
 	public static final CommandPermissionNode COMMAND_KNOWLEDGE_TEST = nodeSubCommand(COMMAND_KNOWLEDGE, "test");
 
+	private static String node(String name) {
+		return PECore.MODID + "." + name;
+	}
+
 	private static CommandPermissionNode nodeOpCommand(String nodeName) {
-		PermissionNode<Boolean> node = node("command." + nodeName, PermissionTypes.BOOLEAN, PLAYER_IS_OP);
-		return new CommandPermissionNode(node, Commands.LEVEL_GAMEMASTERS);
+		//Without a permission mod only operators pass, through the fallback level
+		return new CommandPermissionNode(node("command." + nodeName), Commands.LEVEL_GAMEMASTERS, false);
 	}
 
 	private static CommandPermissionNode nodeSubCommand(CommandPermissionNode parent, String nodeName) {
-		//Because sub commands can assume that the parent was checked before getting to them, we can have a default resolver of always true
+		//Because sub commands can assume that the parent was checked before getting to them, they default to allowed
 		// The main benefit for them to have their own node is just in case someone wants to do more restricting
-		PermissionNode<Boolean> node = subNode(parent.node, nodeName, ALWAYS_TRUE);
-		return new CommandPermissionNode(node, parent.fallbackLevel);
+		return new CommandPermissionNode(parent.node + "." + nodeName, parent.fallbackLevel, true);
 	}
 
 	/**
-	 * @apiNote For use in sub nodes that don't know if there parent has been checked yet.
+	 * @param node          The permission node a permission mod can grant or deny.
+	 * @param fallbackLevel The vanilla permission level that always passes.
+	 * @param defaultValue  The answer for a player when no permission mod decides the node.
 	 */
-	private static <T> PermissionNode<T> subNode(PermissionNode<T> parent, String nodeName) {
-		return subNode(parent, nodeName, (player, uuid, context) -> getPermission(player, uuid, parent, context));
-	}
-
-	private static <T> PermissionNode<T> subNode(PermissionNode<T> parent, String nodeName, ResultTransformer<T> defaultRestrictionIncrease) {
-		return subNode(parent, nodeName, (player, uuid, context) -> {
-			T result = getPermission(player, uuid, parent, context);
-			return defaultRestrictionIncrease.transform(player, uuid, result, context);
-		});
-	}
-
-	private static <T> PermissionNode<T> subNode(PermissionNode<T> parent, String nodeName, PermissionResolver<T> defaultResolver) {
-		String fullParentName = parent.getNodeName();
-		//Strip the modid from the parent's node name
-		String parentName = fullParentName.substring(fullParentName.indexOf('.') + 1);
-		return node(parentName + "." + nodeName, parent.getType(), defaultResolver);
-	}
-
-	@SafeVarargs
-	private static <T> PermissionNode<T> node(String nodeName, PermissionType<T> type, PermissionResolver<T> defaultResolver, PermissionDynamicContextKey<T>... dynamics) {
-		PermissionNode<T> node = new PermissionNode<>(PECore.MODID, nodeName, type, defaultResolver, dynamics);
-		NODES_TO_REGISTER.add(node);
-		return node;
-	}
-
-	public static void registerPermissionNodes(PermissionGatherEvent.Nodes event) {
-		event.addNodes(NODES_TO_REGISTER);
-	}
-
-	private static <T> T getPermission(@Nullable ServerPlayer player, UUID playerUUID, PermissionNode<T> node, PermissionDynamicContext<?>... context) {
-		if (player == null) {
-			return PermissionAPI.getOfflinePermission(playerUUID, node, context);
-		}
-		return PermissionAPI.getPermission(player, node, context);
-	}
-
-	public record CommandPermissionNode(PermissionNode<Boolean> node, int fallbackLevel) implements Predicate<CommandSourceStack> {
+	public record CommandPermissionNode(String node, int fallbackLevel, boolean defaultValue) implements Predicate<CommandSourceStack> {
 
 		@Override
 		public boolean test(CommandSourceStack source) {
-			//See https://github.com/MinecraftForge/MinecraftForge/commit/f7eea35cb9b043aae0a3866a9578724aa7560585 for details on why
-			// has permission is checked first and the implications
-			return source.hasPermission(fallbackLevel) || source.source instanceof ServerPlayer player && PermissionAPI.getPermission(player, node);
+			//The permission level is checked first, as upstream does, so operators and the console always pass
+			return source.hasPermission(fallbackLevel) || source.source instanceof ServerPlayer player && Permissions.check(player, node, defaultValue);
 		}
-	}
-
-	@FunctionalInterface
-	private interface ResultTransformer<T> {
-
-		T transform(@Nullable ServerPlayer player, UUID playerUUID, T resolved, PermissionDynamicContext<?>... context);
 	}
 }

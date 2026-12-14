@@ -180,9 +180,6 @@ def forgeOnlyVanillaMembers = [
     [~/\bFluidTags\.create\(/, "${patched}ForgeTagKeys.fluid("],
     [~/\bItemBlockRenderTypes\.setRenderLayer\(/, "${patched}ForgeRenderLayers.setRenderLayer("],
     [~/\.restoringBlockSnapshots = (true|false)\b/, '.setRestoringBlockSnapshots($1)'],
-    // Forge runs the logical server in its own thread group; Fabric does not (SidedThreadGroups explains).
-    [~/Thread\.currentThread\(\)\.getThreadGroup\(\) == SidedThreadGroups\.SERVER/, 'SidedThreadGroups.isServerThread()'],
-    [~/Thread\.currentThread\(\)\.getThreadGroup\(\) != SidedThreadGroups\.SERVER/, '!SidedThreadGroups.isServerThread()'],
     // Forge-only constructors, builder methods and static helpers, rewritten only in the files that use them.
     [~/\bnew KeyMapping\(/, 'new ports.projecte.lib.client.settings.ForgeKeyMapping(', ~/ClientKeyHelper\.java$/],
     [~/\bnew CreativeModeTab\(/, "new ${patched}ForgeCreativeModeTab(", ~/ItemDeferredRegister\.java$/],

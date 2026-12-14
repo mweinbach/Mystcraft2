@@ -35,12 +35,12 @@ import moze_intel.projecte.network.PacketHandler;
 import moze_intel.projecte.network.packets.to_client.SyncEmcPKT.EmcPKTInfo;
 import moze_intel.projecte.network.packets.to_client.knowledge.UpdateTransmutationTargetsPkt;
 import moze_intel.projecte.utils.AnnotationHelper;
+import moze_intel.projecte.utils.LogicalSides;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ReloadableServerResources;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.server.ServerLifecycleHooks;
 import org.apache.commons.math3.fraction.BigFraction;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Range;
@@ -179,7 +179,7 @@ public final class EMCMappingHandler {
 		//Start by doing our implementations
 		FuelMapper.loadMap();
 		loadIndex++;
-		MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+		MinecraftServer server = LogicalSides.currentServer();
 		if (server != null) {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				player.getCapability(PECapabilities.KNOWLEDGE_CAPABILITY).ifPresent(knowledge -> {

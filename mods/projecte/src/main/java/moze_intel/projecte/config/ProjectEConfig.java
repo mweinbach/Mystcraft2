@@ -1,8 +1,11 @@
 package moze_intel.projecte.config;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import moze_intel.projecte.PECore;
-import net.minecraftforge.fml.loading.FMLPaths;
+import net.fabricmc.loader.api.FabricLoader;
 
 public class ProjectEConfig {
 
@@ -12,7 +15,12 @@ public class ProjectEConfig {
 	public static final ClientConfig client = new ClientConfig();
 
 	static {
-		CONFIG_DIR = FMLPaths.getOrCreateGameRelativePath(FMLPaths.CONFIGDIR.get().resolve(PECore.MODNAME), PECore.MODNAME);
+		CONFIG_DIR = FabricLoader.getInstance().getConfigDir().resolve(PECore.MODNAME);
+		try {
+			Files.createDirectories(CONFIG_DIR);
+		} catch (IOException e) {
+			throw new UncheckedIOException("Failed to create directory " + CONFIG_DIR, e);
+		}
 	}
 
 	public static void register() {

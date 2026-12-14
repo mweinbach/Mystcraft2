@@ -14,6 +14,7 @@ import moze_intel.projecte.impl.TransmutationOffline;
 import moze_intel.projecte.impl.capability.AlchBagImpl;
 import moze_intel.projecte.impl.capability.KnowledgeImpl;
 import moze_intel.projecte.network.PacketHandler;
+import moze_intel.projecte.utils.LogicalSides;
 import moze_intel.projecte.utils.PlayerHelper;
 import moze_intel.projecte.utils.text.PELang;
 import net.minecraft.ChatFormatting;
@@ -41,10 +42,8 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.util.thread.SidedThreadGroups;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
-import net.minecraftforge.server.ServerLifecycleHooks;
 
 @Mod.EventBusSubscriber(modid = PECore.MODID)
 public class PlayerEvents {
@@ -121,7 +120,7 @@ public class PlayerEvents {
 
 	@SubscribeEvent
 	public static void onConstruct(EntityEvent.EntityConstructing evt) {
-		if (Thread.currentThread().getThreadGroup() == SidedThreadGroups.SERVER // No world to check yet
+		if (LogicalSides.isServerThread() // No world to check yet
 			&& evt.getEntity() instanceof Player && !(evt.getEntity() instanceof FakePlayer)) {
 			TransmutationOffline.clear(evt.getEntity().getUUID());
 			PECore.debugLog("Clearing offline data cache in preparation to load online data");
@@ -132,7 +131,7 @@ public class PlayerEvents {
 	public static void onHighAlchemistJoin(PlayerEvent.PlayerLoggedInEvent evt) {
 		if (PECore.uuids.contains(evt.getEntity().getUUID().toString())) {
 			Component joinMessage = PELang.HIGH_ALCHEMIST.translateColored(ChatFormatting.BLUE, ChatFormatting.GOLD, evt.getEntity().getDisplayName());
-			ServerLifecycleHooks.getCurrentServer().getPlayerList().broadcastSystemMessage(joinMessage, false);
+			LogicalSides.currentServer().getPlayerList().broadcastSystemMessage(joinMessage, false);
 		}
 	}
 

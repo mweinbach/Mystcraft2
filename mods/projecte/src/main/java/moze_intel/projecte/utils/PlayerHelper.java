@@ -8,6 +8,7 @@ import moze_intel.projecte.integration.IntegrationHelper;
 import moze_intel.projecte.integration.curios.CuriosIntegration;
 import moze_intel.projecte.network.PacketHandler;
 import moze_intel.projecte.network.packets.to_client.CooldownResetPKT;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
@@ -29,9 +30,7 @@ import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.BlockSnapshot;
 import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.fml.ModList;
 import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.server.ServerLifecycleHooks;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.Nullable;
@@ -102,7 +101,7 @@ public final class PlayerHelper {
 
 	@Nullable
 	public static IItemHandler getCurios(Player player) {
-		if (ModList.get().isLoaded(IntegrationHelper.CURIO_MODID)) {
+		if (FabricLoader.getInstance().isModLoaded(IntegrationHelper.CURIO_MODID)) {
 			return CuriosIntegration.getAll(player);
 		}
 		return null;
@@ -131,7 +130,7 @@ public final class PlayerHelper {
 	}
 
 	public static boolean hasEditPermission(ServerPlayer player, BlockPos pos) {
-		if (ServerLifecycleHooks.getCurrentServer().isUnderSpawnProtection((ServerLevel) player.getCommandSenderWorld(), pos, player)) {
+		if (LogicalSides.currentServer().isUnderSpawnProtection((ServerLevel) player.getCommandSenderWorld(), pos, player)) {
 			return false;
 		}
 		return Arrays.stream(Direction.values()).allMatch(e -> player.mayUseItemAt(pos, e, ItemStack.EMPTY));

@@ -47,7 +47,6 @@ import moze_intel.projecte.impl.TransmutationOffline;
 import moze_intel.projecte.integration.IntegrationHelper;
 import moze_intel.projecte.network.PacketHandler;
 import moze_intel.projecte.network.ThreadCheckUUID;
-import moze_intel.projecte.network.ThreadCheckUpdate;
 import moze_intel.projecte.network.commands.ClearKnowledgeCMD;
 import moze_intel.projecte.network.commands.DumpMissingEmc;
 import moze_intel.projecte.network.commands.EMCCMD;
@@ -58,6 +57,7 @@ import moze_intel.projecte.network.commands.SetEmcCMD;
 import moze_intel.projecte.network.commands.ShowBagCMD;
 import moze_intel.projecte.utils.WorldHelper;
 import moze_intel.projecte.utils.WorldTransmutations;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -109,7 +109,6 @@ import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.registries.RegisterEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -129,7 +128,7 @@ public class PECore {
 	public static ModContainer MOD_CONTAINER;
 
 	public static void debugLog(String msg, Object... args) {
-		if (!FMLEnvironment.production || ProjectEConfig.common.debugLogging.get()) {
+		if (FabricLoader.getInstance().isDevelopmentEnvironment() || ProjectEConfig.common.debugLogging.get()) {
 			LOGGER.info(msg, args);
 		} else {
 			LOGGER.debug(msg, args);
@@ -166,7 +165,6 @@ public class PECore {
 		MinecraftForge.EVENT_BUS.addListener(this::registerCommands);
 		MinecraftForge.EVENT_BUS.addListener(this::serverStarting);
 		MinecraftForge.EVENT_BUS.addListener(this::serverQuit);
-		MinecraftForge.EVENT_BUS.addListener(PEPermissions::registerPermissionNodes);
 
 		//Register our config files
 		ProjectEConfig.register();
@@ -198,8 +196,6 @@ public class PECore {
 	}
 
 	private void commonSetup(FMLCommonSetupEvent event) {
-		new ThreadCheckUpdate().start();
-
 		EMCMappingHandler.loadMappers();
 		CraftingMapper.loadMappers();
 		NBTManager.loadProcessors();

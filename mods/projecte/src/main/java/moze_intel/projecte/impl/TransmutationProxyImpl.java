@@ -5,11 +5,9 @@ import java.util.UUID;
 import moze_intel.projecte.api.capabilities.IKnowledgeProvider;
 import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.api.proxy.ITransmutationProxy;
+import moze_intel.projecte.utils.LogicalSides;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.fml.util.thread.SidedThreadGroups;
-import net.minecraftforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.NotNull;
 
 public class TransmutationProxyImpl implements ITransmutationProxy {
@@ -22,16 +20,15 @@ public class TransmutationProxyImpl implements ITransmutationProxy {
 	@NotNull
 	@Override
 	public IKnowledgeProvider getKnowledgeProviderFor(@NotNull UUID playerUUID) {
-		if (Thread.currentThread().getThreadGroup() != SidedThreadGroups.SERVER) {
-			return DistExecutor.unsafeRunForDist(() -> () -> {
-				Preconditions.checkState(Minecraft.getInstance().player != null, "Client player doesn't exist!");
-				return Minecraft.getInstance().player.getCapability(PECapabilities.KNOWLEDGE_CAPABILITY).orElseThrow(NullPointerException::new);
-			}, () -> () -> {
+		if (!LogicalSides.isServerThread()) {
+			if (!LogicalSides.isPhysicalClient()) {
 				throw new RuntimeException("unreachable");
-			});
+			}
+			Preconditions.checkState(Minecraft.getInstance().player != null, "Client player doesn't exist!");
+			return Minecraft.getInstance().player.getCapability(PECapabilities.KNOWLEDGE_CAPABILITY).orElseThrow(NullPointerException::new);
 		} else {
 			Preconditions.checkNotNull(playerUUID);
-			Preconditions.checkNotNull(ServerLifecycleHooks.getCurrentServer(), "Server must be running to query knowledge!");
+			Preconditions.checkNotNull(LogicalSides.currentServer(), "Server must be running to query knowledge!");
 			Player player = findOnlinePlayer(playerUUID);
 			if (player != null) {
 				return player.getCapability(PECapabilities.KNOWLEDGE_CAPABILITY).orElseThrow(NullPointerException::new);
@@ -41,7 +38,7 @@ public class TransmutationProxyImpl implements ITransmutationProxy {
 	}
 
 	private Player findOnlinePlayer(UUID playerUUID) {
-		for (Player player : ServerLifecycleHooks.getCurrentServer().getPlayerList().getPlayers()) {
+		for (Player player : LogicalSides.currentServer().getPlayerList().getPlayers()) {
 			if (player.getUUID().equals(playerUUID)) {
 				return player;
 			}

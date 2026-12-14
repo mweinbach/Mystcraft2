@@ -16,16 +16,15 @@ import moze_intel.projecte.api.ItemInfo;
 import moze_intel.projecte.api.capabilities.IKnowledgeProvider;
 import moze_intel.projecte.impl.capability.KnowledgeImpl;
 import moze_intel.projecte.utils.ItemHelper;
+import moze_intel.projecte.utils.LogicalSides;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.LevelResource;
-import net.minecraftforge.fml.util.thread.SidedThreadGroups;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.IItemHandlerModifiable;
-import net.minecraftforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.NotNull;
 
 public class TransmutationOffline {
@@ -53,8 +52,8 @@ public class TransmutationOffline {
 	}
 
 	private static boolean cacheOfflineData(UUID playerUUID) {
-		Preconditions.checkState(Thread.currentThread().getThreadGroup() == SidedThreadGroups.SERVER, "CRITICAL: Trying to read filesystem on client!!");
-		MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+		Preconditions.checkState(LogicalSides.isServerThread(), "CRITICAL: Trying to read filesystem on client!!");
+		MinecraftServer server = LogicalSides.currentServer();
 		File playerData = server.getWorldPath(LevelResource.PLAYER_DATA_DIR).toFile();
 		if (playerData.exists()) {
 			File player = new File(playerData, playerUUID.toString() + ".dat");

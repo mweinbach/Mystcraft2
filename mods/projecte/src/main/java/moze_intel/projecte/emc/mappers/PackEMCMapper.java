@@ -28,13 +28,13 @@ import moze_intel.projecte.api.nss.NSSFake;
 import moze_intel.projecte.api.nss.NSSItem;
 import moze_intel.projecte.api.nss.NormalizedSimpleStack;
 import moze_intel.projecte.emc.EMCMappingHandler;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ResourceLocationException;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.ReloadableServerResources;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 
@@ -90,7 +90,7 @@ public class PackEMCMapper implements IEMCMapper<NormalizedSimpleStack, Long> {
 	public Map<NormalizedSimpleStack, Long> collect(CommentedFileConfig config, ResourceManager resourceManager) {
 		String file = EMCMappingHandler.getOrSetDefault(config, "PackEMCMapper.file", "The pack EMC table PackEMCMapper reads, relative to the config "
 																				  + "directory. A flat {\"namespace:item\": emc} JSON object.", DEFAULT_FILE);
-		Path path = FMLPaths.CONFIGDIR.get().resolve(file);
+		Path path = FabricLoader.getInstance().getConfigDir().resolve(file);
 		JsonObject table = readTable(path);
 		Set<String> nativeNamespaces = nativeNamespaces(resourceManager);
 		Predicate<String> allowedNamespace = namespace -> !nativeNamespaces.contains(namespace);

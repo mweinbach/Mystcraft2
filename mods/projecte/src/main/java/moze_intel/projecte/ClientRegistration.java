@@ -30,6 +30,7 @@ import moze_intel.projecte.rendering.TransmutationRenderingOverlay;
 import moze_intel.projecte.utils.ClientKeyHelper;
 import moze_intel.projecte.utils.Constants;
 import moze_intel.projecte.utils.ItemHelper;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor;
 import net.minecraft.client.gui.screens.Screen;
@@ -53,7 +54,6 @@ import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.registries.RegisterEvent;
@@ -87,7 +87,7 @@ public class ClientRegistration {
 
 	@SubscribeEvent
 	public static void clientSetup(FMLClientSetupEvent evt) {
-		if (ModList.get().isLoaded("jei")) {
+		if (FabricLoader.getInstance().isModLoaded("jei")) {
 			//Note: This listener is only registered if JEI is loaded
 			MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, (ScreenEvent.Opening event) -> {
 				if (event.getCurrentScreen() instanceof PEContainerScreen<?> screen) {
@@ -156,7 +156,7 @@ public class ClientRegistration {
 	public static void onStitch(TextureStitchEvent.Pre evt) {
 		if (evt.getAtlas().location().equals(TextureAtlas.LOCATION_BLOCKS)) {
 			//If curios is loaded add the klein star slot icon the the block map as curios no longer does it automatically
-			if (ModList.get().isLoaded(IntegrationHelper.CURIO_MODID)) {
+			if (FabricLoader.getInstance().isModLoaded(IntegrationHelper.CURIO_MODID)) {
 				evt.addSprite(IntegrationHelper.CURIOS_KLEIN_STAR);
 			}
 		}
