@@ -1,11 +1,12 @@
 package cofh.thermal.core.block.entity.device;
 
+import net.minecraft.resources.ResourceLocation;
+import static cofh.lib.util.constants.ModIds.ID_THERMAL;
 import cofh.core.util.helpers.AugmentDataHelper;
 import cofh.core.util.helpers.InventoryHelper;
 import cofh.lib.api.block.entity.IAreaEffectTile;
 import cofh.lib.api.block.entity.ITickableTile;
 import cofh.lib.xp.XpStorage;
-import cofh.thermal.core.client.ThermalTextures;
 import cofh.thermal.core.config.ThermalCoreConfig;
 import cofh.thermal.core.inventory.container.device.DeviceCollectorContainer;
 import cofh.thermal.lib.block.entity.DeviceBlockEntity;
@@ -45,7 +46,7 @@ public class DeviceCollectorTile extends DeviceBlockEntity implements ITickableT
     protected static final int TIME_CONSTANT = 20;
 
     protected static final ModelData MODEL_DATA = ModelData.builder()
-            .with(UNDERLAY, ThermalTextures.DEVICE_COLLECTOR_UNDERLAY_LOC)
+            .with(UNDERLAY, new ResourceLocation(ID_THERMAL + ":block/devices/device_collector_underlay"))
             .build();
 
     protected static final Predicate<ItemEntity> VALID_ITEM_ENTITY = item -> {

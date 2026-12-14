@@ -1,7 +1,7 @@
 package cofh.lib.util.helpers;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.Item;
@@ -30,19 +30,25 @@ public final class StringHelper {
         return input.substring(0, 1).toUpperCase(Locale.ROOT) + input.substring(1);
     }
 
+    // Language works on both sides (I18n is client-only); on the client it holds the selected language.
     public static String localize(String key) {
 
-        return I18n.get(key);
+        return Language.getInstance().getOrDefault(key);
     }
 
     public static String localize(String key, Object... format) {
 
-        return I18n.get(key, format);
+        String pattern = Language.getInstance().getOrDefault(key);
+        try {
+            return String.format(pattern, format);
+        } catch (java.util.IllegalFormatException e) {
+            return "Format error: " + pattern;
+        }
     }
 
     public static boolean canLocalize(String key) {
 
-        return I18n.exists(key);
+        return Language.getInstance().has(key);
     }
 
     public static String format(long number) {
