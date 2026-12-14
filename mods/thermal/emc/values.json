@@ -81,6 +81,154 @@
     "cofh_core:dev_stick": {
       "excluded": "A developer debugging item with no recipe."
     },
+    "redstone_arsenal:flux_axe": {
+      "projecte": 42301,
+      "itemalchemy": 16930,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_boots": {
+      "projecte": 53240,
+      "itemalchemy": 28208,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_bow": {
+      "projecte": 22370,
+      "itemalchemy": 9680,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_chestplate": {
+      "projecte": 87544,
+      "itemalchemy": 37552,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_controller": {
+      "projecte": 4735,
+      "itemalchemy": 4718,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_crossbow": {
+      "projecte": 42325,
+      "itemalchemy": 16954,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_dust": {
+      "projecte": 2368,
+      "itemalchemy": 2363,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_elytra": {
+      "excluded": "Crafted around a vanilla elytra, which ProjectE leaves unvalued; an elytra is a one-per-End-ship trophy, so neither system prices the flux version."
+    },
+    "redstone_arsenal:flux_excavator": {
+      "projecte": 61237,
+      "itemalchemy": 35794,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_fishing_rod": {
+      "projecte": 37591,
+      "itemalchemy": 12238,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_gear": {
+      "projecte": 9468,
+      "itemalchemy": 9432,
+      "source": "conversion flux_gear_from_ingots"
+    },
+    "redstone_arsenal:flux_gem": {
+      "projecte": 8352,
+      "itemalchemy": 2208,
+      "source": "explicit"
+    },
+    "redstone_arsenal:flux_gem_block": {
+      "projecte": 75168,
+      "itemalchemy": 19872,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_hammer": {
+      "projecte": 65971,
+      "itemalchemy": 40510,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_helmet": {
+      "projecte": 52124,
+      "itemalchemy": 20984,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_ingot": {
+      "projecte": 2367,
+      "itemalchemy": 2358,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_leggings": {
+      "projecte": 79192,
+      "itemalchemy": 35344,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_metal_block": {
+      "projecte": 21303,
+      "itemalchemy": 21222,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_nugget": {
+      "projecte": 263,
+      "itemalchemy": 262,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_obsidian_rod": {
+      "projecte": 17600,
+      "itemalchemy": 4928,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_pickaxe": {
+      "projecte": 42301,
+      "itemalchemy": 16930,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_plating": {
+      "projecte": 8910,
+      "itemalchemy": 5820,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_quiver": {
+      "projecte": 50885,
+      "itemalchemy": 25862,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_shield": {
+      "projecte": 48506,
+      "itemalchemy": 23492,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_shovel": {
+      "projecte": 37567,
+      "itemalchemy": 12214,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_sickle": {
+      "projecte": 24701,
+      "itemalchemy": 12002,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_sword": {
+      "projecte": 22334,
+      "itemalchemy": 9644,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_trident": {
+      "projecte": 41099,
+      "itemalchemy": 28465,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_wrench": {
+      "projecte": 31802,
+      "itemalchemy": 19076,
+      "source": "recipe"
+    },
+    "redstone_arsenal:obsidian_rod": {
+      "projecte": 896,
+      "itemalchemy": 512,
+      "source": "recipe"
+    },
     "thermal:amaranth": {
       "projecte": 24,
       "itemalchemy": 24,

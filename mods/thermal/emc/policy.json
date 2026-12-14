@@ -4,7 +4,8 @@
     "thermal",
     "cofh_core",
     "tools_complement",
-    "archers_paradox"
+    "archers_paradox",
+    "redstone_arsenal"
   ],
   "loaders": {
     "projecte": "fabric",
@@ -25,7 +26,8 @@
     "thermal": "src/main/resources",
     "cofh_core": "src/main/resources",
     "tools_complement": "src/main/resources",
-    "archers_paradox": "src/main/resources"
+    "archers_paradox": "src/main/resources",
+    "redstone_arsenal": "src/main/resources"
   },
   "conditions": {
     "thermal:flag": {
@@ -36,8 +38,7 @@
         "mod_quark": false,
         "mod_create": false,
         "mod_farmersdelight": false,
-        "mod_mekanism": false,
-        "mod_redstone_arsenal": false
+        "mod_mekanism": false
       },
       "why": "CoFH Core and the Thermal modules turn their feature flags on at startup with setFlag, and a flag nothing sets stays off. This port also turns on the armor, explosives, potion augment, charge bench, hive extractor and soil infuser flags that upstream's Innovation, Cultivation and Locomotion modules set. Nothing sets rockwool (four centrifuge recipes), and mod_quark needs Quark (two insolator recipes). Thermal Integration's mod_<id> flags need their mod: Create, Farmer's Delight and Mekanism are not part of this jar, so their compatibility recipes are counted as not loaded."
     },
@@ -329,6 +330,11 @@
     "thermal:rose_gold_ingot": {
       "emc": 1080,
       "why": "The smelter alloys one gold and one copper ingot (or dust) into two rose gold: 1,088 each in ProjectE and 1,085 in Item Alchemy. 1,080 is the largest multiple of nine below both."
+    },
+    "redstone_arsenal:flux_gem": {
+      "projecte": 8352,
+      "itemalchemy": 2208,
+      "why": "Thermal Integration's bottler infuses a diamond with 250 mB of destabilized redstone (160) into a flux gem, cheaper than the crafting recipe's diamond and five redstone; the gem takes the bottler's price so the bottler never gains."
     }
   },
   "exclude": {
@@ -364,7 +370,8 @@
     "thermal:nuke_tnt": "Upstream registers it but ships no recipe, so it cannot be obtained in survival.",
     "thermal:copper_nugget": "A copper ingot is 128 in both systems, which nine nuggets cannot split evenly; any nugget value lets one of the two crafting recipes gain EMC or devalue the vanilla ingot.",
     "thermal:nuke_tnt_minecart": "Crafted from a nuke TNT, which has no survival recipe.",
-    "thermal:potion_cake": "Crafted with potions, whose NBT neither ProjectE nor Item Alchemy can price."
+    "thermal:potion_cake": "Crafted with potions, whose NBT neither ProjectE nor Item Alchemy can price.",
+    "redstone_arsenal:flux_elytra": "Crafted around a vanilla elytra, which ProjectE leaves unvalued; an elytra is a one-per-End-ship trophy, so neither system prices the flux version."
   },
   "conversions": [
     {
@@ -1306,6 +1313,14 @@
       "output": "thermal:rose_gold_coin",
       "ingredients": {
         "thermal:rose_gold_nugget": 3
+      }
+    },
+    {
+      "name": "flux_gear_from_ingots",
+      "why": "The press makes a flux gear from four flux ingots, without the crafting recipe's extra materials.",
+      "output": "redstone_arsenal:flux_gear",
+      "ingredients": {
+        "redstone_arsenal:flux_ingot": 4
       }
     }
   ],
