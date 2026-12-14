@@ -1,10 +1,9 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - Mekanism's flowing fluids on Fabric.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.fluids;
+package mekanism.common.fluid;
 
-import mekanism.api.fluid.FluidStack;
 
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -26,15 +25,15 @@ import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import org.jetbrains.annotations.Nullable;
-import ports.mekanism.lib.common.SoundActions;
+import mekanism.common.registration.impl.FluidDeferredRegister.MekanismFluidType;
 
 /**
  * A flowing fluid whose still and flowing forms, bucket, block and type are given by suppliers, so they can refer to
  * each other before all of them are registered.
  */
-public abstract class ForgeFlowingFluid extends FlowingFluid {
+public abstract class MekanismFlowingFluid extends FlowingFluid {
 
-    private final Supplier<? extends FluidType> fluidType;
+    private final Supplier<? extends MekanismFluidType> fluidType;
     private final Supplier<? extends Fluid> flowing;
     private final Supplier<? extends Fluid> still;
     @Nullable
@@ -46,7 +45,7 @@ public abstract class ForgeFlowingFluid extends FlowingFluid {
     private final float explosionResistance;
     private final int tickRate;
 
-    protected ForgeFlowingFluid(Properties properties) {
+    protected MekanismFlowingFluid(Properties properties) {
         this.fluidType = properties.fluidType;
         this.still = properties.still;
         this.flowing = properties.flowing;
@@ -58,8 +57,11 @@ public abstract class ForgeFlowingFluid extends FlowingFluid {
         this.tickRate = properties.tickRate;
     }
 
-    @Override
-    public FluidType getFluidType() {
+    /**
+     * The properties Mekanism registered this fluid with. Other mods read them through Fabric's
+     * {@link net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes}, where Mekanism registers them.
+     */
+    public MekanismFluidType getMekanismFluidType() {
         return fluidType.get();
     }
 
@@ -75,7 +77,7 @@ public abstract class ForgeFlowingFluid extends FlowingFluid {
 
     @Override
     protected boolean canConvertToSource() {
-        return getFluidType().canConvertToSource(new FluidStack(this, FluidType.BUCKET_VOLUME));
+        return getMekanismFluidType().canConvertToSource();
     }
 
     @Override
@@ -129,10 +131,10 @@ public abstract class ForgeFlowingFluid extends FlowingFluid {
 
     @Override
     public Optional<SoundEvent> getPickupSound() {
-        return Optional.ofNullable(getFluidType().getSound(SoundActions.BUCKET_FILL));
+        return Optional.ofNullable(getMekanismFluidType().getFillSound());
     }
 
-    public static class Flowing extends ForgeFlowingFluid {
+    public static class Flowing extends MekanismFlowingFluid {
 
         public Flowing(Properties properties) {
             super(properties);
@@ -156,7 +158,7 @@ public abstract class ForgeFlowingFluid extends FlowingFluid {
         }
     }
 
-    public static class Source extends ForgeFlowingFluid {
+    public static class Source extends MekanismFlowingFluid {
 
         public Source(Properties properties) {
             super(properties);
@@ -175,7 +177,7 @@ public abstract class ForgeFlowingFluid extends FlowingFluid {
 
     public static class Properties {
 
-        private final Supplier<? extends FluidType> fluidType;
+        private final Supplier<? extends MekanismFluidType> fluidType;
         private final Supplier<? extends Fluid> still;
         private final Supplier<? extends Fluid> flowing;
         @Nullable
@@ -187,7 +189,7 @@ public abstract class ForgeFlowingFluid extends FlowingFluid {
         private float explosionResistance = 1;
         private int tickRate = 5;
 
-        public Properties(Supplier<? extends FluidType> fluidType, Supplier<? extends Fluid> still, Supplier<? extends Fluid> flowing) {
+        public Properties(Supplier<? extends MekanismFluidType> fluidType, Supplier<? extends Fluid> still, Supplier<? extends Fluid> flowing) {
             this.fluidType = fluidType;
             this.still = still;
             this.flowing = flowing;

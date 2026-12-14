@@ -7,13 +7,11 @@ package ports.mekanism.platform;
 import java.nio.file.Path;
 import java.util.Objects;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import ports.mekanism.lib.common.capabilities.Capability;
 import ports.mekanism.lib.common.util.LazyOptional;
-import mekanism.api.fluid.FluidStack;
 import ports.mekanism.lib.registries.IForgeRegistry;
 import ports.mekanism.lib.registries.RegistryBuilder;
 
@@ -37,10 +35,6 @@ public final class Platform {
         Path gameDirectory();
 
         Path configDirectory();
-
-        Component fluidName(FluidStack stack);
-
-        String fluidTranslationKey(FluidStack stack);
 
         <V> IForgeRegistry<V> createRegistry(RegistryBuilder<V> builder);
 
@@ -74,14 +68,6 @@ public final class Platform {
     @Nullable
     public static MinecraftServer currentServer() {
         return backend().currentServer();
-    }
-
-    public static Component fluidName(FluidStack stack) {
-        return backend().fluidName(stack);
-    }
-
-    public static String fluidTranslationKey(FluidStack stack) {
-        return backend().fluidTranslationKey(stack);
     }
 
     @NotNull
