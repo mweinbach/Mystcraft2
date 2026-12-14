@@ -119,6 +119,10 @@ python3 mods/thermal/scripts/generate_td_recipes.py --check
 ./scripts/gradle.sh -p mods/thermal/fabric runGametest -PwithEmi -PwithPatchouli
 ```
 
+Patchouli 1.19.2-77 cuts a book's path at the first `data/` in its absolute path, so in a checkout below a directory
+containing `data/` (for example `.../userdata/...`) it loads no mod's book in development and
+`guidebookFollowsPatchouli` fails, saying so. Production jars are not affected.
+
 `./scripts/gradle.sh -p mods/thermal/fabric runAutotestClient -PwithEmi` opens a game window, builds a test scene and
 writes screenshots (machines, the camera in each fluid, a boat on crude oil, a machine screen, every Thermal EMI
 category) and `report.txt` to `fabric/build/autotest-client/autotest/`, then quits.

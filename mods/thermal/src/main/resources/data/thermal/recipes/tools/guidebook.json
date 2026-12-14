@@ -7,7 +7,7 @@
       ]
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "thermaldynamics:crafting_shapeless_nbt",
   "ingredients": [
     {
       "item": "minecraft:book"

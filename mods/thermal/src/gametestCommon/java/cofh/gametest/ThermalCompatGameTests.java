@@ -108,7 +108,14 @@ public class ThermalCompatGameTests implements FabricGameTest {
         static void run() {
 
             ItemStack book = vazkii.patchouli.api.PatchouliAPI.get().getBookStack(new ResourceLocation("thermal", "guidebook"));
-            assertTrue(!book.isEmpty(), "Patchouli has no thermal:guidebook book");
+            if (book.isEmpty()) {
+                // Patchouli 1.19.2-77 cuts a book's path at the first "data/" in its absolute path (BookRegistry#init),
+                // so a checkout under a directory such as ".../userdata/..." cannot load any mod's book in development.
+                String root = FabricLoader.getInstance().getModContainer("thermal").orElseThrow().getRootPaths().toString();
+                assertTrue(!root.contains("data/"), "Patchouli has no thermal:guidebook book. The checkout path contains \"data/\" ("
+                        + root + "), which Patchouli 1.19.2-77 mistakes for the data folder; run from a path without it");
+                throw new GameTestAssertException("Patchouli has no thermal:guidebook book");
+            }
             for (String processor : PATCHOULI_PROCESSORS) {
                 try {
                     Class<?> type = Class.forName(processor, false, ThermalCompatGameTests.class.getClassLoader());
