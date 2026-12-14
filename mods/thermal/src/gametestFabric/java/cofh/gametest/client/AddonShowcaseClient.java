@@ -100,6 +100,10 @@ public final class AddonShowcaseClient implements ClientModInitializer {
     private float pitch;
     private boolean ownScreen;
     private Consumer<ServerPlayer> everyTick;
+    /** Where the last scene put the player (set on the server thread), so shots wait for the client to get there. */
+    private static volatile Vec3 target;
+    private java.util.function.Predicate<Minecraft> awaiting;
+    private int awaitTicks;
 
     @Override
     public void onInitializeClient() {
@@ -124,11 +128,17 @@ public final class AddonShowcaseClient implements ClientModInitializer {
     // region SCRIPT
     private void script() {
 
+        // Warm-up: move to the platform and let the chunks there load and render before the first shot.
+        server("warm-up", (level, player) -> {
+            reset(level);
+            flyPlayer(level, player, 0.5D, DY + 64.5D, 0.0D, 180.0F, 0.0F);
+        }, 40);
+
         // Archer's Paradox arrows (and Redstone Arsenal's flux arrow and trident), in flight.
         server("arrows in flight", this::arrowsInFlight, 12);
         client(mc -> view(mc, CameraType.FIRST_PERSON, true, 180.0F, 0.0F), 10);
         shot("ap_arrows_in_flight");
-        server("arrows in flight (above)", (level, player) -> player.teleportTo(level, 0.5D, (DY + 70.5D), -2.0D, 180.0F, 45.0F), 5);
+        server("arrows in flight (above)", (level, player) -> tp(level, player, 0.5D, (DY + 70.5D), -2.0D, 180.0F, 45.0F), 5);
         client(mc -> view(mc, CameraType.FIRST_PERSON, true, 180.0F, 45.0F), 10);
         shot("ap_arrows_in_flight_above");
 
@@ -136,12 +146,13 @@ public final class AddonShowcaseClient implements ClientModInitializer {
         server("arrows stuck", this::arrowsStuck, 60);
         client(mc -> view(mc, CameraType.FIRST_PERSON, true, 146.0F, 8.0F), 10);
         shot("ap_arrows_stuck_wall");
-        server("arrows stuck (close)", (level, player) -> player.teleportTo(level, 2.0D, (DY + 64.5D), -6.5D, 150.0F, 10.0F), 5);
+        server("arrows stuck (close)", (level, player) -> tp(level, player, 2.0D, (DY + 64.5D), -6.5D, 150.0F, 10.0F), 5);
         client(mc -> view(mc, CameraType.FIRST_PERSON, true, 150.0F, 10.0F), 10);
         shot("ap_arrows_stuck_wall_close");
 
         // Redstone Arsenal gear on the player, third person.
         server("flux armor", (level, player) -> {
+            everyTick = null;
             reset(level);
             standPlayer(level, player, GameType.CREATIVE);
             equip(player, flux("flux_helmet"), flux("flux_chestplate"), flux("flux_leggings"), flux("flux_boots"));
@@ -172,6 +183,28 @@ public final class AddonShowcaseClient implements ClientModInitializer {
         server("empowered flux elytra", (level, player) -> player.setItemSlot(EquipmentSlot.CHEST, empowered(flux("flux_elytra"))), 10);
         client(mc -> view(mc, CameraType.THIRD_PERSON_BACK, true, 150.0F, 15.0F), 15);
         shot("rsa_flux_elytra_empowered_back");
+        // Fall-flying: drop from 24 blocks up with the elytra and keep the server's glide flag set.
+        server("flux elytra glide", (level, player) -> {
+            player.setItemSlot(EquipmentSlot.CHEST, flux("flux_elytra"));
+            player.getAbilities().flying = false;
+            player.onUpdateAbilities();
+            player.teleportTo(level, 0.5D, DY + 88.0D, 8.5D, 180.0F, 10.0F);
+            target = null;
+            everyTick = p -> {
+                if (!p.isOnGround() && !p.isFallFlying()) {
+                    p.startFallFlying();
+                }
+            };
+        }, 12);
+        client(mc -> view(mc, CameraType.THIRD_PERSON_BACK, true, 180.0F, 10.0F), 12);
+        log(() -> "flux elytra glide: client fall flying = " + Minecraft.getInstance().player.isFallFlying());
+        shot("rsa_flux_elytra_fall_flying_back");
+        client(mc -> view(mc, CameraType.THIRD_PERSON_FRONT, true, 180.0F, 10.0F), 4);
+        shot("rsa_flux_elytra_fall_flying_front");
+        server("stand again", (level, player) -> {
+            everyTick = null;
+            standPlayer(level, player, GameType.CREATIVE);
+        }, 10);
 
         // Held items: idle, then in use (blocking / pulling / throwing).
         heldItem("flux_shield", false, 0, "rsa_flux_shield_idle_front");
@@ -206,6 +239,19 @@ public final class AddonShowcaseClient implements ClientModInitializer {
         client(mc -> holdUse = true, 20);
         shot("rsa_flux_trident_first_person_throwing");
         client(mc -> holdUse = false, 5);
+        server("first person bow", (level, player) -> {
+            player.setItemSlot(EquipmentSlot.MAINHAND, flux("flux_bow"));
+            player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+        }, 10);
+        client(mc -> holdUse = true, 18);
+        shot("rsa_flux_bow_first_person_pulling");
+        client(mc -> holdUse = false, 10);
+        server("first person crossbow", (level, player) -> player.setItemSlot(EquipmentSlot.MAINHAND, flux("flux_crossbow")), 10);
+        client(mc -> holdUse = true, 12);
+        shot("rsa_flux_crossbow_first_person_charging");
+        client(mc -> holdUse = true, 25);
+        client(mc -> holdUse = false, 10);
+        shot("rsa_flux_crossbow_first_person_loaded");
 
         // Thrown trident, in flight and stuck in the floor.
         server("thrown trident", this::thrownTrident, 40);
@@ -214,6 +260,7 @@ public final class AddonShowcaseClient implements ClientModInitializer {
 
         // Flux shielding HUD row: survival, charged armor.
         server("flux shielding hud", (level, player) -> {
+            everyTick = null;
             reset(level);
             standPlayer(level, player, GameType.SURVIVAL);
             player.getInventory().clearContent();
@@ -274,10 +321,10 @@ public final class AddonShowcaseClient implements ClientModInitializer {
         server("armor stands", this::armorStands, 30);
         client(mc -> view(mc, CameraType.FIRST_PERSON, true, 0.0F, 12.0F), 15);
         shot("tcom_rsa_armor_stands");
-        server("armor stands (close)", (level, player) -> player.teleportTo(level, -3.0D, (DY + 64.0D), 4.5D, 0.0F, 10.0F), 5);
+        server("armor stands (close)", (level, player) -> tp(level, player, -3.0D, (DY + 64.0D), 4.5D, 0.0F, 10.0F), 5);
         client(mc -> view(mc, CameraType.FIRST_PERSON, true, 0.0F, 10.0F), 10);
         shot("tcom_armor_stands_close_left");
-        server("armor stands (close right)", (level, player) -> player.teleportTo(level, 3.5D, (DY + 64.0D), 4.5D, 0.0F, 10.0F), 5);
+        server("armor stands (close right)", (level, player) -> tp(level, player, 3.5D, (DY + 64.0D), 4.5D, 0.0F, 10.0F), 5);
         client(mc -> view(mc, CameraType.FIRST_PERSON, true, 0.0F, 10.0F), 10);
         shot("tcom_rsa_armor_stands_close_right");
 
@@ -449,10 +496,22 @@ public final class AddonShowcaseClient implements ClientModInitializer {
             level.addFreshEntity(entity);
         }
         flyPlayer(level, player, 0.5D, (DY + 64.5D), 0.0D, 180.0F, 0.0F);
+        // Air drag would slow the arrows to a standstill, and an arrow without motion turns to face +Z; keep them
+        // drifting along +X so each one stays side-on.
+        everyTick = p -> keepDrifting(p.getLevel());
+    }
+
+    private static void keepDrifting(ServerLevel level) {
+
+        for (Entity entity : level.getEntities((Entity) null, new AABB(ORIGIN).inflate(RADIUS), e -> e instanceof net.minecraft.world.entity.projectile.Projectile && e.isNoGravity())) {
+            entity.setDeltaMovement(0.01D, 0.0D, 0.0D);
+            entity.hurtMarked = true;
+        }
     }
 
     private void arrowsStuck(ServerLevel level, ServerPlayer player) {
 
+        everyTick = null;
         reset(level);
         for (int x = -6; x <= 6; ++x) {
             for (int y = 64 + DY; y <= 70 + DY; ++y) {
@@ -497,6 +556,7 @@ public final class AddonShowcaseClient implements ClientModInitializer {
         stuck.pickup = AbstractArrow.Pickup.DISALLOWED;
         level.addFreshEntity(stuck);
         flyPlayer(level, player, 0.5D, (DY + 66.0D), 0.0D, 180.0F, 25.0F);
+        everyTick = p -> keepDrifting(p.getLevel());
     }
 
     private void armorStands(ServerLevel level, ServerPlayer player) {
@@ -695,11 +755,18 @@ public final class AddonShowcaseClient implements ClientModInitializer {
 
     private static void flyPlayer(ServerLevel level, ServerPlayer player, double x, double y, double z, float yaw, float pitch) {
 
+        target = new Vec3(x, y, z);
         player.setGameMode(GameType.CREATIVE);
         player.getAbilities().flying = true;
         player.onUpdateAbilities();
         player.teleportTo(level, x, y, z, yaw, pitch);
         player.setDeltaMovement(Vec3.ZERO);
+    }
+
+    private static void tp(ServerLevel level, ServerPlayer player, double x, double y, double z, float yaw, float pitch) {
+
+        player.teleportTo(level, x, y, z, yaw, pitch);
+        target = new Vec3(x, y, z);
     }
 
     private static void standPlayer(ServerLevel level, ServerPlayer player, GameType type) {
@@ -708,6 +775,7 @@ public final class AddonShowcaseClient implements ClientModInitializer {
         player.getAbilities().flying = false;
         player.onUpdateAbilities();
         player.teleportTo(level, 0.5D, (DY + 64.0D), 0.5D, 180.0F, 0.0F);
+        target = new Vec3(0.5D, DY + 64.0D, 0.5D);
         player.setDeltaMovement(Vec3.ZERO);
         player.setHealth(player.getMaxHealth());
         player.getFoodData().setFoodLevel(20);
@@ -845,6 +913,27 @@ public final class AddonShowcaseClient implements ClientModInitializer {
 
     private void server(String label, ServerAction action, int delay) {
 
+        serverOnly(label, action, delay);
+        awaitScene();
+    }
+
+    /**
+     * Waits until the client player is at the scene's position and every chunk mesh around it is built, so a shot
+     * never catches the terrain the player came from.
+     */
+    private void awaitScene() {
+
+        steps.add(new Step(mc -> {
+            awaiting = m -> {
+                Vec3 at = target;
+                return at == null || m.player.position().distanceTo(at) < 2.0D && m.level.hasChunkAt(new BlockPos(at)) && m.levelRenderer.hasRenderedAllChunks();
+            };
+            awaitTicks = 400;
+        }, 5));
+    }
+
+    private void serverOnly(String label, ServerAction action, int delay) {
+
         steps.add(new Step(mc -> {
             MinecraftServer server = mc.getSingleplayerServer();
             server.execute(() -> {
@@ -923,12 +1012,26 @@ public final class AddonShowcaseClient implements ClientModInitializer {
         player.yBodyRot = yaw;
         player.yBodyRotO = yaw;
         mc.options.keyUse.setDown(holdUse);
+        if (mc.screen != null) {
+            parkCursor(mc);
+        }
         if (everyTick != null) {
             Consumer<ServerPlayer> action = everyTick;
             mc.getSingleplayerServer().execute(() -> action.accept(mc.getSingleplayerServer().getPlayerList().getPlayers().get(0)));
         }
         if (wait > 0) {
             --wait;
+            return;
+        }
+        if (awaiting != null) {
+            if (!awaiting.test(mc) && --awaitTicks > 0) {
+                return;
+            }
+            if (awaitTicks <= 0) {
+                report.add("step " + stepIndex + ": scene not ready after 400 ticks (player at " + mc.player.position() + ", target " + target + ")");
+            }
+            awaiting = null;
+            wait = 10;
             return;
         }
         if (stepIndex >= steps.size()) {
@@ -945,6 +1048,23 @@ public final class AddonShowcaseClient implements ClientModInitializer {
         wait = step.delay;
         if (stepIndex >= steps.size()) {
             writeReport();
+        }
+    }
+
+    /**
+     * Keeps the screen's mouse position in the top-left corner, so a real cursor resting over the window does not
+     * hover a slot and draw a stray tooltip into the shot.
+     */
+    private static void parkCursor(Minecraft mc) {
+
+        try {
+            for (String name : new String[]{"xpos", "ypos"}) {
+                Field field = net.minecraft.client.MouseHandler.class.getDeclaredField(name);
+                field.setAccessible(true);
+                field.setDouble(mc.mouseHandler, 0.0D);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
         }
     }
 
