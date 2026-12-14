@@ -27,6 +27,7 @@ Forge API call was rewritten onto vanilla and Fabric API; nothing in the jar ref
 | Forge block/item/entity hooks | `IItemHooks`, `IEnchantmentHooks`, `IFlammableBlock`, `ILightEmissionBlock`, `IPersistentDataHolder` and the mixins under `cofh.core.mixin` / `cofh.thermal.core.mixin` |
 | `onCaughtFire` | `IFlammableBlock`, called by `FireBlockMixin` and `TntBlockMixin` |
 | Position-aware light emission (cells, windowed Fluiducts) | `ILightEmissionBlock`, applied by `BlockLightEngineMixin` |
+| Glimmercap and Fluxtooth `getLightEmission` (0 while their light option is off) | The options (`Glowstone Mushroom Light`, `Redstone Mushroom Light`) feed the blocks' state light functions, and `ThermalCropConfig#refresh` recomputes the cached light of their states when the config loads (`TCulBlocks.refreshMushroomLight`; the access widener makes `BlockStateBase#lightEmission` mutable), so chunk lighting and light updates both see it |
 | Forge biome modifiers (`data/thermal/forge/biome_modifier`) | `TFndBiomeModifications` registers the same ores, trees and spawns with the Fabric Biome API; `#forge:is_sandy` maps to `#c:desert`, `#c:beach` and `#c:badlands`, `#forge:is_snowy` to `#c:snowy` |
 | Forge recipe `conditions` | `fabric:load_conditions`, converted in place by `scripts/convert_conditions.py`; `thermal:flag` and `cofh_core:tag_exists` are registered as Fabric resource conditions |
 | forge: tags | Kept; `scripts/generate_fabric_tags.py` writes Fabric bridges into `src/fabric/resources` (forge: tags with optional c: members, and c: tags for Thermal's content) |
@@ -62,7 +63,6 @@ Forge API call was rewritten onto vanilla and Fabric API; nothing in the jar ref
 - Thermal Innovation's Flux Pump, Flux Grapple (and its hook entity and renderer) and wireless charger block entity,
   which upstream ships but never registers, and their item models stay unused.
 - The data folders of the three addon modules' `forge` and `thermal` global loot modifiers (replaced in Java, above).
-- Config options for Glimmercap and Fluxtooth mushroom light (block light is fixed per state on Fabric).
 
 ## Behaviour fixes
 

@@ -2,6 +2,7 @@ package cofh.thermal.cultivation.config;
 
 import cofh.core.config.IBaseConfig;
 import cofh.lib.config.ConfigBuilder;
+import cofh.thermal.cultivation.init.TCulBlocks;
 
 import java.util.function.Supplier;
 
@@ -18,7 +19,13 @@ public class ThermalCropConfig implements IBaseConfig {
                 .comment("If TRUE, some Thermal Cultivation seeds will be able to drop from grass. Disabling this will ignore any datapack setting using Thermal's 'seeds_from_grass' Global Loot Modifier.")
                 .define("Drop Seeds From Grass", dropSeedsFromGrass);
 
-        // Port: the Glowstone/Redstone Mushroom Light options are gone; Fabric caches block light per state at registration.
+        glowstoneMushroomLight = builder
+                .comment("If TRUE, Glimmercap Mushrooms produce light when fully grown. Disabling this may improve performance.")
+                .define("Glowstone Mushroom Light", glowstoneMushroomLight);
+
+        redstoneMushroomLight = builder
+                .comment("If TRUE, Fluxtooth Mushrooms produce light when fully grown. Disabling this may improve performance.")
+                .define("Redstone Mushroom Light", redstoneMushroomLight);
 
         redstoneMushroomSignal = builder
                 .comment("If TRUE, Fluxtooth Mushrooms emit a redstone signal when fully grown. Disabling this may improve performance.")
@@ -27,9 +34,18 @@ public class ThermalCropConfig implements IBaseConfig {
         builder.pop();
     }
 
+    @Override
+    public void refresh() {
+
+        // Port: Fabric caches block light per state, so the mushrooms' light is recomputed once the options load.
+        TCulBlocks.refreshMushroomLight();
+    }
+
     // region CONFIG VARIABLES
     public static Supplier<Boolean> dropSeedsFromGrass = TRUE;
 
+    public static Supplier<Boolean> glowstoneMushroomLight = TRUE;
+    public static Supplier<Boolean> redstoneMushroomLight = TRUE;
     public static Supplier<Boolean> redstoneMushroomSignal = TRUE;
     // endregion
 }

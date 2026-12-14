@@ -25,8 +25,6 @@ come.
   - Fabric has no `ToolAction`s. The Flux Drill is tagged `#c:pickaxes` and `#c:shovels` and the Flux Saw `#c:axes`, so
     other mods' "is this a pickaxe/axe?" tag checks see them; a mod asking about a single action (stripping, scraping)
     some other way does not.
-  - Glimmercap and Fluxtooth mushroom light can no longer be turned off by config: Fabric reads block light from the
-    block state, fixed at registration. Fluxtooth's redstone signal option still works.
   - Grass seed drops are added to the grass, tall grass, fern and large fern tables (upstream matched those blocks);
     a datapack can no longer change the seed list through the old global loot modifier JSON.
 - **Items from the other Thermal modules.** The armor sets, elemental and phytogro explosives, potion augments,

@@ -22,6 +22,8 @@ import net.minecraft.world.level.material.Material;
 import net.minecraft.world.level.material.MaterialColor;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.function.ToIntFunction;
+
 import static cofh.lib.util.constants.BlockStatePropertiesCoFH.AGE_0_4;
 import static cofh.lib.util.constants.ModIds.ID_THERMAL_CULTIVATION;
 import static cofh.thermal.core.ThermalCore.BLOCKS;
@@ -35,6 +37,32 @@ import static cofh.thermal.lib.common.ThermalItemGroups.THERMAL_FOODS;
 import static net.minecraft.world.level.block.state.BlockBehaviour.Properties.of;
 
 public class TCulBlocks {
+
+    // Port: upstream's position-aware getLightEmission returned 0 when the light options were off. Fabric reads light
+    // from the cached state value, so these functions are applied again when the options load (refreshMushroomLight).
+    private static final ToIntFunction<BlockState> GLOWSTONE_MUSHROOM_LIGHT = state -> glowstoneMushroomLight.get() && state.getValue(AGE_0_4) == 4 ? 12 : 0;
+    private static final ToIntFunction<BlockState> REDSTONE_MUSHROOM_LIGHT = state -> redstoneMushroomLight.get() && state.getValue(AGE_0_4) == 4 ? 7 : 0;
+
+    /**
+     * Recomputes the cached light of the Glimmercap and Fluxtooth states from the crop config. Chunks lit afterwards,
+     * and light updates, use the new values; saved light is kept, as upstream.
+     */
+    public static void refreshMushroomLight() {
+
+        refreshLight(ID_GLOWSTONE_MUSHROOM, GLOWSTONE_MUSHROOM_LIGHT);
+        refreshLight(ID_REDSTONE_MUSHROOM, REDSTONE_MUSHROOM_LIGHT);
+    }
+
+    private static void refreshLight(String id, ToIntFunction<BlockState> light) {
+
+        Block block = BLOCKS.get(id);
+        if (block == null) {
+            return;
+        }
+        for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+            state.lightEmission = light.applyAsInt(state);
+        }
+    }
 
     private TCulBlocks() {
 
@@ -165,9 +193,9 @@ public class TCulBlocks {
         // registerTallPerennial(ID_HOPS);
         registerPerennial(ID_TEA);
 
-        BLOCKS.register(ID_GLOWSTONE_MUSHROOM, () -> new CropBlockMushroom(of(Material.PLANT).noCollission().randomTicks().strength(0.0F, 0.0F).sound(SoundType.NETHER_WART).lightLevel((state) -> state.getValue(AGE_0_4) == 4 ? 12 : 0)).seed(ITEMS.getSup(spores(ID_GLOWSTONE_MUSHROOM))));
+        BLOCKS.register(ID_GLOWSTONE_MUSHROOM, () -> new CropBlockMushroom(of(Material.PLANT).noCollission().randomTicks().strength(0.0F, 0.0F).sound(SoundType.NETHER_WART).lightLevel(GLOWSTONE_MUSHROOM_LIGHT)).seed(ITEMS.getSup(spores(ID_GLOWSTONE_MUSHROOM))));
         registerMushroom(ID_GUNPOWDER_MUSHROOM);
-        BLOCKS.register(ID_REDSTONE_MUSHROOM, () -> new CropBlockMushroom(of(Material.PLANT).noCollission().randomTicks().strength(0.0F, 0.0F).sound(SoundType.NETHER_WART).lightLevel((state) -> state.getValue(AGE_0_4) == 4 ? 7 : 0)) {
+        BLOCKS.register(ID_REDSTONE_MUSHROOM, () -> new CropBlockMushroom(of(Material.PLANT).noCollission().randomTicks().strength(0.0F, 0.0F).sound(SoundType.NETHER_WART).lightLevel(REDSTONE_MUSHROOM_LIGHT)) {
 
             @Override
             public boolean isSignalSource(BlockState state) {
