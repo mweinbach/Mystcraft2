@@ -1,9 +1,5 @@
 package mekanism.tools.common;
 
-import com.google.common.collect.HashMultimap;
-import com.google.common.collect.Multimap;
-import java.util.ArrayList;
-import java.util.Collection;
 import mekanism.api.providers.IItemProvider;
 import mekanism.common.Mekanism;
 import mekanism.tools.client.ToolsClientRegistration;
@@ -28,9 +24,7 @@ import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tier;
-import net.minecraft.world.item.Tiers;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraftforge.common.TierSortingRegistry;
 import net.minecraftforge.eventbus.api.IEventBus;
 
 public class MekanismTools implements IModModule, IModLifecycle {
@@ -69,29 +63,11 @@ public class MekanismTools implements IModModule, IModLifecycle {
     public void commonSetup() {
         //Ensure our tags are all initialized
         ToolsTags.init();
-        registerTiers(MekanismToolsConfig.tools.bronze, MekanismToolsConfig.tools.lapisLazuli, MekanismToolsConfig.tools.osmium, MekanismToolsConfig.tools.steel,
-              MekanismToolsConfig.tools.refinedGlowstone, MekanismToolsConfig.tools.refinedObsidian);
+        //Port: Fabric mining compares Tier.getLevel() directly; there is no tier sorting registry to fill
         if (Mekanism.hooks.WildfireGenderModLoaded) {
             ToolsGenderCapabilityHelper.register();
         }
         Mekanism.logger.info("Loaded 'Mekanism: Tools' module.");
-    }
-
-    @SuppressWarnings("deprecation")
-    private void registerTiers(BaseMekanismMaterial... tiers) {
-        Multimap<Integer, Tier> vanillaTiers = HashMultimap.create();
-        for (Tiers vanillaTier : Tiers.values()) {
-            vanillaTiers.put(vanillaTier.getLevel(), vanillaTier);
-        }
-        for (BaseMekanismMaterial tier : tiers) {
-            int level = tier.getLevel();
-            Collection<Tier> equivalent = vanillaTiers.get(level);
-            Collection<Tier> vanillaNext = vanillaTiers.get(level + 1);
-            //If the tier is equivalent to another tier then the equivalent one should be placed in the after list
-            // and if it is equivalent to a vanilla tier (like all ours are when equivalent), the next tier
-            // should also specify the next tier in the before list
-            TierSortingRegistry.registerTier(tier.asTier(), rl(tier.getRegistryPrefix()), new ArrayList<>(equivalent), new ArrayList<>(vanillaNext));
-        }
     }
 
     private void setStackIfEmpty(LivingEntity entity, EquipmentSlot slot, ItemStack item) {

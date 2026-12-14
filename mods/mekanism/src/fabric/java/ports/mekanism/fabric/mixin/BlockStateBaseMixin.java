@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.mekanism.lib.common.ForgeHooks;
+import ports.mekanism.fabric.common.MekanismGameHooks;
 
 /**
  * Vanilla asks {@code Player.getDestroySpeed} without a position. Forge's dig speed receives the position
@@ -23,11 +23,11 @@ public abstract class BlockStateBaseMixin {
 
     @Inject(method = "getDestroyProgress", at = @At("HEAD"))
     private void mekanism$breakPos(Player player, BlockGetter level, BlockPos pos, CallbackInfoReturnable<Float> cir) {
-        ForgeHooks.setBreakPos(pos);
+        MekanismGameHooks.setBreakPos(pos);
     }
 
     @Inject(method = "getDestroyProgress", at = @At("RETURN"))
     private void mekanism$clearBreakPos(Player player, BlockGetter level, BlockPos pos, CallbackInfoReturnable<Float> cir) {
-        ForgeHooks.clearBreakPos();
+        MekanismGameHooks.clearBreakPos();
     }
 }

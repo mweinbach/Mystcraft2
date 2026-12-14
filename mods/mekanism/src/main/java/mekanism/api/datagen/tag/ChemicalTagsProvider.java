@@ -8,15 +8,15 @@ import mekanism.api.chemical.pigment.Pigment;
 import mekanism.api.chemical.slurry.Slurry;
 import net.minecraft.core.Registry;
 import net.minecraft.data.DataGenerator;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.common.data.ForgeRegistryTagsProvider;
+import ports.mekanism.fabric.common.data.ExistingFileHelper;
+import ports.mekanism.fabric.common.data.RegistryTagsProvider;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * Helper classes for implementing tag providers for various chemical types.
  */
-public abstract class ChemicalTagsProvider<CHEMICAL extends Chemical<CHEMICAL>> extends ForgeRegistryTagsProvider<CHEMICAL> {
+public abstract class ChemicalTagsProvider<CHEMICAL extends Chemical<CHEMICAL>> extends RegistryTagsProvider<CHEMICAL> {
 
     private final String baseName;
 

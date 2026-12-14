@@ -92,10 +92,10 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.common.ForgeMod;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.common.UsernameCache;
+import ports.mekanism.fabric.common.MekanismGameHooks;
+import ports.mekanism.fabric.common.MekanismAttributes;
+import ports.mekanism.fabric.common.Tags;
+import ports.mekanism.fabric.common.UsernameCache;
 import mekanism.api.fluid.FluidStack;
 import mekanism.api.inventory.IItemHandler;
 import ports.mekanism.platform.Platform;
@@ -423,7 +423,7 @@ public final class MekanismUtils {
     }
 
     public static BlockHitResult rayTrace(Player player, ClipContext.Fluid fluidMode) {
-        return rayTrace(player, player.getAttributeValue(ForgeMod.REACH_DISTANCE.get()), fluidMode);
+        return rayTrace(player, player.getAttributeValue(MekanismAttributes.REACH_DISTANCE.get()), fluidMode);
     }
 
     public static BlockHitResult rayTrace(Player player, double reach) {
@@ -826,7 +826,7 @@ public final class MekanismUtils {
                 // block hardness values in a modded context
                 continue;
             }
-            int exp = ForgeHooks.onBlockBreakEvent(world, player.gameMode.getGameModeForPlayer(), player, foundPos);
+            int exp = MekanismGameHooks.onBlockBreakEvent(world, player.gameMode.getGameModeForPlayer(), player, foundPos);
             if (exp == -1) {
                 //If we can't actually break the block continue (this allows mods to stop us from vein mining into protected land)
                 continue;

@@ -8,10 +8,10 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
-import ports.mekanism.lib.common.util.NonNullConsumer;
-import ports.mekanism.lib.common.util.NonNullFunction;
-import ports.mekanism.lib.common.util.NonNullPredicate;
-import ports.mekanism.lib.common.util.NonNullSupplier;
+import ports.mekanism.fabric.common.util.NonNullConsumer;
+import ports.mekanism.fabric.common.util.NonNullFunction;
+import ports.mekanism.fabric.common.util.NonNullPredicate;
+import ports.mekanism.fabric.common.util.NonNullSupplier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

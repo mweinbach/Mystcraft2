@@ -46,7 +46,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.ForgeHooks;
+import ports.mekanism.fabric.common.MekanismGameHooks;
 
 /**
  * Break speed and item crafted reach the same Mekanism listeners Forge calls.
@@ -172,7 +172,7 @@ public class BreakSpeedGameTests {
             restore.run();
         }
         Player duringRemainder = witness.duringRemainder;
-        Player leaked = ForgeHooks.getCraftingPlayer();
+        Player leaked = MekanismGameHooks.getCraftingPlayer();
         helper.succeedWhen(() -> {
             check(sawCraft.get(), "Taking the result did not fire the crafted event");
             check(afterCraftedBy.get(), "The crafted event ran before the stack was crafted");
@@ -327,7 +327,7 @@ public class BreakSpeedGameTests {
 
         @Override
         public NonNullList<ItemStack> getRemainingItems(CraftingContainer inv) {
-            duringRemainder = ForgeHooks.getCraftingPlayer();
+            duringRemainder = MekanismGameHooks.getCraftingPlayer();
             return super.getRemainingItems(inv);
         }
 

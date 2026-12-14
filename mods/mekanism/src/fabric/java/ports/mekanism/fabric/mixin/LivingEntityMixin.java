@@ -29,7 +29,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.mekanism.lib.common.ForgeMod;
+import ports.mekanism.fabric.common.MekanismAttributes;
 import ports.mekanism.lib.common.extensions.IForgeItemStack;
 
 /**
@@ -50,8 +50,8 @@ public abstract class LivingEntityMixin {
 
     @Inject(method = "createLivingAttributes", at = @At("RETURN"))
     private static void mekanism$forgeAttributes(CallbackInfoReturnable<AttributeSupplier.Builder> cir) {
-        ForgeMod.registerAttributes();
-        cir.getReturnValue().add(ForgeMod.SWIM_SPEED.get()).add(ForgeMod.STEP_HEIGHT_ADDITION.get());
+        MekanismAttributes.registerAttributes();
+        cir.getReturnValue().add(MekanismAttributes.SWIM_SPEED.get()).add(MekanismAttributes.STEP_HEIGHT_ADDITION.get());
     }
 
     @Redirect(method = "jumpInLiquid", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;add(DDD)Lnet/minecraft/world/phys/Vec3;"))
@@ -69,7 +69,7 @@ public abstract class LivingEntityMixin {
 
     @Unique
     private float mekanism$swimSpeed() {
-        AttributeInstance swim = ((LivingEntity) (Object) this).getAttribute(ForgeMod.SWIM_SPEED.get());
+        AttributeInstance swim = ((LivingEntity) (Object) this).getAttribute(MekanismAttributes.SWIM_SPEED.get());
         return swim == null ? 1.0F : (float) swim.getValue();
     }
 

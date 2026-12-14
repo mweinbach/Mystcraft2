@@ -41,8 +41,8 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.Nullable;
 import ports.mekanism.fabric.client.extensions.IClientBlockExtensions;
-import ports.mekanism.lib.common.ToolAction;
-import ports.mekanism.lib.common.ToolActions;
+import ports.mekanism.fabric.common.tool.ToolAction;
+import ports.mekanism.fabric.common.tool.ToolActions;
 
 /**
  * Methods Forge adds to {@link Block}, injected into it on Fabric. The port's mixins call them where Forge's patches

@@ -5,8 +5,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.common.world.BiomeModifier;
-import net.minecraftforge.common.world.StructureModifier;
+import ports.mekanism.fabric.common.world.BiomeModifier;
+import ports.mekanism.fabric.common.world.StructureModifier;
 
 /**
  * Port: keys of the registries Forge adds that vanilla and Fabric do not have. The Fabric loader adapter keeps their entries for the

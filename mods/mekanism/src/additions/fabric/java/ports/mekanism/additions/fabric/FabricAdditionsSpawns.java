@@ -26,9 +26,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings;
-import ports.mekanism.lib.common.world.BiomeModifier;
-import ports.mekanism.lib.common.world.MobSpawnSettingsBuilder;
-import ports.mekanism.lib.common.world.ModifiableBiomeInfo;
+import ports.mekanism.fabric.common.world.BiomeModifier;
+import ports.mekanism.fabric.common.world.MobSpawnSettingsBuilder;
+import ports.mekanism.fabric.common.world.ModifiableBiomeInfo;
 
 /**
  * Forge loads {@code data/mekanismadditions/forge/biome_modifier} itself. Each file names one baby type and adds that

@@ -19,7 +19,7 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraftforge.common.util.Lazy;
+import ports.mekanism.fabric.common.util.Lazy;
 import mekanism.api.fluid.FluidStack;
 import org.jetbrains.annotations.NotNull;
 

@@ -18,7 +18,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import ports.mekanism.lib.common.ToolAction;
+import ports.mekanism.fabric.common.tool.ToolAction;
 import mekanism.common.capabilities.AttachedCapabilities;
 import mekanism.api.capabilities.Capability;
 import mekanism.api.capabilities.ICapabilitySerializable;

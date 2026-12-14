@@ -26,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.mekanism.lib.common.ForgeHooks;
+import ports.mekanism.fabric.common.MekanismGameHooks;
 import ports.mekanism.lib.common.extensions.IForgeItem;
 
 /**
@@ -68,7 +68,7 @@ public abstract class ServerPlayerGameModeMixin {
         BlockState state = level.getBlockState(pos);
         boolean harvest = !this.player.isCreative() && this.player.hasCorrectToolForDrops(state);
         //Forge works the experience out when it posts the break event, before the block is touched
-        int exp = this.player.isCreative() ? 0 : ForgeHooks.getExpDrop(level, pos, state, this.player);
+        int exp = this.player.isCreative() ? 0 : MekanismGameHooks.getExpDrop(level, pos, state, this.player);
         boolean removed = state.onDestroyedByPlayer(level, pos, this.player, harvest, level.getFluidState(pos));
         if (removed && exp > 0) {
             state.getBlock().popExperience(level, pos, exp);

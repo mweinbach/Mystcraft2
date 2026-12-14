@@ -9,7 +9,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.ForgeMod;
+import ports.mekanism.fabric.common.MekanismAttributes;
 
 public final class MultipartUtils {
 
@@ -29,7 +29,7 @@ public final class MultipartUtils {
         float lookZ = f1 * f3;
         double reach = 5.0D;
         if (entity instanceof Player player) {
-            reach = player.getAttributeValue(ForgeMod.REACH_DISTANCE.get());
+            reach = player.getAttributeValue(MekanismAttributes.REACH_DISTANCE.get());
         }
         Vec3 end = start.add(lookX * reach, lookY * reach, lookZ * reach);
         return new RayTraceVectors(start, end);

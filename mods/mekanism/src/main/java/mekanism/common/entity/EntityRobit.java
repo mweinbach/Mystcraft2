@@ -118,7 +118,7 @@ import net.minecraft.world.phys.Vec3;
 import ports.mekanism.fabric.model.data.ModelData;
 import ports.mekanism.fabric.model.data.ModelProperty;
 import mekanism.api.capabilities.Capability;
-import net.minecraftforge.common.util.ITeleporter;
+import ports.mekanism.fabric.common.util.ITeleporter;
 import mekanism.api.capabilities.LazyOptional;
 import mekanism.api.inventory.ItemHandlerHelper;
 import ports.mekanism.platform.Platform;

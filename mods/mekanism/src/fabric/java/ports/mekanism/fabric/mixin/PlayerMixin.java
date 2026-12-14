@@ -20,9 +20,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.mekanism.lib.common.ForgeHooks;
-import ports.mekanism.lib.common.ForgeMod;
-import ports.mekanism.lib.common.ToolActions;
+import ports.mekanism.fabric.common.MekanismGameHooks;
+import ports.mekanism.fabric.common.MekanismAttributes;
+import ports.mekanism.fabric.common.tool.ToolActions;
 import ports.mekanism.lib.common.extensions.IForgeItemStack;
 
 @Mixin(Player.class)
@@ -36,8 +36,8 @@ public abstract class PlayerMixin {
 
     @Inject(method = "createAttributes", at = @At("RETURN"))
     private static void mekanism$reach(CallbackInfoReturnable<AttributeSupplier.Builder> cir) {
-        ForgeMod.registerAttributes();
-        cir.getReturnValue().add(ForgeMod.REACH_DISTANCE.get());
+        MekanismAttributes.registerAttributes();
+        cir.getReturnValue().add(MekanismAttributes.REACH_DISTANCE.get());
     }
 
     @Inject(method = "tick", at = @At("TAIL"))
@@ -80,7 +80,7 @@ public abstract class PlayerMixin {
     @Inject(method = "getDestroySpeed", at = @At("RETURN"), cancellable = true)
     private void mekanism$breakSpeed(BlockState state, CallbackInfoReturnable<Float> cir) {
         Player self = (Player) (Object) this;
-        cir.setReturnValue(MekanismCommonEvents.BREAK_SPEED.invoker().getBreakSpeed(self, state, ForgeHooks.pollBreakPos(), cir.getReturnValueF()));
+        cir.setReturnValue(MekanismCommonEvents.BREAK_SPEED.invoker().getBreakSpeed(self, state, MekanismGameHooks.pollBreakPos(), cir.getReturnValueF()));
     }
 
     /**

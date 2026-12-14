@@ -25,8 +25,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.network.syncher.EntityDataSerializer;
-import ports.mekanism.lib.common.world.BiomeModifier;
-import ports.mekanism.lib.common.world.StructureModifier;
+import ports.mekanism.fabric.common.world.BiomeModifier;
+import ports.mekanism.fabric.common.world.StructureModifier;
 import ports.mekanism.lib.fluids.FluidType;
 import com.mojang.serialization.Codec;
 

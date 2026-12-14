@@ -50,7 +50,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import mekanism.api.capabilities.LazyOptional;
-import net.minecraftforge.common.util.NonNullConsumer;
+import ports.mekanism.fabric.common.util.NonNullConsumer;
 import mekanism.api.fluid.FluidStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

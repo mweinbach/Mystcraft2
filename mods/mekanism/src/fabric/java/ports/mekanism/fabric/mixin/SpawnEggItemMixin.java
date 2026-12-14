@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.mekanism.lib.common.ForgeSpawnEggItem;
+import ports.mekanism.fabric.common.DeferredSpawnEggItem;
 
 /**
  * Vanilla records the egg's entity type in the constructor. A Forge egg is built before that type exists, so the
@@ -39,7 +39,7 @@ public abstract class SpawnEggItemMixin {
 
     @Inject(method = "byId", at = @At("HEAD"), cancellable = true)
     private static void mekanism$forgeEgg(EntityType<?> type, CallbackInfoReturnable<SpawnEggItem> cir) {
-        SpawnEggItem egg = ForgeSpawnEggItem.byId(type);
+        SpawnEggItem egg = DeferredSpawnEggItem.byId(type);
         if (egg != null) {
             cir.setReturnValue(egg);
         }
@@ -47,7 +47,7 @@ public abstract class SpawnEggItemMixin {
 
     @Inject(method = "getType", at = @At("RETURN"), cancellable = true)
     private void mekanism$deferredType(CompoundTag tag, CallbackInfoReturnable<EntityType<?>> cir) {
-        if (cir.getReturnValue() == null && (Object) this instanceof ForgeSpawnEggItem egg) {
+        if (cir.getReturnValue() == null && (Object) this instanceof DeferredSpawnEggItem egg) {
             EntityType<?> resolved = egg.getDefaultType();
             if (resolved != null) {
                 cir.setReturnValue(resolved);

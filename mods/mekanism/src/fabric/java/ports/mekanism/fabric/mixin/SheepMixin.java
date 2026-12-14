@@ -14,13 +14,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
-import ports.mekanism.lib.common.IForgeShearable;
+import ports.mekanism.fabric.common.IMekShearable;
 
 /**
- * Forge's sheep implement {@link IForgeShearable}. Vanilla {@link Sheep#shear} still drops the wool.
+ * Forge's sheep implement {@link IMekShearable}. Vanilla {@link Sheep#shear} still drops the wool.
  */
 @Mixin(Sheep.class)
-public abstract class SheepMixin implements IForgeShearable {
+public abstract class SheepMixin implements IMekShearable {
 
     @Override
     public boolean mekanism$isShearable(ItemStack item, Level level, BlockPos pos) {

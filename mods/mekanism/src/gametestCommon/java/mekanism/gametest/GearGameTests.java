@@ -87,7 +87,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.ForgeMod;
+import ports.mekanism.fabric.common.MekanismAttributes;
 import mekanism.common.fluid.FluidUtil;
 import mekanism.api.fluid.IFluidHandler.FluidAction;
 
@@ -683,7 +683,7 @@ public class GearGameTests {
     }
 
     private static double step(Player player) {
-        return player.getAttributeValue(ForgeMod.STEP_HEIGHT_ADDITION.get());
+        return player.getAttributeValue(MekanismAttributes.STEP_HEIGHT_ADDITION.get());
     }
 
     private static long gas(ItemStack stack) {

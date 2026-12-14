@@ -7,7 +7,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.entity.IEntityAdditionalSpawnData;
+import ports.mekanism.fabric.common.entity.IEntityAdditionalSpawnData;
 
 /**
  * Spawns an entity on the client: the vanilla add entity packet followed by the entity's {@link IEntityAdditionalSpawnData}, if it has any. Replaces

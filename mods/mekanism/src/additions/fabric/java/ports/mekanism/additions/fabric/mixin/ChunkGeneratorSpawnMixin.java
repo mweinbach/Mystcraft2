@@ -20,9 +20,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.mekanism.lib.common.world.ModifiableStructureInfo;
-import ports.mekanism.lib.common.world.StructureModifier;
-import ports.mekanism.lib.common.world.StructureSettingsBuilder.StructureSpawnOverrideBuilder;
+import ports.mekanism.fabric.common.world.ModifiableStructureInfo;
+import ports.mekanism.fabric.common.world.StructureModifier;
+import ports.mekanism.fabric.common.world.StructureSettingsBuilder.StructureSpawnOverrideBuilder;
 
 /**
  * Forge's structure modifiers run before this list is chosen. Fabric's biome modifications already rewrote the biome

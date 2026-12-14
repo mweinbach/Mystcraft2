@@ -14,7 +14,7 @@ import mekanism.api.functions.ConstantPredicates;
 import mekanism.common.capabilities.GenericTankSpec;
 import mekanism.common.capabilities.fluid.item.RateLimitFluidHandler.RateLimitFluidTank;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.util.TriPredicate;
+import ports.mekanism.fabric.common.util.TriPredicate;
 import mekanism.api.fluid.FluidStack;
 import org.jetbrains.annotations.NotNull;
 

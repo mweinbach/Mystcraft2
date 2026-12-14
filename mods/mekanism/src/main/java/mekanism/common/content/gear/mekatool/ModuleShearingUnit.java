@@ -38,16 +38,16 @@ import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.IForgeShearable;
-import net.minecraftforge.common.ToolAction;
-import net.minecraftforge.common.ToolActions;
+import ports.mekanism.fabric.common.IMekShearable;
+import ports.mekanism.fabric.common.tool.ToolAction;
+import ports.mekanism.fabric.common.tool.ToolActions;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 @ParametersAreNotNullByDefault
 public class ModuleShearingUnit implements ICustomModule<ModuleShearingUnit> {
 
-    private static final Predicate<Entity> SHEARABLE = entity -> !entity.isSpectator() && entity instanceof IForgeShearable;
+    private static final Predicate<Entity> SHEARABLE = entity -> !entity.isSpectator() && entity instanceof IMekShearable;
 
     @Override
     public boolean canPerformAction(IModule<ModuleShearingUnit> module, ToolAction action) {
@@ -77,7 +77,7 @@ public class ModuleShearingUnit implements ICustomModule<ModuleShearingUnit> {
     @NotNull
     @Override
     public InteractionResult onInteract(IModule<ModuleShearingUnit> module, Player player, LivingEntity entity, InteractionHand hand) {
-        if (entity instanceof IForgeShearable) {
+        if (entity instanceof IMekShearable) {
             FloatingLong cost = MekanismConfig.gear.mekaToolEnergyUsageShearEntity.get();
             IEnergyContainer energyContainer = module.getEnergyContainer();
             if (cost.isZero() || energyContainer != null && energyContainer.getEnergy().greaterOrEqual(cost) &&
@@ -120,7 +120,7 @@ public class ModuleShearingUnit implements ICustomModule<ModuleShearingUnit> {
         return false;
     }
 
-    //Modified copy of ShearsDispenseItemBehavior#tryShearLivingEntity to work with IForgeShearable
+    //Modified copy of ShearsDispenseItemBehavior#tryShearLivingEntity to work with IMekShearable
     private boolean tryShearLivingEntity(@Nullable IEnergyContainer energyContainer, ServerLevel world, BlockPos pos, ItemStack stack) {
         FloatingLong cost = MekanismConfig.gear.mekaToolEnergyUsageShearEntity.get();
         if (cost.isZero() || energyContainer != null && energyContainer.getEnergy().greaterOrEqual(MekanismConfig.gear.mekaToolEnergyUsageShearEntity.get())) {
@@ -134,7 +134,7 @@ public class ModuleShearingUnit implements ICustomModule<ModuleShearingUnit> {
     }
 
     private boolean shearEntity(@Nullable IEnergyContainer energyContainer, LivingEntity entity, @Nullable Player player, ItemStack stack, Level world, BlockPos pos) {
-        IForgeShearable target = (IForgeShearable) entity;
+        IMekShearable target = (IMekShearable) entity;
         if (target.isShearable(stack, world, pos)) {
             if (!world.isClientSide) {
                 List<ItemStack> drops = target.onSheared(player, stack, world, pos, stack.getEnchantmentLevel(Enchantments.BLOCK_FORTUNE));
