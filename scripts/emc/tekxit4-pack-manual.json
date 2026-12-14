@@ -1,0 +1,658 @@
+{
+ "create:brass_block": {
+  "emc": 1512,
+  "why": "Alloy Forgery makes three brass from two copper (128) and one zinc (256), so brass is 168 (Tekxit had 32; Create's two-from-one-each mix is then a small loss); nine ingots make a block"
+ },
+ "create:brass_ingot": {
+  "emc": 168,
+  "why": "Alloy Forgery makes three brass from two copper (128) and one zinc (256), so brass is 168 (Tekxit had 32; Create's two-from-one-each mix is then a small loss)"
+ },
+ "create:brass_nugget": {
+  "emc": 18,
+  "why": "Alloy Forgery makes three brass from two copper (128) and one zinc (256), so brass is 168 (Tekxit had 32; Create's two-from-one-each mix is then a small loss); nine nuggets make an ingot"
+ },
+ "create:brass_sheet": {
+  "emc": 168,
+  "why": "Alloy Forgery makes three brass from two copper (128) and one zinc (256), so brass is 168 (Tekxit had 32; Create's two-from-one-each mix is then a small loss); one ingot presses into one sheet"
+ },
+ "create:copper_sheet": {
+  "emc": 128,
+  "why": "one copper ingot (128) presses into one sheet"
+ },
+ "create:crushed_raw_copper": {
+  "emc": 128,
+  "why": "smelts into one copper ingot (128 in ProjectE)"
+ },
+ "create:crushed_raw_gold": {
+  "emc": 2048,
+  "why": "smelts into one gold ingot (2048 in ProjectE)"
+ },
+ "create:crushed_raw_iron": {
+  "emc": 256,
+  "why": "smelts into one iron ingot (256 in ProjectE)"
+ },
+ "create:crushed_raw_lead": {
+  "emc": 512,
+  "why": "smelts into one lead ingot (512 in ProjectE)"
+ },
+ "create:crushed_raw_silver": {
+  "emc": 512,
+  "why": "smelts into one silver ingot (512 in ProjectE)"
+ },
+ "create:crushed_raw_tin": {
+  "emc": 256,
+  "why": "smelts into one tin ingot (256 in ProjectE)"
+ },
+ "create:golden_sheet": {
+  "emc": 2048,
+  "why": "one gold ingot (2048) presses into one sheet"
+ },
+ "create:iron_sheet": {
+  "emc": 256,
+  "why": "one iron ingot (256) presses into one sheet"
+ },
+ "create:zinc_block": {
+  "emc": 2304,
+  "why": "Zinc ore is about as common as iron or tin, so zinc is priced like ProjectE's tin (256); Tekxit's 576 made brass cost more than either metal in it; nine ingots make a block"
+ },
+ "create:zinc_ingot": {
+  "emc": 256,
+  "why": "Zinc ore is about as common as iron or tin, so zinc is priced like ProjectE's tin (256); Tekxit's 576 made brass cost more than either metal in it"
+ },
+ "create:zinc_nugget": {
+  "emc": 28,
+  "why": "Zinc ore is about as common as iron or tin, so zinc is priced like ProjectE's tin (256); Tekxit's 576 made brass cost more than either metal in it; nine nuggets make an ingot"
+ },
+ "techreborn:aluminum_dust": {
+  "emc": 128,
+  "why": "ProjectE prices aluminum ingots at 128 (metals.json); one ingot grinds to one dust and smelts back"
+ },
+ "techreborn:aluminum_ingot": {
+  "emc": 128,
+  "why": "ProjectE prices aluminum ingots at 128 (metals.json)"
+ },
+ "techreborn:aluminum_nugget": {
+  "emc": 14,
+  "why": "ProjectE prices aluminum ingots at 128 (metals.json); nine nuggets make an ingot"
+ },
+ "techreborn:aluminum_plate": {
+  "emc": 128,
+  "why": "ProjectE prices aluminum ingots at 128 (metals.json); the compressor presses one ingot into one plate"
+ },
+ "techreborn:aluminum_storage_block": {
+  "emc": 1152,
+  "why": "ProjectE prices aluminum ingots at 128 (metals.json); nine ingots make a block"
+ },
+ "techreborn:aluminum_storage_block_slab": {
+  "emc": 576,
+  "why": "ProjectE prices aluminum ingots at 128 (metals.json); cut from one block (two slabs)"
+ },
+ "techreborn:aluminum_storage_block_stairs": {
+  "emc": 1152,
+  "why": "ProjectE prices aluminum ingots at 128 (metals.json); cut from one block"
+ },
+ "techreborn:aluminum_storage_block_wall": {
+  "emc": 1152,
+  "why": "ProjectE prices aluminum ingots at 128 (metals.json); cut from one block"
+ },
+ "techreborn:bronze_ingot": {
+  "emc": 160,
+  "why": "ProjectE prices bronze ingots at 160 (metals.json)"
+ },
+ "techreborn:bronze_nugget": {
+  "emc": 17,
+  "why": "ProjectE prices bronze ingots at 160 (metals.json); nine nuggets make an ingot"
+ },
+ "techreborn:chrome_dust": {
+  "emc": 256,
+  "why": "Tekxit's chrome ingot value (256); one ingot grinds to one dust and smelts back"
+ },
+ "techreborn:chrome_ingot": {
+  "emc": 256,
+  "why": "Tekxit's chrome ingot value (256)"
+ },
+ "techreborn:chrome_nugget": {
+  "emc": 28,
+  "why": "Tekxit's chrome ingot value (256); nine nuggets make an ingot"
+ },
+ "techreborn:chrome_plate": {
+  "emc": 256,
+  "why": "Tekxit's chrome ingot value (256); the compressor presses one ingot into one plate"
+ },
+ "techreborn:chrome_small_dust": {
+  "emc": 64,
+  "why": "Tekxit's chrome ingot value (256); four small dusts make a dust"
+ },
+ "techreborn:chrome_storage_block": {
+  "emc": 2304,
+  "why": "Tekxit's chrome ingot value (256); nine ingots make a block"
+ },
+ "techreborn:chrome_storage_block_slab": {
+  "emc": 1152,
+  "why": "Tekxit's chrome ingot value (256); cut from one block (two slabs)"
+ },
+ "techreborn:chrome_storage_block_stairs": {
+  "emc": 2304,
+  "why": "Tekxit's chrome ingot value (256); cut from one block"
+ },
+ "techreborn:chrome_storage_block_wall": {
+  "emc": 2304,
+  "why": "Tekxit's chrome ingot value (256); cut from one block"
+ },
+ "techreborn:diamond_dust": {
+  "emc": 8192,
+  "why": "ProjectE's diamond is 8192; one diamond grinds to one dust"
+ },
+ "techreborn:diamond_nugget": {
+  "emc": 910,
+  "why": "ProjectE's diamond is 8192; nine nuggets make one"
+ },
+ "techreborn:diamond_plate": {
+  "emc": 8192,
+  "why": "ProjectE's diamond is 8192; the compressor presses one into one plate"
+ },
+ "techreborn:diamond_small_dust": {
+  "emc": 2048,
+  "why": "ProjectE's diamond is 8192; four small dusts make a dust"
+ },
+ "techreborn:electrum_ingot": {
+  "emc": 1021,
+  "why": "Tekxit's electrum ingot value (1021)"
+ },
+ "techreborn:emerald_dust": {
+  "emc": 16384,
+  "why": "ProjectE's emerald is 16384; one emerald grinds to one dust"
+ },
+ "techreborn:emerald_nugget": {
+  "emc": 1820,
+  "why": "ProjectE's emerald is 16384; nine nuggets make one"
+ },
+ "techreborn:emerald_plate": {
+  "emc": 16384,
+  "why": "ProjectE's emerald is 16384; the compressor presses one into one plate"
+ },
+ "techreborn:emerald_small_dust": {
+  "emc": 4096,
+  "why": "ProjectE's emerald is 16384; four small dusts make a dust"
+ },
+ "techreborn:invar_dust": {
+  "emc": 212,
+  "why": "Tekxit's invar ingot value (212); one ingot grinds to one dust and smelts back"
+ },
+ "techreborn:invar_ingot": {
+  "emc": 212,
+  "why": "Tekxit's invar ingot value (212)"
+ },
+ "techreborn:invar_nugget": {
+  "emc": 23,
+  "why": "Tekxit's invar ingot value (212); nine nuggets make an ingot"
+ },
+ "techreborn:invar_plate": {
+  "emc": 212,
+  "why": "Tekxit's invar ingot value (212); the compressor presses one ingot into one plate"
+ },
+ "techreborn:invar_small_dust": {
+  "emc": 53,
+  "why": "Tekxit's invar ingot value (212); four small dusts make a dust"
+ },
+ "techreborn:invar_storage_block": {
+  "emc": 1908,
+  "why": "Tekxit's invar ingot value (212); nine ingots make a block"
+ },
+ "techreborn:invar_storage_block_slab": {
+  "emc": 954,
+  "why": "Tekxit's invar ingot value (212); cut from one block (two slabs)"
+ },
+ "techreborn:invar_storage_block_stairs": {
+  "emc": 1908,
+  "why": "Tekxit's invar ingot value (212); cut from one block"
+ },
+ "techreborn:invar_storage_block_wall": {
+  "emc": 1908,
+  "why": "Tekxit's invar ingot value (212); cut from one block"
+ },
+ "techreborn:iridium_ingot": {
+  "emc": 2048,
+  "why": "Tekxit's iridium ingot value (2048)"
+ },
+ "techreborn:iridium_nugget": {
+  "emc": 227,
+  "why": "Tekxit's iridium ingot value (2048); nine nuggets make an ingot"
+ },
+ "techreborn:iridium_plate": {
+  "emc": 2048,
+  "why": "Tekxit's iridium ingot value (2048); the compressor presses one ingot into one plate"
+ },
+ "techreborn:iridium_storage_block": {
+  "emc": 18432,
+  "why": "Tekxit's iridium ingot value (2048); nine ingots make a block"
+ },
+ "techreborn:iridium_storage_block_slab": {
+  "emc": 9216,
+  "why": "Tekxit's iridium ingot value (2048); cut from one block (two slabs)"
+ },
+ "techreborn:iridium_storage_block_stairs": {
+  "emc": 18432,
+  "why": "Tekxit's iridium ingot value (2048); cut from one block"
+ },
+ "techreborn:iridium_storage_block_wall": {
+  "emc": 18432,
+  "why": "Tekxit's iridium ingot value (2048); cut from one block"
+ },
+ "techreborn:lead_ingot": {
+  "emc": 512,
+  "why": "ProjectE prices lead ingots at 512 (metals.json)"
+ },
+ "techreborn:lead_nugget": {
+  "emc": 56,
+  "why": "ProjectE prices lead ingots at 512 (metals.json); nine nuggets make an ingot"
+ },
+ "techreborn:lead_storage_block": {
+  "emc": 4608,
+  "why": "ProjectE prices lead ingots at 512 (metals.json); nine ingots make a block"
+ },
+ "techreborn:nickel_dust": {
+  "emc": 1024,
+  "why": "ProjectE prices nickel ingots at 1024 (metals.json); one ingot grinds to one dust and smelts back"
+ },
+ "techreborn:nickel_ingot": {
+  "emc": 1024,
+  "why": "ProjectE prices nickel ingots at 1024 (metals.json)"
+ },
+ "techreborn:nickel_nugget": {
+  "emc": 113,
+  "why": "ProjectE prices nickel ingots at 1024 (metals.json); nine nuggets make an ingot"
+ },
+ "techreborn:nickel_plate": {
+  "emc": 1024,
+  "why": "ProjectE prices nickel ingots at 1024 (metals.json); the compressor presses one ingot into one plate"
+ },
+ "techreborn:nickel_small_dust": {
+  "emc": 256,
+  "why": "ProjectE prices nickel ingots at 1024 (metals.json); four small dusts make a dust"
+ },
+ "techreborn:nickel_storage_block": {
+  "emc": 9216,
+  "why": "ProjectE prices nickel ingots at 1024 (metals.json); nine ingots make a block"
+ },
+ "techreborn:nickel_storage_block_slab": {
+  "emc": 4608,
+  "why": "ProjectE prices nickel ingots at 1024 (metals.json); cut from one block (two slabs)"
+ },
+ "techreborn:nickel_storage_block_stairs": {
+  "emc": 9216,
+  "why": "ProjectE prices nickel ingots at 1024 (metals.json); cut from one block"
+ },
+ "techreborn:nickel_storage_block_wall": {
+  "emc": 9216,
+  "why": "ProjectE prices nickel ingots at 1024 (metals.json); cut from one block"
+ },
+ "techreborn:peridot_dust": {
+  "emc": 1965,
+  "why": "Tekxit's peridot gem value (1965); one gem grinds to one dust"
+ },
+ "techreborn:peridot_plate": {
+  "emc": 1965,
+  "why": "Tekxit's peridot gem value (1965); the compressor presses one gem into one plate"
+ },
+ "techreborn:peridot_small_dust": {
+  "emc": 491,
+  "why": "Tekxit's peridot gem value (1965); four small dusts make a dust"
+ },
+ "techreborn:peridot_storage_block": {
+  "emc": 17685,
+  "why": "Tekxit's peridot gem value (1965); nine gems make a block"
+ },
+ "techreborn:peridot_storage_block_slab": {
+  "emc": 8842,
+  "why": "Tekxit's peridot gem value (1965); cut from one block"
+ },
+ "techreborn:peridot_storage_block_stairs": {
+  "emc": 17685,
+  "why": "Tekxit's peridot gem value (1965); cut from one block"
+ },
+ "techreborn:peridot_storage_block_wall": {
+  "emc": 17685,
+  "why": "Tekxit's peridot gem value (1965); cut from one block"
+ },
+ "techreborn:platinum_dust": {
+  "emc": 4096,
+  "why": "ProjectE prices platinum ingots at 4096 (metals.json); one ingot grinds to one dust and smelts back"
+ },
+ "techreborn:platinum_ingot": {
+  "emc": 4096,
+  "why": "ProjectE prices platinum ingots at 4096 (metals.json)"
+ },
+ "techreborn:platinum_nugget": {
+  "emc": 455,
+  "why": "ProjectE prices platinum ingots at 4096 (metals.json); nine nuggets make an ingot"
+ },
+ "techreborn:platinum_plate": {
+  "emc": 4096,
+  "why": "ProjectE prices platinum ingots at 4096 (metals.json); the compressor presses one ingot into one plate"
+ },
+ "techreborn:platinum_small_dust": {
+  "emc": 1024,
+  "why": "ProjectE prices platinum ingots at 4096 (metals.json); four small dusts make a dust"
+ },
+ "techreborn:platinum_storage_block": {
+  "emc": 36864,
+  "why": "ProjectE prices platinum ingots at 4096 (metals.json); nine ingots make a block"
+ },
+ "techreborn:platinum_storage_block_slab": {
+  "emc": 18432,
+  "why": "ProjectE prices platinum ingots at 4096 (metals.json); cut from one block (two slabs)"
+ },
+ "techreborn:platinum_storage_block_stairs": {
+  "emc": 36864,
+  "why": "ProjectE prices platinum ingots at 4096 (metals.json); cut from one block"
+ },
+ "techreborn:platinum_storage_block_wall": {
+  "emc": 36864,
+  "why": "ProjectE prices platinum ingots at 4096 (metals.json); cut from one block"
+ },
+ "techreborn:raw_iridium_storage_block": {
+  "emc": 0,
+  "why": "a block of raw ore: ProjectE gives raw ores no value, so nine of them cannot buy one"
+ },
+ "techreborn:raw_iridium_storage_block_slab": {
+  "emc": 0,
+  "why": "a block of raw ore: ProjectE gives raw ores no value, so nine of them cannot buy one"
+ },
+ "techreborn:raw_iridium_storage_block_stairs": {
+  "emc": 0,
+  "why": "a block of raw ore: ProjectE gives raw ores no value, so nine of them cannot buy one"
+ },
+ "techreborn:raw_iridium_storage_block_wall": {
+  "emc": 0,
+  "why": "a block of raw ore: ProjectE gives raw ores no value, so nine of them cannot buy one"
+ },
+ "techreborn:raw_lead_storage_block": {
+  "emc": 0,
+  "why": "a block of raw ore: ProjectE gives raw ores no value, so nine of them cannot buy one"
+ },
+ "techreborn:raw_lead_storage_block_slab": {
+  "emc": 0,
+  "why": "a block of raw ore: ProjectE gives raw ores no value, so nine of them cannot buy one"
+ },
+ "techreborn:raw_lead_storage_block_stairs": {
+  "emc": 0,
+  "why": "a block of raw ore: ProjectE gives raw ores no value, so nine of them cannot buy one"
+ },
+ "techreborn:raw_lead_storage_block_wall": {
+  "emc": 0,
+  "why": "a block of raw ore: ProjectE gives raw ores no value, so nine of them cannot buy one"
+ },
+ "techreborn:raw_silver_storage_block": {
+  "emc": 0,
+  "why": "a block of raw ore: ProjectE gives raw ores no value, so nine of them cannot buy one"
+ },
+ "techreborn:raw_silver_storage_block_slab": {
+  "emc": 0,
+  "why": "a block of raw ore: ProjectE gives raw ores no value, so nine of them cannot buy one"
+ },
+ "techreborn:raw_silver_storage_block_stairs": {
+  "emc": 0,
+  "why": "a block of raw ore: ProjectE gives raw ores no value, so nine of them cannot buy one"
+ },
+ "techreborn:raw_silver_storage_block_wall": {
+  "emc": 0,
+  "why": "a block of raw ore: ProjectE gives raw ores no value, so nine of them cannot buy one"
+ },
+ "techreborn:raw_tin_storage_block": {
+  "emc": 0,
+  "why": "a block of raw ore: ProjectE gives raw ores no value, so nine of them cannot buy one"
+ },
+ "techreborn:raw_tin_storage_block_slab": {
+  "emc": 0,
+  "why": "a block of raw ore: ProjectE gives raw ores no value, so nine of them cannot buy one"
+ },
+ "techreborn:raw_tin_storage_block_stairs": {
+  "emc": 0,
+  "why": "a block of raw ore: ProjectE gives raw ores no value, so nine of them cannot buy one"
+ },
+ "techreborn:raw_tin_storage_block_wall": {
+  "emc": 0,
+  "why": "a block of raw ore: ProjectE gives raw ores no value, so nine of them cannot buy one"
+ },
+ "techreborn:raw_tungsten_storage_block": {
+  "emc": 0,
+  "why": "a block of raw ore: ProjectE gives raw ores no value, so nine of them cannot buy one"
+ },
+ "techreborn:raw_tungsten_storage_block_slab": {
+  "emc": 0,
+  "why": "a block of raw ore: ProjectE gives raw ores no value, so nine of them cannot buy one"
+ },
+ "techreborn:raw_tungsten_storage_block_stairs": {
+  "emc": 0,
+  "why": "a block of raw ore: ProjectE gives raw ores no value, so nine of them cannot buy one"
+ },
+ "techreborn:raw_tungsten_storage_block_wall": {
+  "emc": 0,
+  "why": "a block of raw ore: ProjectE gives raw ores no value, so nine of them cannot buy one"
+ },
+ "techreborn:red_garnet_dust": {
+  "emc": 2093,
+  "why": "Tekxit's red garnet gem value (2093); one gem grinds to one dust"
+ },
+ "techreborn:red_garnet_plate": {
+  "emc": 2093,
+  "why": "Tekxit's red garnet gem value (2093); the compressor presses one gem into one plate"
+ },
+ "techreborn:red_garnet_small_dust": {
+  "emc": 523,
+  "why": "Tekxit's red garnet gem value (2093); four small dusts make a dust"
+ },
+ "techreborn:red_garnet_storage_block": {
+  "emc": 18837,
+  "why": "Tekxit's red garnet gem value (2093); nine gems make a block"
+ },
+ "techreborn:red_garnet_storage_block_slab": {
+  "emc": 9418,
+  "why": "Tekxit's red garnet gem value (2093); cut from one block"
+ },
+ "techreborn:red_garnet_storage_block_stairs": {
+  "emc": 18837,
+  "why": "Tekxit's red garnet gem value (2093); cut from one block"
+ },
+ "techreborn:red_garnet_storage_block_wall": {
+  "emc": 18837,
+  "why": "Tekxit's red garnet gem value (2093); cut from one block"
+ },
+ "techreborn:refined_iron_ingot": {
+  "emc": 252,
+  "why": "Tekxit's refined_iron ingot value (252)"
+ },
+ "techreborn:refined_iron_nugget": {
+  "emc": 28,
+  "why": "Tekxit's refined_iron ingot value (252); nine nuggets make an ingot"
+ },
+ "techreborn:refined_iron_plate": {
+  "emc": 252,
+  "why": "Tekxit's refined_iron ingot value (252); the compressor presses one ingot into one plate"
+ },
+ "techreborn:refined_iron_storage_block": {
+  "emc": 2268,
+  "why": "Tekxit's refined_iron ingot value (252); nine ingots make a block"
+ },
+ "techreborn:refined_iron_storage_block_slab": {
+  "emc": 1134,
+  "why": "Tekxit's refined_iron ingot value (252); cut from one block (two slabs)"
+ },
+ "techreborn:refined_iron_storage_block_stairs": {
+  "emc": 2268,
+  "why": "Tekxit's refined_iron ingot value (252); cut from one block"
+ },
+ "techreborn:refined_iron_storage_block_wall": {
+  "emc": 2268,
+  "why": "Tekxit's refined_iron ingot value (252); cut from one block"
+ },
+ "techreborn:ruby_dust": {
+  "emc": 323,
+  "why": "Tekxit's ruby gem value (323); one gem grinds to one dust"
+ },
+ "techreborn:ruby_plate": {
+  "emc": 323,
+  "why": "Tekxit's ruby gem value (323); the compressor presses one gem into one plate"
+ },
+ "techreborn:ruby_small_dust": {
+  "emc": 80,
+  "why": "Tekxit's ruby gem value (323); four small dusts make a dust"
+ },
+ "techreborn:ruby_storage_block": {
+  "emc": 2907,
+  "why": "Tekxit's ruby gem value (323); nine gems make a block"
+ },
+ "techreborn:ruby_storage_block_slab": {
+  "emc": 1453,
+  "why": "Tekxit's ruby gem value (323); cut from one block"
+ },
+ "techreborn:ruby_storage_block_stairs": {
+  "emc": 2907,
+  "why": "Tekxit's ruby gem value (323); cut from one block"
+ },
+ "techreborn:ruby_storage_block_wall": {
+  "emc": 2907,
+  "why": "Tekxit's ruby gem value (323); cut from one block"
+ },
+ "techreborn:sapphire_dust": {
+  "emc": 1965,
+  "why": "Tekxit's sapphire gem value (1965); one gem grinds to one dust"
+ },
+ "techreborn:sapphire_plate": {
+  "emc": 1965,
+  "why": "Tekxit's sapphire gem value (1965); the compressor presses one gem into one plate"
+ },
+ "techreborn:sapphire_small_dust": {
+  "emc": 491,
+  "why": "Tekxit's sapphire gem value (1965); four small dusts make a dust"
+ },
+ "techreborn:sapphire_storage_block": {
+  "emc": 17685,
+  "why": "Tekxit's sapphire gem value (1965); nine gems make a block"
+ },
+ "techreborn:sapphire_storage_block_slab": {
+  "emc": 8842,
+  "why": "Tekxit's sapphire gem value (1965); cut from one block"
+ },
+ "techreborn:sapphire_storage_block_stairs": {
+  "emc": 17685,
+  "why": "Tekxit's sapphire gem value (1965); cut from one block"
+ },
+ "techreborn:sapphire_storage_block_wall": {
+  "emc": 17685,
+  "why": "Tekxit's sapphire gem value (1965); cut from one block"
+ },
+ "techreborn:silver_ingot": {
+  "emc": 512,
+  "why": "ProjectE prices silver ingots at 512 (metals.json)"
+ },
+ "techreborn:silver_nugget": {
+  "emc": 56,
+  "why": "ProjectE prices silver ingots at 512 (metals.json); nine nuggets make an ingot"
+ },
+ "techreborn:silver_storage_block": {
+  "emc": 4608,
+  "why": "ProjectE prices silver ingots at 512 (metals.json); nine ingots make a block"
+ },
+ "techreborn:steel_ingot": {
+  "emc": 144,
+  "why": "Alloy Forgery makes two steel from one iron (256) and one charcoal (32), so steel is 144 (Tekxit had 252)"
+ },
+ "techreborn:steel_nugget": {
+  "emc": 16,
+  "why": "Alloy Forgery makes two steel from one iron (256) and one charcoal (32), so steel is 144 (Tekxit had 252); nine nuggets make an ingot"
+ },
+ "techreborn:steel_plate": {
+  "emc": 144,
+  "why": "Alloy Forgery makes two steel from one iron (256) and one charcoal (32), so steel is 144 (Tekxit had 252); the compressor presses one ingot into one plate"
+ },
+ "techreborn:tin_ingot": {
+  "emc": 256,
+  "why": "ProjectE prices tin ingots at 256 (metals.json)"
+ },
+ "techreborn:tin_nugget": {
+  "emc": 28,
+  "why": "ProjectE prices tin ingots at 256 (metals.json); nine nuggets make an ingot"
+ },
+ "techreborn:tin_plate": {
+  "emc": 256,
+  "why": "ProjectE prices tin ingots at 256 (metals.json); the compressor presses one ingot into one plate"
+ },
+ "techreborn:tin_storage_block": {
+  "emc": 2304,
+  "why": "ProjectE prices tin ingots at 256 (metals.json); nine ingots make a block"
+ },
+ "techreborn:titanium_dust": {
+  "emc": 512,
+  "why": "Tekxit's titanium ingot value (512); one ingot grinds to one dust and smelts back"
+ },
+ "techreborn:titanium_ingot": {
+  "emc": 512,
+  "why": "Tekxit's titanium ingot value (512)"
+ },
+ "techreborn:titanium_nugget": {
+  "emc": 56,
+  "why": "Tekxit's titanium ingot value (512); nine nuggets make an ingot"
+ },
+ "techreborn:titanium_plate": {
+  "emc": 512,
+  "why": "Tekxit's titanium ingot value (512); the compressor presses one ingot into one plate"
+ },
+ "techreborn:titanium_small_dust": {
+  "emc": 128,
+  "why": "Tekxit's titanium ingot value (512); four small dusts make a dust"
+ },
+ "techreborn:titanium_storage_block": {
+  "emc": 4608,
+  "why": "Tekxit's titanium ingot value (512); nine ingots make a block"
+ },
+ "techreborn:titanium_storage_block_slab": {
+  "emc": 2304,
+  "why": "Tekxit's titanium ingot value (512); cut from one block (two slabs)"
+ },
+ "techreborn:titanium_storage_block_stairs": {
+  "emc": 4608,
+  "why": "Tekxit's titanium ingot value (512); cut from one block"
+ },
+ "techreborn:titanium_storage_block_wall": {
+  "emc": 4608,
+  "why": "Tekxit's titanium ingot value (512); cut from one block"
+ },
+ "techreborn:tungsten_ingot": {
+  "emc": 1024,
+  "why": "Tekxit's tungsten ingot value (1024)"
+ },
+ "techreborn:tungsten_small_dust": {
+  "emc": 256,
+  "why": "Tekxit's tungsten ingot value (1024); four small dusts make a dust"
+ },
+ "techreborn:yellow_garnet_dust": {
+  "emc": 1965,
+  "why": "Tekxit's yellow garnet gem value (1965); one gem grinds to one dust"
+ },
+ "techreborn:yellow_garnet_plate": {
+  "emc": 1965,
+  "why": "Tekxit's yellow garnet gem value (1965); the compressor presses one gem into one plate"
+ },
+ "techreborn:yellow_garnet_small_dust": {
+  "emc": 491,
+  "why": "Tekxit's yellow garnet gem value (1965); four small dusts make a dust"
+ },
+ "techreborn:yellow_garnet_storage_block": {
+  "emc": 17685,
+  "why": "Tekxit's yellow garnet gem value (1965); nine gems make a block"
+ },
+ "techreborn:yellow_garnet_storage_block_slab": {
+  "emc": 8842,
+  "why": "Tekxit's yellow garnet gem value (1965); cut from one block"
+ },
+ "techreborn:yellow_garnet_storage_block_stairs": {
+  "emc": 17685,
+  "why": "Tekxit's yellow garnet gem value (1965); cut from one block"
+ },
+ "techreborn:yellow_garnet_storage_block_wall": {
+  "emc": 17685,
+  "why": "Tekxit's yellow garnet gem value (1965); cut from one block"
+ }
+}

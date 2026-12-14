@@ -11,6 +11,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import moze_intel.projecte.api.ProjectEAPI;
+import moze_intel.projecte.emc.mappers.PackEMCMapper;
+import moze_intel.projecte.utils.AnnotationHelper;
 import moze_intel.projecte.gameObjs.registries.PEBlocks;
 import moze_intel.projecte.gameObjs.registries.PEItems;
 import net.minecraft.gametest.framework.GameTest;
@@ -93,6 +95,21 @@ public class EmcMapperGameTests {
         }
         if (!wrong.isEmpty()) {
             helper.fail("Items with EMC that should have none: " + String.join(", ", wrong));
+        }
+        helper.succeed();
+    }
+
+    /**
+     * The port's pack-table mapper (not upstream) is found by the annotation scan on both loaders, and treats ProjectE's
+     * own data namespace as one that prices itself.
+     */
+    @GameTest(template = TEMPLATE)
+    public static void packEmcMapperIsLoaded(GameTestHelper helper) {
+        if (AnnotationHelper.getEMCMappers().stream().noneMatch(mapper -> mapper instanceof PackEMCMapper)) {
+            helper.fail("PackEMCMapper was not found by the EMC mapper scan");
+        }
+        if (!PackEMCMapper.nativeNamespaces(helper.getLevel().getServer().getResourceManager()).contains("projecte")) {
+            helper.fail("PackEMCMapper did not see ProjectE's pe_custom_conversions files");
         }
         helper.succeed();
     }

@@ -19,14 +19,14 @@ import moze_intel.projecte.api.event.EMCRemapEvent;
 import moze_intel.projecte.api.mapper.IEMCMapper;
 import moze_intel.projecte.api.mapper.arithmetic.IValueArithmetic;
 import moze_intel.projecte.api.mapper.collector.IExtendedMappingCollector;
-import moze_intel.projecte.api.mapper.generator.IValueGenerator;
 import moze_intel.projecte.api.nss.NSSItem;
 import moze_intel.projecte.api.nss.NormalizedSimpleStack;
 import moze_intel.projecte.config.ProjectEConfig;
 import moze_intel.projecte.emc.arithmetic.HiddenBigFractionArithmetic;
 import moze_intel.projecte.emc.collector.DumpToFileCollector;
 import moze_intel.projecte.emc.collector.LongToBigFractionCollector;
-import moze_intel.projecte.emc.generator.BigFractionToLongGenerator;
+import moze_intel.projecte.emc.collector.RecordingCollector;
+import moze_intel.projecte.emc.mappers.PackEMCMapper;
 import moze_intel.projecte.emc.mappers.TagMapper;
 import moze_intel.projecte.emc.pregenerated.PregeneratedEMC;
 import moze_intel.projecte.gameObjs.container.TransmutationContainer;
@@ -75,9 +75,7 @@ public final class EMCMappingHandler {
 	public static void map(ReloadableServerResources serverResources, ResourceManager resourceManager) {
 		//Start by clearing the cached map so if values are removed say by setting EMC to zero then we respect the change
 		clearEmcMap();
-		SimpleGraphMapper<NormalizedSimpleStack, BigFraction, IValueArithmetic<BigFraction>> mapper = new SimpleGraphMapper<>(new HiddenBigFractionArithmetic());
-		IValueGenerator<NormalizedSimpleStack, Long> valueGenerator = new BigFractionToLongGenerator<>(mapper);
-		IExtendedMappingCollector<NormalizedSimpleStack, Long, IValueArithmetic<BigFraction>> mappingCollector = new LongToBigFractionCollector<>(mapper);
+		IValueArithmetic<BigFraction> arithmetic = new HiddenBigFractionArithmetic();
 
 		Path path = ProjectEConfig.CONFIG_DIR.resolve("mapping.toml");
 		try {
@@ -98,10 +96,6 @@ public final class EMCMappingHandler {
 																					 "This will only find exploits that result in fixed/custom emc values that the algorithm did not overwrite. " +
 																					 "Exploits that derive from conversions that are unknown to ProjectE will not be found.", true);
 
-		if (dumpToFile) {
-			mappingCollector = new DumpToFileCollector<>(ProjectEConfig.CONFIG_DIR.resolve("mappingdump.json").toFile(), mappingCollector);
-		}
-
 		File pregeneratedEmcFile = Paths.get("config", PECore.MODNAME, "pregenerated_emc.json").toFile();
 		Map<NormalizedSimpleStack, Long> graphMapperValues;
 		if (shouldUsePregenerated && pregeneratedEmcFile.canRead() && PregeneratedEMC.tryRead(pregeneratedEmcFile, graphMapperValues = new HashMap<>())) {
@@ -110,11 +104,22 @@ public final class EMCMappingHandler {
 			SimpleGraphMapper.setLogFoundExploits(logFoundExploits);
 
 			PECore.debugLog("Starting to collect Mappings...");
+			//Port addition: record the mappings so PackValueFiller can map them again with the pack's values
+			RecordingCollector<NormalizedSimpleStack, IValueArithmetic<BigFraction>> recorder = new RecordingCollector<>(arithmetic);
+			IExtendedMappingCollector<NormalizedSimpleStack, Long, IValueArithmetic<BigFraction>> collecting = recorder;
+			if (dumpToFile) {
+				collecting = new DumpToFileCollector<>(ProjectEConfig.CONFIG_DIR.resolve("mappingdump.json").toFile(), recorder);
+			}
+			Map<NormalizedSimpleStack, Long> packValues = Map.of();
 			for (IEMCMapper<NormalizedSimpleStack, Long> emcMapper : mappers) {
 				try {
 					if (getOrSetDefault(config, "enabledMappers." + emcMapper.getName(), emcMapper.getDescription(), emcMapper.isAvailable())) {
 						DumpToFileCollector.currentGroupName = emcMapper.getName();
-						emcMapper.addMappings(mappingCollector, config, serverResources, resourceManager);
+						if (emcMapper instanceof PackEMCMapper packMapper) {
+							packValues = packMapper.collect(config, resourceManager);
+							continue;
+						}
+						emcMapper.addMappings(collecting, config, serverResources, resourceManager);
 						PECore.debugLog("Collected Mappings from " + emcMapper.getClass().getName());
 					}
 				} catch (Exception e) {
@@ -125,14 +130,23 @@ public final class EMCMappingHandler {
 			DumpToFileCollector.currentGroupName = "NSSHelper";
 
 			PECore.debugLog("Mapping Collection finished");
-			mappingCollector.finishCollection();
+			collecting.finishCollection();
 
 			PECore.debugLog("Starting to generate Values:");
 
 			config.save();
 			config.close();
 
-			graphMapperValues = valueGenerator.generateValues();
+			PackValueFiller.Result<NormalizedSimpleStack> filled = PackValueFiller.generate(recorder, () -> {
+				SimpleGraphMapper<NormalizedSimpleStack, BigFraction, IValueArithmetic<BigFraction>> graph = new SimpleGraphMapper<>(new HiddenBigFractionArithmetic());
+				return new PackValueFiller.Graph<>(new LongToBigFractionCollector<>(graph), graph);
+			}, packValues, PackEMCMapper.unit(), logFoundExploits);
+			graphMapperValues = filled.values();
+			if (!packValues.isEmpty()) {
+				PECore.LOGGER.info("PackEMCMapper: {} of {} pack values were for items ProjectE cannot value itself; {} now give EMC, {} dropped for opening "
+								   + "EMC loops ({} mapping passes)", filled.offered().size(), packValues.size(), filled.used().size(), filled.dropped().size(),
+						filled.passes());
+			}
 			PECore.debugLog("Generated Values...");
 
 			filterEMCMap(graphMapperValues);
