@@ -3,6 +3,13 @@
     {
       "condition": "thermal:flag",
       "flag": "mod_farmersdelight"
+    },
+    {
+      "condition": "fabric:tags_populated",
+      "registry": "minecraft:fluid",
+      "values": [
+        "forge:milk"
+      ]
     }
   ],
   "type": "thermal:bottler",

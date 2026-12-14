@@ -42,8 +42,9 @@ public class CropBlockMushroom extends CropBlockCoFH {
         this(properties, 0, 1.0F);
     }
 
+    // Port: public, because Porting Lib's access widener (nested in Create) makes BushBlock#mayPlaceOn public.
     @Override
-    protected boolean mayPlaceOn(BlockState state, BlockGetter worldIn, BlockPos pos) {
+    public boolean mayPlaceOn(BlockState state, BlockGetter worldIn, BlockPos pos) {
 
         // Port: Forge canSustainPlant -> CoFH soils accept the fungus plant type.
         return state.is(Blocks.MYCELIUM) || state.is(Blocks.PODZOL) || state.getBlock() instanceof SoilBlock soil && soil.canSustainPlant(state, worldIn, pos, Direction.UP, type);
