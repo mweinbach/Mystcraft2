@@ -1,61 +1,24 @@
 {
-  "type": "forge:conditional",
-  "recipes": [
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
     {
-      "conditions": [
-        {
-          "type": "projecte:full_klein_stars"
-        }
-      ],
-      "recipe": {
-        "type": "minecraft:crafting_shapeless",
-        "ingredients": [
-          {
-            "item": "projecte:rm_helmet"
-          },
-          {
-            "item": "projecte:evertide_amulet"
-          },
-          {
-            "item": "projecte:soul_stone"
-          },
-          {
-            "type": "forge:partial_nbt",
-            "item": "projecte:klein_star_omega",
-            "nbt": "{StoredEMC:51200000L}"
-          }
-        ],
-        "result": {
-          "item": "projecte:gem_helmet"
-        }
-      }
+      "item": "projecte:rm_helmet"
     },
     {
-      "conditions": [
-        {
-          "type": "forge:true"
-        }
-      ],
-      "recipe": {
-        "type": "minecraft:crafting_shapeless",
-        "ingredients": [
-          {
-            "item": "projecte:rm_helmet"
-          },
-          {
-            "item": "projecte:evertide_amulet"
-          },
-          {
-            "item": "projecte:soul_stone"
-          },
-          {
-            "item": "projecte:klein_star_omega"
-          }
-        ],
-        "result": {
-          "item": "projecte:gem_helmet"
-        }
-      }
+      "item": "projecte:evertide_amulet"
+    },
+    {
+      "item": "projecte:soul_stone"
+    },
+    {
+      "fabric:type": "projecte:full_klein_star",
+      "base": {
+        "item": "projecte:klein_star_omega"
+      },
+      "nbt": "{StoredEMC:51200000L}"
     }
-  ]
+  ],
+  "result": {
+    "item": "projecte:gem_helmet"
+  }
 }

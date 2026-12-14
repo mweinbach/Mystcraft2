@@ -15,7 +15,7 @@ import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.common.util.FakePlayerFactory;
+import ports.projecte.fakeplayer.FakePlayerFactory;
 
 /**
  * Helpers for the shared GameTests. Each test gets its own fake player, so knowledge and EMC never leak between tests

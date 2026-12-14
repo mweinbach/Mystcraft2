@@ -26,10 +26,6 @@ import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraftforge.common.brewing.BrewingRecipe;
-import net.minecraftforge.common.brewing.BrewingRecipeRegistry;
-import net.minecraftforge.common.brewing.IBrewingRecipe;
-import net.minecraftforge.common.brewing.VanillaBrewingRecipe;
 import org.jetbrains.annotations.Nullable;
 
 @EMCMapper
@@ -107,66 +103,35 @@ public class BrewingMapper implements IEMCMapper<NormalizedSimpleStack, Long> {
 		waterIngredients.put(NSSFluid.createTag(FluidTags.WATER), 1000 / 3);
 		mapper.addConversion(1, NSSItem.createItem(PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER)), waterIngredients);
 
-		Set<Class<?>> canNotMap = new HashSet<>();
 		int recipeCount = 0;
-		List<IBrewingRecipe> recipes = BrewingRecipeRegistry.getRecipes();
-		for (IBrewingRecipe recipe : recipes) {
-			if (recipe instanceof BrewingRecipe brewingRecipe) {
-				ItemStack[] validInputs = getMatchingStacks(brewingRecipe.getInput());
-				ItemStack[] validReagents = getMatchingStacks(brewingRecipe.getIngredient());
-				if (validInputs == null || validReagents == null) {
-					//Skip brewing recipes that we are not able to process such as ones using tags
-					// as ingredients, as tags don't exist when the brewing recipe is being defined
-					continue;
-				}
-				ItemStack output = brewingRecipe.getOutput();
-				NormalizedSimpleStack nssOut = NSSItem.createItem(output);
-				for (ItemStack validInput : validInputs) {
-					NormalizedSimpleStack nssInput = NSSItem.createItem(validInput);
-					for (ItemStack validReagent : validReagents) {
+		//Fabric: there is no brewing recipe registry like Forge's; every brew, other mods' included, goes through vanilla's
+		// PotionBrewing, so this is upstream's VanillaBrewingRecipe branch on its own
+		if (vanillaRetrieved) {
+			//Check all known valid inputs and reagents to see which ones create valid inputs
+			// Note: Getting the list of outputs while getting reagents will cause things to be missed
+			// As the PotionBrewing class does not contain all valid mappings (For example: Potion of luck + gunpowder -> splash potion of luck)
+			for (ItemInfo inputInfo : allInputs) {
+				ItemStack validInput = inputInfo.createStack();
+				NormalizedSimpleStack nssInput = NSSItem.createItem(validInput);
+				for (ItemInfo reagentInfo : allReagents) {
+					ItemStack validReagent = reagentInfo.createStack();
+					ItemStack output = brew(validInput, validReagent);
+					if (!output.isEmpty()) {
 						Map<NormalizedSimpleStack, Integer> ingredientsWithAmount = new HashMap<>();
 						ingredientsWithAmount.put(nssInput, 3);
-						ingredientsWithAmount.put(NSSItem.createItem(validReagent), validReagent.getCount());
-						//Add the conversion, 3 input + x reagent = 3 y output as strictly speaking the only one of the three parts
-						// in the recipe that are required to be one in stack size is the input
-						mapper.addConversion(3 * output.getCount(), nssOut, ingredientsWithAmount);
+						ingredientsWithAmount.put(NSSItem.createItem(validReagent), 1);
+						//Add the conversion, 3 input + reagent = 3 y output as the output technically could be stacked
+						mapper.addConversion(3 * output.getCount(), NSSItem.createItem(output), ingredientsWithAmount);
 						recipeCount++;
 					}
 				}
-			} else if (recipe instanceof VanillaBrewingRecipe) {
-				if (!vanillaRetrieved) {
-					//Skip doing vanilla recipes because we failed to get them properly
-					canNotMap.add(recipe.getClass());
-					continue;
-				}
-				//Check all known valid inputs and reagents to see which ones create valid inputs
-				// Note: Getting the list of outputs while getting reagents will cause things to be missed
-				// As the PotionBrewing class does not contain all valid mappings (For example: Potion of luck + gunpowder -> splash potion of luck)
-				for (ItemInfo inputInfo : allInputs) {
-					ItemStack validInput = inputInfo.createStack();
-					NormalizedSimpleStack nssInput = NSSItem.createItem(validInput);
-					for (ItemInfo reagentInfo : allReagents) {
-						ItemStack validReagent = reagentInfo.createStack();
-						ItemStack output = recipe.getOutput(validInput, validReagent);
-						if (!output.isEmpty()) {
-							Map<NormalizedSimpleStack, Integer> ingredientsWithAmount = new HashMap<>();
-							ingredientsWithAmount.put(nssInput, 3);
-							ingredientsWithAmount.put(NSSItem.createItem(validReagent), 1);
-							//Add the conversion, 3 input + reagent = 3 y output as the output technically could be stacked
-							mapper.addConversion(3 * output.getCount(), NSSItem.createItem(output), ingredientsWithAmount);
-							recipeCount++;
-						}
-					}
-				}
-			} else {
-				canNotMap.add(recipe.getClass());
 			}
 		}
 
 		PECore.debugLog("BrewingMapper Statistics:");
 		PECore.debugLog("Found {} Brewing Recipes", recipeCount);
-		for (Class<?> c : canNotMap) {
-			PECore.debugLog("Could not map Brewing Recipes with Type: {}", c.getName());
+		if (!vanillaRetrieved) {
+			PECore.debugLog("Could not map the vanilla brewing recipes");
 		}
 	}
 
@@ -187,5 +152,16 @@ public class BrewingMapper implements IEMCMapper<NormalizedSimpleStack, Long> {
 		} catch (Exception e) {
 			return null;
 		}
+	}
+
+	/**
+	 * What brewing {@code reagent} into {@code input} makes, or empty; Forge's {@code VanillaBrewingRecipe#getOutput}.
+	 */
+	private static ItemStack brew(ItemStack input, ItemStack reagent) {
+		if (!input.isEmpty() && !reagent.isEmpty() && PotionBrewing.isIngredient(reagent)) {
+			ItemStack result = PotionBrewing.mix(reagent, input);
+			return result != input ? result : ItemStack.EMPTY;
+		}
+		return ItemStack.EMPTY;
 	}
 }

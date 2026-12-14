@@ -34,7 +34,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.util.FakePlayerFactory;
+import ports.projecte.fakeplayer.FakePlayerFactory;
 import org.jetbrains.annotations.NotNull;
 
 public class ArchangelSmite extends PEToggleItem implements IPedestalItem {
