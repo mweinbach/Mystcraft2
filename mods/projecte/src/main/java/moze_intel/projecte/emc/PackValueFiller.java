@@ -46,26 +46,24 @@ public final class PackValueFiller {
 	}
 
 	/**
-	 * Values truncated as {@code BigFractionToLongGenerator} does, and the items worth more than zero but less than one EMC.
+	 * Values truncated as {@code BigFractionToLongGenerator} does, and every positive value as calculated, fractions included.
 	 */
-	private record Generated<T>(Map<T, Long> values, Set<T> belowOne) {
+	private record Generated<T>(Map<T, Long> values, Map<T, BigFraction> exact) {
 
 		static <T> Generated<T> of(IValueGenerator<T, BigFraction> generator) {
 			Map<T, Long> values = new HashMap<>();
-			Set<T> belowOne = new HashSet<>();
+			Map<T, BigFraction> exact = new HashMap<>();
 			generator.generateValues().forEach((item, value) -> {
-				long whole = value.longValue();
-				if (whole > 0) {
-					values.put(item, whole);
-				} else if (value.compareTo(BigFraction.ZERO) > 0) {
-					belowOne.add(item);
+				if (value.compareTo(BigFraction.ZERO) > 0) {
+					exact.put(item, value);
+					long whole = value.longValue();
+					if (whole > 0) {
+						values.put(item, whole);
+					}
 				}
 			});
-			return new Generated<>(values, belowOne);
+			return new Generated<>(values, exact);
 		}
-	}
-
-	public record Result<T>(Map<T, Long> values, Set<T> offered, Set<T> used, Set<T> dropped, int passes) {
 	}
 
 	private PackValueFiller() {
@@ -120,9 +118,7 @@ public final class PackValueFiller {
 			graph.collector().finishCollection();
 			Generated<T> generated = Generated.of(graph.generator());
 			Map<T, Long> values = generated.values();
-			Set<T> usable = new HashSet<>(free);
-			usable.addAll(generated.belowOne());
-			Set<T> culprits = findLoopSources(recorded.getConversions(), own, values, candidates.keySet(), usable);
+			Set<T> culprits = findLoopSources(recorded.getConversions(), own, generated.exact(), candidates.keySet(), free);
 			if (culprits.isEmpty()) {
 				Set<T> used = new HashSet<>();
 				for (T item : candidates.keySet()) {
@@ -148,10 +144,11 @@ public final class PackValueFiller {
 	 * its own made for less than that value, or returned containers worth more than the ingredients.
 	 */
 	/**
-	 * @param costless Items usable at (almost) no cost: free items, and items worth less than one EMC, which the long values
-	 *                 leave out
+	 * @param values Every positive value as calculated, fractions included: an ingredient worth less than one EMC still costs
+	 *               its fraction
+	 * @param free   Items usable at no cost, which the generated values leave out
 	 */
-	static <T> Set<T> findLoopSources(List<RecordedConversion<T>> conversions, Map<T, Long> own, Map<T, Long> values, Set<T> pack, Set<T> costless) {
+	static <T> Set<T> findLoopSources(List<RecordedConversion<T>> conversions, Map<T, Long> own, Map<T, BigFraction> values, Set<T> pack, Set<T> free) {
 		Map<T, List<RecordedConversion<T>>> producers = new HashMap<>();
 		for (RecordedConversion<T> conversion : conversions) {
 			producers.computeIfAbsent(conversion.output(), k -> new ArrayList<>()).add(conversion);
@@ -160,40 +157,34 @@ public final class PackValueFiller {
 		for (RecordedConversion<T> conversion : conversions) {
 			//An output ProjectE did not value earns nothing, but the conversion can still profit from its refunds
 			long outputValue = Math.max(0, own.getOrDefault(conversion.output(), 0L));
-			long cost = 0;
-			long refund = 0;
+			BigFraction cost = BigFraction.ZERO;
+			//Refunds are totalled apart from costs so the ingredients' order cannot change the result
+			BigFraction earned = new BigFraction(outputValue).multiply(conversion.outnumber());
 			boolean priced = true;
 			List<T> newIngredients = new ArrayList<>();
 			for (Map.Entry<T, Integer> ingredient : conversion.ingredients().entrySet()) {
-				long value = values.getOrDefault(ingredient.getKey(), 0L);
+				BigFraction value = values.get(ingredient.getKey());
 				int amount = ingredient.getValue();
-				if (value <= 0 && costless.contains(ingredient.getKey())) {
-					//Free ingredients cost nothing, and ones below one EMC next to nothing; neither refunds anything
+				if (value == null) {
+					if (amount > 0 && !free.contains(ingredient.getKey())) {
+						//An unpriced ingredient makes the conversion unusable
+						priced = false;
+						break;
+					}
+					//Free ingredients cost nothing; returned containers without a value refund nothing
 					continue;
 				}
-				if (amount > 0 && value <= 0) {
-					//An unpriced ingredient makes the conversion unusable
-					priced = false;
-					break;
-				}
-				if (amount == 0 || value <= 0) {
-					//A returned container without a value refunds nothing
-					continue;
-				}
-				//Returned containers (negative amounts) are refunded at their value, lowering the net cost
-				long part = saturatedMultiply(value, Math.abs((long) amount));
 				if (amount > 0) {
-					cost = saturatedAdd(cost, part);
-				} else {
-					refund = saturatedAdd(refund, part);
+					cost = cost.add(value.multiply(amount));
+				} else if (amount < 0) {
+					//Returned containers (negative amounts) are refunded at their value
+					earned = earned.add(value.multiply(-amount));
 				}
 				if (own.getOrDefault(ingredient.getKey(), 0L) <= 0) {
 					newIngredients.add(ingredient.getKey());
 				}
 			}
-			//Refunds are totalled apart from costs so the ingredients' order cannot change the result
-			long earned = saturatedAdd(refund, saturatedMultiply(outputValue, conversion.outnumber()));
-			if (priced && !newIngredients.isEmpty() && earned > 0 && cost < earned) {
+			if (priced && !newIngredients.isEmpty() && earned.compareTo(BigFraction.ZERO) > 0 && cost.compareTo(earned) < 0) {
 				culprits.addAll(packSources(newIngredients, producers, own, values, pack));
 			}
 		}
@@ -226,7 +217,7 @@ public final class PackValueFiller {
 	/**
 	 * Every pack-valued item a newly valued item could have been priced from, following conversions through newly valued items.
 	 */
-	private static <T> Set<T> packSources(List<T> start, Map<T, List<RecordedConversion<T>>> producers, Map<T, Long> own, Map<T, Long> values, Set<T> pack) {
+	private static <T> Set<T> packSources(List<T> start, Map<T, List<RecordedConversion<T>>> producers, Map<T, Long> own, Map<T, BigFraction> values, Set<T> pack) {
 		Set<T> sources = new HashSet<>();
 		Set<T> seen = new HashSet<>();
 		Deque<T> queue = new ArrayDeque<>(start);
@@ -240,23 +231,12 @@ public final class PackValueFiller {
 			}
 			for (RecordedConversion<T> conversion : producers.getOrDefault(item, List.of())) {
 				for (T ingredient : conversion.ingredients().keySet()) {
-					if (own.getOrDefault(ingredient, 0L) <= 0 && values.getOrDefault(ingredient, 0L) > 0) {
+					if (own.getOrDefault(ingredient, 0L) <= 0 && values.containsKey(ingredient)) {
 						queue.add(ingredient);
 					}
 				}
 			}
 		}
 		return sources;
-	}
-
-	private static long saturatedAdd(long a, long b) {
-		long sum = a + b;
-		return ((a ^ sum) & (b ^ sum)) < 0 ? Long.MAX_VALUE : sum;
-	}
-
-	private static long saturatedMultiply(long a, long b) {
-		long high = Math.multiplyHigh(a, b);
-		long low = a * b;
-		return (high == 0 && low >= 0) ? low : Long.MAX_VALUE;
 	}
 }

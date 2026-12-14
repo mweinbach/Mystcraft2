@@ -185,4 +185,16 @@ class PackValueFillerTest {
 		PackValueFiller.Result<String> result = fill(Map.of("circuit", 10L));
 		Assertions.assertEquals(Set.of("circuit"), result.dropped());
 	}
+
+	@Test
+	@DisplayName("Ingredients worth less than one EMC cost their fraction, so a fair recipe keeps its pack value")
+	void keepsFairRecipeWithSubOneIngredients() {
+		recorder.setValueBefore("cobble", 1L);
+		recorder.addConversion(2, "slab", ingredients("cobble", 1));
+		recorder.setValueBefore("step", 2L);
+		recorder.addConversion(1, "step", ingredients("slab", 3, "pebble", 1));
+		PackValueFiller.Result<String> result = fill(Map.of("pebble", 1L));
+		Assertions.assertTrue(result.dropped().isEmpty());
+		Assertions.assertEquals(1L, result.values().get("pebble"));
+	}
 }
