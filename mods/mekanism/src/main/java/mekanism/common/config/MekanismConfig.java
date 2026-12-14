@@ -1,7 +1,6 @@
 package mekanism.common.config;
 
-import net.minecraftforge.fml.ModContainer;
-import net.minecraftforge.fml.ModLoadingContext;
+import mekanism.common.Mekanism;
 
 public class MekanismConfig {
 
@@ -17,15 +16,15 @@ public class MekanismConfig {
     public static final UsageConfig usage = new UsageConfig();
     public static final WorldConfig world = new WorldConfig();
 
-    public static void registerConfigs(ModLoadingContext modLoadingContext) {
-        ModContainer modContainer = modLoadingContext.getActiveContainer();
-        MekanismConfigHelper.registerConfig(modContainer, client);
-        MekanismConfigHelper.registerConfig(modContainer, common);
-        MekanismConfigHelper.registerConfig(modContainer, general);
-        MekanismConfigHelper.registerConfig(modContainer, gear);
-        MekanismConfigHelper.registerConfig(modContainer, storage);
-        MekanismConfigHelper.registerConfig(modContainer, tiers);
-        MekanismConfigHelper.registerConfig(modContainer, usage);
-        MekanismConfigHelper.registerConfig(modContainer, world);
+    public static void registerConfigs() {
+        String modId = Mekanism.MODID;
+        MekanismConfigHelper.registerConfig(modId, client);
+        MekanismConfigHelper.registerConfig(modId, common);
+        MekanismConfigHelper.registerConfig(modId, general);
+        MekanismConfigHelper.registerConfig(modId, gear);
+        MekanismConfigHelper.registerConfig(modId, storage);
+        MekanismConfigHelper.registerConfig(modId, tiers);
+        MekanismConfigHelper.registerConfig(modId, usage);
+        MekanismConfigHelper.registerConfig(modId, world);
     }
 }

@@ -2,17 +2,17 @@ package mekanism.tools.common.config;
 
 import mekanism.common.config.BaseMekanismConfig;
 import mekanism.common.config.value.CachedBooleanValue;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.fml.config.ModConfig.Type;
+import mekanism.common.config.MekanismConfigSpec;
+import mekanism.common.config.MekanismModConfig.Type;
 
 public class ToolsClientConfig extends BaseMekanismConfig {
 
-    private final ForgeConfigSpec configSpec;
+    private final MekanismConfigSpec configSpec;
 
     public final CachedBooleanValue displayDurabilityTooltips;
 
     public ToolsClientConfig() {
-        ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
+        MekanismConfigSpec.Builder builder = new MekanismConfigSpec.Builder();
         builder.comment("Mekanism Tools Client Config. This config only exists on the client").push("tools-client");
         this.displayDurabilityTooltips = CachedBooleanValue.wrap(this, builder.comment("Enable durability tooltips for Mekanism Tools gear.")
               .define("displayDurabilityTooltips", true));
@@ -26,7 +26,7 @@ public class ToolsClientConfig extends BaseMekanismConfig {
     }
 
     @Override
-    public ForgeConfigSpec getConfigSpec() {
+    public MekanismConfigSpec getConfigSpec() {
         return configSpec;
     }
 

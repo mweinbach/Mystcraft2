@@ -19,16 +19,14 @@ import ports.mekanism.lib.common.capabilities.ICapabilityProvider;
 import ports.mekanism.lib.common.util.LazyOptional;
 import ports.mekanism.lib.event.AttachCapabilitiesEvent;
 import ports.mekanism.lib.eventbus.api.SubscribeEvent;
-import ports.mekanism.lib.fml.common.Mod;
 import ports.mekanism.lib.items.IItemHandler;
 import ports.mekanism.lib.items.ItemHandlerHelper;
 
 /**
  * Forge exposes a player's inventory as an item handler. The chargepad reads that handler. The stacks are the live
  * inventory slots, so an energy write stays on the item the player is holding, and the handler is not serialized:
- * the inventory already is.
+ * the inventory already is. {@link FabricMod} registers it on the game event bus.
  */
-@Mod.EventBusSubscriber(modid = Mekanism.MODID)
 public final class FabricPlayerInventory {
 
     private static final ResourceLocation KEY = new ResourceLocation(Mekanism.MODID, "player_inventory");

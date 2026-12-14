@@ -10,8 +10,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
+import java.util.function.Function;
 import java.util.stream.Collectors;
+import mekanism.common.base.IModLifecycle;
+import mekanism.common.config.MekanismConfigTracker;
+import mekanism.common.config.MekanismModConfig;
+import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
@@ -19,24 +23,10 @@ import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.resources.ResourceKey;
-import org.objectweb.asm.Type;
-import ports.mekanism.lib.api.distmarker.Dist;
-import ports.mekanism.lib.common.MinecraftForge;
 import ports.mekanism.lib.eventbus.api.Event;
+import ports.mekanism.lib.eventbus.api.IEventBus;
 import ports.mekanism.lib.fluids.FluidTypes;
-import ports.mekanism.lib.fml.ModContainer;
-import ports.mekanism.lib.fml.ModList;
-import ports.mekanism.lib.fml.ModLoadingContext;
-import ports.mekanism.lib.fml.common.Mod;
-import ports.mekanism.lib.fml.config.ConfigTracker;
-import ports.mekanism.lib.fml.config.ModConfig;
-import ports.mekanism.lib.fml.event.lifecycle.FMLClientSetupEvent;
-import ports.mekanism.lib.fml.event.lifecycle.FMLCommonSetupEvent;
-import ports.mekanism.lib.fml.event.lifecycle.InterModEnqueueEvent;
-import ports.mekanism.lib.fml.event.lifecycle.InterModProcessEvent;
-import ports.mekanism.lib.fml.loading.FMLPaths;
-import ports.mekanism.lib.fml.loading.moddiscovery.ModAnnotation;
-import ports.mekanism.lib.forgespi.language.ModFileScanData;
+import ports.mekanism.lib.eventbus.api.EventBus;
 import ports.mekanism.lib.event.entity.EntityAttributeCreationEvent;
 import ports.mekanism.lib.registries.ForgeRegistries;
 import ports.mekanism.lib.registries.IForgeRegistry;
@@ -48,12 +38,21 @@ import ports.mekanism.lib.registries.VanillaForgeRegistry;
 import ports.mekanism.platform.Platform;
 
 /**
- * Drives the port's mods through Forge's loading stages: construction, registry creation, registration, config
- * loading, common setup, client setup and inter-mod messages.
+ * Drives the port's mods through their loading stages: construction, registry creation, registration, config loading,
+ * then {@link IModLifecycle}'s common setup, client setup and inter-mod messages.
  */
 public final class FabricLifecycle {
 
-    private record OwnMod(String modId, Supplier<Object> constructor) {
+    private record OwnMod(String modId, Function<IEventBus, IModLifecycle> constructor) {
+    }
+
+    /**
+     * One of the port's loaded modules and its mod event bus.
+     *
+     * @param namespace The module's mod id.
+     * @param eventBus  The module's mod event bus, until the registration and client events move to Fabric APIs.
+     */
+    public record ModBus(String namespace, IEventBus eventBus) {
     }
 
     /**
@@ -62,17 +61,19 @@ public final class FabricLifecycle {
     public static final List<String> OWN_MODS = List.of("mekanism", "mekanismgenerators", "mekanismtools", "mekanismadditions");
 
     private static final List<OwnMod> MODS = new ArrayList<>();
-    private static final List<ModContainer> CONTAINERS = new ArrayList<>();
+    private static final List<ModBus> CONTAINERS = new ArrayList<>();
+    private static final List<IModLifecycle> INSTANCES = new ArrayList<>();
+    private static final List<Runnable> AFTER_CLIENT_SETUP = new ArrayList<>();
     private static boolean started;
 
     private FabricLifecycle() {
     }
 
     /**
-     * Adds one of the port's mods. Mods are constructed in the order they are added, once every loaded module has
-     * registered.
+     * Adds one of the port's mods. Mods are constructed in module order, once every loaded module has registered. The
+     * constructor receives the module's mod event bus.
      */
-    public static void addMod(String modId, Supplier<Object> constructor) {
+    public static void addMod(String modId, Function<IEventBus, IModLifecycle> constructor) {
         if (started) {
             throw new IllegalStateException("Mod " + modId + " registered after loading started");
         }
@@ -104,87 +105,62 @@ public final class FabricLifecycle {
 
     private static void startCommon() {
         for (OwnMod mod : MODS) {
-            ModContainer container = ModList.get().addOwnContainer(mod.modId());
-            ModLoadingContext.get().setActiveContainer(container);
-            try {
-                mod.constructor().get();
-            } finally {
-                ModLoadingContext.get().setActiveContainer(null);
-            }
+            ModBus container = new ModBus(mod.modId(), new EventBus(mod.modId()));
+            INSTANCES.add(mod.constructor().apply(container.eventBus()));
             CONTAINERS.add(container);
         }
-        registerAutomaticSubscribers();
         postToMods(new NewRegistryEvent(builder -> Platform.backend().createRegistry(builder)));
         registerContent();
         FabricFluidPhysics.registerAll(MODS.stream().map(OwnMod::modId).collect(Collectors.toSet()));
         FabricTransfer.registerBlockEntityLookups(MODS.stream().map(OwnMod::modId).collect(Collectors.toSet()));
         postToMods(new EntityAttributeCreationEvent());
-        if (Platform.dist() == Dist.CLIENT) {
-            ConfigTracker.INSTANCE.loadConfigs(ModConfig.Type.CLIENT, FMLPaths.CONFIGDIR.get());
+        boolean client = FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT;
+        if (client) {
+            MekanismConfigTracker.INSTANCE.loadConfigs(MekanismModConfig.Type.CLIENT, FabricLoader.getInstance().getConfigDir());
         }
-        ConfigTracker.INSTANCE.loadConfigs(ModConfig.Type.COMMON, FMLPaths.CONFIGDIR.get());
-        forEachMod(container -> container.getEventBus().post(new FMLCommonSetupEvent(container)));
-        if (Platform.dist() == Dist.DEDICATED_SERVER) {
+        MekanismConfigTracker.INSTANCE.loadConfigs(MekanismModConfig.Type.COMMON, FabricLoader.getInstance().getConfigDir());
+        INSTANCES.forEach(IModLifecycle::commonSetup);
+        if (!client) {
             finishLoading();
         }
     }
 
     public static void startClient() {
-        forEachMod(container -> container.getEventBus().post(new FMLClientSetupEvent(container)));
+        INSTANCES.forEach(IModLifecycle::clientSetup);
+        AFTER_CLIENT_SETUP.forEach(Runnable::run);
+        AFTER_CLIENT_SETUP.clear();
         finishLoading();
     }
 
+    /**
+     * Runs {@code task} on the client once every module's client setup has run.
+     */
+    public static void afterClientSetup(Runnable task) {
+        AFTER_CLIENT_SETUP.add(task);
+    }
+
     public static void postToMods(Event event) {
-        for (ModContainer container : CONTAINERS) {
-            container.getEventBus().post(event);
+        for (ModBus container : CONTAINERS) {
+            container.eventBus().post(event);
         }
     }
 
-    public static void forEachMod(Consumer<ModContainer> action) {
+    public static void forEachMod(Consumer<ModBus> action) {
         CONTAINERS.forEach(action);
     }
 
     /**
-     * Registers the classes annotated with {@link Mod.EventBusSubscriber} for the running side, as Forge's
-     * {@code AutomaticEventSubscriber} does before any registration event.
+     * The mod event bus of one of the port's loaded modules.
      */
-    private static void registerAutomaticSubscribers() {
-        Type subscriberType = Type.getType(Mod.EventBusSubscriber.class);
-        String dist = Platform.dist().name();
-        for (ModFileScanData scanData : ModList.get().getAllScanData()) {
-            for (ModFileScanData.AnnotationData annotation : scanData.getAnnotations()) {
-                if (!annotation.annotationType().equals(subscriberType)) {
-                    continue;
-                }
-                Map<String, Object> values = annotation.annotationData();
-                List<?> dists = (List<?>) values.get("value");
-                if (dists != null && dists.stream().noneMatch(holder -> ((ModAnnotation.EnumHolder) holder).getValue().equals(dist))) {
-                    continue;
-                }
-                String modId = (String) values.getOrDefault("modid", "");
-                ModContainer container = CONTAINERS.stream()
-                      .filter(candidate -> modId.isEmpty() || candidate.getModId().equals(modId))
-                      .findFirst()
-                      .orElseThrow(() -> new IllegalStateException("No mod " + modId + " for subscriber " + annotation.clazz().getClassName()));
-                Class<?> subscriber;
-                try {
-                    subscriber = Class.forName(annotation.clazz().getClassName(), true, FabricLifecycle.class.getClassLoader());
-                } catch (ClassNotFoundException e) {
-                    throw new IllegalStateException("Failed to load event subscriber " + annotation.clazz().getClassName(), e);
-                }
-                ModAnnotation.EnumHolder bus = (ModAnnotation.EnumHolder) values.get("bus");
-                if (bus != null && bus.getValue().equals(Mod.EventBusSubscriber.Bus.MOD.name())) {
-                    container.getEventBus().register(subscriber);
-                } else {
-                    MinecraftForge.EVENT_BUS.register(subscriber);
-                }
-            }
-        }
+    public static IEventBus modBus(String modId) {
+        return CONTAINERS.stream().filter(container -> container.namespace().equals(modId)).findFirst()
+              .orElseThrow(() -> new IllegalStateException("Mod " + modId + " is not loaded"))
+              .eventBus();
     }
 
     private static void finishLoading() {
-        forEachMod(container -> container.getEventBus().post(new InterModEnqueueEvent(container)));
-        forEachMod(container -> container.getEventBus().post(new InterModProcessEvent(container)));
+        INSTANCES.forEach(IModLifecycle::enqueueIMC);
+        INSTANCES.forEach(IModLifecycle::processIMC);
     }
 
     /**

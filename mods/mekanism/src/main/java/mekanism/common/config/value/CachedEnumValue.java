@@ -1,7 +1,7 @@
 package mekanism.common.config.value;
 
 import mekanism.common.config.IMekanismConfig;
-import net.minecraftforge.common.ForgeConfigSpec.EnumValue;
+import mekanism.common.config.MekanismConfigSpec.EnumValue;
 
 public class CachedEnumValue<T extends Enum<T>> extends CachedConfigValue<T> {
 

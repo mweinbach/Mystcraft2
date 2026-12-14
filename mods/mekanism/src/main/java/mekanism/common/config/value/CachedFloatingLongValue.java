@@ -5,9 +5,9 @@ import mekanism.api.math.FloatingLong;
 import mekanism.api.math.FloatingLongSupplier;
 import mekanism.common.config.IMekanismConfig;
 import net.minecraft.Util;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.common.ForgeConfigSpec.Builder;
-import net.minecraftforge.common.ForgeConfigSpec.ConfigValue;
+import mekanism.common.config.MekanismConfigSpec;
+import mekanism.common.config.MekanismConfigSpec.Builder;
+import mekanism.common.config.MekanismConfigSpec.ConfigValue;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -49,15 +49,15 @@ public class CachedFloatingLongValue extends CachedResolvableConfigValue<Floatin
         super(config, internal);
     }
 
-    public static CachedFloatingLongValue define(IMekanismConfig config, ForgeConfigSpec.Builder builder, String comment, String path, FloatingLong defaultValue) {
+    public static CachedFloatingLongValue define(IMekanismConfig config, MekanismConfigSpec.Builder builder, String comment, String path, FloatingLong defaultValue) {
         return define(config, builder, comment, path, defaultValue, false);
     }
 
-    public static CachedFloatingLongValue define(IMekanismConfig config, ForgeConfigSpec.Builder builder, String comment, String path, FloatingLong defaultValue, boolean worldRestart) {
+    public static CachedFloatingLongValue define(IMekanismConfig config, MekanismConfigSpec.Builder builder, String comment, String path, FloatingLong defaultValue, boolean worldRestart) {
         return define(config, builder, comment, path, defaultValue, worldRestart, VALIDATOR);
     }
 
-    public static CachedFloatingLongValue define(IMekanismConfig config, ForgeConfigSpec.Builder builder, String comment, String path, FloatingLong defaultValue,
+    public static CachedFloatingLongValue define(IMekanismConfig config, MekanismConfigSpec.Builder builder, String comment, String path, FloatingLong defaultValue,
           Predicate<Object> validator) {
         return define(config, builder, comment, path, defaultValue, false, validator);
     }

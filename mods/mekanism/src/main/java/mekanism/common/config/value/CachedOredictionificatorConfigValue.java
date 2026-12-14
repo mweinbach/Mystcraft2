@@ -10,8 +10,8 @@ import java.util.function.Supplier;
 import mekanism.common.config.IMekanismConfig;
 import net.minecraft.ResourceLocationException;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.common.ForgeConfigSpec.ConfigValue;
+import mekanism.common.config.MekanismConfigSpec;
+import mekanism.common.config.MekanismConfigSpec.ConfigValue;
 
 public class CachedOredictionificatorConfigValue extends CachedResolvableConfigValue<Map<String, List<String>>, List<? extends String>> {
 
@@ -19,7 +19,7 @@ public class CachedOredictionificatorConfigValue extends CachedResolvableConfigV
         super(config, internal);
     }
 
-    public static CachedOredictionificatorConfigValue define(IMekanismConfig config, ForgeConfigSpec.Builder builder, String path,
+    public static CachedOredictionificatorConfigValue define(IMekanismConfig config, MekanismConfigSpec.Builder builder, String path,
           Supplier<Map<String, List<String>>> defaults) {
         return new CachedOredictionificatorConfigValue(config, builder.defineListAllowEmpty(Collections.singletonList(path), () -> encodeStatic(defaults.get()),
               o -> o instanceof String string && ResourceLocation.isValidResourceLocation(string.toLowerCase(Locale.ROOT))));

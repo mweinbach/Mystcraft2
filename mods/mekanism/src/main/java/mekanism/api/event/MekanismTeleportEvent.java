@@ -7,7 +7,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.EntityTeleportEvent;
 import net.minecraftforge.eventbus.api.Cancelable;
-import net.minecraftforge.fml.LogicalSide;
 
 /**
  * Base Mekanism extension of the {@link EntityTeleportEvent}.
@@ -38,7 +37,7 @@ public class MekanismTeleportEvent extends EntityTeleportEvent {
      * <br>
      * This event is fired on the {@link MinecraftForge#EVENT_BUS}.
      * <br>
-     * This event is only fired on the {@link LogicalSide#SERVER} side.
+     * This event is only fired on the logical server.
      */
     @Cancelable
     public static class MekaTool extends MekanismTeleportEvent {
