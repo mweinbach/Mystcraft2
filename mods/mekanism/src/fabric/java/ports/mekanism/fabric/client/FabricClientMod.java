@@ -6,6 +6,7 @@ package ports.mekanism.fabric.client;
 
 import java.util.HashSet;
 import java.util.Set;
+import mekanism.client.network.ClientNetworking;
 import mekanism.common.Mekanism;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -46,6 +47,7 @@ public final class FabricClientMod implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         FabricClientNetworking.install();
+        ClientNetworking.register();
         FabricArmorRendering.register();
         FabricLifecycle.modBus(Mekanism.MODID).addListener(EventPriority.LOWEST, false, AddLayers.class, FabricArmorRendering::dropDuplicateArmorLayer);
         registerGameEvents();

@@ -1,5 +1,6 @@
 package mekanism.additions.common.entity.baby;
 
+import mekanism.common.network.EntitySpawnPacket;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -11,7 +12,6 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 
 public class EntityBabyCreeper extends Creeper implements IBabyEntity {
@@ -87,6 +87,6 @@ public class EntityBabyCreeper extends Creeper implements IBabyEntity {
     @NotNull
     @Override
     public Packet<?> getAddEntityPacket() {
-        return NetworkHooks.getEntitySpawningPacket(this);
+        return EntitySpawnPacket.create(this);
     }
 }

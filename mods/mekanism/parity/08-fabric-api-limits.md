@@ -30,3 +30,7 @@
   texture. `shouldDisplayFluidOverlay` is read from the default block state when the client starts, not again per face;
   structural glass always requests the overlay, so the fluids drawn against it match Forge.
 - Data generation runs on Forge only; both loaders ship the checked-in generated data.
+- Networking (native Fabric since the rewrite's networking step): the channels negotiate no protocol version. Forge
+  refused to join a server whose Mekanism channel version differed; on Fabric a client and server must simply run the
+  same Mekanism build. A packet index the receiver does not know is logged and dropped instead of disconnecting.
+  Forge's 32,600-byte limit on a menu's extra data is not enforced.
