@@ -45,6 +45,27 @@
         "projecte"
       ],
       "why": "Thermal's fluid buckets leave an empty bucket in the crafting grid, and ProjectE's crafting mapper subtracts it from a recipe's cost (one latex bucket crafts three rubber)."
+    },
+    "thermal:peanut_butter": {
+      "item": "thermal:jar",
+      "systems": [
+        "projecte"
+      ],
+      "why": "Jarred foods leave their jar in the crafting grid, and ProjectE's crafting mapper subtracts it from a recipe's cost."
+    },
+    "thermal:jelly": {
+      "item": "thermal:jar",
+      "systems": [
+        "projecte"
+      ],
+      "why": "Jarred foods leave their jar in the crafting grid, and ProjectE's crafting mapper subtracts it from a recipe's cost."
+    },
+    "thermal:tomato_sauce": {
+      "item": "thermal:jar",
+      "systems": [
+        "projecte"
+      ],
+      "why": "Jarred foods leave their jar in the crafting grid, and ProjectE's crafting mapper subtracts it from a recipe's cost."
     }
   },
   "vanilla": {

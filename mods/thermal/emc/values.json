@@ -1058,7 +1058,7 @@
       "source": "recipe"
     },
     "thermal:hearty_stew": {
-      "projecte": 608,
+      "projecte": 606,
       "itemalchemy": 608,
       "source": "recipe"
     },
@@ -1599,7 +1599,7 @@
       "source": "recipe"
     },
     "thermal:pbj_sandwich": {
-      "projecte": 238,
+      "projecte": 236,
       "itemalchemy": 238,
       "source": "recipe"
     },
@@ -2324,7 +2324,7 @@
       "source": "recipe"
     },
     "thermal:stuffed_pumpkin": {
-      "projecte": 834,
+      "projecte": 832,
       "itemalchemy": 699,
       "source": "recipe"
     },
