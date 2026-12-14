@@ -32,7 +32,8 @@
     "cofh_core.mixins.json",
     "thermal.mixins.json",
     "ensorcellation.mixins.json",
-    "redstone_arsenal.mixins.json"
+    "redstone_arsenal.mixins.json",
+    "cofh_reach.mixins.json"
   ],
   "accessWidener": "thermal.accesswidener",
   "provides": [

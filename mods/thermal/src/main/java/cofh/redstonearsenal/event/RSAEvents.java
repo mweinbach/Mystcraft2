@@ -1,5 +1,6 @@
 package cofh.redstonearsenal.event;
 
+import cofh.core.reach.ReachHelper;
 import cofh.core.util.helpers.AreaEffectHelper;
 import cofh.redstonearsenal.item.FluxArmorItem;
 import cofh.redstonearsenal.item.FluxSickleItem;
@@ -39,6 +40,9 @@ public class RSAEvents {
     }
 
     public static void register() {
+
+        // Forge: the Flux Trident's ATTACK_RANGE modifier, without Reach Entity Attributes (cofh.core.reach).
+        ReachHelper.registerEntityReach(FluxTridentItem::getHeldAttackRangeBonus);
 
         AttackEntityCallback.EVENT.register((player, level, hand, target, hitResult) -> {
             if (player.isSpectator()) {

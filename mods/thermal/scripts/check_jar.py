@@ -25,6 +25,7 @@ PROVIDES |= {'archers_paradox'}
 PROVIDES |= {'ensorcellation'}
 PROVIDES |= {'redstone_arsenal'}
 MIXINS |= {'redstone_arsenal.mixins.json': 'cofh.redstonearsenal.mixin'}
+MIXINS |= {'cofh_reach.mixins.json': 'cofh.core.reach.mixin'}
 PROVIDES |= {'thermaldynamics'}
 
 GAMETEST_SOURCES = [MOD / 'src' / name / 'java' for name in ('gametestCommon', 'gametestFabric')]

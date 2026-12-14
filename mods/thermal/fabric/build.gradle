@@ -29,6 +29,10 @@ repositories {
         url = 'https://api.modrinth.com/maven'
         content { includeGroup 'maven.modrinth' }
     }
+    maven {
+        url = 'https://maven.jamieswhiteshirt.com/libs-release/'
+        content { includeGroup 'com.jamieswhiteshirt' }
+    }
 }
 
 dependencies {
@@ -52,6 +56,30 @@ dependencies {
         modRuntimeOnly 'maven.modrinth:item-alchemy:1AYUTFS2'
         modRuntimeOnly 'maven.modrinth:mcpitanlibarch:cTAftMK5'
         modRuntimeOnly 'maven.modrinth:architectury-api:cde9Su0w'
+    }
+    // Reach coexistence (cofh.core.reach): -PwithPehkui adds Pehkui 3.8.3 (Tekxit 4's version) and
+    // -PwithReachEntityAttributes adds Reach Entity Attributes 2.3.0 (nested in Create Fabric 0.5.1) to development runs.
+    // Neither is a compile dependency: REA's attributes are looked up by id and Pehkui is only chained with.
+    if (providers.gradleProperty('withPehkui').isPresent()) {
+        def pehkui = 'maven.modrinth:pehkui:6fzxx6SC'
+        modRuntimeOnly(pehkui) { transitive = false }
+        // Loom's development copy drops nested jars: unpack Pehkui's KanosConfig.
+        def nestedDir = layout.buildDirectory.dir('nested-mods/pehkui').get().asFile
+        File pehkuiJar = configurations.detachedConfiguration(dependencies.create(pehkui) { transitive = false }).singleFile
+        def nested = new java.util.zip.ZipFile(pehkuiJar).withCloseable { zip ->
+            zip.entries().toList().findAll { !it.directory && it.name ==~ /META-INF\/jars\/[^\/]+\.jar/ }.collect { entry ->
+                def out = new File(nestedDir, entry.name.substring('META-INF/jars/'.length()))
+                if (!out.isFile()) {
+                    out.parentFile.mkdirs()
+                    zip.getInputStream(entry).withCloseable { input -> out.bytes = input.bytes }
+                }
+                out
+            }
+        }
+        modRuntimeOnly files(nested)
+    }
+    if (providers.gradleProperty('withReachEntityAttributes').isPresent()) {
+        modRuntimeOnly('com.jamieswhiteshirt:reach-entity-attributes:2.3.0') { transitive = false }
     }
 }
 
@@ -109,7 +137,13 @@ loom {
         thermal_gametest { sourceSet sourceSets.gametest }
     }
     runs {
-        client { runDir '../run/fabric-client' }
+        client {
+            runDir '../run/fabric-client'
+            // Pehkui 3.8.3 needs the GameTest mod's development-only shim (PehkuiDevMobMixin) to start in a Mojang-mapped run.
+            if (providers.gradleProperty('withPehkui').isPresent()) {
+                source sourceSets.gametest
+            }
+        }
         server { runDir '../run/fabric-server'; programArg '--nogui' }
         gametest {
             server()
