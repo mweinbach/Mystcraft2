@@ -78,7 +78,10 @@ public class RedstoneArsenalGameTests implements FabricGameTest {
 
     private static ServerPlayer player(GameTestHelper helper) {
 
-        return new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), new GameProfile(UUID.randomUUID(), "rsa_test"), null);
+        ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), new GameProfile(UUID.randomUUID(), "rsa_test"), null);
+        // An unconnected Connection queues packets: Porting Lib (with Create) sends block updates while a player mines.
+        new net.minecraft.server.network.ServerGamePacketListenerImpl(helper.getLevel().getServer(), new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND), player);
+        return player;
     }
 
     @GameTest (template = EMPTY_STRUCTURE)

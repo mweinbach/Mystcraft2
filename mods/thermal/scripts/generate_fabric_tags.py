@@ -153,8 +153,32 @@ def bridges(forge, shared, core=True, reserved=()):
     return files
 
 
+def recipe_references(data=MOD / 'src/main/resources/data'):
+    """forge: item and fluid tags the shipped recipes use, keyed by <kind>/<path>, with no values of their own.
+
+    A recipe can name a forge: tag that neither Forge nor Thermal defines (Thermal Integration's compat recipes use
+    forge:nuggets/zinc for Create's zinc). Bridging it to its c: name keeps the ingredient from being empty on Fabric.
+    """
+    found = {}
+
+    def walk(node):
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if key in ('tag', 'fluid_tag') and isinstance(value, str) and value.startswith('forge:'):
+                    found[('fluids' if key == 'fluid_tag' else 'items') + '/' + value.removeprefix('forge:')] = []
+                else:
+                    walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    for path in sorted(data.glob('*/recipes/**/*.json')):
+        walk(json.loads(path.read_text(encoding='utf-8')))
+    return found
+
+
 def wanted_files():
-    files = bridges(json.loads(FORGE_TAGS.read_text()), read_shared(SHARED_TAGS))
+    files = bridges(json.loads(FORGE_TAGS.read_text()), {**recipe_references(), **read_shared(SHARED_TAGS)})
     return {(FABRIC_DATA / path).relative_to(MOD).as_posix(): json.dumps({'replace': False, 'values': values}, indent=2) + '\n'
             for path, values in files.items()}
 

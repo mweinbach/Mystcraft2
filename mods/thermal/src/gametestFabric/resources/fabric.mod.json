@@ -12,6 +12,8 @@
       "cofh.gametest.ThermalAddonGameTests",
       "cofh.gametest.ToolsComplementGameTests",
       "cofh.gametest.ThermalIntegrationGameTests",
+      "cofh.gametest.ThermalIntegrationCompatGameTests",
+      "cofh.gametest.CoFHAddonUnshippedContentGameTests",
       "cofh.gametest.ArchersParadoxGameTests",
       "cofh.gametest.EnsorcellationGameTests",
       "cofh.gametest.RedstoneArsenalGameTests",

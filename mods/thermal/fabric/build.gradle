@@ -68,6 +68,58 @@ dependencies {
         modRuntimeOnly('dev.onyxstudios.cardinal-components-api:cardinal-components-base:5.0.0-beta.1') { transitive = false }
         modRuntimeOnly('dev.onyxstudios.cardinal-components-api:cardinal-components-entity:5.0.0-beta.1') { transitive = false }
     }
+    // Thermal Integration's compat recipes are data only; nothing compiles against these mods. -PwithFarmersDelight adds
+    // Farmer's Delight [Fabric] 1.3.10.2 (Modrinth farmers-delight-fabric vzoppMtR, the version Tekxit 4 ships) to a
+    // development run, -PwithCreate adds Create for Fabric 0.5.1-i build 1630 (Modrinth XMiAOQvM) with the jars it nests.
+    if (providers.gradleProperty('withFarmersDelight').isPresent()) {
+        modRuntimeOnly('maven.modrinth:farmers-delight-fabric:vzoppMtR') { transitive = false }
+    }
+    if (providers.gradleProperty('withCreate').isPresent()) {
+        // As in mods/mekanism/fabric/build.gradle: Loom's development copy of a mod drops its nested jars, so they are
+        // unpacked here, recursively, and added once per mod id (the newest, as Fabric Loader picks in a normal install).
+        // Mods the run already has (Fabric API, Team Reborn Energy, MixinExtras, Night Config) are left out.
+        def nestedDir = layout.buildDirectory.dir('nested-mods').get().asFile
+        def slurper = new groovy.json.JsonSlurper().setType(groovy.json.JsonParserType.LAX)
+        def provided = ~/fabric.*|team_reborn_energy|com_electronwill_night-config_.*|mixinextras|com_github_llamalad7_mixinextras/
+        def versionParts = { String version -> (version ?: '0').split('\\+')[0].findAll(/\d+/).collect { it as long } }
+        def isNewer = { List<Long> a, List<Long> b ->
+            def difference = [a, b].transpose().find { it[0] != it[1] }
+            difference ? difference[0] > difference[1] : a.size() > b.size()
+        }
+        def nestedJars = { File jar ->
+            new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                zip.entries().toList().findAll { !it.directory && it.name ==~ /META-INF\/jars\/[^\/]+\.jar/ }.collect { entry ->
+                    def out = new File(nestedDir, entry.name.substring('META-INF/jars/'.length()))
+                    if (!out.isFile()) {
+                        out.parentFile.mkdirs()
+                        zip.getInputStream(entry).withCloseable { input -> out.bytes = input.bytes }
+                    }
+                    out
+                }
+            }
+        }
+        def chosen = [:]
+        def visit
+        visit = { File jar ->
+            def meta = new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                def entry = zip.getEntry('fabric.mod.json')
+                entry ? zip.getInputStream(entry).withCloseable { slurper.parse(it) } : [:]
+            }
+            String id = meta.id ?: jar.name
+            if (id ==~ provided) {
+                return
+            }
+            def version = versionParts(meta.version as String)
+            if (!chosen[id] || isNewer(version, chosen[id].version)) {
+                chosen[id] = [version: version, file: jar]
+            }
+            nestedJars(jar).each { visit(it) }
+        }
+        def createNotation = 'maven.modrinth:create-fabric:XMiAOQvM'
+        modRuntimeOnly(createNotation) { transitive = false }
+        nestedJars(configurations.detachedConfiguration(dependencies.create(createNotation) { transitive = false }).singleFile).each { visit(it) }
+        modRuntimeOnly files(chosen.values().collect { it.file })
+    }
 }
 
 // -PwithProjectE: this repository's ProjectE Fabric port in development runs, for the live EMC audit.
