@@ -2,7 +2,7 @@
 
 Upstream Mekanism `v1.19.2-10.3.9.13` turns machine recipes into ProjectE conversions with the classes in
 `mekanism.common.integration.projecte`. Those classes import ProjectE and Forge, so this port keeps them in
-`src/forge`. The Fabric JAR does not contain them. ProjectE is optional: both loader JARs load and the GameTests
+`src/forge` (removed with the Forge build). The Fabric JAR does not contain them. ProjectE is optional: both loader JARs load and the GameTests
 run without it. A Forge development run adds it with `-PwithProjectE`.
 
 | Mod | Loader | Version | Coordinate |

@@ -4,9 +4,9 @@ name: Build ports
 # It passes only when tooling and every port job pass. Push runs on main;
 # a pull request runs once via pull_request, not again via push.
 #
-# Each dual-loader port builds and tests Fabric and Forge in separate jobs that run side by side; the `build` job
-# then checks the two JARs against each other. Unchanged compiled classes come from the Gradle build cache, which
-# setup-gradle saves from main and pull requests only read.
+# Each port builds, checks its jars and runs its GameTests in its own job; the `build` job then audits every port's
+# jars together. Unchanged compiled classes come from the Gradle build cache, which setup-gradle saves from main and
+# pull requests only read.
 
 on:
   push:
@@ -60,161 +60,112 @@ jobs:
         run: ./gradlew --no-daemon listPorts
 
   port:
-    name: ${{ matrix.id }} (${{ matrix.loader }})
+    name: ${{ matrix.id }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         # The slowest ports first, so they start before any job waits for a runner.
-        id:
-          - mekanism
-          - extremereactors
-          - gridwright
-          - jurassicraft
-          - agricraft
-          - mystcraft
-          - projecte
-          - icbm_port
-          - buildcraft
-          - advancedgenetics
-          - fluidphysics
-          - metalrender
-        loader: [fabric, forge]
-        # Fabric-only ports.
-        exclude:
-          - id: fluidphysics
-            loader: forge
-          - id: metalrender
-            loader: forge
-          - id: icbm_port
-            loader: forge
         include:
-          - id: fluidphysics
-            kind: fabric
+          - id: mekanism
+            kind: split
+            emc_props: -PwithItemAlchemy -PwithProjectE
+            compat_props: -PwithJade -PwithWthit -PwithComputerCraft -PwithJei -PwithTrinkets -PwithGender -PwithFluxNetworks
+            # CraftTweaker's test scripts change recipes, so it runs on its own, apart from the other integrations.
+            crafttweaker_props: -PwithCraftTweaker
+            portinglib_props: -PwithPortingLib -PwithCraftTweaker
             reports: |
-              mods/fluidphysics/build/gametest-results.xml
-              mods/fluidphysics/build/gametest/logs/latest.log
-          - id: metalrender
-            kind: fabric
+              mods/mekanism/fabric/build/gametest-results.xml
+              mods/mekanism/fabric/build/gametest/logs/latest.log
+              mods/mekanism/fabric/build/gametest/logs/crafttweaker.log
+          - id: extremereactors
+            kind: split
+            emc_props: -PwithItemAlchemy -PwithProjectE
+            # Mekanism enables the steel recipes and so changes derived EMC; it runs apart from the EMC mods.
+            compat_props: -PwithCompat -PwithMekanism
             reports: |
-              mods/metalrender/build/gametest-results.xml
-              mods/metalrender/build/gametest/logs/latest.log
-              mods/metalrender/build/reports/tests/test/
-          - id: icbm_port
-            kind: icbm
-            fabric_compat_props: -PwithEmi -PwithJei -PwithRei
-            reports: |
-              mods/icbm_port/build/*-results.xml
-              mods/icbm_port/build/gametest/logs/latest.log
-              mods/icbm_port/build/materialtest/logs/latest.log
-          - id: advancedgenetics
-            kind: dual
-            forge_props: -PwithProjectE
-            fabric_props: -PwithItemAlchemy -PwithProjectE
-            reports: |
-              mods/advancedgenetics/run/gameTestServer/logs/latest.log
-              mods/advancedgenetics/fabric/build/gametest-results.xml
-              mods/advancedgenetics/fabric/build/gametest/logs/latest.log
+              mods/extremereactors/fabric/build/gametest-results.xml
+              mods/extremereactors/fabric/build/gametest/logs/latest.log
           - id: gridwright
-            kind: dual
-            forge_props: -PwithProjectE
-            fabric_props: -PwithItemAlchemy -PwithProjectE
+            kind: split
+            emc_props: -PwithItemAlchemy -PwithProjectE
             # The optional recipe viewers (resonating category), apart from the EMC runs.
-            forge_compat_props: -PwithEmi -PwithJei -PwithRei
-            fabric_compat_props: -PwithEmi -PwithJei -PwithRei
+            compat_props: -PwithEmi -PwithJei -PwithRei
             reports: |
-              mods/gridwright/run/gameTestServer/logs/latest.log
               mods/gridwright/fabric/build/gametest-results.xml
               mods/gridwright/fabric/build/gametest/logs/latest.log
-          - id: agricraft
-            kind: dual
-            forge_props: -PwithProjectE
-            fabric_props: -PwithItemAlchemy -PwithProjectE
-            # The optional recipe viewers and tooltip mods, apart from the EMC runs.
-            forge_compat_props: -PwithEmi -PwithJei -PwithRei -PwithJade
-            fabric_compat_props: -PwithEmi -PwithJei -PwithRei -PwithJade -PwithWthit
+          - id: jurassicraft
+            kind: split
+            emc_props: -PwithJade -PwithEmi -PwithItemAlchemy -PwithProjectE
             reports: |
-              mods/agricraft/run/gameTestServer/logs/latest.log
+              mods/jurassicraft/fabric/build/gametest-results.xml
+              mods/jurassicraft/fabric/build/gametest/logs/latest.log
+          - id: agricraft
+            kind: split
+            emc_props: -PwithItemAlchemy -PwithProjectE
+            # The optional recipe viewers and tooltip mods, apart from the EMC runs.
+            compat_props: -PwithEmi -PwithJei -PwithRei -PwithJade -PwithWthit
+            reports: |
               mods/agricraft/fabric/build/gametest-results.xml
               mods/agricraft/fabric/build/gametest/logs/latest.log
           - id: mystcraft
-            kind: dual
-            forge_props: -PwithProjectE
-            fabric_props: -PwithItemAlchemy -PwithProjectE
+            kind: split
+            emc_props: -PwithItemAlchemy -PwithProjectE
             smoke: true
             reports: |
-              mods/mystcraft/run/gameTestServer/logs/latest.log
-              mods/mystcraft/run/smokeGameTestServer/logs/latest.log
               mods/mystcraft/fabric/build/gametest-results.xml
               mods/mystcraft/fabric/build/gametest/logs/latest.log
               mods/mystcraft/fabric/build/smoke-gametest-results.xml
               mods/mystcraft/fabric/build/smokegametest/logs/latest.log
-          - id: buildcraft
-            kind: dual
-            forge_props: -PwithProjectE
-            fabric_props: -PwithItemAlchemy -PwithProjectE
-            reports: |
-              mods/buildcraft/run/gameTestServer/logs/latest.log
-              mods/buildcraft/fabric/build/gametest-results.xml
-              mods/buildcraft/fabric/build/gametest/logs/latest.log
-          - id: extremereactors
-            kind: dual
-            forge_props: -PwithProjectE
-            fabric_props: -PwithItemAlchemy -PwithProjectE
-            # Mekanism enables the steel recipes and so changes derived EMC; it runs apart from the EMC mods.
-            # On Forge -PwithCompat also adds Mekanism.
-            forge_compat_props: -PwithCompat
-            fabric_compat_props: -PwithCompat -PwithMekanism
-            reports: |
-              mods/extremereactors/run/gameTestServer/logs/latest.log
-              mods/extremereactors/fabric/build/gametest-results.xml
-              mods/extremereactors/fabric/build/gametest/logs/latest.log
-          - id: jurassicraft
-            kind: dual
-            forge_props: -PwithProjectE -PwithJade -PwithJei
-            fabric_props: -PwithJade -PwithEmi -PwithItemAlchemy -PwithProjectE
-            reports: |
-              mods/jurassicraft/run/gameTestServer/logs/latest.log
-              mods/jurassicraft/fabric/build/gametest-results.xml
-              mods/jurassicraft/fabric/build/gametest/logs/latest.log
           - id: projecte
-            kind: dual
-            # The GameTests again beside the other Forge-to-Fabric layers a pack carries: the Mekanism port and
-            # Porting Lib (as Create nests it), plus Trinkets for the trinket-slot tests. checkFabricClashes in the Fabric
-            # build compares the jars statically.
-            fabric_compat_props: -PwithMekanism -PwithPortingLib -PwithTrinkets
+            kind: split
+            # The GameTests again beside the other Forge API layers a pack carries: the Mekanism port and Porting Lib
+            # (as Create nests it), plus Trinkets for the trinket-slot tests. checkFabricClashes compares the jars
+            # statically.
+            compat_props: -PwithMekanism -PwithPortingLib -PwithTrinkets
             reports: |
-              mods/projecte/run/gameTestServer/logs/latest.log
               mods/projecte/fabric/build/gametest-results.xml
               mods/projecte/fabric/build/gametest/logs/latest.log
-          - id: mekanism
-            kind: dual
-            forge_props: -PwithProjectE
-            fabric_props: -PwithItemAlchemy -PwithProjectE
-            forge_compat_props: -PwithJade -PwithTop -PwithComputerCraft -PwithJei -PwithCurios -PwithGender -PwithFluxNetworks -PwithRecipeStages
-            fabric_compat_props: -PwithJade -PwithWthit -PwithComputerCraft -PwithJei -PwithTrinkets -PwithGender -PwithFluxNetworks
-            # CraftTweaker's test scripts change recipes, so it runs on its own, apart from the other integrations.
-            crafttweaker_props: -PwithCraftTweaker
-            fabric_portinglib_props: -PwithPortingLib -PwithCraftTweaker
+          - id: icbm_port
+            kind: icbm
+            compat_props: -PwithEmi -PwithJei -PwithRei
             reports: |
-              mods/mekanism/run/gameTestServer/logs/latest.log
-              mods/mekanism/run/gameTestServer/logs/crafttweaker.log
-              mods/mekanism/fabric/build/gametest-results.xml
-              mods/mekanism/fabric/build/gametest/logs/latest.log
-              mods/mekanism/fabric/build/gametest/logs/crafttweaker.log
+              mods/icbm_port/build/*-results.xml
+              mods/icbm_port/build/gametest/logs/latest.log
+              mods/icbm_port/build/materialtest/logs/latest.log
+          - id: buildcraft
+            kind: split
+            emc_props: -PwithItemAlchemy -PwithProjectE
+            reports: |
+              mods/buildcraft/fabric/build/gametest-results.xml
+              mods/buildcraft/fabric/build/gametest/logs/latest.log
+          - id: advancedgenetics
+            kind: split
+            emc_props: -PwithItemAlchemy -PwithProjectE
+            reports: |
+              mods/advancedgenetics/fabric/build/gametest-results.xml
+              mods/advancedgenetics/fabric/build/gametest/logs/latest.log
+          - id: fluidphysics
+            kind: standalone
+            reports: |
+              mods/fluidphysics/build/gametest-results.xml
+              mods/fluidphysics/build/gametest/logs/latest.log
+          - id: metalrender
+            kind: standalone
+            reports: |
+              mods/metalrender/build/gametest-results.xml
+              mods/metalrender/build/gametest/logs/latest.log
+              mods/metalrender/build/reports/tests/test/
     env:
       PORT: ${{ matrix.id }}
-      LOADER: ${{ matrix.loader }}
       KIND: ${{ matrix.kind }}
-      FORGE_PROPS: ${{ matrix.forge_props }}
-      FABRIC_PROPS: ${{ matrix.fabric_props }}
-      FORGE_COMPAT_PROPS: ${{ matrix.forge_compat_props }}
-      FABRIC_COMPAT_PROPS: ${{ matrix.fabric_compat_props }}
+      EMC_PROPS: ${{ matrix.emc_props }}
+      COMPAT_PROPS: ${{ matrix.compat_props }}
       CRAFTTWEAKER_PROPS: ${{ matrix.crafttweaker_props }}
-      FABRIC_PORTINGLIB_PROPS: ${{ matrix.fabric_portinglib_props }}
-      # Every step's Gradle calls go through this. `gradle_with_props "<props>" <task>` runs the task in this job's
-      # build: the root build's Forge project, the dual port's Fabric build, or the Fabric-only port's own build.
+      PORTINGLIB_PROPS: ${{ matrix.portinglib_props }}
+      # Every step's Gradle calls go through this. `gradle_with_props "<props>" <task>` runs the task in the port's
+      # Loom build: mods/<port>/fabric for ports that keep upstream's source layout, otherwise mods/<port>.
       GRADLE_WITH_PROPS: |
         set -euo pipefail
         if [[ ! "$PORT" =~ ^[a-z][a-z0-9_]{1,63}$ ]]; then
@@ -224,12 +175,11 @@ jobs:
         gradle_with_props() {
           local -a extra=()
           read -r -a extra <<< "$1"
-          case "$LOADER/$KIND" in
-            forge/dual) ./gradlew --no-daemon ":${PORT}:$2" "${extra[@]}" ;;
-            fabric/dual) ./gradlew --no-daemon -p "mods/${PORT}/fabric" "$2" "${extra[@]}" ;;
-            fabric/fabric | fabric/icbm) ./gradlew --no-daemon -p "mods/${PORT}" "$2" "${extra[@]}" ;;
+          case "$KIND" in
+            split) ./gradlew --no-daemon -p "mods/${PORT}/fabric" "$2" "${extra[@]}" ;;
+            standalone | icbm) ./gradlew --no-daemon -p "mods/${PORT}" "$2" "${extra[@]}" ;;
             *)
-              echo "Unknown port kind for the $LOADER job: $KIND" >&2
+              echo "Unknown port kind: $KIND" >&2
               exit 1
               ;;
           esac
@@ -248,7 +198,7 @@ jobs:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       # Cacheable task outputs (compiled classes above all) go to the local build cache in the Gradle user home,
       # which setup-gradle saves and restores. Set here rather than in the checked-in gradle.properties so local
-      # builds keep their behaviour; the user-home file also reaches the nested ProjectE Fabric build.
+      # builds keep their behaviour; the user-home file also reaches the nested ProjectE build.
       - name: Enable the Gradle build cache
         shell: bash
         run: echo 'org.gradle.caching=true' >> "${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties"
@@ -261,89 +211,74 @@ jobs:
             python3 mods/icbm_port/tools/validate_resources.py "${GRADLE_USER_HOME:-$HOME/.gradle}/caches/fabric-loom/1.19.2/minecraft-client.jar"
           fi
           if [ "$PORT" = jurassicraft ]; then
-            if [ "$LOADER" = forge ]; then
-              jars=(mods/jurassicraft/build/libs/jurassicraft-forge-1.19.2-*[0-9].jar)
-            else
-              jars=(mods/jurassicraft/fabric/build/libs/jurassicraft-fabric-1.19.2-*[0-9].jar)
-            fi
-            for jar in "${jars[@]}"; do
+            for jar in mods/jurassicraft/fabric/build/libs/jurassicraft-fabric-1.19.2-*[0-9].jar; do
               JURASSICRAFT_TEST_JAR="$PWD/$jar" python3 -m unittest discover -s mods/jurassicraft/tools/tests -p test_built_jar.py -v
             done
           fi
+      # The port's own jar gate: descriptor, mixin refmaps, entrypoints, dependency floors, nested libraries,
+      # GameTest exclusion and whatever else the port checks.
+      - name: Check the built jars
+        if: ${{ matrix.kind == 'split' }}
+        run: python3 "mods/${PORT}/scripts/check_jar.py"
       - name: Run GameTests
         shell: bash
         run: |
           eval "$GRADLE_WITH_PROPS"
-          case "$LOADER/$KIND" in
-            forge/dual) gradle_with_props "$FORGE_PROPS" runGameTestServer ;;
-            fabric/dual) gradle_with_props "$FABRIC_PROPS" runGametest ;;
-            fabric/icbm)
+          case "$KIND" in
+            split) gradle_with_props "$EMC_PROPS" runGametest ;;
+            icbm)
               gradle_with_props "-PwithItemAlchemy -PwithProjectE" runGametest
               gradle_with_props "" runMaterialGametest
               ;;
-            fabric/fabric) gradle_with_props "" runGametest ;;
+            standalone) gradle_with_props "" runGametest ;;
           esac
       # A second GameTest run with the port's optional integrations installed, apart from the EMC runs above.
       - name: Run GameTests with optional integrations
-        if: ${{ (matrix.loader == 'forge' && matrix.forge_compat_props) || (matrix.loader == 'fabric' && matrix.fabric_compat_props) }}
+        if: ${{ matrix.compat_props }}
         shell: bash
         run: |
           eval "$GRADLE_WITH_PROPS"
-          if [ "$LOADER" = forge ]; then
-            gradle_with_props "$FORGE_COMPAT_PROPS" runGameTestServer
-          else
-            if [ "$PORT" = projecte ]; then
-              gradle_with_props "$FABRIC_COMPAT_PROPS" checkFabricClashes
-            fi
-            gradle_with_props "$FABRIC_COMPAT_PROPS" runGametest
+          if [ "$PORT" = projecte ]; then
+            gradle_with_props "$COMPAT_PROPS" checkFabricClashes
           fi
-      # A third GameTest run with CraftTweaker and the port's test scripts on both loaders. The scripts add and remove
-      # recipes, which the CraftTweaker GameTests expect only in this run.
+          gradle_with_props "$COMPAT_PROPS" runGametest
+      # A third GameTest run with CraftTweaker and the port's test scripts. The scripts add and remove recipes, which
+      # the CraftTweaker GameTests expect only in this run.
       - name: Run GameTests with CraftTweaker
         if: ${{ matrix.crafttweaker_props }}
         shell: bash
         run: |
           eval "$GRADLE_WITH_PROPS"
-          if [ "$LOADER" = forge ]; then
-            gradle_with_props "$CRAFTTWEAKER_PROPS" runGameTestServer
-          else
-            gradle_with_props "$CRAFTTWEAKER_PROPS" runGametest
-          fi
-      # Fabric GameTests beside Porting Lib (Create Fabric's nested modules), which Fabric packs often carry, with CraftTweaker.
+          gradle_with_props "$CRAFTTWEAKER_PROPS" runGametest
+      # GameTests beside Porting Lib (Create Fabric's nested modules), which Fabric packs often carry, with CraftTweaker.
       # The optional-integration run above already covers the older Porting Lib nested in Flux Networks.
-      - name: Run Fabric GameTests beside Porting Lib
-        if: ${{ matrix.loader == 'fabric' && matrix.fabric_portinglib_props }}
+      - name: Run GameTests beside Porting Lib
+        if: ${{ matrix.portinglib_props }}
         shell: bash
         run: |
           eval "$GRADLE_WITH_PROPS"
-          gradle_with_props "$FABRIC_PORTINGLIB_PROPS" runGametest
-      # Mystcraft's dedicated-server smoke suite (mystcraft_smoke) runs as one GameTest on each loader's headless
-      # GameTest server, the same server the GameTest runs use. It does not read eula.txt, so no EULA is accepted.
+          gradle_with_props "$PORTINGLIB_PROPS" runGametest
+      # Mystcraft's dedicated-server smoke suite (mystcraft_smoke) runs as one GameTest on the headless GameTest
+      # server, the same server the GameTest runs use. It does not read eula.txt, so no EULA is accepted.
       - name: Run the Mystcraft smoke suite
         if: ${{ matrix.smoke }}
         shell: bash
         run: |
           eval "$GRADLE_WITH_PROPS"
-          if [ "$LOADER" = forge ]; then
-            gradle_with_props -PenableSmokeTests runSmokeGameTestServer
-            log=mods/mystcraft/run/smokeGameTestServer/logs/latest.log
-          else
-            gradle_with_props -PenableSmokeTests runSmokeGametest
-            log=mods/mystcraft/fabric/build/smokegametest/logs/latest.log
-          fi
-          grep -F 'MYSTCRAFT_SMOKE_GAMETEST MYSTCRAFT_SMOKE_COMPLETE' "$log"
+          gradle_with_props -PenableSmokeTests runSmokeGametest
+          grep -F 'MYSTCRAFT_SMOKE_GAMETEST MYSTCRAFT_SMOKE_COMPLETE' mods/mystcraft/fabric/build/smokegametest/logs/latest.log
       - name: Upload GameTest reports
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: gametest-reports-${{ matrix.id }}-${{ matrix.loader }}
+          name: gametest-reports-${{ matrix.id }}
           path: ${{ matrix.reports }}
           if-no-files-found: ignore
       - name: Upload port JARs
         uses: actions/upload-artifact@v4
         with:
-          name: port-jars-${{ matrix.id }}-${{ matrix.loader }}
-          path: mods/${{ matrix.id }}/${{ matrix.kind == 'dual' && matrix.loader == 'fabric' && 'fabric/' || '' }}build/libs/*.jar
+          name: port-jars-${{ matrix.id }}
+          path: mods/${{ matrix.id }}/${{ matrix.kind == 'split' && 'fabric/' || '' }}build/libs/*.jar
           if-no-files-found: error
 
   build:
@@ -362,34 +297,15 @@ jobs:
           echo "port=$PORT"
           test "$TOOLING" = success
           test "$PORT" = success
-      # The loader parity gates read each port's sources beside its two JARs.
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      # One directory per artifact: port-jars/port-jars-<port>-<loader>/*.jar.
+      # One directory per artifact: port-jars/port-jars-<port>/*.jar.
       - uses: actions/download-artifact@v4
         with:
           pattern: port-jars-*
           path: port-jars
-      # Every dual-loader port's gate compares its Forge and Fabric JARs, built in separate jobs, where the builds put them.
-      - name: Check each dual-loader port's Forge and Fabric JARs
-        shell: bash
-        run: |
-          set -euo pipefail
-          checked=0
-          for gate in mods/*/scripts/check_loader_parity.py; do
-            port="$(basename "$(dirname "$(dirname "$gate")")")"
-            for loader in forge fabric; do
-              test -d "port-jars/port-jars-${port}-${loader}" || { echo "::error::No ${loader} JARs for ${port}"; exit 1; }
-            done
-            mkdir -p "mods/${port}/build/libs" "mods/${port}/fabric/build/libs"
-            cp port-jars/port-jars-"${port}"-forge/*.jar "mods/${port}/build/libs/"
-            cp port-jars/port-jars-"${port}"-fabric/*.jar "mods/${port}/fabric/build/libs/"
-            python3 "$gate"
-            checked=$((checked + 1))
-          done
-          test "$checked" -gt 0
       # Every port's JARs in one flat directory, so the checks below and the bundle see all of them.
       - name: Collect every port's JARs
         shell: bash

@@ -86,7 +86,7 @@ class PackTests(unittest.TestCase):
     def test_uses_workspace_cache_by_default(self):
         cache = self.root / ".local/gradle/caches/modules-2/files-2.1"
         for mod_id, version in pack.EXTERNAL.items():
-            group, artifact = pack.parity.DEPENDENCY_COORDINATES[mod_id].split(":")
+            group, artifact = pack.checks.DEPENDENCY_COORDINATES[mod_id].split(":")
             jar(cache / group / artifact / version / "hash" / f"{artifact}-{version}.jar",
                 {"id": mod_id, "version": version})
         self.stage(deps=False)

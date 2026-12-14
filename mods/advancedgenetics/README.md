@@ -1,10 +1,8 @@
-# Advanced Genetics for Forge and Fabric 1.19.2
+# Advanced Genetics for Fabric 1.19.2
 
 An unofficial port of [Advanced Genetics](https://github.com/TechnoVisionDev/Advanced-Genetics)
-for **Minecraft 1.19.2** and **Java 17**, built for two loaders:
-
-- **Forge 43.5.0**
-- **Fabric Loader 0.16.14** with **Fabric API 0.77.0+1.19.2**
+for **Minecraft 1.19.2** and **Java 17** on **Fabric Loader 0.16.14** with
+**Fabric API 0.77.0+1.19.2**. The Forge build was removed in December 2026.
 
 Upstream is a Fabric mod; this port is based on its 1.0.3 release, commit
 `f1d8ea28ed3a404446074c8c967c468cd049a458`.
@@ -16,52 +14,41 @@ Fabric client has not been checked by hand.
 
 ## Layout
 
-Gameplay, registry definitions, recipes, assets and data live once in `src/main`. Each loader
-adds a thin adapter, and neither has gameplay of its own:
+Gameplay, registry definitions, recipes, assets and data live once in `src/main`, which reaches
+loader services through `Platform`. The Fabric adapter has no gameplay of its own:
 
-- `src/forge`: the `@Mod` entrypoint, capabilities, `ForgeConfigSpec`, events, `SimpleChannel`
-  networking, `mods.toml`, and the Forge mixin config.
 - `src/fabric`: the Fabric entrypoints, Fabric API registration and events, Team Reborn Energy
   and Transfer API lookups, the player-genetics mixin, `fabric.mod.json`, and the Fabric mixin
   config.
 
-Forge builds as the `:advancedgenetics` subproject of the repository. Fabric builds from the
-separate Gradle root in `fabric/`, which keeps Loom isolated from ForgeGradle.
+The Loom build is the Gradle root in `fabric/`. The Forge build was removed in December 2026;
+the port is Fabric only.
 
 ## Build and test
 
 From the repository root:
 
 ```sh
-./scripts/gradle.sh :advancedgenetics:build
-./scripts/gradle.sh :advancedgenetics:runGameTestServer
 ./scripts/gradle.sh -p mods/advancedgenetics/fabric build
 ./scripts/gradle.sh -p mods/advancedgenetics/fabric runGametest
-python3 mods/advancedgenetics/scripts/check_loader_parity.py
+python3 mods/advancedgenetics/scripts/check_jar.py
 python3 scripts/emc.py check
 ```
 
-Add `-PwithProjectE` to the Forge GameTest run or `-PwithItemAlchemy` to the Fabric one to
-check the EMC values against the real mod, as CI does.
+Add `-PwithItemAlchemy -PwithProjectE` to the GameTest run to check the EMC values against the
+real mods, as CI does.
 
-The JARs are written to:
+The JAR is written to `fabric/build/libs/advancedgenetics-fabric-1.19.2-<version>.jar`. It needs
+Fabric API, and bundles Team Reborn Energy 2.3.0 and night-config 3.6.4. Install it on both the
+client and the server.
 
-- Forge: `build/libs/advancedgenetics-forge-1.19.2-<version>.jar`, with no dependencies beyond Forge.
-- Fabric: `fabric/build/libs/advancedgenetics-fabric-1.19.2-<version>.jar`. It needs Fabric API,
-  and bundles Team Reborn Energy 2.3.0 and night-config 3.6.4.
+The development client runs with `./scripts/gradle.sh -p mods/advancedgenetics/fabric runClient`.
 
-Install the same loader's JAR on both the client and the server. Cross-loader multiplayer is not
-supported.
+`check_jar.py` confirms the following about the JAR:
 
-The development clients run with `./scripts/gradle.sh :advancedgenetics:runClient` and
-`./scripts/gradle.sh -p mods/advancedgenetics/fabric runClient`.
-
-The parity check confirms the following across the two JARs:
-
-- Each JAR carries only its own loader's descriptor and loader references.
-- The ID, version, description and license match.
-- Every asset, data file and shared class is present in both, and every resource is byte-identical.
-- Both mixin configs list the same shared mixins, and each refmap maps them to production names.
+- It carries only the Fabric descriptor and no Forge references.
+- The ID, version, description and license match `port.properties`.
+- The mixin config's refmap maps every mixin to production names.
 - No GameTest code or fixtures ship.
 
 ## Gameplay
@@ -202,13 +189,11 @@ the player's `EntityGeneticsComponent` on both loaders. Old saves are unaffected
 
 ## GameTests
 
-All GameTests are shared in `src/gametestCommon` and run on both loaders against real server
-players, so the loader's actual hooks run. A small `TestPlatform` per loader
-(`src/gametestForge` and `src/gametestFabric`) reads each loader's energy and item APIs, its
+All GameTests are shared in `src/gametestCommon` and run against real server players, so the
+loader's actual hooks run. A small `TestPlatform` (`src/gametestFabric`) reads each loader's energy and item APIs, its
 genetics save location and a damage probe. It also decodes the loader's sync packet, delivers key
 packets through the loader's channel, fires the loader's login, respawn and dimension-change
-events, and runs the loader's config corrections (`ForgeConfigSpec` itself on Forge,
-`FabricConfig` on Fabric). Tests are merged into the mod only for the GameTest run and never ship
+events, and runs the config corrections in `FabricConfig`. Tests are merged into the mod only for the GameTest run and never ship
 in a JAR.
 
 The 40 shared tests cover:
@@ -235,7 +220,7 @@ The 40 shared tests cover:
 - every machine stage through syringe injection;
 - automation leaving the infuser's and injector's in-place work alone;
 - the EMC audit: every registered item has a decision in `emc/values.json` and both shipped EMC
-  files load. With `-PwithProjectE` (Forge) or `-PwithItemAlchemy` (Fabric) the real EMC mod runs
+  files load. With `-PwithItemAlchemy -PwithProjectE` the real EMC mods run
   too, and every live value must match.
 
 Fabric adds three tests:

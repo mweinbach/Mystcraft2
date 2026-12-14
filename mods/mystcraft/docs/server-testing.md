@@ -20,7 +20,7 @@ The test helper is a separate server-only mod that creates and changes fixtures 
 ```sh
 ./scripts/gradle.sh -PenableSmokeTests :mystcraft:build :mystcraft:smokeJar
 ./scripts/gradle.sh -p mods/mystcraft/fabric -PenableSmokeTests build remapSmokeJar
-python3 mods/mystcraft/scripts/check_loader_parity.py
+python3 mods/mystcraft/scripts/check_jar.py
 ```
 
 Install the matching helper from `build/smoke-libs/` or `fabric/build/smoke-libs/`: `mystcraft-smoke-forge-1.19.2-1.0.0.jar` or `mystcraft-smoke-fabric-1.19.2-1.0.0.jar`. Do not install Fabric's `-dev.jar`.

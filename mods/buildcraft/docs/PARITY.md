@@ -1,5 +1,9 @@
 # BuildCraft 1.19.2 parity
 
+> **Fabric only.** The Forge build and its adapters were removed in December 2026. Where this file
+> still describes Forge behaviour or results "on both loaders", it records the removed Forge build and
+> past validation, kept as history and as the reference the Fabric port matches.
+
 This records what the port implements from the pinned upstream revision
 (`7c86626d09c4569fb2e0f458a16aaf8c3148ebaf`, BuildCraft 8.0.x for 1.12.2), where it deliberately
 differs, and what is not ported. It is an in-progress port: the implemented machines are

@@ -1,5 +1,5 @@
 accessWidener v2 named
-# Keep in sync with src/forge/resources/META-INF/accesstransformer.cfg, except FireBlock.setFlammable:
+# Originally kept in sync with the removed Forge build's accesstransformer.cfg, except FireBlock.setFlammable:
 # Fabric registers flammability through FlammableBlockRegistry instead.
 accessible method net/minecraft/world/level/GameRules$BooleanValue create (Z)Lnet/minecraft/world/level/GameRules$Type;
 accessible method net/minecraft/client/Camera setPosition (DDD)V

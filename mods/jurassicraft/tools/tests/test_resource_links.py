@@ -43,10 +43,7 @@ class ResourceLinkTests(unittest.TestCase):
             for node in descend(document):
                 for key in ("model", "parent"):
                     location = local_path(node.get(key))
-                    if location and key == "model" and node.get("loader") == "forge:obj":
-                        found = (ASSETS / location).is_file()
-                    else:
-                        found = packaged_everywhere(f"assets/jurassicraft/models/{location}.json")
+                    found = packaged_everywhere(f"assets/jurassicraft/models/{location}.json")
                     if location and not found:
                         errors.append(f"{path.relative_to(root)}: missing model {node[key]}")
                 location = local_path(node.get("jurassicraft_obj"))
@@ -60,15 +57,15 @@ class ResourceLinkTests(unittest.TestCase):
                             errors.append(f"{path.relative_to(root)}: missing texture {value}")
         self.assertFalse(errors, "\n".join(errors))
 
-    def test_forge_obj_geometry_materials_and_textures(self):
+    def test_obj_geometry_materials_and_textures(self):
         errors = []
         checked = 0
-        for model_file in (OVERLAYS["forge"] / "assets/jurassicraft/models").rglob("*.json"):
+        for model_file in (OVERLAYS["fabric"] / "assets/jurassicraft/models").rglob("*.json"):
             model = json.loads(model_file.read_text(encoding="utf-8"))
-            if model.get("loader") != "forge:obj":
+            if "jurassicraft_obj" not in model:
                 continue
             checked += 1
-            location = local_path(model.get("model"))
+            location = local_path(model.get("jurassicraft_obj"))
             if not location:
                 continue
             obj_file = ASSETS / location
@@ -121,7 +118,7 @@ class ResourceLinkTests(unittest.TestCase):
                             raise ValueError()
                     except (ValueError, TypeError):
                         errors.append(f"{obj_file.name}: invalid face index {pair}")
-        self.assertEqual(9, checked, "every DNA machine has a Forge OBJ model")
+        self.assertEqual(9, checked, "every DNA machine has an OBJ model")
         self.assertFalse(errors, "\n".join(errors))
 
     def test_placed_features_and_biome_placements_reference_existing_data(self):

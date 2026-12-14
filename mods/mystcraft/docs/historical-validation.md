@@ -23,7 +23,7 @@ and verified their changes.
 | `:mystcraft:build` | Passed | Forge compiles, reobfuscates its JAR and passes 4 destination NBT tests. |
 | `-p mods/mystcraft/fabric build` | Passed | Fabric compiles, remaps its JAR/refmap and passes the same 4 NBT tests. |
 | NBT tests on both loaders | 8 total executions passed | Exact coordinates/orientation roundtrip; missing fields, malformed dimension IDs, unknown schema, non-finite and out-of-range data rejected. |
-| `scripts/check_loader_parity.py` inside this mod | Passed | 31 gameplay resource files byte-identical; mod IDs/versions match; no other-loader bytecode references/descriptors; production mixin mapping present. |
+| `scripts/check_jar.py` inside this mod | Passed | 31 gameplay resource files byte-identical; mod IDs/versions match; no other-loader bytecode references/descriptors; production mixin mapping present. |
 | Resource JSON/local references | Passed | 19 shared JSON files parse; referenced local model textures and literal translations resolve. |
 | Asset provenance | Passed | All 12 imported PNG/OGG files are byte-identical to the pinned classic source; see `asset-provenance.md`. |
 | Forge `:mystcraft:runData` after loader split | Passed | Headless Forge loads common registrations and Forge adapters. There are no data providers; this does not test recipe execution or screen rendering. |

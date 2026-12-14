@@ -1,5 +1,9 @@
 # Loader parity and classic gaps
 
+> **Fabric only.** The Forge build and its adapters were removed in December 2026. Where this file
+> still describes Forge behaviour or results "on both loaders", it records the removed Forge build and
+> past validation, kept as history and as the reference the Fabric port matches.
+
 Mystcraft 1.19.2 ships one gameplay implementation with two thin loader
 adapters. Shared code reaches loader services only through `GameplayPlatform`,
 `RegistryBridge`, `AgeRuntime` and the network transport interfaces under
@@ -18,16 +22,14 @@ are not supported.
 | Path | Contents |
 | --- | --- |
 | `src/main` | All gameplay, registry definitions, recipes, loot, worldgen, assets, lang, Age NBT and generation plans. Also the shared `integration` contracts (`GameplayPlatform`, `RegistryBridge`, `AgeRuntime`, network payloads), the `META-INF/mods.toml` template and `pack.mcmeta`. |
-| `src/forge` | `Mystcraft` Forge entrypoint, `ForgeRegistryBridge`, `ForgeGameplayPlatform`, `ForgeAgeBackend`, Forge network transports, ink capabilities/fluid type, event subscribers, client subscribers, mixins and `mystcraft.forge.mixins.json`. |
 | `src/fabric` | `FabricMystcraft` and `FabricMystcraftClient` entrypoints, `FabricRegistryBridge`, `FabricGameplayBackend`, `FabricAgeBackend`, Fabric network transports, Transfer API wiring, mixins, `mystcraft.fabric.mixins.json` and `fabric.mod.json`. There is no access widener; private server state is reached through accessor mixins. |
-| `src/gametestCommon`, `src/gametestForge`, `src/gametestFabric` | Development-only GameTests. Shared bodies (`EmcAudit`, `MixinCompatibilityTests`, `InkGameplayTests`) and the `mystcraft:gametest/floor` template (`structures/gametest/floor.nbt` for Forge, `gametest/structures/gametest/floor.snbt` for Fabric's GameTest loader) live in `src/gametestCommon`; each loader forwards them with its own adapter (`InkGameplayGameTests` implements the Forge capability or Fabric Transfer/Fluid Physics side). Forge runs them through `forge.enabledGameTestNamespaces=mystcraft`; Fabric uses the separate `mystcraft_gametest` mod. Neither the classes, the template nor the Fabric descriptor enter the production JARs. |
+| `src/gametestCommon`, `src/gametestFabric` | Development-only GameTests. Shared bodies (`EmcAudit`, `MixinCompatibilityTests`, `InkGameplayTests`) and the `mystcraft:gametest/floor` template (`structures/gametest/floor.nbt` for Forge, `gametest/structures/gametest/floor.snbt` for Fabric's GameTest loader) live in `src/gametestCommon`; each loader forwards them with its own adapter (`InkGameplayGameTests` implements the Forge capability or Fabric Transfer/Fluid Physics side). Forge runs them through `forge.enabledGameTestNamespaces=mystcraft`; Fabric uses the separate `mystcraft_gametest` mod. Neither the classes, the template nor the Fabric descriptor enter the production JARs. |
 | `src/test`, `src/smoke*` | Shared unit tests and the optional server smoke helper. The smoke helper is a separate artifact enabled by `-PenableSmokeTests` and is not packaged. |
-| `fabric/` | The isolated Loom build that produces the Fabric JAR; the root Gradle build produces the Forge JAR. |
+| `fabric/` | The isolated Loom build. |
 
-`scripts/check_loader_parity.py` checks both built JARs for descriptor
-isolation, mod ID and version, wrong-loader class references, byte-identical
-shared assets and data, both mixin refmaps, and GameTest class and fixture
-exclusion.
+`scripts/check_jar.py` checks the built JAR's Fabric descriptor, mod ID and
+version, that it has no Forge class references, its mixin refmaps, and GameTest
+class and fixture exclusion.
 
 ## Loader services
 
@@ -117,14 +119,11 @@ is a known Fabric gap, not a skipped test.
 Run after any change to either adapter or the shared code:
 
 ```
-./scripts/gradle.sh :mystcraft:build
 ./scripts/gradle.sh -p mods/mystcraft/fabric build
-python3 mods/mystcraft/scripts/check_loader_parity.py
-./scripts/gradle.sh :mystcraft:runGameTestServer -PwithProjectE
-./scripts/gradle.sh -p mods/mystcraft/fabric runGametest -PwithItemAlchemy
+python3 mods/mystcraft/scripts/check_jar.py
+./scripts/gradle.sh -p mods/mystcraft/fabric runGametest -PwithItemAlchemy -PwithProjectE
 ```
 
-The parity script also requires the nested MixinExtras and Fluid Physics jars
+`check_jar.py` also requires the nested MixinExtras and Fluid Physics jars
 and the `fluidphysics` dependency in the Fabric descriptor, forbids the removed
-ink physics mixins, and checks the shared biome tag, the Forge modifier's tag
-selector, the icon and the contact links.
+ink physics mixins, and checks the shared biome tag, the icon and the contact links.

@@ -9,7 +9,7 @@ Each JAR carries this file as `META-INF/Mekanism-UPSTREAM.md` and the files in [
 | Mekanism Generators | same tag | same revision | same MIT license | `src/generators/java`, `src/generators/resources` |
 | Mekanism Tools | same tag | same revision | same MIT license | `src/tools/java`, `src/tools/resources` |
 | Mekanism Additions | same tag | same revision | same MIT license | `src/additions/java`, `src/additions/resources` |
-| Forge API mirror, loader adapters, tests, tooling | Written for this port | this repository | MIT, [licenses/PORT-LICENSE.txt](licenses/PORT-LICENSE.txt) | `src/forge`, `src/fabric`, `fabric/`, `build.gradle` |
+| Forge API mirror, loader adapters, tests, tooling | Written for this port | this repository | MIT, [licenses/PORT-LICENSE.txt](licenses/PORT-LICENSE.txt) | `src/fabric`, `fabric/` |
 | Forge bucket models and fluid masks (Fabric jar only, unmodified) | Minecraft Forge universal jar | `1.19.2-43.5.0` | LGPL 2.1, [licenses/Forge-LICENSE.txt](licenses/Forge-LICENSE.txt) | `src/fabric/resources/assets/forge` |
 | Forge's own `forge:` tag values (Fabric jar only), merged into the Fabric tag bridges | Minecraft Forge universal jar | `1.19.2-43.5.0` | LGPL 2.1, [licenses/Forge-LICENSE.txt](licenses/Forge-LICENSE.txt) | `scripts/forge-tags.json`, `src/fabric/resources/data/forge/tags` |
 
@@ -42,21 +42,21 @@ Copied unchanged, then edited as listed below:
 - The CraftTweaker integration (`mekanism.common.integration.crafttweaker`), except the `jeitweaker` package
   (JEITweaker is not a dependency). Most classes are shared in `src/main`. The evaporating manager, the five fluid
   recipe handlers, the rotary and evaporating recipe expansions, the ProjectE expansions and the content-registration
-  hook are in `src/forge`, because CraftTweaker for Fabric 1.19.2 has no fluid stack API. See
+  hook are in `src/forge` (removed with the Forge build), because CraftTweaker for Fabric 1.19.2 has no fluid stack API. See
   [parity/19-crafttweaker.md](parity/19-crafttweaker.md).
 
 Not imported: the OpenComputers 2 integration, the datagen sources, the Defense module and the Blockbench/Blender model sources. ProjectE's
-recipe mappers, NSS serializers and contents processor are in `src/forge` and load only when ProjectE is present.
+recipe mappers, NSS serializers and contents processor are in `src/forge` (removed with the Forge build) and load only when ProjectE is present.
 Curios is
 ported as an optional Forge adapter and Trinkets as the Fabric adapter. Wildfire's Gender Mod is optional on both
 loaders; both have a 1.19.2 build. The look-at
-providers are imported: Jade and the shared tooltip data are in `src/main`, The One Probe is in `src/forge`, and
+providers are imported: Jade and the shared tooltip data are in `src/main`, The One Probe is in `src/forge` (removed with the Forge build), and
 WTHIT is in `src/fabric`. Upstream's Forge WTHIT plugin is not built into the Forge JAR. The ComputerCraft package
 is imported in `src/main`; the Fabric peripheral provider is port code in `src/fabric`. OpenComputers 2 is not: it has no
 1.19.2 build (see [parity/18-flux-recipe-stages-oc2.md](parity/18-flux-recipe-stages-oc2.md)). The Flux Networks energy
-compat (`mekanism.common.integration.energy.fluxnetworks`) is imported unchanged into `src/forge`. Upstream's Recipe Stages
+compat (`mekanism.common.integration.energy.fluxnetworks`) is imported unchanged into `src/forge` (removed with the Forge build). Upstream's Recipe Stages
 checks in the QIO crafting window are restored through the port's `RecipeStagesCompat`, with the Recipe Stages types in
-`src/forge`.
+`src/forge` (removed with the Forge build).
 
 ## The Forge API mirror
 
@@ -90,7 +90,7 @@ Every edit beyond the scripted import rewrite:
 | `mekanism/common/integration/computer/ComputerCapabilityHelper.java` | `addComputerCapabilities` attaches the ComputerCraft capability and skips the OpenComputers 2 branch | OC2 is not ported. The ComputerCraft helper is the upstream class |
 | `mekanism/common/integration/computer/ComputerMethodMapper.java` | `isEnabled` is also true when `mekanism.gametest.computer` is set | GameTests check method lists without CC: Tweaked installed. The capability is still attached only when that mod is loaded |
 | `data/mekanism/parameter_names/computer.json`, `data/mekanismgenerators/parameter_names/computer.json` | Copied from the Mekanism and Mekanism Generators 10.3.9.13 release jars | The annotation processor that writes these files was not imported. Methods bind without them; the files restore parameter names |
-| `mekanism/common/integration/energy/EnergyCompatUtils.java` | The Flux Networks compat is loaded by name, in upstream's place between Mekanism's own capability and Forge Energy, and is skipped when the class is absent | `FNEnergyCompat` is in `src/forge`. Flux Networks for Fabric speaks Team Reborn Energy, which the Fabric JAR already offers, and loads beside the Fabric JAR in CI (`-PwithFluxNetworks`, parity/18, parity/20) |
+| `mekanism/common/integration/energy/EnergyCompatUtils.java` | The Flux Networks compat is loaded by name, in upstream's place between Mekanism's own capability and Forge Energy, and is skipped when the class is absent | `FNEnergyCompat` is in `src/forge` (removed with the Forge build). Flux Networks for Fabric speaks Team Reborn Energy, which the Fabric JAR already offers, and loads beside the Fabric JAR in CI (`-PwithFluxNetworks`, parity/18, parity/20) |
 | `mekanism/client/key/MekanismKeyHandler.java`, `client/render/hud/MekanismHUD.java`, `common/content/gear/mekasuit/ModuleChargeDistributionUnit.java`, `common/tile/TileEntityChargepad.java`, `common/item/interfaces/IJetpackItem.java` | The Curios branches call `CuriosIntegration`, which delegates to Curios or Trinkets. The mode key sends `AccessoryResult` slot id and index | The shared classes cannot mention Curios or Trinkets types |
 | `mekanism/common/network/PacketHandler.java` | Registers `PacketModeChangeCurios`. The packet reads the stack through `CuriosIntegration.getCurioStack` | The Curios `SlotResult` type is not shared. `MekanismCurioRenderer` is Forge-only; Fabric's renderer is inside `FabricTrinkets` |
 | `mekanism/common/content/qio/QIOCraftingWindow.java` | Upstream's Recipe Stages checks call `RecipeStagesCompat.assembleIgnoringStage` and `hasStageForRecipe` instead of `IStagedRecipe.forceAssemble` and `RecipeStagesUtil.hasStageForRecipe` | Recipe Stages has only Forge builds, so the shared class cannot mention its types |
