@@ -52,13 +52,13 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import mekanism.api.fluid.FluidStack;
-import net.minecraftforge.registries.IForgeRegistry;
 import net.fabricmc.fabric.api.event.client.ClientSpriteRegistryCallback;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -359,8 +359,8 @@ public class MekanismRenderer {
         }
     }
 
-    private static <CHEMICAL extends Chemical<CHEMICAL>> void addChemicalSprites(ClientSpriteRegistryCallback.Registry event, IForgeRegistry<CHEMICAL> chemicalRegistry) {
-        for (Chemical<?> chemical : chemicalRegistry.getValues()) {
+    private static <CHEMICAL extends Chemical<CHEMICAL>> void addChemicalSprites(ClientSpriteRegistryCallback.Registry event, Registry<CHEMICAL> chemicalRegistry) {
+        for (Chemical<?> chemical : chemicalRegistry) {
             event.register(chemical.getIcon());
         }
     }

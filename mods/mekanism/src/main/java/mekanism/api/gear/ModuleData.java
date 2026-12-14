@@ -9,12 +9,12 @@ import mekanism.api.gear.config.ModuleConfigItemCreator;
 import mekanism.api.providers.IItemProvider;
 import mekanism.api.providers.IModuleDataProvider;
 import net.minecraft.Util;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraftforge.common.util.NonNullSupplier;
-import net.minecraftforge.registries.IForgeRegistry;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -179,7 +179,7 @@ public class ModuleData<MODULE extends ICustomModule<MODULE>> implements IModule
     @SuppressWarnings("ConstantConditions")
     public final ResourceLocation getRegistryName() {
         //May be null if called before the object is registered
-        IForgeRegistry<ModuleData<?>> registry = MekanismAPI.moduleRegistry();
+        Registry<ModuleData<?>> registry = MekanismAPI.moduleRegistry();
         return registry == null ? null : registry.getKey(this);
     }
 

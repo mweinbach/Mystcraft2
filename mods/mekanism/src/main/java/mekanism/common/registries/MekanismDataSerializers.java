@@ -8,9 +8,8 @@ import mekanism.api.security.SecurityMode;
 import mekanism.common.Mekanism;
 import mekanism.common.registration.impl.DataSerializerDeferredRegister;
 import mekanism.common.registration.impl.DataSerializerRegistryObject;
+import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.common.extensions.IForgeFriendlyByteBuf;
-import net.minecraftforge.registries.IForgeRegistry;
 
 public class MekanismDataSerializers {
 
@@ -20,8 +19,8 @@ public class MekanismDataSerializers {
     public static final DataSerializerRegistryObject<SecurityMode> SECURITY = DATA_SERIALIZERS.registerEnum("security", SecurityMode.class);
     public static final DataSerializerRegistryObject<UUID> UUID = DATA_SERIALIZERS.registerSimple("uuid", FriendlyByteBuf::writeUUID, FriendlyByteBuf::readUUID);
 
-    private static <TYPE> DataSerializerRegistryObject<TYPE> registerRegistryEntry(String name, Supplier<IForgeRegistry<TYPE>> registrySupplier) {
-        return DATA_SERIALIZERS.registerSimple(name, (buf, entry) -> buf.writeRegistryId(registrySupplier.get(), entry),
-              IForgeFriendlyByteBuf::readRegistryId);
+    private static <TYPE> DataSerializerRegistryObject<TYPE> registerRegistryEntry(String name, Supplier<Registry<TYPE>> registrySupplier) {
+        return DATA_SERIALIZERS.registerSimple(name, (buf, entry) -> buf.writeId(registrySupplier.get(), entry),
+              buf -> buf.readById(registrySupplier.get()));
     }
 }

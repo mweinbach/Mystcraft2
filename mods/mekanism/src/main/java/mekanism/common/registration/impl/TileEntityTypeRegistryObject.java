@@ -1,10 +1,10 @@
 package mekanism.common.registration.impl;
 
+import mekanism.common.registration.MekanismRegistryEntry;
 import mekanism.common.registration.WrappedRegistryObject;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraftforge.registries.RegistryObject;
 import org.jetbrains.annotations.Nullable;
 
 public class TileEntityTypeRegistryObject<BE extends BlockEntity> extends WrappedRegistryObject<BlockEntityType<BE>> {
@@ -14,12 +14,12 @@ public class TileEntityTypeRegistryObject<BE extends BlockEntity> extends Wrappe
     @Nullable
     private BlockEntityTicker<BE> serverTicker;
 
-    public TileEntityTypeRegistryObject(RegistryObject<BlockEntityType<BE>> registryObject) {
+    public TileEntityTypeRegistryObject(MekanismRegistryEntry<BlockEntityType<BE>> registryObject) {
         super(registryObject);
     }
 
     //Internal use only, overwrite the registry object
-    TileEntityTypeRegistryObject<BE> setRegistryObject(RegistryObject<BlockEntityType<BE>> registryObject) {
+    TileEntityTypeRegistryObject<BE> setRegistryObject(MekanismRegistryEntry<BlockEntityType<BE>> registryObject) {
         this.registryObject = registryObject;
         return this;
     }

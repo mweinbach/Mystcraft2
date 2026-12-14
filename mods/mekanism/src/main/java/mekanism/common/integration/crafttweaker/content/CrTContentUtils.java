@@ -12,9 +12,8 @@ import mekanism.api.chemical.pigment.Pigment;
 import mekanism.api.chemical.slurry.Slurry;
 import mekanism.api.robit.RobitSkin;
 import mekanism.common.integration.crafttweaker.CrTConstants;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.registries.RegisterEvent;
-import net.minecraftforge.registries.RegisterEvent.RegisterHelper;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -89,8 +88,12 @@ public class CrTContentUtils {
         }
     }
 
-    public static void registerCrTContent(RegisterEvent event) {
-        event.register(MekanismAPI.gasRegistryName(), helper -> {
+    /**
+     * Port: runs the content scripts and registers what they queued straight into Mekanism's registries. Forge called this from the gas
+     * registry's RegisterEvent; nothing calls it on Fabric yet (see parity/19-crafttweaker.md).
+     */
+    public static void registerCrTContent() {
+        {
             //We load our content scripts here in the first registry event of ours for our types of content
             // to make sure that the new registry events have fired and that the registries exist and the bracket handler
             // validators won't choke
@@ -103,15 +106,15 @@ public class CrTContentUtils {
             } catch (Throwable e) {
                 CraftTweakerAPI.LOGGER.error("Unable to register chemicals due to an error.", e);
             }
-            registerQueued(helper, queuedGases, () -> queuedGases = null, "Gas", "gases");
-        });
-        event.register(MekanismAPI.infuseTypeRegistryName(), helper -> registerQueued(helper, queuedInfuseTypes, () -> queuedInfuseTypes = null, "Infuse Type", "infuse types"));
-        event.register(MekanismAPI.pigmentRegistryName(), helper -> registerQueued(helper, queuedPigments, () -> queuedPigments = null, "Pigment", "pigments"));
-        event.register(MekanismAPI.slurryRegistryName(), helper -> registerQueued(helper, queuedSlurries, () -> queuedSlurries = null, "Slurry", "slurries"));
-        event.register(MekanismAPI.robitSkinRegistryName(), helper -> registerQueued(helper, queuedRobitSkins, () -> queuedRobitSkins = null, "Robit Skin", "robit skins"));
+            registerQueued(MekanismAPI.gasRegistry(), queuedGases, () -> queuedGases = null, "Gas", "gases");
+        }
+        registerQueued(MekanismAPI.infuseTypeRegistry(), queuedInfuseTypes, () -> queuedInfuseTypes = null, "Infuse Type", "infuse types");
+        registerQueued(MekanismAPI.pigmentRegistry(), queuedPigments, () -> queuedPigments = null, "Pigment", "pigments");
+        registerQueued(MekanismAPI.slurryRegistry(), queuedSlurries, () -> queuedSlurries = null, "Slurry", "slurries");
+        registerQueued(MekanismAPI.robitSkinRegistry(), queuedRobitSkins, () -> queuedRobitSkins = null, "Robit Skin", "robit skins");
     }
 
-    private static <V> void registerQueued(RegisterHelper<V> helper, Map<ResourceLocation, V> queued, Runnable setNull, String type, String plural) {
+    private static <V> void registerQueued(Registry<V> registry, Map<ResourceLocation, V> queued, Runnable setNull, String type, String plural) {
         if (queued != null) {//Validate it isn't null, it shouldn't be but just in case the event gets fired again or something
             //The reference got copied as needed to our parameter, so we can invalidate the other reference to it safely, so that
             // we properly don't allow more registration to happen once we start registering a specific chemical type
@@ -120,7 +123,7 @@ public class CrTContentUtils {
             CraftTweakerAPI.LOGGER.info("Registering {} custom {}.", count, count == 1 ? type.toLowerCase(Locale.ROOT) : plural);
             for (Map.Entry<ResourceLocation, V> entry : queued.entrySet()) {
                 ResourceLocation registryName = entry.getKey();
-                helper.register(registryName, entry.getValue());
+                Registry.register(registry, registryName, entry.getValue());
                 CraftTweakerAPI.LOGGER.info("Registered {}: '{}'.", type, registryName);
             }
         }

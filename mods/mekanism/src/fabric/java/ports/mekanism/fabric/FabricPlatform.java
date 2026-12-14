@@ -5,26 +5,14 @@
 package ports.mekanism.fabric;
 
 import java.nio.file.Path;
-import java.util.Objects;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder;
-import net.fabricmc.fabric.api.event.registry.RegistryAttribute;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Direction;
-import net.minecraft.core.MappedRegistry;
-import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 import mekanism.api.capabilities.Capability;
 import mekanism.api.capabilities.LazyOptional;
-import ports.mekanism.lib.registries.IForgeRegistry;
-import ports.mekanism.lib.registries.RegistryBuilder;
-import ports.mekanism.lib.registries.VanillaForgeRegistry;
 import ports.mekanism.platform.Platform;
 
 /**
@@ -33,7 +21,6 @@ import ports.mekanism.platform.Platform;
 public final class FabricPlatform implements Platform.Backend {
 
     static final FabricPlatform INSTANCE = new FabricPlatform();
-    private static final Set<ResourceKey<? extends Registry<?>>> FORGE_TAG_DIRECTORIES = ConcurrentHashMap.newKeySet();
 
     @Nullable
     private volatile MinecraftServer server;
@@ -74,37 +61,6 @@ public final class FabricPlatform implements Platform.Backend {
     @Override
     public Path configDirectory() {
         return FabricLoader.getInstance().getConfigDir();
-    }
-
-    /**
-     * Forge registries a mod creates are real vanilla registries on Fabric, so datapack tags load into them.
-     */
-    @Override
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    public <V> IForgeRegistry<V> createRegistry(RegistryBuilder<V> builder) {
-        ResourceLocation name = Objects.requireNonNull(builder.getName(), "Registry name");
-        FabricRegistryBuilder<V, MappedRegistry<V>> fabricBuilder = builder.getDefault() == null
-              ? FabricRegistryBuilder.createSimple((Class) Object.class, name)
-              : (FabricRegistryBuilder) FabricRegistryBuilder.createDefaulted((Class) Object.class, name, builder.getDefault());
-        if (builder.getSync()) {
-            fabricBuilder.attribute(RegistryAttribute.SYNCED);
-        }
-        if (builder.getSaveToDisc()) {
-            fabricBuilder.attribute(RegistryAttribute.PERSISTED);
-        }
-        Registry<V> registry = fabricBuilder.buildAndRegister();
-        if (builder.getHasTags()) {
-            FORGE_TAG_DIRECTORIES.add(registry.key());
-        }
-        return new VanillaForgeRegistry<>(registry);
-    }
-
-    /**
-     * Forge reads the tags of a modded registry from {@code tags/<namespace>/<path>}, vanilla from {@code tags/<path>}.
-     * Registries Mekanism creates keep Forge's layout so the shared data's tags load.
-     */
-    public static boolean usesForgeTagDirectory(ResourceKey<? extends Registry<?>> registry) {
-        return FORGE_TAG_DIRECTORIES.contains(registry);
     }
 
     @Override

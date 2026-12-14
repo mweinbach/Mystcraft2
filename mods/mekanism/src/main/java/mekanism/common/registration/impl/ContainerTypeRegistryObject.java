@@ -1,5 +1,6 @@
 package mekanism.common.registration.impl;
 
+import mekanism.common.registration.MekanismRegistryEntry;
 import mekanism.api.text.ILangEntry;
 import mekanism.common.Mekanism;
 import mekanism.common.inventory.container.ContainerProvider;
@@ -16,17 +17,16 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuConstructor;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.RegistryObject;
 import org.jetbrains.annotations.Nullable;
 
 public class ContainerTypeRegistryObject<CONTAINER extends AbstractContainerMenu> extends WrappedRegistryObject<MenuType<CONTAINER>> {
 
-    public ContainerTypeRegistryObject(RegistryObject<MenuType<CONTAINER>> registryObject) {
+    public ContainerTypeRegistryObject(MekanismRegistryEntry<MenuType<CONTAINER>> registryObject) {
         super(registryObject);
     }
 
     //Internal use only overwrite the registry object
-    ContainerTypeRegistryObject<CONTAINER> setRegistryObject(RegistryObject<MenuType<CONTAINER>> registryObject) {
+    ContainerTypeRegistryObject<CONTAINER> setRegistryObject(MekanismRegistryEntry<MenuType<CONTAINER>> registryObject) {
         this.registryObject = registryObject;
         return this;
     }

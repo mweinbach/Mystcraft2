@@ -8,10 +8,10 @@ import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.providers.IRobitSkinProvider;
 import mekanism.api.text.TextComponentUtil;
 import net.minecraft.Util;
+import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.registries.IForgeRegistry;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -98,7 +98,7 @@ public class RobitSkin implements IRobitSkinProvider {
     @SuppressWarnings("ConstantConditions")
     public final ResourceLocation getRegistryName() {
         //May be null if called before the object is registered
-        IForgeRegistry<RobitSkin> registry = MekanismAPI.robitSkinRegistry();
+        Registry<RobitSkin> registry = MekanismAPI.robitSkinRegistry();
         return registry == null ? null : registry.getKey(this);
     }
 }

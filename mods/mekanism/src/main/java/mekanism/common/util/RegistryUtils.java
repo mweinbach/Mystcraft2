@@ -13,8 +13,6 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.IForgeRegistry;
 import org.jetbrains.annotations.Nullable;
 
 public class RegistryUtils {
@@ -23,15 +21,15 @@ public class RegistryUtils {
     }
 
     public static ResourceLocation getName(MenuType<?> element) {
-        return getName(ForgeRegistries.MENU_TYPES, element);
+        return getKeyOf(Registry.MENU, element);
     }
 
     public static ResourceLocation getName(ParticleType<?> element) {
-        return getName(ForgeRegistries.PARTICLE_TYPES, element);
+        return getKeyOf(Registry.PARTICLE_TYPE, element);
     }
 
     public static ResourceLocation getName(Item element) {
-        return getName(ForgeRegistries.ITEMS, element);
+        return getKeyOf(Registry.ITEM, element);
     }
 
     public static String getPath(Item element) {
@@ -39,7 +37,7 @@ public class RegistryUtils {
     }
 
     public static ResourceLocation getName(Block element) {
-        return getName(ForgeRegistries.BLOCKS, element);
+        return getKeyOf(Registry.BLOCK, element);
     }
 
     public static String getNamespace(Block element) {
@@ -51,23 +49,35 @@ public class RegistryUtils {
     }
 
     public static ResourceLocation getName(Fluid element) {
-        return getName(ForgeRegistries.FLUIDS, element);
+        return getKeyOf(Registry.FLUID, element);
     }
 
     public static ResourceLocation getName(BlockEntityType<?> element) {
-        return getName(ForgeRegistries.BLOCK_ENTITY_TYPES, element);
+        return getKeyOf(Registry.BLOCK_ENTITY_TYPE, element);
     }
 
     public static ResourceLocation getName(EntityType<?> element) {
-        return getName(ForgeRegistries.ENTITY_TYPES, element);
+        return getKeyOf(Registry.ENTITY_TYPE, element);
     }
 
     public static ResourceLocation getName(RecipeSerializer<?> element) {
-        return getName(ForgeRegistries.RECIPE_SERIALIZERS, element);
+        return getKeyOf(Registry.RECIPE_SERIALIZER, element);
     }
 
-    private static <T> ResourceLocation getName(IForgeRegistry<T> registry, T element) {
+    private static <T> ResourceLocation getKeyOf(Registry<T> registry, T element) {
         return registry.getKey(element);
+    }
+
+    /**
+     * Port: replaces Forge's {@code RegistryManager.ACTIVE.getRegistry(name)} for the static registries.
+     */
+    @SuppressWarnings("unchecked")
+    public static <T> Registry<T> registryByName(ResourceLocation name) {
+        Registry<T> registry = (Registry<T>) Registry.REGISTRY.get(name);
+        if (registry == null) {
+            throw new IllegalArgumentException("Unknown registry " + name);
+        }
+        return registry;
     }
 
     @Nullable

@@ -34,7 +34,7 @@ public class MainRobitContainer extends RobitContainer implements ISpecificConta
             //Note: It is important these are in the same order as the client side trackers
             //TODO: Improve how unlock handling is done to have some sort of per player cache and maybe move the unlocked check away
             // from the skin and into the handler system
-            data = SyncableRegistryEntryList.create(MekanismAPI.robitSkinRegistry(), () -> MekanismAPI.robitSkinRegistry().getValues().stream().filter(skin ->
+            data = SyncableRegistryEntryList.create(MekanismAPI.robitSkinRegistry(), () -> MekanismAPI.robitSkinRegistry().stream().filter(skin ->
                   skin.isUnlocked(inv.player)).toList(), value -> unlockedSkins = value);
         }
         return Collections.singletonList(data);

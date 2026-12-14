@@ -11,23 +11,24 @@ import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.chemical.ChemicalTags;
 import mekanism.api.recipes.ingredients.ChemicalStackIngredient;
 import mekanism.common.recipe.ingredient.chemical.ChemicalIngredientDeserializer.IngredientType;
+import mekanism.common.tags.RegistryTag;
+import mekanism.common.tags.TagUtils;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.tags.TagKey;
-import net.minecraftforge.registries.tags.ITag;
 import org.jetbrains.annotations.NotNull;
 
 public abstract class TaggedChemicalStackIngredient<CHEMICAL extends Chemical<CHEMICAL>, STACK extends ChemicalStack<CHEMICAL>>
       implements ChemicalStackIngredient<CHEMICAL, STACK> {
 
     @NotNull
-    private final ITag<CHEMICAL> tag;
+    private final RegistryTag<CHEMICAL> tag;
     private final long amount;
 
     protected TaggedChemicalStackIngredient(@NotNull ChemicalTags<CHEMICAL> tags, @NotNull TagKey<CHEMICAL> tag, long amount) {
-        this(tags.getManager().map(manager -> manager.getTag(tag)).orElseThrow(), amount);
+        this(TagUtils.tag(tags.getRegistry().orElseThrow(), tag), amount);
     }
 
-    protected TaggedChemicalStackIngredient(@NotNull ITag<CHEMICAL> tag, long amount) {
+    protected TaggedChemicalStackIngredient(@NotNull RegistryTag<CHEMICAL> tag, long amount) {
         this.tag = tag;
         this.amount = amount;
     }

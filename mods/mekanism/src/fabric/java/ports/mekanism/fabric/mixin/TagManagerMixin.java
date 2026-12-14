@@ -4,6 +4,7 @@
  */
 package ports.mekanism.fabric.mixin;
 
+import mekanism.common.registration.MekanismDeferredRegister;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagManager;
@@ -11,7 +12,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.mekanism.fabric.FabricPlatform;
 
 /**
  * Reads the tags of the registries Mekanism creates from Forge's {@code tags/<namespace>/<path>} directory.
@@ -21,7 +21,7 @@ public abstract class TagManagerMixin {
 
     @Inject(method = "getTagDir", at = @At("HEAD"), cancellable = true)
     private static void mekanism$forgeTagDirectory(ResourceKey<? extends Registry<?>> registry, CallbackInfoReturnable<String> cir) {
-        if (FabricPlatform.usesForgeTagDirectory(registry)) {
+        if (MekanismDeferredRegister.usesNamespacedTagDirectory(registry)) {
             cir.setReturnValue("tags/" + registry.location().getNamespace() + "/" + registry.location().getPath());
         }
     }

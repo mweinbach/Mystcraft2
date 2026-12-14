@@ -99,7 +99,7 @@ public class PacketRobit implements IMekanismPacket {
         if (activeType == RobitPacketType.NAME) {
             buffer.writeUtf(name);
         } else if (activeType == RobitPacketType.SKIN) {
-            buffer.writeRegistryId(MekanismAPI.robitSkinRegistry(), skin);
+            buffer.writeId(MekanismAPI.robitSkinRegistry(), skin);
         }
     }
 
@@ -111,7 +111,7 @@ public class PacketRobit implements IMekanismPacket {
         if (activeType == RobitPacketType.NAME) {
             name = BasePacketHandler.readString(buffer).trim();
         } else if (activeType == RobitPacketType.SKIN) {
-            skin = buffer.readRegistryIdSafe(RobitSkin.class);
+            skin = buffer.readById(MekanismAPI.robitSkinRegistry());
         }
         return new PacketRobit(activeType, entityId, name, skin);
     }

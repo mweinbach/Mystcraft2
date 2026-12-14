@@ -48,8 +48,8 @@ public class MekanismTools implements IModModule, IModLifecycle {
         //Register the listener for special mob spawning (mobs with Mekanism armor/tools)
         MinecraftForge.EVENT_BUS.addListener(this::onLivingSpecialSpawn);
 
-        ToolsItems.ITEMS.register(modEventBus);
-        ToolsRecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
+        ToolsItems.ITEMS.register();
+        ToolsRecipeSerializers.RECIPE_SERIALIZERS.register();
         //Set our version number to match the mods.toml file, which matches the one in our build.gradle
         versionNumber = new Version(MODID);
     }

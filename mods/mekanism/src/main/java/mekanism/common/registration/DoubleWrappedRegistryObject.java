@@ -1,15 +1,14 @@
 package mekanism.common.registration;
 
 import mekanism.api.annotations.NothingNullByDefault;
-import net.minecraftforge.registries.RegistryObject;
 
 @NothingNullByDefault
 public class DoubleWrappedRegistryObject<PRIMARY, SECONDARY> implements INamedEntry {
 
-    protected final RegistryObject<PRIMARY> primaryRO;
-    protected final RegistryObject<SECONDARY> secondaryRO;
+    protected final MekanismRegistryEntry<PRIMARY> primaryRO;
+    protected final MekanismRegistryEntry<SECONDARY> secondaryRO;
 
-    public DoubleWrappedRegistryObject(RegistryObject<PRIMARY> primaryRO, RegistryObject<SECONDARY> secondaryRO) {
+    public DoubleWrappedRegistryObject(MekanismRegistryEntry<PRIMARY> primaryRO, MekanismRegistryEntry<SECONDARY> secondaryRO) {
         this.primaryRO = primaryRO;
         this.secondaryRO = secondaryRO;
     }

@@ -3,13 +3,10 @@ package mekanism.common.content.oredictionificator;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.config.value.CachedOredictionificatorConfigValue;
 import mekanism.common.content.filter.FilterType;
-import mekanism.common.tags.TagUtils;
+import net.minecraft.core.Registry;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.IForgeRegistry;
-import net.minecraftforge.registries.tags.ITagManager;
 
 //TODO - V11: Rewrite/refactor usages of this to better handle tags for fluids and chemicals by allowing them to make use of the super OredictionificatorFilter class
 public class OredictionificatorItemFilter extends OredictionificatorFilter<Item, ItemStack, OredictionificatorItemFilter> {
@@ -27,13 +24,13 @@ public class OredictionificatorItemFilter extends OredictionificatorFilter<Item,
     }
 
     @Override
-    protected IForgeRegistry<Item> getRegistry() {
-        return ForgeRegistries.ITEMS;
+    protected Registry<Item> getRegistry() {
+        return Registry.ITEM;
     }
 
     @Override
-    protected ITagManager<Item> getTagManager() {
-        return TagUtils.manager(ForgeRegistries.ITEMS);
+    protected Registry<Item> getTagManager() {
+        return Registry.ITEM;
     }
 
     @Override

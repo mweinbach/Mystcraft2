@@ -23,8 +23,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.util.Lazy;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraftforge.registries.IForgeRegistry;
-import net.minecraftforge.registries.RegistryManager;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 
@@ -66,12 +64,12 @@ public class MekanismAPI {
     @NotNull
     private static final Lazy<ResourceKey<? extends Registry<RobitSkin>>> ROBIT_SKIN_REGISTRY_NAME = registryKey(RobitSkin.class, "robit_skin");
 
-    private static IForgeRegistry<Gas> GAS_REGISTRY;
-    private static IForgeRegistry<InfuseType> INFUSE_TYPE_REGISTRY;
-    private static IForgeRegistry<Pigment> PIGMENT_REGISTRY;
-    private static IForgeRegistry<Slurry> SLURRY_REGISTRY;
-    private static IForgeRegistry<ModuleData<?>> MODULE_REGISTRY;
-    private static IForgeRegistry<RobitSkin> ROBIT_SKIN_REGISTRY;
+    private static Registry<Gas> GAS_REGISTRY;
+    private static Registry<InfuseType> INFUSE_TYPE_REGISTRY;
+    private static Registry<Pigment> PIGMENT_REGISTRY;
+    private static Registry<Slurry> SLURRY_REGISTRY;
+    private static Registry<ModuleData<?>> MODULE_REGISTRY;
+    private static Registry<RobitSkin> ROBIT_SKIN_REGISTRY;
     private static IModuleHelper MODULE_HELPER;
     private static IRadialDataHelper RADIAL_DATA_HELPER;
     private static IRadiationManager RADIATION_MANAGER;
@@ -104,11 +102,11 @@ public class MekanismAPI {
     public static final Slurry EMPTY_SLURRY = new EmptySlurry();
 
     /**
-     * Gets the {@link ResourceKey} representing the name of the Forge Registry for {@link Gas gases}.
+     * Gets the {@link ResourceKey} representing the name of the registry for {@link Gas gases}.
      *
      * @return Name of the {@link Gas} registry.
      *
-     * @apiNote When registering {@link Gas gases} using {@link net.minecraftforge.registries.DeferredRegister<Gas>}, use this method to get access to the
+     * @apiNote When registering {@link Gas gases} using a deferred register, use this method to get access to the
      * {@link ResourceKey}.
      */
     @NotNull
@@ -117,11 +115,11 @@ public class MekanismAPI {
     }
 
     /**
-     * Gets the {@link ResourceKey} representing the name of the Forge Registry for {@link InfuseType infuse types}.
+     * Gets the {@link ResourceKey} representing the name of the registry for {@link InfuseType infuse types}.
      *
      * @return Name of the {@link Gas} registry.
      *
-     * @apiNote When registering {@link InfuseType infuse types} using {@link net.minecraftforge.registries.DeferredRegister<InfuseType>}, use this method to get access
+     * @apiNote When registering {@link InfuseType infuse types} using a deferred register, use this method to get access
      * to the {@link ResourceKey}.
      */
     @NotNull
@@ -130,11 +128,11 @@ public class MekanismAPI {
     }
 
     /**
-     * Gets the {@link ResourceKey} representing the name of the Forge Registry for {@link Pigment pigments}.
+     * Gets the {@link ResourceKey} representing the name of the registry for {@link Pigment pigments}.
      *
      * @return Name of the {@link Pigment} registry.
      *
-     * @apiNote When registering {@link Pigment pigments} using {@link net.minecraftforge.registries.DeferredRegister<Pigment>}, use this method to get access to the
+     * @apiNote When registering {@link Pigment pigments} using a deferred register, use this method to get access to the
      * {@link ResourceKey}.
      */
     @NotNull
@@ -143,11 +141,11 @@ public class MekanismAPI {
     }
 
     /**
-     * Gets the {@link ResourceKey} representing the name of the Forge Registry for {@link Slurry sluries}.
+     * Gets the {@link ResourceKey} representing the name of the registry for {@link Slurry sluries}.
      *
      * @return Name of the {@link Slurry} registry.
      *
-     * @apiNote When registering {@link Slurry sluries} using {@link net.minecraftforge.registries.DeferredRegister<Slurry>}, use this method to get access to the
+     * @apiNote When registering {@link Slurry sluries} using a deferred register, use this method to get access to the
      * {@link ResourceKey}.
      */
     @NotNull
@@ -156,11 +154,11 @@ public class MekanismAPI {
     }
 
     /**
-     * Gets the {@link ResourceKey} representing the name of the Forge Registry for {@link ModuleData modules}.
+     * Gets the {@link ResourceKey} representing the name of the registry for {@link ModuleData modules}.
      *
      * @return Name of the {@link ModuleData} registry.
      *
-     * @apiNote When registering {@link ModuleData modules} using {@link net.minecraftforge.registries.DeferredRegister<ModuleData>}, use this method to get access to the
+     * @apiNote When registering {@link ModuleData modules} using a deferred register, use this method to get access to the
      * {@link ResourceKey}.
      */
     @NotNull
@@ -169,11 +167,11 @@ public class MekanismAPI {
     }
 
     /**
-     * Gets the {@link ResourceKey} representing the name of the Forge Registry for {@link RobitSkin robit skins}.
+     * Gets the {@link ResourceKey} representing the name of the registry for {@link RobitSkin robit skins}.
      *
      * @return Name of the {@link RobitSkin} registry.
      *
-     * @apiNote When registering {@link RobitSkin robit skins} using {@link net.minecraftforge.registries.DeferredRegister<RobitSkin>}, use this method to get access to
+     * @apiNote When registering {@link RobitSkin robit skins} using a deferred register, use this method to get access to
      * the {@link ResourceKey}.
      */
     @NotNull
@@ -182,106 +180,106 @@ public class MekanismAPI {
     }
 
     /**
-     * Gets the Forge Registry for {@link Gas}.
+     * Gets the registry for {@link Gas}.
      *
-     * @apiNote If registering via {@link net.minecraftforge.registries.DeferredRegister<Gas>} instead of {@link net.minecraftforge.registries.RegisterEvent} with the
-     * registry name, make sure to use {@link net.minecraftforge.registries.DeferredRegister#create(ResourceKey, String)} rather than passing the result of this method to
-     * the other create method, as this method <strong>CAN</strong> return {@code null} if called before the {@link net.minecraftforge.registries.NewRegistryEvent} events
+     * @apiNote If registering via a deferred register instead of direct registration with the
+     * registry name, make sure to use the registry name rather than passing the result of this method to
+     * the other create method, as this method <strong>CAN</strong> return {@code null} if called before the Mekanism has created its registries
      * have been fired. This method is marked as {@link NotNull} just because except for when this is being called super early it is never {@code null}.
      * @see #gasRegistryName()
      */
     @NotNull
-    public static IForgeRegistry<Gas> gasRegistry() {
+    public static Registry<Gas> gasRegistry() {
         if (GAS_REGISTRY == null) {
-            GAS_REGISTRY = RegistryManager.ACTIVE.getRegistry(gasRegistryName());
+            GAS_REGISTRY = lookupRegistry(gasRegistryName());
         }
         return GAS_REGISTRY;
     }
 
     /**
-     * Gets the Forge Registry for {@link InfuseType}.
+     * Gets the registry for {@link InfuseType}.
      *
-     * @apiNote If registering via {@link net.minecraftforge.registries.DeferredRegister<InfuseType>} instead of {@link net.minecraftforge.registries.RegisterEvent} with
-     * the registry name, make sure to use {@link net.minecraftforge.registries.DeferredRegister#create(ResourceKey, String)} rather than passing the result of this
+     * @apiNote If registering via a deferred register instead of direct registration with
+     * the registry name, make sure to use the registry name rather than passing the result of this
      * method to the other create method, as this method <strong>CAN</strong> return {@code null} if called before the
-     * {@link net.minecraftforge.registries.NewRegistryEvent} events have been fired. This method is marked as {@link NotNull} just because except for when this is being
+     * Mekanism has created its registries have been fired. This method is marked as {@link NotNull} just because except for when this is being
      * called super early it is never {@code null}.
      * @see #infuseTypeRegistryName()
      */
     @NotNull
-    public static IForgeRegistry<InfuseType> infuseTypeRegistry() {
+    public static Registry<InfuseType> infuseTypeRegistry() {
         if (INFUSE_TYPE_REGISTRY == null) {
-            INFUSE_TYPE_REGISTRY = RegistryManager.ACTIVE.getRegistry(infuseTypeRegistryName());
+            INFUSE_TYPE_REGISTRY = lookupRegistry(infuseTypeRegistryName());
         }
         return INFUSE_TYPE_REGISTRY;
     }
 
     /**
-     * Gets the Forge Registry for {@link Pigment}.
+     * Gets the registry for {@link Pigment}.
      *
-     * @apiNote If registering via {@link net.minecraftforge.registries.DeferredRegister<Pigment>} instead of {@link net.minecraftforge.registries.RegisterEvent} with the
-     * registry name, make sure to use {@link net.minecraftforge.registries.DeferredRegister#create(ResourceKey, String)} rather than passing the result of this method to
-     * the other create method, as this method <strong>CAN</strong> return {@code null} if called before the {@link net.minecraftforge.registries.NewRegistryEvent} events
+     * @apiNote If registering via a deferred register instead of direct registration with the
+     * registry name, make sure to use the registry name rather than passing the result of this method to
+     * the other create method, as this method <strong>CAN</strong> return {@code null} if called before the Mekanism has created its registries
      * have been fired. This method is marked as {@link NotNull} just because except for when this is being called super early it is never {@code null}.
      * @see #pigmentRegistryName()
      */
     @NotNull
-    public static IForgeRegistry<Pigment> pigmentRegistry() {
+    public static Registry<Pigment> pigmentRegistry() {
         if (PIGMENT_REGISTRY == null) {
-            PIGMENT_REGISTRY = RegistryManager.ACTIVE.getRegistry(pigmentRegistryName());
+            PIGMENT_REGISTRY = lookupRegistry(pigmentRegistryName());
         }
         return PIGMENT_REGISTRY;
     }
 
     /**
-     * Gets the Forge Registry for {@link Slurry}.
+     * Gets the registry for {@link Slurry}.
      *
-     * @apiNote If registering via {@link net.minecraftforge.registries.DeferredRegister<Slurry>} instead of {@link net.minecraftforge.registries.RegisterEvent} with the
-     * registry name, make sure to use {@link net.minecraftforge.registries.DeferredRegister#create(ResourceKey, String)} rather than passing the result of this method to
-     * the other create method, as this method <strong>CAN</strong> return {@code null} if called before the {@link net.minecraftforge.registries.NewRegistryEvent} events
+     * @apiNote If registering via a deferred register instead of direct registration with the
+     * registry name, make sure to use the registry name rather than passing the result of this method to
+     * the other create method, as this method <strong>CAN</strong> return {@code null} if called before the Mekanism has created its registries
      * have been fired. This method is marked as {@link NotNull} just because except for when this is being called super early it is never {@code null}.
      * @see #slurryRegistryName()
      */
     @NotNull
-    public static IForgeRegistry<Slurry> slurryRegistry() {
+    public static Registry<Slurry> slurryRegistry() {
         if (SLURRY_REGISTRY == null) {
-            SLURRY_REGISTRY = RegistryManager.ACTIVE.getRegistry(slurryRegistryName());
+            SLURRY_REGISTRY = lookupRegistry(slurryRegistryName());
         }
         return SLURRY_REGISTRY;
     }
 
     /**
-     * Gets the Forge Registry for {@link ModuleData}.
+     * Gets the registry for {@link ModuleData}.
      *
-     * @apiNote If registering via {@link net.minecraftforge.registries.DeferredRegister<ModuleData>} instead of {@link net.minecraftforge.registries.RegisterEvent} with
-     * the registry name, make sure to use {@link net.minecraftforge.registries.DeferredRegister#create(ResourceKey, String)} rather than passing the result of this
+     * @apiNote If registering via a deferred register instead of direct registration with
+     * the registry name, make sure to use the registry name rather than passing the result of this
      * method to the other create method, as this method <strong>CAN</strong> return {@code null} if called before the
-     * {@link net.minecraftforge.registries.NewRegistryEvent} events have been fired. This method is marked as {@link NotNull} just because except for when this is being
+     * Mekanism has created its registries have been fired. This method is marked as {@link NotNull} just because except for when this is being
      * called super early it is never {@code null}.
      * @see #moduleRegistryName()
      */
     @NotNull
-    public static IForgeRegistry<ModuleData<?>> moduleRegistry() {
+    public static Registry<ModuleData<?>> moduleRegistry() {
         if (MODULE_REGISTRY == null) {
-            MODULE_REGISTRY = RegistryManager.ACTIVE.getRegistry(moduleRegistryName());
+            MODULE_REGISTRY = lookupRegistry(moduleRegistryName());
         }
         return MODULE_REGISTRY;
     }
 
     /**
-     * Gets the Forge Registry for {@link RobitSkin}.
+     * Gets the registry for {@link RobitSkin}.
      *
-     * @apiNote If registering via {@link net.minecraftforge.registries.DeferredRegister<RobitSkin>} instead of {@link net.minecraftforge.registries.RegisterEvent} with
-     * the registry name, make sure to use {@link net.minecraftforge.registries.DeferredRegister#create(ResourceKey, String)} rather than passing the result of this
+     * @apiNote If registering via a deferred register instead of direct registration with
+     * the registry name, make sure to use the registry name rather than passing the result of this
      * method to the other create method, as this method <strong>CAN</strong> return {@code null} if called before the
-     * {@link net.minecraftforge.registries.NewRegistryEvent} events have been fired. This method is marked as {@link NotNull} just because except for when this is being
+     * Mekanism has created its registries have been fired. This method is marked as {@link NotNull} just because except for when this is being
      * called super early it is never {@code null}.
      * @see #robitSkinRegistryName()
      */
     @NotNull
-    public static IForgeRegistry<RobitSkin> robitSkinRegistry() {
+    public static Registry<RobitSkin> robitSkinRegistry() {
         if (ROBIT_SKIN_REGISTRY == null) {
-            ROBIT_SKIN_REGISTRY = RegistryManager.ACTIVE.getRegistry(robitSkinRegistryName());
+            ROBIT_SKIN_REGISTRY = lookupRegistry(robitSkinRegistryName());
         }
         return ROBIT_SKIN_REGISTRY;
     }
@@ -289,6 +287,15 @@ public class MekanismAPI {
     /**
      * Gets Mekanism's {@link IModuleHelper} that provides various utility methods for implementing custom modules.
      */
+    /**
+     * Port: Mekanism's registries are vanilla registries created with Fabric's registry builder, found by their key in
+     * {@link Registry#REGISTRY}.
+     */
+    @SuppressWarnings("unchecked")
+    private static <T> Registry<T> lookupRegistry(ResourceKey<? extends Registry<T>> key) {
+        return (Registry<T>) Registry.REGISTRY.get(key.location());
+    }
+
     public static IModuleHelper getModuleHelper() {
         if (MODULE_HELPER == null) {//Harmless race
             lookupInstance(IModuleHelper.class, "mekanism.common.content.gear.ModuleHelper", helper -> MODULE_HELPER = helper);
