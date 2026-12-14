@@ -67,10 +67,12 @@ public final class PackValueFiller {
 		base.collector().finishCollection();
 		Map<T, Long> own = base.generator().generateValues();
 		SimpleGraphMapper.setLogFoundExploits(false);
+		//The generated values leave free items out, so they look unpriced; keep them apart as zero-cost ingredients
+		Set<T> free = freeItems(recorded, own);
 
 		Map<T, Long> candidates = new LinkedHashMap<>();
 		pack.forEach((item, value) -> {
-			if (value > 0 && own.getOrDefault(item, 0L) <= 0) {
+			if (value > 0 && own.getOrDefault(item, 0L) <= 0 && !free.contains(item)) {
 				candidates.put(item, value);
 			}
 		});
@@ -91,7 +93,7 @@ public final class PackValueFiller {
 			PackEMCMapper.addValues(graph.collector(), unit, candidates);
 			graph.collector().finishCollection();
 			Map<T, Long> values = graph.generator().generateValues();
-			Set<T> culprits = findLoopSources(recorded.getConversions(), own, values, candidates.keySet());
+			Set<T> culprits = findLoopSources(recorded.getConversions(), own, values, candidates.keySet(), free);
 			if (culprits.isEmpty()) {
 				Set<T> used = new HashSet<>();
 				for (T item : candidates.keySet()) {
@@ -116,7 +118,7 @@ public final class PackValueFiller {
 	 * Pack values behind any conversion through newly valued items that returns more than it costs: an item ProjectE valued on
 	 * its own made for less than that value, or returned containers worth more than the ingredients.
 	 */
-	static <T> Set<T> findLoopSources(List<RecordedConversion<T>> conversions, Map<T, Long> own, Map<T, Long> values, Set<T> pack) {
+	static <T> Set<T> findLoopSources(List<RecordedConversion<T>> conversions, Map<T, Long> own, Map<T, Long> values, Set<T> pack, Set<T> free) {
 		Map<T, List<RecordedConversion<T>>> producers = new HashMap<>();
 		for (RecordedConversion<T> conversion : conversions) {
 			producers.computeIfAbsent(conversion.output(), k -> new ArrayList<>()).add(conversion);
@@ -132,6 +134,10 @@ public final class PackValueFiller {
 			for (Map.Entry<T, Integer> ingredient : conversion.ingredients().entrySet()) {
 				long value = values.getOrDefault(ingredient.getKey(), 0L);
 				int amount = ingredient.getValue();
+				if (value <= 0 && free.contains(ingredient.getKey())) {
+					//Free ingredients cost nothing and refund nothing
+					continue;
+				}
 				if (amount > 0 && value <= 0) {
 					//An unpriced ingredient makes the conversion unusable
 					priced = false;
@@ -159,6 +165,29 @@ public final class PackValueFiller {
 			}
 		}
 		return culprits;
+	}
+
+	/**
+	 * Items set free, and items without a value of their own that a conversion makes from free ingredients alone, as
+	 * {@link SimpleGraphMapper} treats them.
+	 */
+	static <T> Set<T> freeItems(RecordingCollector<T, ?> recorded, Map<T, Long> own) {
+		Set<T> free = new HashSet<>(recorded.getFree());
+		boolean changed = !free.isEmpty();
+		while (changed) {
+			changed = false;
+			for (RecordedConversion<T> conversion : recorded.getConversions()) {
+				T output = conversion.output();
+				if (free.contains(output) || own.getOrDefault(output, 0L) > 0 || conversion.ingredients().isEmpty()) {
+					continue;
+				}
+				boolean allFree = conversion.ingredients().entrySet().stream().allMatch(e -> e.getValue() <= 0 || free.contains(e.getKey()));
+				if (allFree && free.add(output)) {
+					changed = true;
+				}
+			}
+		}
+		return free;
 	}
 
 	/**

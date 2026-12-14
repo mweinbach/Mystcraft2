@@ -160,4 +160,19 @@ class PackValueFillerTest {
 		Assertions.assertNull(result.values().get("flask"));
 		Assertions.assertEquals(Set.of("flask"), result.dropped());
 	}
+
+	@Test
+	@DisplayName("Free ingredients count as zero cost when looking for loops")
+	void dropsLoopThroughFreeIngredient() {
+		recorder.setValueBefore("water", moze_intel.projecte.utils.Constants.FREE_ARITHMETIC_VALUE);
+		recorder.setValueBefore("concrete", 100L);
+		recorder.addConversion(1, "concrete", ingredients("water", 1, "powder", 1));
+		Map<String, Long> pack = new LinkedHashMap<>();
+		pack.put("powder", 10L);
+		pack.put("water", 5L);
+		PackValueFiller.Result<String> result = fill(pack);
+		Assertions.assertEquals(Set.of("powder"), result.offered());
+		Assertions.assertEquals(Set.of("powder"), result.dropped());
+		Assertions.assertEquals(100L, result.values().get("concrete"));
+	}
 }

@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import moze_intel.projecte.api.mapper.arithmetic.IValueArithmetic;
 import moze_intel.projecte.api.mapper.collector.IExtendedMappingCollector;
+import moze_intel.projecte.utils.Constants;
 
 /**
  * Port addition, not in upstream ProjectE. Records what the EMC mappers collect so it can be replayed into more than one
@@ -23,6 +24,7 @@ public class RecordingCollector<T, A extends IValueArithmetic<?>> extends Abstra
 	private final List<Consumer<IExtendedMappingCollector<T, Long, A>>> operations = new ArrayList<>();
 	private final List<RecordedConversion<T>> conversions = new ArrayList<>();
 	private final Set<T> valuesAfter = new HashSet<>();
+	private final Set<T> free = new HashSet<>();
 
 	public RecordingCollector(A defaultArithmetic) {
 		super(defaultArithmetic);
@@ -46,6 +48,11 @@ public class RecordingCollector<T, A extends IValueArithmetic<?>> extends Abstra
 	public void setValueBefore(T something, Long value) {
 		//MappingCollector.setValueBefore clears an earlier after-value
 		valuesAfter.remove(something);
+		if (value != null && value == Constants.FREE_ARITHMETIC_VALUE) {
+			free.add(something);
+		} else {
+			free.remove(something);
+		}
 		operations.add(collector -> collector.setValueBefore(something, value));
 	}
 
@@ -66,6 +73,13 @@ public class RecordingCollector<T, A extends IValueArithmetic<?>> extends Abstra
 
 	public List<RecordedConversion<T>> getConversions() {
 		return Collections.unmodifiableList(conversions);
+	}
+
+	/**
+	 * Items set to the free value: usable in conversions at no cost, but left out of the generated values.
+	 */
+	public Set<T> getFree() {
+		return Collections.unmodifiableSet(free);
 	}
 
 	/**
