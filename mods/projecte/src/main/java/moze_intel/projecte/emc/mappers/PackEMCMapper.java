@@ -11,6 +11,8 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -29,6 +31,7 @@ import moze_intel.projecte.emc.EMCMappingHandler;
 import net.minecraft.ResourceLocationException;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.ReloadableServerResources;
+import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraftforge.fml.loading.FMLPaths;
@@ -126,15 +129,19 @@ public class PackEMCMapper implements IEMCMapper<NormalizedSimpleStack, Long> {
 	 * the item's pack value.
 	 */
 	public static Map<ResourceLocation, Long> loadCorrections(ResourceManager resourceManager) {
+		//listResourceStacks orders packs only within one file name, so order every file by its pack's global priority
+		List<String> packOrder = resourceManager.listPacks().map(PackResources::getName).toList();
+		List<Map.Entry<ResourceLocation, Resource>> files = new ArrayList<>();
+		resourceManager.listResourceStacks("pe_pack_emc", name -> name.getPath().endsWith(".json"))
+				.forEach((location, stack) -> stack.forEach(resource -> files.add(Map.entry(location, resource))));
+		//Stable sort: files from the same pack keep their order
+		files.sort(Comparator.comparingInt(file -> packOrder.indexOf(file.getValue().sourcePackId())));
 		Map<ResourceLocation, Long> corrections = new LinkedHashMap<>();
-		for (Map.Entry<ResourceLocation, List<Resource>> entry : resourceManager.listResourceStacks("pe_pack_emc", name -> name.getPath().endsWith(".json"))
-				.entrySet()) {
-			for (Resource resource : entry.getValue()) {
-				try (Reader reader = resource.openAsReader()) {
-					corrections.putAll(parseCorrections(JsonParser.parseReader(reader)));
-				} catch (IOException | JsonParseException | IllegalStateException e) {
-					PECore.LOGGER.error("PackEMCMapper: could not read corrections {}", entry.getKey(), e);
-				}
+		for (Map.Entry<ResourceLocation, Resource> file : files) {
+			try (Reader reader = file.getValue().openAsReader()) {
+				corrections.putAll(parseCorrections(JsonParser.parseReader(reader)));
+			} catch (IOException | JsonParseException | IllegalStateException e) {
+				PECore.LOGGER.error("PackEMCMapper: could not read corrections {}", file.getKey(), e);
 			}
 		}
 		return corrections;
