@@ -27,6 +27,7 @@ public class ThermalSuiteClient implements ClientModInitializer {
         ThermalSuite.locomotionModule.clientSetup();
         ThermalSuite.archersParadoxModule.clientSetup();
         ThermalSuite.ensorcellationModule.clientSetup();
+        ThermalSuite.redstoneArsenalModule.clientSetup();
     }
 
 }

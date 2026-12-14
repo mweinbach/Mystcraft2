@@ -31,7 +31,8 @@
   "mixins": [
     "cofh_core.mixins.json",
     "thermal.mixins.json",
-    "ensorcellation.mixins.json"
+    "ensorcellation.mixins.json",
+    "redstone_arsenal.mixins.json"
   ],
   "accessWidener": "thermal.accesswidener",
   "provides": [
@@ -45,7 +46,8 @@
     "tools_complement",
     "thermal_integration",
     "archers_paradox",
-    "ensorcellation"
+    "ensorcellation",
+    "redstone_arsenal"
   ],
   "depends": {
     "fabricloader": ">=0.16.14",

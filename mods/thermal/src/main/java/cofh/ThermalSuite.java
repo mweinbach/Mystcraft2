@@ -15,6 +15,7 @@ import cofh.thermal.foundation.ThermalFoundation;
 import cofh.thermal.innovation.ThermalInnovation;
 import cofh.thermal.integration.ThermalIntegration;
 import cofh.thermal.locomotion.ThermalLocomotion;
+import cofh.redstonearsenal.RedstoneArsenal;
 import cofh.toolscomplement.ToolsComplement;
 import net.fabricmc.api.ModInitializer;
 
@@ -38,6 +39,7 @@ public class ThermalSuite implements ModInitializer {
     static ThermalIntegration integrationModule;
     static ArchersParadox archersParadoxModule;
     static Ensorcellation ensorcellationModule;
+    static RedstoneArsenal redstoneArsenalModule;
 
     @Override
     public void onInitialize() {
@@ -56,6 +58,7 @@ public class ThermalSuite implements ModInitializer {
         integrationModule = new ThermalIntegration();
         archersParadoxModule = new ArchersParadox();
         ensorcellationModule = new Ensorcellation();
+        redstoneArsenalModule = new RedstoneArsenal();
 
         CoFHCore.CONFIG_MANAGER.setupCommon();
         ThermalCore.CONFIG_MANAGER.setupCommon();
@@ -73,6 +76,7 @@ public class ThermalSuite implements ModInitializer {
         ThermalCore.CONFIG_MANAGER.setupServer();
         ArchersParadox.CONFIG_MANAGER.setupServer();
         Ensorcellation.CONFIG_MANAGER.setupServer();
+        RedstoneArsenal.CONFIG_MANAGER.setupServer();
 
         coreModule.commonSetup();
         thermalModule.commonSetup();
@@ -86,6 +90,7 @@ public class ThermalSuite implements ModInitializer {
         integrationModule.commonSetup();
         archersParadoxModule.commonSetup();
         ensorcellationModule.commonSetup();
+        redstoneArsenalModule.commonSetup();
     }
 
 }

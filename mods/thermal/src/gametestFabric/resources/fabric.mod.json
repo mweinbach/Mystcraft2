@@ -13,7 +13,8 @@
       "cofh.gametest.ToolsComplementGameTests",
       "cofh.gametest.ThermalIntegrationGameTests",
       "cofh.gametest.ArchersParadoxGameTests",
-      "cofh.gametest.EnsorcellationGameTests"
+      "cofh.gametest.EnsorcellationGameTests",
+      "cofh.gametest.RedstoneArsenalGameTests"
     ]
   },
   "depends": {

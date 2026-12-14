@@ -1,5 +1,7 @@
 {
   "values": [
-    "thermal:flux_drill"
+    "thermal:flux_drill",
+    "redstone_arsenal:flux_pickaxe",
+    "redstone_arsenal:flux_hammer"
   ]
 }

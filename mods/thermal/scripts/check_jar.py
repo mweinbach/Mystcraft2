@@ -23,6 +23,8 @@ PROVIDES |= {'tools_complement'}
 PROVIDES |= {'thermal_integration'}
 PROVIDES |= {'archers_paradox'}
 PROVIDES |= {'ensorcellation'}
+PROVIDES |= {'redstone_arsenal'}
+MIXINS |= {'redstone_arsenal.mixins.json': 'cofh.redstonearsenal.mixin'}
 
 GAMETEST_SOURCES = [MOD / 'src' / name / 'java' for name in ('gametestCommon', 'gametestFabric')]
 
