@@ -155,6 +155,8 @@ These upstream defects are fixed in the port:
   credited to the player.
 - A fireball hit damages its target once, not twice.
 - Players without the Flight gene keep spectator flight.
+- The Flight gene takes back only flight it granted; upstream cleared every survival player's flight
+  every 4 seconds, which cut off flight from other mods such as Gridwright's Angel Ring.
 - Automation no longer pulls unfinished plasmids or waiting syringes out of the plasmid infuser
   and injector.
 
@@ -209,14 +211,15 @@ events, and runs the loader's config corrections (`ForgeConfigSpec` itself on Fo
 `FabricConfig` on Fabric). Tests are merged into the mod only for the GameTest run and never ship
 in a JAR.
 
-The 39 shared tests cover:
+The 40 shared tests cover:
 
 - genetics persistence through player NBT, skipping unknown genes;
 - the public `AdvancedGeneticsApi.genetics` accessor;
 - respawn gene copy and Keep Inventory;
 - the Keep Inventory, Web Walking, Climb Walls and Infinity mixins;
 - the death genes, damage-cancelling genes and the dragon crystal;
-- server-tick flight, effects and hunger, and spectator flight without the gene;
+- server-tick flight, effects and hunger, spectator flight without the gene, and flight from
+  other mods left alone;
 - fire-charge shooting (not for spectators or items on cooldown), fireball ownership, kill credit
   and single-hit damage;
 - Wither Hit, Eat Grass, Milky, and the Scare Creepers and Scare Skeletons goals;

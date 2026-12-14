@@ -24,6 +24,8 @@ public class PlayerGeneticsComponent implements EntityGeneticsComponent {
     private final Player player;
     private int tickCounter;
     private long totalSeconds;
+    /** Whether the Flight gene, rather than another mod or the game mode, is what lets this player fly. */
+    private boolean geneFlight;
 
     public PlayerGeneticsComponent(Player player) {
         this.player = player;
@@ -39,6 +41,7 @@ public class PlayerGeneticsComponent implements EntityGeneticsComponent {
             Genes gene = Genes.byName(geneName);
             if (gene != null) genes.put(geneName, gene);
         }
+        geneFlight = tag.getBoolean("geneFlight");
     }
 
     @Override
@@ -49,6 +52,7 @@ public class PlayerGeneticsComponent implements EntityGeneticsComponent {
             genesTag.putString(gene.toString(), gene.getName());
         }
         tag.put("genes", genesTag);
+        if (geneFlight) tag.putBoolean("geneFlight", true);
         return tag;
     }
 
@@ -120,17 +124,25 @@ public class PlayerGeneticsComponent implements EntityGeneticsComponent {
     }
 
     /**
-     * Checks if a user has the flight gene and enables/disables flight.
+     * Checks if a user has the flight gene and enables/disables flight. Only flight the gene granted is
+     * taken back, so flight from other mods (Angel Rings, flight rings, MekaSuits) is left alone.
      */
     private void checkFlightStatus() {
         if (player.isCreative() || player.isSpectator()) return;
         if (hasGene(Genes.FLIGHT)) {
-            player.getAbilities().mayfly = true;
-        } else {
-            player.getAbilities().mayfly = false;
-            player.getAbilities().flying = false;
+            geneFlight = true;
+            if (!player.getAbilities().mayfly) {
+                player.getAbilities().mayfly = true;
+                player.onUpdateAbilities();
+            }
+        } else if (geneFlight) {
+            geneFlight = false;
+            if (player.getAbilities().mayfly) {
+                player.getAbilities().mayfly = false;
+                player.getAbilities().flying = false;
+                player.onUpdateAbilities();
+            }
         }
-        player.onUpdateAbilities();
     }
 
     @Override
