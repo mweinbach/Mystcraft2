@@ -14,7 +14,6 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.crafting.IShapedRecipe;
 
 import java.util.Map;
 import java.util.Map.Entry;
@@ -23,7 +22,7 @@ import java.util.Set;
 /**
  * Copy of ShapedRecipe, but no dedicated serializer. Intended for recipes which wrap a Shaped Recipe and modify the output.
  */
-public class ShapedRecipeInternal implements CraftingRecipe, IShapedRecipe<CraftingContainer> {
+public class ShapedRecipeInternal implements CraftingRecipe {
 
     public static final int MAX_WIDTH = 3;
     public static final int MAX_HEIGHT = 3;
@@ -131,13 +130,11 @@ public class ShapedRecipeInternal implements CraftingRecipe, IShapedRecipe<Craft
         return this.height;
     }
 
-    @Override
     public int getRecipeWidth() {
 
         return getWidth();
     }
 
-    @Override
     public int getRecipeHeight() {
 
         return getHeight();
@@ -278,7 +275,7 @@ public class ShapedRecipeInternal implements CraftingRecipe, IShapedRecipe<Craft
             throw new JsonParseException("Disallowed data tag found");
         } else {
             int i = GsonHelper.getAsInt(p_199798_0_, "count", 1);
-            return net.minecraftforge.common.crafting.CraftingHelper.getItemStack(p_199798_0_, true);
+            return CraftingHelper.getItemStack(p_199798_0_, true);
         }
     }
 

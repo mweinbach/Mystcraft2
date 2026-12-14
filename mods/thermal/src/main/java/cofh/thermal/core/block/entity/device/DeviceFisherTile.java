@@ -103,7 +103,7 @@ public class DeviceFisherTile extends DeviceBlockEntity implements ITickableTile
     protected void updateValidity() {
 
         area = null;
-        if (level == null || !level.isAreaLoaded(worldPosition, 1 + radius) || Utils.isClientWorld(level)) {
+        if (level == null || !level.hasChunksAt(worldPosition.offset(-(1 + radius), -(1 + radius), -(1 + radius)), worldPosition.offset(1 + radius, 1 + radius, 1 + radius)) || Utils.isClientWorld(level)) {
             return;
         }
         int facingWater = 0;

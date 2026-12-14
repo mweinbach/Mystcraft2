@@ -38,7 +38,18 @@ public class OreBlockCoFH extends Block {
     }
 
     @Override
-    public int getExpDrop(BlockState state, LevelReader level, RandomSource randomSource, BlockPos pos, int fortuneLevel, int silkTouchLevel) {
+    public void spawnAfterBreak(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, net.minecraft.world.item.ItemStack tool, boolean dropExperience) {
+
+        super.spawnAfterBreak(state, level, pos, tool, dropExperience);
+        if (dropExperience) {
+            int xp = getExpDrop(level.random, net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH, tool));
+            if (xp > 0) {
+                popExperience(level, pos, xp);
+            }
+        }
+    }
+
+    public int getExpDrop(RandomSource randomSource, int silkTouchLevel) {
 
         if (silkTouchLevel > 0 || maxXp <= 0) {
             return 0;

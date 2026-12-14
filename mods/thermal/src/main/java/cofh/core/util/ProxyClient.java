@@ -106,7 +106,8 @@ public class ProxyClient extends Proxy {
     public static void registerItemModelProperties() {
 
         for (ModelPropertyWrapper wrapper : ITEM_PROPERTY_GETTERS) {
-            ItemProperties.register(wrapper.item, wrapper.resourceLoc, wrapper.propertyGetter);
+            net.minecraft.client.renderer.item.ClampedItemPropertyFunction function = wrapper.propertyGetter::call;
+            net.fabricmc.fabric.api.object.builder.v1.client.model.FabricModelPredicateProviderRegistry.register(wrapper.item, wrapper.resourceLoc, function);
         }
         ITEM_PROPERTY_GETTERS.clear();
     }

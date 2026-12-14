@@ -13,7 +13,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.ToolAction;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -44,6 +43,9 @@ public class ItemCoFH extends Item implements ICoFHItem {
     public ItemCoFH setBurnTime(int burnTime) {
 
         this.burnTime = burnTime;
+        if (burnTime > 0) {
+            net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.add(this, burnTime);
+        }
         return this;
     }
 
@@ -72,25 +74,16 @@ public class ItemCoFH extends Item implements ICoFHItem {
     @Override
     public boolean isEnchantable(ItemStack stack) {
 
-        return getEnchantmentValue(stack) > 0;
+        return getEnchantmentValue() > 0;
     }
 
     @Override
-    public int getEnchantmentValue(ItemStack stack) {
+    public int getEnchantmentValue() {
 
         return enchantability;
     }
 
-    @Override
-    public int getBurnTime(ItemStack itemStack, RecipeType<?> recipeType) {
 
-        return burnTime;
-    }
-
-    protected static Set<ToolAction> toolActions(ToolAction... actions) {
-
-        return Stream.of(actions).collect(Collectors.toCollection(Sets::newIdentityHashSet));
-    }
 
     // region DISPLAY
     protected Supplier<CreativeModeTab> displayGroup;
@@ -127,16 +120,6 @@ public class ItemCoFH extends Item implements ICoFHItem {
         super.fillItemCategory(group, items);
     }
 
-    @Override
-    public Collection<CreativeModeTab> getCreativeTabs() {
 
-        return displayGroup != null && displayGroup.get() != null ? Collections.singletonList(displayGroup.get()) : super.getCreativeTabs();
-    }
-
-    @Override
-    public String getCreatorModId(ItemStack itemStack) {
-
-        return modId == null || modId.isEmpty() ? super.getCreatorModId(itemStack) : modId;
-    }
     // endregion
 }

@@ -1,5 +1,7 @@
 package cofh.lib.tags;
 
+import net.minecraft.core.Registry;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;

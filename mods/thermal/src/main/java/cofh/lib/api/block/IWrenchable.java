@@ -7,16 +7,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
-import net.minecraftforge.common.extensions.IForgeBlock;
 
-public interface IWrenchable extends IForgeBlock {
+public interface IWrenchable {
 
     /**
      * Wrenches the block.
      */
     default void wrenchBlock(Level world, BlockPos pos, BlockState state, HitResult target, Player player) {
 
-        BlockState rotState = this.rotate(state, world, pos, Rotation.CLOCKWISE_90);
+        BlockState rotState = state.rotate(Rotation.CLOCKWISE_90);
         if (rotState != state) {
             world.setBlockAndUpdate(pos, rotState);
         }

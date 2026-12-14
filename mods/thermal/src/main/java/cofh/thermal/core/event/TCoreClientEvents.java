@@ -22,11 +22,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderLevelLastEvent;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.minecraft.world.item.TooltipFlag;
 
 import java.util.HashSet;
 import java.util.List;
@@ -37,21 +39,24 @@ import static cofh.lib.util.constants.NBTTags.TAG_TYPE;
 import static cofh.lib.util.helpers.StringHelper.*;
 import static cofh.thermal.lib.common.ThermalAugmentRules.*;
 
-@Mod.EventBusSubscriber (value = Dist.CLIENT, modid = ID_THERMAL)
+@Environment (EnvType.CLIENT)
 public class TCoreClientEvents {
 
     private TCoreClientEvents() {
 
     }
 
-    @SubscribeEvent
-    public static void handleItemTooltipEvent(ItemTooltipEvent event) {
+    public static void register() {
 
-        List<Component> tooltip = event.getToolTip();
+        ItemTooltipCallback.EVENT.register(TCoreClientEvents::handleItemTooltipEvent);
+        WorldRenderEvents.LAST.register(TCoreClientEvents::handleRenderWorldLast);
+    }
+
+    public static void handleItemTooltipEvent(ItemStack stack, TooltipFlag flags, List<Component> tooltip) {
+
         if (tooltip.isEmpty()) {
             return;
         }
-        ItemStack stack = event.getItemStack();
 
         if (AugmentDataHelper.hasAugmentData(stack)) {
             CompoundTag augmentData = AugmentDataHelper.getAugmentData(stack);
@@ -97,15 +102,14 @@ public class TCoreClientEvents {
         }
     }
 
-    @SubscribeEvent
-    public static void handleRenderWorldLast(RenderLevelLastEvent event) {
+    public static void handleRenderWorldLast(WorldRenderContext event) {
 
         LocalPlayer player = Minecraft.getInstance().player;
 
         if (player != null) {
             Item heldItem = player.getMainHandItem().getItem();
             if (heldItem instanceof WrenchItem && ((WrenchItem) heldItem).getMode(player.getMainHandItem()) > 0) {
-                renderOperationalAreas(player, event.getPoseStack());
+                renderOperationalAreas(player, event.matrixStack());
             }
         }
     }

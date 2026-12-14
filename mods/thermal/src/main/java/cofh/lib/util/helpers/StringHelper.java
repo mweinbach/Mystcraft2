@@ -53,9 +53,9 @@ public final class StringHelper {
     public static MutableComponent getFluidName(FluidStack stack) {
 
         Fluid fluid = stack.getFluid();
-        MutableComponent name = fluid.getFluidType().getDescription(stack).copy();
+        MutableComponent name = stack.getDisplayName().copy();
 
-        switch (fluid.getFluidType().getRarity(stack)) {
+        switch (cofh.lib.fluid.FluidAttributes.of(fluid).getRarity(stack)) {
             case UNCOMMON -> name.withStyle(ChatFormatting.YELLOW);
             case RARE -> name.withStyle(ChatFormatting.AQUA);
             case EPIC -> name.withStyle(ChatFormatting.LIGHT_PURPLE);

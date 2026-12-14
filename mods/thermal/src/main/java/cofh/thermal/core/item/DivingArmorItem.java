@@ -16,7 +16,8 @@ import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -24,7 +25,6 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import static cofh.lib.util.helpers.StringHelper.getTextComponent;
-import static net.minecraftforge.common.ForgeMod.SWIM_SPEED;
 
 public class DivingArmorItem extends ArmorItemCoFH {
 
@@ -45,8 +45,22 @@ public class DivingArmorItem extends ArmorItemCoFH {
 
         ImmutableMultimap.Builder<Attribute, AttributeModifier> multimap = ImmutableMultimap.builder();
         multimap.putAll(super.getDefaultAttributeModifiers(slot));
-        multimap.put(SWIM_SPEED.get(), new AttributeModifier(UUID_SWIM_SPEED[slot.getIndex()], "Swim Speed", SWIM_SPEED_BONUS[slot.getIndex()], AttributeModifier.Operation.ADDITION));
         armorAttributes = multimap.build();
+    }
+
+    /**
+     * Swim speed multiplier from worn diving armor; applied by {@code cofh.thermal.core.mixin.LivingEntityMixin}
+     * (Forge: SWIM_SPEED attribute modifiers, which Fabric has no attribute for).
+     */
+    public static float getSwimSpeedMultiplier(LivingEntity entity) {
+
+        double bonus = 0.0D;
+        for (ItemStack stack : entity.getArmorSlots()) {
+            if (stack.getItem() instanceof DivingArmorItem armor) {
+                bonus += SWIM_SPEED_BONUS[armor.slot.getIndex()];
+            }
+        }
+        return (float) (1.0D + bonus);
     }
 
     @Override
@@ -57,11 +71,6 @@ public class DivingArmorItem extends ArmorItemCoFH {
         }
     }
 
-    @Override
-    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
-
-        return slot == this.slot ? armorAttributes : ImmutableMultimap.of();
-    }
 
     @Override
     public void onArmorTick(ItemStack stack, Level world, Player player) {
@@ -78,17 +87,10 @@ public class DivingArmorItem extends ArmorItemCoFH {
     }
 
     @Override
-    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+    @Environment (EnvType.CLIENT)
+    public HumanoidModel<?> getHumanoidArmorModel(LivingEntity entityLiving, ItemStack itemStack, EquipmentSlot armorSlot, HumanoidModel<?> _default) {
 
-        consumer.accept(new IClientItemExtensions() {
-
-            @Override
-            @Nonnull
-            public HumanoidModel<?> getHumanoidArmorModel(LivingEntity entityLiving, ItemStack itemStack, EquipmentSlot armorSlot, HumanoidModel<?> _default) {
-
-                return armorSlot == EquipmentSlot.LEGS || armorSlot == EquipmentSlot.FEET ? _default : ArmorFullSuitModel.INSTANCE.get();
-            }
-        });
+        return armorSlot == EquipmentSlot.LEGS || armorSlot == EquipmentSlot.FEET ? _default : ArmorFullSuitModel.INSTANCE.get();
     }
 
 }

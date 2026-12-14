@@ -17,6 +17,15 @@ import static cofh.lib.util.constants.NBTTags.TAG_ENERGY;
  */
 public interface IEnergyContainerItem extends IContainerItem {
 
+    /**
+     * Whether stacks of this item expose their energy to other blocks and mods (Forge's item capability). Upstream
+     * attached the capability only to some container items, such as {@code cofh.core.item.EnergyContainerItem}.
+     */
+    default boolean exposesEnergyStorage() {
+
+        return false;
+    }
+
     default CompoundTag getOrCreateEnergyTag(ItemStack container) {
 
         return container.getOrCreateTag();

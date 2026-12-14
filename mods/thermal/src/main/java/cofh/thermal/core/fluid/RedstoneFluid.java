@@ -59,7 +59,7 @@ public class RedstoneFluid extends FluidCoFH {
         particleColor = new Vector3f(0.4F, 0.0F, 0.0F);
 
         block = BLOCKS.register(fluid(ID_FLUID_REDSTONE), () -> new FluidBlock(stillFluid, of(REDSTONE_FLUID).lightLevel(lightValue(7)).noCollission().strength(100.0F).noLootTable()));
-        bucket = ITEMS.register(bucket(ID_FLUID_REDSTONE), () -> new BucketItem(stillFluid, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1).tab(ThermalItemGroups.THERMAL_ITEMS)));
+        bucket = ITEMS.register(bucket(ID_FLUID_REDSTONE), () -> new BucketItem(stillFluid.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1).tab(ThermalItemGroups.THERMAL_ITEMS)));
     }
 
     @Override
@@ -151,7 +151,7 @@ public class RedstoneFluid extends FluidCoFH {
 
         public FluidBlock(Supplier<? extends FlowingFluid> fluidSup, Properties properties) {
 
-            super(fluidSup, properties);
+            super(fluidSup.get(), properties);
         }
 
         @Override

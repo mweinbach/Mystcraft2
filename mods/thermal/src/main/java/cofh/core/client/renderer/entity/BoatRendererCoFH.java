@@ -16,10 +16,15 @@ public class BoatRendererCoFH extends BoatRenderer {
 
         super(context, hasChest);
         modelPair = Pair.of(hasChest ? new ResourceLocation(modId, "textures/entity/chest_boat/" + name + ".png") : new ResourceLocation(modId, "textures/entity/boat/" + name + ".png"), new BoatModel(context.bakeLayer(modelLayerLoc), hasChest));
+        // Vanilla looks the model up by boat type; every type of this renderer's boat uses the one model.
+        java.util.Map<net.minecraft.world.entity.vehicle.Boat.Type, Pair<ResourceLocation, BoatModel>> resources = new java.util.EnumMap<>(net.minecraft.world.entity.vehicle.Boat.Type.class);
+        for (net.minecraft.world.entity.vehicle.Boat.Type type : net.minecraft.world.entity.vehicle.Boat.Type.values()) {
+            resources.put(type, modelPair);
+        }
+        this.boatResources = resources;
 
     }
 
-    @Override
     public Pair<ResourceLocation, BoatModel> getModelWithLocation(Boat boat) {
 
         return modelPair;

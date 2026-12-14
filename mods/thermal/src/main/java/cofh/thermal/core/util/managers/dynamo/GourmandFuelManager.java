@@ -17,7 +17,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraft.core.Registry;
 
 import java.util.ArrayList;
@@ -72,7 +71,7 @@ public class GourmandFuelManager extends SingleItemFuelManager {
         if (stack.isEmpty()) {
             return 0;
         }
-        if (stack.getItem().hasCraftingRemainingItem(stack)) {
+        if (cofh.lib.api.item.IItemHooks.stackHasCraftingRemainingItem(stack)) {
             return 0;
         }
         FoodProperties food = stack.getItem().getFoodProperties();

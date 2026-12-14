@@ -1,4 +1,4 @@
-package cofh.core.mixin;
+package cofh.core.mixin.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;

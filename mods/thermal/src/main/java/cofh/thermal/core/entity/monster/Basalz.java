@@ -175,7 +175,7 @@ public class Basalz extends Monster {
     }
 
     @Override
-    public ItemStack getPickedResult(HitResult target) {
+    public ItemStack getPickResult() {
 
         return new ItemStack(ITEMS.get("basalz_spawn_egg"));
     }

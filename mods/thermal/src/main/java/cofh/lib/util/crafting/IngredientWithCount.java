@@ -1,18 +1,25 @@
 package cofh.lib.util.crafting;
 
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonSyntaxException;
-import it.unimi.dsi.fastutil.ints.IntList;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraftforge.common.crafting.AbstractIngredient;
-import net.minecraftforge.common.crafting.IIngredientSerializer;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
 
-public class IngredientWithCount extends AbstractIngredient {
+import static cofh.lib.util.constants.ModIds.ID_COFH_CORE;
+
+/**
+ * An ingredient that needs a stack of at least {@code count} items. Built by RecipeJsonUtils; use {@link #toVanilla()}
+ * where an {@link Ingredient} is expected.
+ */
+public class IngredientWithCount implements CustomIngredient {
 
     private final Ingredient wrappedIngredient;
     private final int count;
@@ -23,23 +30,21 @@ public class IngredientWithCount extends AbstractIngredient {
         this.count = count;
     }
 
-    @Override
-    public ItemStack[] getItems() {
+    public int getCount() {
 
-        this.dissolve();
-        return wrappedIngredient.itemStacks;
+        return count;
     }
 
     @Override
-    public void dissolve() {
+    public List<ItemStack> getMatchingStacks() {
 
-        wrappedIngredient.dissolve();
-        if (wrappedIngredient.itemStacks == null) {
-            return;
+        List<ItemStack> stacks = new ArrayList<>();
+        for (ItemStack stack : wrappedIngredient.getItems()) {
+            ItemStack copy = stack.copy();
+            copy.setCount(count);
+            stacks.add(copy);
         }
-        for (ItemStack stack : wrappedIngredient.itemStacks) {
-            stack.setCount(count);
-        }
+        return stacks;
     }
 
     @Override
@@ -49,49 +54,45 @@ public class IngredientWithCount extends AbstractIngredient {
     }
 
     @Override
-    public IntList getStackingIds() {
+    public boolean requiresTesting() {
 
-        return wrappedIngredient.getStackingIds();
+        return true;
     }
 
     @Override
-    public boolean isEmpty() {
-
-        return wrappedIngredient.isEmpty();
-    }
-
-    @Override
-    public boolean isSimple() {
-
-        return wrappedIngredient.isSimple();
-    }
-
-    @Override
-    public IIngredientSerializer<? extends Ingredient> getSerializer() {
+    public CustomIngredientSerializer<?> getSerializer() {
 
         return Serializer.INSTANCE;
     }
 
-    @Override
-    public JsonElement toJson() {
-
-        return wrappedIngredient.toJson();
-    }
-
-    public static class Serializer implements IIngredientSerializer<IngredientWithCount> {
+    public static class Serializer implements CustomIngredientSerializer<IngredientWithCount> {
 
         public static final Serializer INSTANCE = new Serializer();
+        public static final ResourceLocation ID = new ResourceLocation(ID_COFH_CORE, "with_count");
 
         @Override
-        public IngredientWithCount parse(FriendlyByteBuf buffer) {
+        public ResourceLocation getIdentifier() {
 
-            return new IngredientWithCount(Ingredient.fromNetwork(buffer), buffer.readVarInt());
+            return ID;
         }
 
         @Override
-        public IngredientWithCount parse(JsonObject json) {
+        public IngredientWithCount read(JsonObject json) {
 
-            throw new JsonSyntaxException("IngredientWithCount should not be parsed from JSON using the serializer, if you are a modder, use RecipeJsonUtils instead!");
+            return new IngredientWithCount(Ingredient.fromJson(json.get("ingredient")), GsonHelper.getAsInt(json, "count", 1));
+        }
+
+        @Override
+        public void write(JsonObject json, IngredientWithCount ingredient) {
+
+            json.add("ingredient", ingredient.wrappedIngredient.toJson());
+            json.addProperty("count", ingredient.count);
+        }
+
+        @Override
+        public IngredientWithCount read(FriendlyByteBuf buffer) {
+
+            return new IngredientWithCount(Ingredient.fromNetwork(buffer), buffer.readVarInt());
         }
 
         @Override

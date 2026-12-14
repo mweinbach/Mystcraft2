@@ -186,8 +186,7 @@ public abstract class MachineBlockEntity extends Reconfigurable4WayBlockEntity i
     protected void chargeEnergy() {
 
         if (!chargeSlot.isEmpty()) {
-            chargeSlot.getItemStack()
-                    .getCapability(ThermalEnergyHelper.getBaseEnergySystem(), null)
+            java.util.Optional.ofNullable(cofh.lib.transfer.FabricTransfer.getEnergyStorage(chargeSlot.getItemStack()))
                     .ifPresent(c -> energyStorage.receiveEnergy(c.extractEnergy(Math.min(energyStorage.getMaxReceive(), energyStorage.getSpace()), false), false));
         }
     }

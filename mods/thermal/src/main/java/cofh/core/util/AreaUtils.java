@@ -99,7 +99,7 @@ public class AreaUtils {
         if (isUnlitCampfire(state)) {
             succeeded = world.setBlockAndUpdate(pos, state.setValue(BlockStateProperties.LIT, true));
         } else if (isUnlitTNT(state)) {
-            state.getBlock().onCaughtFire(state, world, pos, Direction.UP, entity instanceof LivingEntity ? (LivingEntity) entity : null);
+            cofh.lib.api.block.IFlammableBlock.catchFire(state, world, pos, Direction.UP, entity instanceof LivingEntity ? (LivingEntity) entity : null);
             succeeded = world.setBlockAndUpdate(pos, AIR.defaultBlockState());
         } else if (state.getBlock() == ICE || state.getBlock() == FROSTED_ICE) {
             succeeded = world.setBlockAndUpdate(pos, WATER.defaultBlockState());
@@ -542,7 +542,7 @@ public class AreaUtils {
                 if (campfire && isUnlitCampfire(state)) {
                     levelIn.setBlockAndUpdate(blockpos, state.setValue(BlockStateProperties.LIT, true));
                 } else if (tnt && isUnlitTNT(state)) {
-                    state.getBlock().onCaughtFire(state, levelIn, blockpos, Direction.UP, igniter instanceof LivingEntity ? (LivingEntity) igniter : null);
+                    cofh.lib.api.block.IFlammableBlock.catchFire(state, levelIn, blockpos, Direction.UP, igniter instanceof LivingEntity ? (LivingEntity) igniter : null);
                     levelIn.setBlockAndUpdate(blockpos, AIR.defaultBlockState());
                 }
             }

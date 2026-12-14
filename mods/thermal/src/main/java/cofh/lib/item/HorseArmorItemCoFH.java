@@ -15,16 +15,26 @@ import static cofh.lib.util.Constants.TRUE;
 
 public class HorseArmorItemCoFH extends HorseArmorItem implements ICoFHItem {
 
+    protected ResourceLocation textureLocation;
+
+    @Override
+    public ResourceLocation getTexture() {
+
+        return textureLocation;
+    }
+
     protected int enchantability = 1;
 
     public HorseArmorItemCoFH(int protection, String texture, Properties builder) {
 
-        super(protection, texture, builder);
+        super(protection, "cofh", builder);
+        this.textureLocation = new ResourceLocation(texture);
     }
 
     public HorseArmorItemCoFH(int protection, ResourceLocation texture, Properties builder) {
 
-        super(protection, texture, builder);
+        super(protection, "cofh", builder);
+        this.textureLocation = texture;
     }
 
     public HorseArmorItemCoFH setEnchantability(int enchantability) {
@@ -80,16 +90,6 @@ public class HorseArmorItemCoFH extends HorseArmorItem implements ICoFHItem {
         super.fillItemCategory(group, items);
     }
 
-    @Override
-    public Collection<CreativeModeTab> getCreativeTabs() {
 
-        return displayGroup != null && displayGroup.get() != null ? Collections.singletonList(displayGroup.get()) : super.getCreativeTabs();
-    }
-
-    @Override
-    public String getCreatorModId(ItemStack itemStack) {
-
-        return modId == null || modId.isEmpty() ? super.getCreatorModId(itemStack) : modId;
-    }
     // endregion
 }

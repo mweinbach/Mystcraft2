@@ -27,7 +27,7 @@ public final class ItemHelper {
             return ItemStack.EMPTY;
         }
         Item item = stack.getItem();
-        boolean largerStack = stack.getItem().getMaxStackSize(stack) > 1;
+        boolean largerStack = stack.getMaxStackSize() > 1;
         // vanilla only alters the stack passed to hasContainerItem/etc. when the size is > 1
 
         if (largerStack) {
@@ -35,8 +35,8 @@ public final class ItemHelper {
             if (stack.isEmpty()) {
                 stack = ItemStack.EMPTY;
             }
-        } else if (item.hasCraftingRemainingItem(stack)) {
-            ItemStack ret = item.getCraftingRemainingItem(stack);
+        } else if (cofh.lib.api.item.IItemHooks.stackHasCraftingRemainingItem(stack)) {
+            ItemStack ret = cofh.lib.api.item.IItemHooks.stackCraftingRemainingItem(stack);
             if (ret.isEmpty()) {
                 return ItemStack.EMPTY;
             }

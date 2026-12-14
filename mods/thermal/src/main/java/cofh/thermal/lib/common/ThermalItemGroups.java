@@ -18,8 +18,8 @@ public class ThermalItemGroups {
 
     public static final Comparator<ItemStack> MOD_ID_COMPARISON = (stackA, stackB) -> {
 
-        String modA = stackA.getItem().getCreatorModId(stackA);
-        String modB = stackB.getItem().getCreatorModId(stackB);
+        String modA = net.minecraft.core.Registry.ITEM.getKey(stackA.getItem()).getNamespace();
+        String modB = net.minecraft.core.Registry.ITEM.getKey(stackB.getItem()).getNamespace();
         return modA == null || modB == null ? 0 : modA.compareTo(modB);
     };
 

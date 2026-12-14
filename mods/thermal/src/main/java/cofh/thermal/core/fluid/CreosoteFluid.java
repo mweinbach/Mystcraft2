@@ -34,7 +34,7 @@ public class CreosoteFluid extends FluidCoFH {
 
         super(FLUIDS, ID_FLUID_CREOSOTE);
 
-        bucket = ITEMS.register(bucket(ID_FLUID_CREOSOTE), () -> new BucketItem(stillFluid, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1).tab(ThermalItemGroups.THERMAL_ITEMS)));
+        bucket = ITEMS.register(bucket(ID_FLUID_CREOSOTE), () -> new BucketItem(stillFluid.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1).tab(ThermalItemGroups.THERMAL_ITEMS)));
     }
 
     @Override

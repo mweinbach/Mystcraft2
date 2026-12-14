@@ -13,7 +13,6 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import cofh.lib.fluid.FluidStack;
-import net.minecraftforge.fluids.FluidType;
 import net.minecraft.core.Registry;
 
 import javax.annotation.Nullable;

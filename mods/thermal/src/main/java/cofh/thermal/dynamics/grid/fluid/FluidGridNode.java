@@ -12,7 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 
 import static cofh.lib.util.Constants.DIRECTIONS;
 import static cofh.thermal.dynamics.api.grid.IDuct.ConnectionType.DISABLED;
@@ -83,7 +82,7 @@ public class FluidGridNode extends GridNode<FluidGrid> implements ITickableGridN
         if (tile == null) {
             return;
         }
-        attachment.wrapExternalCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY,
+        attachment.wrapExternalCapability(cofh.lib.transfer.HandlerType.FLUID,
                         Optional.ofNullable(FabricTransfer.getFluidHandler(tile, dir.getOpposite())))
                 .ifPresent(e -> grid.drain(e.fill(grid.getFluid(), EXECUTE), EXECUTE));
     }

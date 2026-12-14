@@ -1,5 +1,6 @@
 package cofh.thermal.core.init;
 
+import cofh.lib.util.helpers.MenuHelper;
 import cofh.thermal.core.inventory.container.ChargeBenchContainer;
 import cofh.thermal.core.inventory.container.TinkerBenchContainer;
 import cofh.thermal.core.inventory.container.device.*;

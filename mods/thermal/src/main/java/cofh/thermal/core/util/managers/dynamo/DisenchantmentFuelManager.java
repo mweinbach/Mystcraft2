@@ -16,7 +16,6 @@ import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
-import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraft.core.Registry;
 
 import java.util.ArrayList;

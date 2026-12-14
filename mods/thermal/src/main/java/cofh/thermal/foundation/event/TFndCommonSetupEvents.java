@@ -2,17 +2,15 @@ package cofh.thermal.foundation.event;
 
 import cofh.thermal.core.config.ThermalCoreConfig;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.common.BasicItemListing;
-import net.minecraftforge.event.village.WandererTradesEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+
+import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
+import net.minecraft.world.item.trading.MerchantOffer;
 
 import static cofh.core.util.helpers.ItemHelper.cloneStack;
 import static cofh.lib.util.constants.ModIds.ID_THERMAL_FOUNDATION;
 import static cofh.thermal.core.ThermalCore.ITEMS;
 import static cofh.thermal.foundation.init.TFndIDs.ID_RUBBERWOOD_SAPLING;
 
-@Mod.EventBusSubscriber (modid = ID_THERMAL_FOUNDATION)
 public class TFndCommonSetupEvents {
 
     //    @SubscribeEvent
@@ -23,13 +21,15 @@ public class TFndCommonSetupEvents {
     //        }
     //    }
 
-    @SubscribeEvent
-    public static void setupWandererTrades(final WandererTradesEvent event) {
+    public static void register() {
 
-        if (!ThermalCoreConfig.enableWandererTrades.get()) {
-            return;
-        }
-        event.getRareTrades().add(new BasicItemListing(cloneStack(Items.EMERALD, 8), cloneStack(ITEMS.get(ID_RUBBERWOOD_SAPLING)), 8, 1, 0.05F));
+        // Rare wandering trader offers are level 2 (Forge: WandererTradesEvent#getRareTrades).
+        TradeOfferHelper.registerWanderingTraderOffers(2, trades -> trades.add((trader, random) -> {
+            if (!ThermalCoreConfig.enableWandererTrades.get()) {
+                return null;
+            }
+            return new MerchantOffer(cloneStack(Items.EMERALD, 8), cloneStack(ITEMS.get(ID_RUBBERWOOD_SAPLING)), 8, 1, 0.05F);
+        }));
     }
 
 }

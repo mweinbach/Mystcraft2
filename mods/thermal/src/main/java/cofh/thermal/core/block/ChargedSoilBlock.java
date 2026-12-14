@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraftforge.common.IPlantable;
+import cofh.lib.block.PlantType;
 
 public class ChargedSoilBlock extends SoilBlock {
 
@@ -34,7 +34,7 @@ public class ChargedSoilBlock extends SoilBlock {
         BlockPos abovePos = pos.above();
         BlockState aboveState = worldIn.getBlockState(abovePos);
 
-        if (aboveState.getBlock() instanceof IPlantable && aboveState.isRandomlyTicking()) {
+        if (PlantType.isPlant(aboveState.getBlock()) && aboveState.isRandomlyTicking()) {
             int charge = state.getValue(CHARGED);
             int boost = 1 + charge;
             for (int i = 0; i < boost; ++i) {

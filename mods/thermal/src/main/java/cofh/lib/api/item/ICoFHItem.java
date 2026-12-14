@@ -7,7 +7,8 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.extensions.IForgeItem;
+
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -24,7 +25,7 @@ import static net.minecraft.ChatFormatting.YELLOW;
 /**
  * Hacky default interface to reduce boilerplate. :)
  */
-public interface ICoFHItem extends IForgeItem {
+public interface ICoFHItem extends IItemHooks {
 
     ICoFHItem setDisplayGroup(Supplier<CreativeModeTab> displayGroup);
 
@@ -53,21 +54,21 @@ public interface ICoFHItem extends IForgeItem {
             addIncrementModeChangeTooltip(item, stack, worldIn, tooltip, flagIn);
             return;
         }
-        tooltip.add(Component.translatable("info.cofh.mode_change", getKeynameFromKeycode(MULTIMODE_INCREMENT.getKey().getValue()), getKeynameFromKeycode(MULTIMODE_DECREMENT.getKey().getValue())).withStyle(YELLOW));
+        tooltip.add(Component.translatable("info.cofh.mode_change", getKeynameFromKeycode(KeyBindingHelper.getBoundKeyOf(MULTIMODE_INCREMENT).getValue()), getKeynameFromKeycode(KeyBindingHelper.getBoundKeyOf(MULTIMODE_DECREMENT).getValue())).withStyle(YELLOW));
 
-        if (MULTIMODE_INCREMENT.getKey().getValue() == -1) {
+        if (KeyBindingHelper.getBoundKeyOf(MULTIMODE_INCREMENT).getValue() == -1) {
             tooltip.add(Component.translatable("info.cofh.key_not_bound", localize("key.cofh.mode_change_increment")).withStyle(RED));
         }
-        if (MULTIMODE_DECREMENT.getKey().getValue() == -1) {
+        if (KeyBindingHelper.getBoundKeyOf(MULTIMODE_DECREMENT).getValue() == -1) {
             tooltip.add(Component.translatable("info.cofh.key_not_bound", localize("key.cofh.mode_change_decrement")).withStyle(RED));
         }
     }
 
     default void addIncrementModeChangeTooltip(IMultiModeItem item, ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, TooltipFlag flagIn) {
 
-        tooltip.add(Component.translatable("info.cofh.mode_toggle", getKeynameFromKeycode(MULTIMODE_INCREMENT.getKey().getValue())).withStyle(YELLOW));
+        tooltip.add(Component.translatable("info.cofh.mode_toggle", getKeynameFromKeycode(KeyBindingHelper.getBoundKeyOf(MULTIMODE_INCREMENT).getValue())).withStyle(YELLOW));
 
-        if (MULTIMODE_INCREMENT.getKey().getValue() == -1) {
+        if (KeyBindingHelper.getBoundKeyOf(MULTIMODE_INCREMENT).getValue() == -1) {
             tooltip.add(Component.translatable("info.cofh.key_not_bound", localize("key.cofh.mode_change_increment")).withStyle(RED));
         }
     }

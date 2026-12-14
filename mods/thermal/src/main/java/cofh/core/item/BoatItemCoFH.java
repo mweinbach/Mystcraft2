@@ -120,10 +120,10 @@ public class BoatItemCoFH extends ItemCoFH {
             if (stack.getItem() instanceof BoatItemCoFH boatItem) {
                 var boat = boatItem.createBoat(stack, level, direction.toYRot(), d0, d1, d2);
                 double d3;
-                if (boat.canBoatInFluid(level.getFluidState(pos))) {
+                if (level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER)) {
                     d3 = 1.0D;
                 } else {
-                    if (!level.getBlockState(pos).isAir() || !boat.canBoatInFluid(level.getFluidState(pos.below()))) {
+                    if (!level.getBlockState(pos).isAir() || !level.getFluidState(pos.below()).is(net.minecraft.tags.FluidTags.WATER)) {
                         return this.behaviourDefaultDispenseItem.dispense(source, stack);
                     }
                     d3 = 0.0D;

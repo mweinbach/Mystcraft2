@@ -63,7 +63,7 @@ public class EnderFluid extends FluidCoFH {
         particleColor = new Vector3f(0.035F, 0.215F, 0.333F);
 
         block = BLOCKS.register(fluid(ID_FLUID_ENDER), () -> new FluidBlock(stillFluid, of(ENDER_FLUID).lightLevel(lightValue(3)).noCollission().strength(1200.0F).noLootTable()));
-        bucket = ITEMS.register(bucket(ID_FLUID_ENDER), () -> new BucketItem(stillFluid, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1).tab(ThermalItemGroups.THERMAL_ITEMS)));
+        bucket = ITEMS.register(bucket(ID_FLUID_ENDER), () -> new BucketItem(stillFluid.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1).tab(ThermalItemGroups.THERMAL_ITEMS)));
     }
 
     @Override
@@ -153,7 +153,7 @@ public class EnderFluid extends FluidCoFH {
 
         public FluidBlock(Supplier<? extends FlowingFluid> fluidSup, Properties properties) {
 
-            super(fluidSup, properties);
+            super(fluidSup.get(), properties);
         }
 
         @Override

@@ -340,9 +340,8 @@ public final class VFXHelper {
 
                             // ModelData modelData = renderer.getBlockModel(state).getModelData(level, pos, state, ModelData.EMPTY);
 
-                            for (RenderType type : renderer.getBlockModel(state).getRenderTypes(state, level.random, ModelData.EMPTY)) {
-                                renderer.renderBatched(state, pos.relative(Direction.UP), level, stack, buffer.getBuffer(type), false, level.random, ModelData.EMPTY, type);
-                            }
+                            RenderType type = net.minecraft.client.renderer.ItemBlockRenderTypes.getChunkRenderType(state);
+                            renderer.renderBatched(state, pos.relative(Direction.UP), level, stack, buffer.getBuffer(type), false, level.random);
                             stack.popPose();
                         }
                         break;

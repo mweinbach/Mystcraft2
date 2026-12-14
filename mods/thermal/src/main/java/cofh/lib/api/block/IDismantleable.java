@@ -10,21 +10,20 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
-import net.minecraftforge.common.extensions.IForgeBlock;
 
 /**
  * Implemented on Blocks which have some method of being instantly dismantled.
  *
  * @author King Lemming
  */
-public interface IDismantleable extends IForgeBlock {
+public interface IDismantleable {
 
     /**
      * Dismantles the block. If returnDrops is true, the drop(s) should be placed into the player's inventory.
      */
     default void dismantleBlock(Level world, BlockPos pos, BlockState state, HitResult target, Player player, boolean returnDrops) {
 
-        ItemStack dropBlock = this.getCloneItemStack(state, target, world, pos, player);
+        ItemStack dropBlock = state.getBlock().getCloneItemStack(world, pos, state);
         world.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL_IMMEDIATE);
         if (!returnDrops || player == null || !player.addItem(dropBlock)) {
             Utils.dropDismantleStackIntoWorld(dropBlock, world, pos);

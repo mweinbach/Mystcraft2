@@ -46,7 +46,7 @@ public abstract class ElementalProjectile extends AbstractHurtingProjectile {
                 setSecondsOnFire(1);
             }
             HitResult entityResult = ProjectileUtil.getHitResult(this, this::canHitEntity);
-            if (entityResult.getType() != HitResult.Type.MISS && !net.minecraftforge.event.ForgeEventFactory.onProjectileImpact(this, entityResult)) {
+            if (entityResult.getType() != HitResult.Type.MISS) {
                 onHit(entityResult);
             }
             checkInsideBlocks();

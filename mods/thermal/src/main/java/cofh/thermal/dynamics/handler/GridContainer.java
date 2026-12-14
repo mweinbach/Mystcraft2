@@ -13,7 +13,7 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.common.graph.EndpointPair;
 import io.netty.buffer.Unpooled;
-import net.covers1624.quack.collection.ColUtils;
+import cofh.lib.util.CollectionUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -23,7 +23,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import cofh.lib.api.INBTSerializable;
-import net.minecraftforge.event.TickEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.Nullable;
@@ -34,7 +33,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import static cofh.lib.util.Constants.DIRECTIONS;
 import static cofh.thermal.core.ThermalCore.LOG;
 import static cofh.thermal.dynamics.api.helper.GridHelper.*;
-import static net.covers1624.quack.util.SneakyUtils.unsafeCast;
+import static cofh.lib.util.CollectionUtils.unsafeCast;
 
 /**
  * @author covers1624
@@ -137,7 +136,7 @@ public class GridContainer implements IGridContainer, INBTSerializable<ListTag> 
         }
 
         // Choose the largest grid as the 'main' grid.
-        G main = ColUtils.maxBy(grids, e -> e.nodeGraph.nodes().size());
+        G main = CollectionUtils.maxBy(grids, e -> e.nodeGraph.nodes().size());
         assert main != null;
 
         grids.remove(main);
@@ -413,11 +412,11 @@ public class GridContainer implements IGridContainer, INBTSerializable<ListTag> 
     }
 
     // region EVENT CALLBACKS
-    public void onWorldTick(TickEvent.Phase phase) {
-        // TODO do we want to pass this through to grids?
-        if (phase != TickEvent.Phase.END) {
-            return;
-        }
+    /**
+     * Called at the end of each server level tick.
+     */
+    public void onWorldTick() {
+
         try {
             for (Grid<?, ?> value : loadedGrids.values()) {
                 value.tick();

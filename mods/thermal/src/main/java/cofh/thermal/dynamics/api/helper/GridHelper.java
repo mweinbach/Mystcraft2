@@ -1,7 +1,6 @@
 package cofh.thermal.dynamics.api.helper;
 
 import cofh.lib.util.helpers.BlockHelper;
-import cofh.thermal.dynamics.api.TDynApi;
 import cofh.thermal.dynamics.api.grid.IDuct;
 import cofh.thermal.dynamics.grid.Grid;
 import net.minecraft.core.BlockPos;
@@ -56,7 +55,7 @@ public class GridHelper {
         if (tile instanceof IDuct<?, ?> host) {
             return host;
         }
-        return tile.getCapability(TDynApi.GRID_HOST_CAPABILITY).orElse(null);
+        return null;
     }
 
     /**

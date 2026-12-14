@@ -91,7 +91,7 @@ public class DeviceTreeExtractorTile extends DeviceBlockEntity implements ITicka
     @Override
     protected void updateValidity() {
 
-        if (level == null || !level.isAreaLoaded(worldPosition, 1) || Utils.isClientWorld(level)) {
+        if (level == null || !level.hasChunksAt(worldPosition.offset(-(1), -(1), -(1)), worldPosition.offset(1, 1, 1)) || Utils.isClientWorld(level)) {
             return;
         }
         if (valid) {

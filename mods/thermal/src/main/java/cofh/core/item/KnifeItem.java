@@ -128,17 +128,7 @@ public class KnifeItem extends SwordItemCoFH {
         super.fillItemCategory(group, items);
     }
 
-    @Override
-    public Collection<CreativeModeTab> getCreativeTabs() {
 
-        return displayGroup != null && displayGroup.get() != null ? Collections.singletonList(displayGroup.get()) : super.getCreativeTabs();
-    }
-
-    @Override
-    public String getCreatorModId(ItemStack itemStack) {
-
-        return modId == null || modId.isEmpty() ? super.getCreatorModId(itemStack) : modId;
-    }
     // endregion
 
     // region DISPENSER BEHAVIOR

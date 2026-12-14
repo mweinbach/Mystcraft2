@@ -171,7 +171,7 @@ public class BrewerRecipeManager extends AbstractManager implements IRecipeManag
     protected void createConvertedRecipes() {
 
         for (PotionBrewing.Mix<Potion> mix : PotionBrewing.POTION_MIXES) {
-            createConvertedRecipe(mix.from.get(), mix.ingredient, mix.to.get());
+            createConvertedRecipe(mix.from, mix.ingredient, mix.to);
         }
     }
 

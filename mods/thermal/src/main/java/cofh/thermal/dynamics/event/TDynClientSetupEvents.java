@@ -1,59 +1,53 @@
 package cofh.thermal.dynamics.event;
 
 import cofh.thermal.dynamics.client.model.DuctModel;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ModelEvent.RegisterGeometryLoaders;
-import net.minecraftforge.client.event.TextureStitchEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+
+import cofh.lib.client.model.GeometryLoaders;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.rendering.v1.InvalidateRenderStateCallback;
+import net.fabricmc.fabric.api.event.client.ClientSpriteRegistryCallback;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.resources.ResourceLocation;
 
 import static cofh.lib.util.constants.ModIds.ID_THERMAL_DYNAMICS;
 import static cofh.thermal.dynamics.client.TDynTextures.*;
 
-@Mod.EventBusSubscriber (value = Dist.CLIENT, modid = ID_THERMAL_DYNAMICS, bus = Mod.EventBusSubscriber.Bus.MOD)
+@Environment (EnvType.CLIENT)
 public class TDynClientSetupEvents {
-
-    private static final String BLOCK_ATLAS = "minecraft:textures/atlas/blocks.png";
 
     private TDynClientSetupEvents() {
 
     }
 
-    @SubscribeEvent
-    public static void registerModels(final RegisterGeometryLoaders event) {
+    public static void register() {
 
-        event.register("duct", new DuctModel.Loader());
+        GeometryLoaders.addNamespace(ID_THERMAL_DYNAMICS);
+        GeometryLoaders.addNamespace("thermal");
+        GeometryLoaders.register(new ResourceLocation(ID_THERMAL_DYNAMICS, "duct"), new DuctModel.Loader());
+        ClientSpriteRegistryCallback.event(TextureAtlas.LOCATION_BLOCKS).register((atlas, event) -> preStitch(event));
+        InvalidateRenderStateCallback.EVENT.register(DuctModel::clearCaches);
     }
 
-    @SubscribeEvent
-    public static void preStitch(TextureStitchEvent.Pre event) {
+    private static void preStitch(ClientSpriteRegistryCallback.Registry event) {
 
-        if (!event.getAtlas().location().toString().equals(BLOCK_ATLAS)) {
-            return;
-        }
-        event.addSprite(ENERGY_LIMITER_ATTACHMENT_ACTIVE_LOC);
-        event.addSprite(ENERGY_LIMITER_ATTACHMENT_LOC);
+        event.register(ENERGY_LIMITER_ATTACHMENT_ACTIVE_LOC);
+        event.register(ENERGY_LIMITER_ATTACHMENT_LOC);
 
-        event.addSprite(FILTER_ATTACHMENT_ACTIVE_LOC);
-        event.addSprite(FILTER_ATTACHMENT_LOC);
+        event.register(FILTER_ATTACHMENT_ACTIVE_LOC);
+        event.register(FILTER_ATTACHMENT_LOC);
 
-        event.addSprite(FILTER_ATTACHMENT_TO_EXTERNAL_ACTIVE_LOC);
-        event.addSprite(FILTER_ATTACHMENT_TO_EXTERNAL_LOC);
+        event.register(FILTER_ATTACHMENT_TO_EXTERNAL_ACTIVE_LOC);
+        event.register(FILTER_ATTACHMENT_TO_EXTERNAL_LOC);
 
-        event.addSprite(FILTER_ATTACHMENT_TO_GRID_ACTIVE_LOC);
-        event.addSprite(FILTER_ATTACHMENT_TO_GRID_LOC);
+        event.register(FILTER_ATTACHMENT_TO_GRID_ACTIVE_LOC);
+        event.register(FILTER_ATTACHMENT_TO_GRID_LOC);
 
-        event.addSprite(SERVO_ATTACHMENT_ACTIVE_LOC);
-        event.addSprite(SERVO_ATTACHMENT_LOC);
+        event.register(SERVO_ATTACHMENT_ACTIVE_LOC);
+        event.register(SERVO_ATTACHMENT_LOC);
 
-        event.addSprite(TURBO_SERVO_ATTACHMENT_ACTIVE_LOC);
-        event.addSprite(TURBO_SERVO_ATTACHMENT_LOC);
-    }
-
-    @SubscribeEvent
-    public static void postStitch(TextureStitchEvent.Post event) {
-
-        DuctModel.clearCaches();
+        event.register(TURBO_SERVO_ATTACHMENT_ACTIVE_LOC);
+        event.register(TURBO_SERVO_ATTACHMENT_LOC);
     }
 
 }

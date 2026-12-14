@@ -18,9 +18,20 @@ import java.util.function.Supplier;
 import static cofh.core.client.CoreRenderType.THICK_LINES;
 import static cofh.core.init.CoreShaders.*;
 import static cofh.lib.util.constants.ModIds.ID_COFH_CORE;
-import static net.minecraft.client.renderer.RenderStateShard.*;
 
-public class RenderTypes {
+public class RenderTypes extends RenderType {
+
+    // Extends RenderType only to reach its protected render state shards; never instantiated.
+    private RenderTypes() {
+
+        super("cofh:render_types", DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS, 0, false, false, () -> {
+        }, () -> {
+        });
+    }
+
+    /** Shards that vanilla keeps protected. */
+    public static final DepthTestStateShard DEPTH_TEST_NONE = NO_DEPTH_TEST;
+    public static final WriteMaskStateShard WRITE_COLOR_DEPTH = COLOR_DEPTH_WRITE;
 
     public static final ResourceLocation BLANK_TEXTURE = new ResourceLocation(ID_COFH_CORE, "textures/render/blank.png");
     public static final ResourceLocation LIN_GLOW_TEXTURE = new ResourceLocation(ID_COFH_CORE, "textures/render/glow_linear.png");

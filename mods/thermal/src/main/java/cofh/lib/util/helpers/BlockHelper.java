@@ -168,7 +168,7 @@ public final class BlockHelper {
         }
         // RAILS
         if (state.getBlock() instanceof BaseRailBlock) {
-            rotState = state.rotate(world, pos, Rotation.CLOCKWISE_90);
+            rotState = state.rotate(Rotation.CLOCKWISE_90);
             if (rotState != state && rotState.canSurvive(world, pos)) {
                 world.setBlockAndUpdate(pos, rotState);
                 return true;

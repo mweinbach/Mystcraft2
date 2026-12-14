@@ -82,7 +82,7 @@ public class EnergyGridNode extends GridNode<EnergyGrid> implements ITickableGri
         if (tile == null) {
             return;
         }
-        attachment.wrapExternalCapability(ThermalEnergyHelper.getBaseEnergySystem(),
+        attachment.wrapExternalCapability(cofh.lib.transfer.HandlerType.ENERGY,
                         Optional.ofNullable(FabricTransfer.getEnergyStorage(tile, dir.getOpposite())))
                 .ifPresent(e -> grid.extractEnergy(e.receiveEnergy(grid.getEnergyStored(), false), false));
     }

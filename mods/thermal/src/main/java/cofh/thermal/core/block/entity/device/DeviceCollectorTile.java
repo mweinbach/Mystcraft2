@@ -52,7 +52,7 @@ public class DeviceCollectorTile extends DeviceBlockEntity implements ITickableT
         if (!item.isAlive() || item.hasPickUpDelay()) {
             return false;
         }
-        CompoundTag data = item.getPersistentData();
+        CompoundTag data = cofh.lib.api.IPersistentDataHolder.of(item);
         return !data.getBoolean(TAG_CONVEYOR_COMPAT) || data.getBoolean(TAG_DEMAGNETIZE_COMPAT);
     };
 

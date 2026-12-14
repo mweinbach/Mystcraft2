@@ -40,7 +40,7 @@ public class MinecartItemCoFH extends ItemCoFH {
         }
         ItemStack stack = context.getItemInHand();
         if (!level.isClientSide) {
-            RailShape railshape = blockstate.getBlock() instanceof BaseRailBlock rail ? rail.getRailDirection(blockstate, level, blockpos, null) : RailShape.NORTH_SOUTH;
+            RailShape railshape = blockstate.getBlock() instanceof BaseRailBlock rail ? blockstate.getValue(rail.getShapeProperty()) : RailShape.NORTH_SOUTH;
             double d0 = 0.0D;
             if (railshape.isAscending()) {
                 d0 = 0.5D;
@@ -90,7 +90,7 @@ public class MinecartItemCoFH extends ItemCoFH {
 
             BlockPos blockpos = source.getPos().relative(direction);
             BlockState blockstate = world.getBlockState(blockpos);
-            RailShape railshape = blockstate.getBlock() instanceof BaseRailBlock rail ? rail.getRailDirection(blockstate, world, blockpos, null) : RailShape.NORTH_SOUTH;
+            RailShape railshape = blockstate.getBlock() instanceof BaseRailBlock rail ? blockstate.getValue(rail.getShapeProperty()) : RailShape.NORTH_SOUTH;
             double d3;
             if (blockstate.is(BlockTags.RAILS)) {
                 if (railshape.isAscending()) {
@@ -103,7 +103,7 @@ public class MinecartItemCoFH extends ItemCoFH {
                     return this.behaviourDefaultDispenseItem.dispense(source, stack);
                 }
                 BlockState state = world.getBlockState(blockpos.below());
-                RailShape shape = state.getBlock() instanceof BaseRailBlock rail ? rail.getRailDirection(state, world, blockpos.below(), null) : RailShape.NORTH_SOUTH;
+                RailShape shape = state.getBlock() instanceof BaseRailBlock rail ? state.getValue(rail.getShapeProperty()) : RailShape.NORTH_SOUTH;
                 if (direction != Direction.DOWN && shape.isAscending()) {
                     d3 = -0.4D;
                 } else {

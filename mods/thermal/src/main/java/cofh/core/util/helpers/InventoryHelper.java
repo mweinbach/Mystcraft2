@@ -1,5 +1,7 @@
 package cofh.core.util.helpers;
 
+import cofh.lib.transfer.FabricTransfer;
+
 import java.util.Optional;
 
 import cofh.lib.inventory.ItemStorageCoFH;
@@ -11,11 +13,7 @@ import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.items.CapabilityItemHandler;
 import cofh.lib.transfer.IItemHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
-import net.minecraftforge.items.wrapper.InvWrapper;
-import net.minecraftforge.items.wrapper.SidedInvWrapper;
 
 import java.util.List;
 
@@ -91,7 +89,56 @@ public final class InventoryHelper {
 
     public static ItemStack insertStackIntoInventory(IItemHandler handler, ItemStack stack, boolean simulate, boolean forceEmptySlot) {
 
-        return forceEmptySlot ? ItemHandlerHelper.insertItem(handler, stack, simulate) : ItemHandlerHelper.insertItemStacked(handler, stack, simulate);
+        return forceEmptySlot ? insertItem(handler, stack, simulate) : insertItemStacked(handler, stack, simulate);
+    }
+
+    /**
+     * Inserts into each slot in order until the stack is used up.
+     */
+    public static ItemStack insertItem(IItemHandler handler, ItemStack stack, boolean simulate) {
+
+        if (handler == null || stack.isEmpty()) {
+            return stack;
+        }
+        for (int i = 0; i < handler.getSlots(); ++i) {
+            stack = handler.insertItem(i, stack, simulate);
+            if (stack.isEmpty()) {
+                return ItemStack.EMPTY;
+            }
+        }
+        return stack;
+    }
+
+    /**
+     * Inserts into slots that already hold the same item first, then into the remaining slots.
+     */
+    public static ItemStack insertItemStacked(IItemHandler handler, ItemStack stack, boolean simulate) {
+
+        if (handler == null || stack.isEmpty()) {
+            return stack;
+        }
+        if (!stack.isStackable()) {
+            return insertItem(handler, stack, simulate);
+        }
+        int slots = handler.getSlots();
+        for (int i = 0; i < slots; ++i) {
+            ItemStack slotStack = handler.getStackInSlot(i);
+            if (!slotStack.isEmpty() && ItemStack.isSameItemSameTags(slotStack, stack)) {
+                stack = handler.insertItem(i, stack, simulate);
+                if (stack.isEmpty()) {
+                    return ItemStack.EMPTY;
+                }
+            }
+        }
+        for (int i = 0; i < slots; ++i) {
+            if (handler.getStackInSlot(i).isEmpty()) {
+                stack = handler.insertItem(i, stack, simulate);
+                if (stack.isEmpty()) {
+                    return ItemStack.EMPTY;
+                }
+            }
+        }
+        return stack;
     }
 
     public static boolean mergeItemStack(List<Slot> slots, ItemStack stack, int startIndex, int endIndex, boolean reverseDirection) {
@@ -226,19 +273,14 @@ public final class InventoryHelper {
 
     public static boolean hasItemHandlerCap(BlockEntity tile, Direction face) {
 
-        return tile != null && Optional.ofNullable(FabricTransfer.getItemHandler(tile, face)).isPresent() || tile instanceof Container;
+        return FabricTransfer.getItemHandler(tile, face) != null;
     }
 
     public static IItemHandler getItemHandlerCap(BlockEntity tile, Direction face) {
 
-        if (Optional.ofNullable(FabricTransfer.getItemHandler(tile, face)).isPresent()) {
-            return Optional.ofNullable(FabricTransfer.getItemHandler(tile, face)).orElse(IItemHandler.EMPTY);
-        } else if (tile instanceof WorldlyContainer && face != null) {
-            return new SidedInvWrapper(((WorldlyContainer) tile), face);
-        } else if (tile instanceof Container) {
-            return new InvWrapper((Container) tile);
-        }
-        return IItemHandler.EMPTY;
+        // Fabric's item storage lookup already exposes vanilla (sided) containers.
+        IItemHandler handler = FabricTransfer.getItemHandler(tile, face);
+        return handler != null ? handler : IItemHandler.EMPTY;
     }
 
     public static boolean isEmpty(ItemStack[] inventory) {

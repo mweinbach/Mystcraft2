@@ -159,6 +159,7 @@ public class CoFHCore {
         ArmorEvents.setup();
         CoreFluids.setup();
         CustomIngredients.setup();
+        cofh.core.block.SoilBlock.registerTillables();
 
         ArmorEvents.register();
         CoreCommonEvents.register();
@@ -169,6 +170,7 @@ public class CoFHCore {
 
     @Environment (EnvType.CLIENT)
     public void clientSetup() {
+        cofh.lib.network.SpawnDataSync.registerClient();
 
         EntityModelLayerRegistry.registerModelLayer(ARMOR_FULL_SUIT_LAYER, ArmorFullSuitModel::createBodyLayer);
 
@@ -182,9 +184,12 @@ public class CoFHCore {
         MenuScreens.register(ITEM_FILTER_CONTAINER.get(), ItemFilterScreen::new);
 
         ProxyClient.registerItemModelProperties();
+        cofh.core.client.renderer.ArmorRenderers.register();
 
         CoreClientSetupEvents.register();
         CoreClientEvents.register();
+        cofh.core.init.CoreShaders.register();
+        cofh.core.client.gui.CoreTextures.register();
         CoreClientEvents.addNamespace(ID_COFH_CORE);
     }
     // endregion

@@ -19,8 +19,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.items.CapabilityItemHandler;
 import cofh.lib.transfer.IItemHandler;
 
 import javax.annotation.Nonnull;
@@ -254,8 +252,8 @@ public class ItemBufferBlockEntity extends SecurableBlockEntity implements MenuP
     // endregion
 
     // region CAPABILITIES
-    protected Object inputCap = null;
-    protected Object outputCap = null;
+    protected IItemHandler inputCap;
+    protected IItemHandler outputCap;
 
     protected void updateHandlers() {
 
@@ -268,14 +266,10 @@ public class ItemBufferBlockEntity extends SecurableBlockEntity implements MenuP
 
     }
 
-    @Nonnull
     @Override
-    public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> cap, @Nullable Direction side) {
+    public IItemHandler getItemHandler(@Nullable Direction side) {
 
-        if (cap == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) {
-            return getItemHandlerCapability(side);
-        }
-        return super.getCapability(cap, side);
+        return getItemHandlerCapability(side);
     }
 
     protected IItemHandler getItemHandlerCapability(@Nullable Direction side) {

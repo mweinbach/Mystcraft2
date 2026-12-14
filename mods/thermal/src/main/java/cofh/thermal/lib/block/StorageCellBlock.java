@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.function.Supplier;
 
-public class StorageCellBlock extends TileBlock4Way {
+public class StorageCellBlock extends TileBlock4Way implements cofh.lib.api.block.ILightEmissionBlock {
 
     public StorageCellBlock(Properties builder, Class<?> tileClass, Supplier<BlockEntityType<?>> blockEntityType) {
 
@@ -23,7 +23,7 @@ public class StorageCellBlock extends TileBlock4Way {
     }
 
     @Override
-    public int getLightEmission(BlockState state, BlockGetter world, BlockPos pos) {
+    public int getLightEmission(BlockState state, net.minecraft.world.level.BlockGetter world, BlockPos pos) {
 
         if (state.getLightEmission() > 0) {
             return state.getLightEmission();

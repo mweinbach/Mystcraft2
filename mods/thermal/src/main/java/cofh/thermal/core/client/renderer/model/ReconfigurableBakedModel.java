@@ -18,7 +18,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.model.IDynamicBakedModel;
+import cofh.lib.client.model.IDynamicBakedModel;
 import cofh.lib.client.model.ModelData;
 
 import javax.annotation.Nonnull;
@@ -58,7 +58,7 @@ public class ReconfigurableBakedModel extends UnderlayBakedModel implements IDyn
     @Nonnull
     public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, @Nonnull RandomSource rand, @Nonnull ModelData extraData, @Nullable RenderType renderType) {
 
-        LinkedList<BakedQuad> quads = new LinkedList<>(originalModel.getQuads(state, side, rand, extraData, renderType));
+        LinkedList<BakedQuad> quads = new LinkedList<>(cofh.lib.client.model.IDynamicBakedModel.quadsOf(originalModel, state, side, rand, extraData, renderType));
         if (side == null || quads.isEmpty()) {
             return quads;
         }

@@ -14,7 +14,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.entity.IEntityAdditionalSpawnData;
 
 import java.util.Random;
 import java.util.function.Predicate;
@@ -24,7 +23,7 @@ import static cofh.core.init.CoreEntities.FROST_FIELD;
 import static cofh.core.init.CoreParticles.FROST;
 import static cofh.core.init.CoreParticles.MIST;
 
-public class FrostField extends AbstractAoESpell implements IEntityAdditionalSpawnData {
+public class FrostField extends AbstractAoESpell implements cofh.lib.network.ISpawnDataEntity {
 
     protected RandomGenerator rand = new Random();
     protected float power;

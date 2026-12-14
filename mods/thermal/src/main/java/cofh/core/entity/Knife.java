@@ -26,7 +26,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.entity.PartEntity;
 
 import javax.annotation.Nullable;
 
@@ -147,8 +146,8 @@ public class Knife extends AbstractArrow {
                 if (target.getType() == EntityType.ENDERMAN) {
                     return;
                 }
-                if (target instanceof PartEntity) {
-                    target = ((PartEntity<?>) target).getParent();
+                if (target instanceof net.minecraft.world.entity.boss.EnderDragonPart part) {
+                    target = part.parentMob;
                 }
                 if (target instanceof LivingEntity livingTarget) {
                     if (owner instanceof LivingEntity) {

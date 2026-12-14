@@ -7,16 +7,15 @@ import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.*;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.client.model.IModelBuilder;
-import net.minecraftforge.client.model.geometry.IGeometryBakingContext;
-import net.minecraftforge.client.model.geometry.IGeometryLoader;
-import net.minecraftforge.client.model.geometry.SimpleUnbakedGeometry;
+import cofh.lib.client.model.IGeometryBakingContext;
+import cofh.lib.client.model.IGeometryLoader;
+import cofh.lib.client.model.IUnbakedGeometry;
 
 import java.util.Collection;
 import java.util.Set;
 import java.util.function.Function;
 
-public class SimpleModel extends SimpleUnbakedGeometry<SimpleModel> {
+public class SimpleModel implements IUnbakedGeometry<SimpleModel> {
 
     private final ElementsModelWrapped model;
     private final SimpleModel.IFactory<BakedModel> factory;
@@ -31,12 +30,6 @@ public class SimpleModel extends SimpleUnbakedGeometry<SimpleModel> {
     public BakedModel bake(IGeometryBakingContext owner, ModelBakery bakery, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform, ItemOverrides overrides, ResourceLocation modelLocation) {
 
         return factory.create(model.bake(owner, bakery, spriteGetter, modelTransform, overrides, modelLocation));
-    }
-
-    @Override
-    public void addQuads(IGeometryBakingContext owner, IModelBuilder<?> modelBuilder, ModelBakery bakery, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform, ResourceLocation modelLocation) {
-
-        model.addQuads(owner, modelBuilder, bakery, spriteGetter, modelTransform, modelLocation);
     }
 
     @Override

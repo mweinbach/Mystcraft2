@@ -53,7 +53,7 @@ public class CrudeOilFluid extends FluidCoFH {
         particleColor = new Vector3f(0.05F, 0.05F, 0.05F);
 
         block = BLOCKS.register(fluid(ID_FLUID_CRUDE_OIL), () -> new FluidBlock(stillFluid, of(OIL_FLUID).noCollission().strength(100.0F).noLootTable()));
-        bucket = ITEMS.register(bucket(ID_FLUID_CRUDE_OIL), () -> new BucketItem(stillFluid, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1).tab(ThermalItemGroups.THERMAL_ITEMS)));
+        bucket = ITEMS.register(bucket(ID_FLUID_CRUDE_OIL), () -> new BucketItem(stillFluid.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1).tab(ThermalItemGroups.THERMAL_ITEMS)));
     }
 
     @Override
@@ -142,7 +142,7 @@ public class CrudeOilFluid extends FluidCoFH {
 
         public FluidBlock(Supplier<? extends FlowingFluid> fluidSup, Properties properties) {
 
-            super(fluidSup, properties);
+            super(fluidSup.get(), properties);
         }
 
     }

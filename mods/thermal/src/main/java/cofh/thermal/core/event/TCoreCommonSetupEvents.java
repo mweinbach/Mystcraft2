@@ -1,16 +1,13 @@
 package cofh.thermal.core.event;
 
 import cofh.thermal.lib.common.ThermalRecipeManagers;
-import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
-import net.minecraftforge.client.event.RecipesUpdatedEvent;
-import net.minecraftforge.event.AddReloadListenerEvent;
-import net.minecraftforge.event.TagsUpdatedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+
+import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.world.item.crafting.RecipeManager;
 
 import static cofh.lib.util.constants.ModIds.ID_THERMAL;
 
-@Mod.EventBusSubscriber (modid = ID_THERMAL)
 public class TCoreCommonSetupEvents {
 
     private TCoreCommonSetupEvents() {
@@ -26,27 +23,33 @@ public class TCoreCommonSetupEvents {
     //    }
 
     // region RELOAD
-    @SubscribeEvent
-    public static void addReloadListener(final AddReloadListenerEvent event) {
+    public static void register() {
 
-        event.addListener((ResourceManagerReloadListener) manager ->
-                ThermalRecipeManagers.instance().setServerRecipeManager(event.getServerResources().getRecipeManager())
-        );
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            ThermalRecipeManagers.instance().setServerRecipeManager(server.getRecipeManager());
+            ThermalRecipeManagers.instance().refreshServer();
+        });
+        ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resourceManager, success) -> {
+            ThermalRecipeManagers.instance().setServerRecipeManager(server.getRecipeManager());
+            ThermalRecipeManagers.instance().refreshServer();
+        });
+        // Recipes reload when tags are updated (Forge: TagsUpdatedEvent)
+        CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> {
+            if (client) {
+                ThermalRecipeManagers.instance().refreshClient();
+            } else {
+                ThermalRecipeManagers.instance().refreshServer();
+            }
+        });
     }
 
-    // Recipes reload during TagsUpdatedEvent
-    @SubscribeEvent
-    public static void tagsUpdated(final TagsUpdatedEvent event) {
+    /**
+     * Called from {@code cofh.thermal.core.mixin.client.ClientPacketListenerMixin} when the server sends recipes
+     * (Forge: RecipesUpdatedEvent). Mojang sends recipes and tags in different orders at different times.
+     */
+    public static void recipesUpdated(RecipeManager recipeManager) {
 
-        ThermalRecipeManagers.instance().refreshServer();
-        ThermalRecipeManagers.instance().refreshClient();
-    }
-
-    // Capture RecipeManager and reload when Recipes update on Client side - this is stupid but necessary since Mojang sends this and TagsUpdate in different orders at different times.
-    @SubscribeEvent
-    public static void recipesUpdated(final RecipesUpdatedEvent event) {
-
-        ThermalRecipeManagers.instance().setClientRecipeManager(event.getRecipeManager());
+        ThermalRecipeManagers.instance().setClientRecipeManager(recipeManager);
         ThermalRecipeManagers.instance().refreshClient();
     }
     // endregion

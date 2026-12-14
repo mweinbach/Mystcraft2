@@ -1,5 +1,6 @@
 package cofh.thermal.lib.block.entity;
 
+import cofh.lib.util.helpers.MenuHelper;
 import cofh.core.block.entity.TileCoFH;
 import cofh.core.item.IAugmentableItem;
 import cofh.core.network.packet.client.TileControlPacket;

@@ -10,7 +10,6 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.material.Fluid;
 import cofh.lib.fluid.FluidStack;
-import net.minecraftforge.fluids.FluidUtil;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.Collections;
@@ -41,7 +40,7 @@ public class CrafterRecipe extends BaseMachineRecipe {
         for (Ingredient ing : ingredients) {
             for (ItemStack stack : ing.getItems()) {
                 validItems.add(makeComparable(stack));
-                FluidUtil.getFluidContained(stack).ifPresent(fluidStack -> {
+                FluidHelper.getFluidContainedInItem(stack).ifPresent(fluidStack -> {
                     if (!fluidStack.isEmpty()) {
                         validFluids.add(fluidStack.getFluid());
                     }
@@ -89,7 +88,7 @@ public class CrafterRecipe extends BaseMachineRecipe {
                     ++found;
                 } else {
                     for (ItemStack stack : ing.getItems()) {
-                        FluidStack fluid = FluidUtil.getFluidContained(stack).orElse(FluidStack.EMPTY);
+                        FluidStack fluid = FluidHelper.getFluidContainedInItem(stack).orElse(FluidStack.EMPTY);
                         if (FluidHelper.fluidsEqual(storedFluid, fluid) && storedFluidAmount - retFluid >= fluid.getAmount()) {
                             retFluid += fluid.getAmount();
                             ++found;

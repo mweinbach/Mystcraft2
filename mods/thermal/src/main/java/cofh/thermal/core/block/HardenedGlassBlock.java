@@ -23,12 +23,6 @@ public class HardenedGlassBlock extends GlassBlock implements IDismantleable {
     }
 
     @Override
-    public boolean canEntityDestroy(BlockState state, BlockGetter world, BlockPos pos, Entity entity) {
-
-        return false;
-    }
-
-    @Override
     public InteractionResult use(BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
 
         if (Utils.isWrench(player.getItemInHand(handIn))) {

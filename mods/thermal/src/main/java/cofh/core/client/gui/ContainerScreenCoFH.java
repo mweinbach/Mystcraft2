@@ -126,7 +126,7 @@ public class ContainerScreenCoFH<T extends AbstractContainerMenu> extends Abstra
         if (element != null && element.visible()) {
             element.addTooltip(tooltip, mX, mY);
         }
-        renderTooltip(matrixStack, tooltip, Optional.empty(), mX + leftPos, mY + topPos, font);
+        renderTooltip(matrixStack, tooltip, Optional.empty(), mX + leftPos, mY + topPos);
         tooltip.clear();
     }
 

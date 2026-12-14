@@ -2,13 +2,12 @@ package cofh.core.effect;
 
 import java.util.Optional;
 
-import cofh.core.capability.CapabilityRedstoneFlux;
+import cofh.lib.transfer.FabricTransfer;
 import cofh.lib.effect.MobEffectCoFH;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.energy.CapabilityEnergy;
 
 public class EnergyChargeMobEffect extends MobEffectCoFH {
 
@@ -27,35 +26,14 @@ public class EnergyChargeMobEffect extends MobEffectCoFH {
 
             if (amount <= 0) {
                 drainForgeEnergy(player, amount);
-                drainRedstoneFlux(player, amount);
             } else {
                 chargeForgeEnergy(player, amount);
-                chargeRedstoneFlux(player, amount);
             }
         }
     }
 
     // region HELPERS
     private void chargeForgeEnergy(ServerPlayer player, final int chargeAmount) {
-
-        // Main Inventory
-        for (ItemStack stack : player.getInventory().items) {
-            Optional.ofNullable(FabricTransfer.getEnergyStorage(stack, null))
-                    .ifPresent(c -> c.receiveEnergy(chargeAmount, false));
-        }
-        // Armor Inventory
-        for (ItemStack stack : player.getInventory().armor) {
-            Optional.ofNullable(FabricTransfer.getEnergyStorage(stack, null))
-                    .ifPresent(c -> c.receiveEnergy(chargeAmount, false));
-        }
-        // Offhand
-        for (ItemStack stack : player.getInventory().offhand) {
-            Optional.ofNullable(FabricTransfer.getEnergyStorage(stack, null))
-                    .ifPresent(c -> c.receiveEnergy(chargeAmount, false));
-        }
-    }
-
-    private void chargeRedstoneFlux(ServerPlayer player, final int chargeAmount) {
 
         // Main Inventory
         for (ItemStack stack : player.getInventory().items) {
@@ -93,23 +71,5 @@ public class EnergyChargeMobEffect extends MobEffectCoFH {
         }
     }
 
-    private void drainRedstoneFlux(ServerPlayer player, final int drainAmount) {
-
-        // Main Inventory
-        for (ItemStack stack : player.getInventory().items) {
-            Optional.ofNullable(FabricTransfer.getEnergyStorage(stack, null))
-                    .ifPresent(c -> c.extractEnergy(drainAmount, false));
-        }
-        // Armor Inventory
-        for (ItemStack stack : player.getInventory().armor) {
-            Optional.ofNullable(FabricTransfer.getEnergyStorage(stack, null))
-                    .ifPresent(c -> c.extractEnergy(drainAmount, false));
-        }
-        // Offhand
-        for (ItemStack stack : player.getInventory().offhand) {
-            Optional.ofNullable(FabricTransfer.getEnergyStorage(stack, null))
-                    .ifPresent(c -> c.extractEnergy(drainAmount, false));
-        }
-    }
     // endregion
 }

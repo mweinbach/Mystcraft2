@@ -1,5 +1,9 @@
 package cofh.thermal.dynamics.grid.energy;
 
+import cofh.lib.transfer.HandlerType;
+import java.util.Optional;
+import cofh.lib.transfer.FabricTransfer;
+
 import java.util.Optional;
 
 import cofh.lib.energy.IRedstoneFluxStorage;
@@ -10,8 +14,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.util.LazyOptional;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -29,7 +31,6 @@ public class EnergyGrid extends Grid<EnergyGrid, EnergyGridNode> implements IRed
     protected static final long NODE_CAPACITY = 400;
 
     protected final GridEnergyStorage storage = new GridEnergyStorage(NODE_CAPACITY);
-    protected LazyOptional<?> energyCap = LazyOptional.empty();
 
     protected EnergyGridNode[] distArray = new EnergyGridNode[0];
     protected int distIndex = 0;
@@ -165,21 +166,17 @@ public class EnergyGrid extends Grid<EnergyGrid, EnergyGridNode> implements IRed
 
     @Nonnull
     @Override
-    public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> cap) {
+    public <T> Optional<T> getCapability(@Nonnull HandlerType<T> cap) {
 
-        if (cap == ThermalEnergyHelper.getBaseEnergySystem()) {
-            if (!energyCap.isPresent()) {
-                energyCap = LazyOptional.of(() -> storage);
-            }
-            return energyCap.cast();
+        if (cap == HandlerType.ENERGY) {
+            return HandlerType.cast(Optional.of(storage));
         }
-        return LazyOptional.empty();
+        return Optional.empty();
     }
 
     @Override
     public void refreshCapabilities() {
 
-        energyCap.invalidate();
     }
 
     //@formatter:off

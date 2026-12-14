@@ -21,7 +21,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import javax.annotation.Nullable;
 
-public class GunpowderBlock extends FallingBlock {
+public class GunpowderBlock extends FallingBlock implements cofh.lib.api.block.IFlammableBlock {
 
     private static final float EXPLOSION_STRENGTH = 4.0F;
 

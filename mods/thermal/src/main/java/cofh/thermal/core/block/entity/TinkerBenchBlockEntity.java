@@ -1,5 +1,7 @@
 package cofh.thermal.core.block.entity;
 
+import cofh.lib.transfer.FabricTransfer;
+
 import java.util.Optional;
 
 import cofh.core.fluid.PotionFluid;
@@ -26,7 +28,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import cofh.lib.fluid.FluidStack;
-import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 
 import javax.annotation.Nullable;
 import java.util.List;

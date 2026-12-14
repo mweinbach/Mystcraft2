@@ -1,4 +1,4 @@
-package cofh.core.mixin;
+package cofh.core.mixin.client;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.vertex.PoseStack;

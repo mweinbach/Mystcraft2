@@ -5,13 +5,14 @@ import cofh.core.client.particle.impl.*;
 import cofh.lib.api.item.IColorableItem;
 import net.minecraft.client.color.item.ItemColors;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ModelEvent.RegisterGeometryLoaders;
-import net.minecraftforge.client.event.RegisterColorHandlersEvent;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+
+import cofh.lib.client.model.GeometryLoaders;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +22,7 @@ import static cofh.core.client.CoreKeys.MULTIMODE_INCREMENT;
 import static cofh.core.init.CoreParticles.*;
 import static cofh.lib.util.constants.ModIds.ID_COFH_CORE;
 
-@Mod.EventBusSubscriber (value = Dist.CLIENT, modid = ID_COFH_CORE, bus = Mod.EventBusSubscriber.Bus.MOD)
+@Environment (EnvType.CLIENT)
 public class CoreClientSetupEvents {
 
     private static final List<Item> COLORABLE_ITEMS = new ArrayList<>();
@@ -30,30 +31,21 @@ public class CoreClientSetupEvents {
 
     }
 
-    @SubscribeEvent
-    public static void registerKeyMappings(final RegisterKeyMappingsEvent event) {
+    public static void register() {
 
-        event.register(MULTIMODE_INCREMENT);
-        event.register(MULTIMODE_DECREMENT);
-    }
+        KeyBindingHelper.registerKeyBinding(MULTIMODE_INCREMENT);
+        KeyBindingHelper.registerKeyBinding(MULTIMODE_DECREMENT);
 
-    @SubscribeEvent
-    public static void colorSetupItem(final RegisterColorHandlersEvent.Item event) {
-
-        ItemColors colors = event.getItemColors();
         for (Item colorable : COLORABLE_ITEMS) {
-            colors.register(((IColorableItem) colorable)::getColor, colorable);
+            ColorProviderRegistry.ITEM.register(((IColorableItem) colorable)::getColor, colorable);
         }
+        GeometryLoaders.addNamespace(ID_COFH_CORE);
+        GeometryLoaders.register(new ResourceLocation(ID_COFH_CORE, "fluid_container"), new FluidContainerItemModel.Loader());
+        GeometryLoaders.register(new ResourceLocation(ID_COFH_CORE, "dynamic_fluid"), new FluidContainerItemModel.Loader());
+        registerParticleFactories(ParticleFactoryRegistry.getInstance());
     }
 
-    @SubscribeEvent
-    public static void registerModels(final RegisterGeometryLoaders event) {
-
-        event.register("fluid_container", new FluidContainerItemModel.Loader());
-    }
-
-    @SubscribeEvent
-    public static void registerParticleFactories(final RegisterParticleProvidersEvent event) {
+    private static void registerParticleFactories(final ParticleFactoryRegistry event) {
 
         event.register(FROST.get(), FrostParticle::factory);
         event.register(PLASMA.get(), PlasmaBallParticle::factory);

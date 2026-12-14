@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import javax.annotation.Nullable;
 
-public class TntBlockCoFH extends TntBlock {
+public class TntBlockCoFH extends TntBlock implements cofh.lib.api.block.IFlammableBlock {
 
     protected final ITNTFactory<? extends PrimedTntCoFH> factory;
 
@@ -57,11 +57,6 @@ public class TntBlockCoFH extends TntBlock {
         }
     }
 
-    @Override
-    public boolean getWeakChanges(BlockState state, LevelReader level, BlockPos pos) {
-
-        return true;
-    }
 
     // region DISPENSER BEHAVIOR
     public static final DefaultDispenseItemBehavior DISPENSER_BEHAVIOR = new DefaultDispenseItemBehavior() {

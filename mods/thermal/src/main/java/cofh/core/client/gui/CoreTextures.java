@@ -3,72 +3,72 @@ package cofh.core.client.gui;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.TextureStitchEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+
+import cofh.lib.client.TextureStitchCallback;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.event.client.ClientSpriteRegistryCallback;
 
 import static cofh.lib.util.constants.ModIds.ID_COFH_CORE;
 
-@Mod.EventBusSubscriber (value = Dist.CLIENT, modid = ID_COFH_CORE, bus = Mod.EventBusSubscriber.Bus.MOD)
+@Environment (EnvType.CLIENT)
 public class CoreTextures {
 
     private CoreTextures() {
 
     }
 
-    private static final String BLOCK_ATLAS = "minecraft:textures/atlas/blocks.png";
+    public static void register() {
 
-    @SubscribeEvent
-    public static void preStitch(TextureStitchEvent.Pre event) {
-
-        if (!event.getAtlas().location().toString().equals(BLOCK_ATLAS)) {
-            return;
-        }
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_access_public"));
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_access_team"));
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_access_friends"));
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_access_private"));
-
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_accept"));
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_accept_inactive"));
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_augment"));
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_button"));
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_button_highlight"));
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_button_inactive"));
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_cancel"));
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_cancel_inactive"));
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_config"));
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_enchantment"));
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_energy"));
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_nope"));
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_information"));
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_steam"));
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_tutorial"));
-
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_input"));
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_output"));
-
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_redstone_off"));
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_redstone_on"));
-
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_rs_torch_off"));
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_rs_torch_on"));
-
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_arrow_down"));
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_arrow_down_inactive"));
-
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_arrow_up"));
-        event.addSprite(new ResourceLocation(ICONS_ + "icon_arrow_up_inactive"));
+        ClientSpriteRegistryCallback.event(TextureAtlas.LOCATION_BLOCKS).register((atlas, registry) -> preStitch(registry));
+        TextureStitchCallback.registerPost(atlas -> {
+            if (atlas.location().equals(TextureAtlas.LOCATION_BLOCKS)) {
+                postStitch(atlas);
+            }
+        });
     }
 
-    @SubscribeEvent
-    public static void postStitch(TextureStitchEvent.Post event) {
+    private static void preStitch(ClientSpriteRegistryCallback.Registry event) {
 
-        if (!event.getAtlas().location().toString().equals(BLOCK_ATLAS)) {
-            return;
-        }
-        TextureAtlas map = event.getAtlas();
+        event.register(new ResourceLocation(ICONS_ + "icon_access_public"));
+        event.register(new ResourceLocation(ICONS_ + "icon_access_team"));
+        event.register(new ResourceLocation(ICONS_ + "icon_access_friends"));
+        event.register(new ResourceLocation(ICONS_ + "icon_access_private"));
+
+        event.register(new ResourceLocation(ICONS_ + "icon_accept"));
+        event.register(new ResourceLocation(ICONS_ + "icon_accept_inactive"));
+        event.register(new ResourceLocation(ICONS_ + "icon_augment"));
+        event.register(new ResourceLocation(ICONS_ + "icon_button"));
+        event.register(new ResourceLocation(ICONS_ + "icon_button_highlight"));
+        event.register(new ResourceLocation(ICONS_ + "icon_button_inactive"));
+        event.register(new ResourceLocation(ICONS_ + "icon_cancel"));
+        event.register(new ResourceLocation(ICONS_ + "icon_cancel_inactive"));
+        event.register(new ResourceLocation(ICONS_ + "icon_config"));
+        event.register(new ResourceLocation(ICONS_ + "icon_enchantment"));
+        event.register(new ResourceLocation(ICONS_ + "icon_energy"));
+        event.register(new ResourceLocation(ICONS_ + "icon_nope"));
+        event.register(new ResourceLocation(ICONS_ + "icon_information"));
+        event.register(new ResourceLocation(ICONS_ + "icon_steam"));
+        event.register(new ResourceLocation(ICONS_ + "icon_tutorial"));
+
+        event.register(new ResourceLocation(ICONS_ + "icon_input"));
+        event.register(new ResourceLocation(ICONS_ + "icon_output"));
+
+        event.register(new ResourceLocation(ICONS_ + "icon_redstone_off"));
+        event.register(new ResourceLocation(ICONS_ + "icon_redstone_on"));
+
+        event.register(new ResourceLocation(ICONS_ + "icon_rs_torch_off"));
+        event.register(new ResourceLocation(ICONS_ + "icon_rs_torch_on"));
+
+        event.register(new ResourceLocation(ICONS_ + "icon_arrow_down"));
+        event.register(new ResourceLocation(ICONS_ + "icon_arrow_down_inactive"));
+
+        event.register(new ResourceLocation(ICONS_ + "icon_arrow_up"));
+        event.register(new ResourceLocation(ICONS_ + "icon_arrow_up_inactive"));
+    }
+
+    private static void postStitch(TextureAtlas map) {
+
 
         ICON_ACCESS_PUBLIC = map.getSprite(new ResourceLocation(ICONS_ + "icon_access_public"));
         ICON_ACCESS_PRIVATE = map.getSprite(new ResourceLocation(ICONS_ + "icon_access_private"));

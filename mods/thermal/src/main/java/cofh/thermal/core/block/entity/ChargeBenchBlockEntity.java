@@ -80,7 +80,7 @@ public class ChargeBenchBlockEntity extends AugmentableBlockEntity implements IT
     protected void chargeItems() {
 
         for (ItemStorageCoFH benchSlot : benchSlots) {
-            LazyOptional<? extends IEnergyStorage> lazyOpt = Optional.ofNullable(FabricTransfer.getEnergyStorage(benchSlot.getItemStack(), null));
+            Optional<? extends IEnergyStorage> lazyOpt = Optional.ofNullable(FabricTransfer.getEnergyStorage(benchSlot.getItemStack(), null));
             lazyOpt.ifPresent(c -> {
                 if (c.getEnergyStored() < c.getMaxEnergyStored()) {
                     isActive = true;

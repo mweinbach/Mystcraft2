@@ -30,6 +30,14 @@ public class CoreCommonEvents {
     public static void register() {
 
         ServerTickEvents.START_SERVER_TICK.register(server -> Utils.tickTimeConstants());
+        // Forge: Item#onItemUseFirst, which runs before the targeted block is used.
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            net.minecraft.world.item.ItemStack stack = player.getItemInHand(hand);
+            if (player.isSpectator() || !(stack.getItem() instanceof cofh.lib.api.item.IItemHooks hooks)) {
+                return net.minecraft.world.InteractionResult.PASS;
+            }
+            return hooks.onItemUseFirst(stack, new net.minecraft.world.item.context.UseOnContext(player, hand, hit));
+        });
     }
 
     /**
@@ -98,7 +106,7 @@ public class CoreCommonEvents {
             if (entry != null) {
                 ItemStack itemstack = entry.getValue();
                 if (!itemstack.isEmpty() && itemstack.isDamaged()) {
-                    int i = Math.min((int) (orb.value * itemstack.getXpRepairRatio()), itemstack.getDamageValue());
+                    int i = Math.min(orb.value * 2, itemstack.getDamageValue());
                     orb.value -= durabilityToXp(i);
                     itemstack.setDamageValue(itemstack.getDamageValue() - i);
                 }

@@ -1,55 +1,33 @@
 package cofh.thermal.dynamics.handler;
 
-import cofh.thermal.dynamics.api.grid.IGridContainer;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.Level;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.AttachCapabilitiesEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.level.ChunkEvent;
-
-import static cofh.lib.util.constants.ModIds.ID_THERMAL_DYNAMICS;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 
 public class GridEvents {
 
     public static void register() {
 
-        MinecraftForge.EVENT_BUS.addGenericListener(Level.class, GridEvents::attachCapabilities);
-        MinecraftForge.EVENT_BUS.addListener(GridEvents::onWorldTick);
-        MinecraftForge.EVENT_BUS.addListener(GridEvents::onChunkLoad);
-        MinecraftForge.EVENT_BUS.addListener(GridEvents::onChunkUnload);
-    }
-
-    private static void attachCapabilities(AttachCapabilitiesEvent<Level> event) {
-
-        event.addCapability(new ResourceLocation(ID_THERMAL_DYNAMICS, "grid_container"), new GridContainerCapProvider(new GridContainer(event.getObject())));
-    }
-
-    private static void onWorldTick(TickEvent.LevelTickEvent event) {
-
-        if (event.side.isClient()) {
-            return;
-        }
-        IGridContainer gridContainer = IGridContainer.getCapability(event.level);
-        if (gridContainer != null) {
-            ((GridContainer) gridContainer).onWorldTick(event.phase);
-        }
-    }
-
-    private static void onChunkLoad(ChunkEvent.Load event) {
-
-        IGridContainer gridContainer = IGridContainer.getCapability(event.getLevel());
-        if (gridContainer != null) {
-            ((GridContainer) gridContainer).onChunkLoad(event.getChunk());
-        }
-    }
-
-    private static void onChunkUnload(ChunkEvent.Unload event) {
-
-        IGridContainer gridContainer = IGridContainer.getCapability(event.getLevel());
-        if (gridContainer != null) {
-            ((GridContainer) gridContainer).onChunkUnload(event.getChunk());
-        }
+        // Load saved grids before chunks report in.
+        ServerWorldEvents.LOAD.register((server, level) -> GridContainerStorage.get(level));
+        ServerTickEvents.END_WORLD_TICK.register(level -> {
+            GridContainer gridContainer = GridContainerStorage.get(level);
+            if (gridContainer != null) {
+                gridContainer.onWorldTick();
+            }
+        });
+        ServerChunkEvents.CHUNK_LOAD.register((level, chunk) -> {
+            GridContainer gridContainer = GridContainerStorage.get(level);
+            if (gridContainer != null) {
+                gridContainer.onChunkLoad(chunk);
+            }
+        });
+        ServerChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> {
+            GridContainer gridContainer = GridContainerStorage.get(level);
+            if (gridContainer != null) {
+                gridContainer.onChunkUnload(chunk);
+            }
+        });
     }
 
 }

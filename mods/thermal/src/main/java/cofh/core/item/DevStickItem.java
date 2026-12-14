@@ -59,12 +59,6 @@ public class DevStickItem extends ItemCoFH implements IEntityRayTraceItem, ITrac
         ItemStack stack = player.getItemInHand(hand);
         if (level.isClientSide) {
         } else {
-            System.out.println("biome modifiers");
-            final RegistryAccess registries = level.getServer().registryAccess();
-            // The order of holders() is the order modifiers were loaded in.
-            registries.registryOrThrow(ForgeRegistries.Keys.BIOME_MODIFIERS)
-                    .holders()
-                    .forEach(holder -> holder.unwrapKey().ifPresent(key -> System.out.println(key.location())));
         }
         //if (level.isClientSide()) {
         //    Vec3 pos = player.getEyePosition();

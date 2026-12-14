@@ -14,7 +14,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import cofh.lib.fluid.FluidStack;
 import cofh.lib.transfer.IFluidHandler;
 
@@ -123,9 +122,9 @@ public class XpContainerItem extends ItemCoFH implements IXpContainerItem, IFlui
     }
 
     @Override
-    public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
+    public boolean exposesFluidHandler() {
 
-        return new FluidContainerItemWrapper(stack, this);
+        return true;
     }
 
     // region IXpContainerItem

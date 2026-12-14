@@ -53,7 +53,7 @@ import java.util.function.Supplier;
 import static cofh.core.util.helpers.ItemHelper.consumeItem;
 import static cofh.lib.util.Constants.DIRECTIONS;
 
-public class DuctBlock extends Block implements EntityBlock, SimpleWaterloggedBlock, IDismantleable {
+public class DuctBlock extends Block implements EntityBlock, SimpleWaterloggedBlock, IDismantleable, cofh.lib.api.block.ILightEmissionBlock {
 
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
@@ -244,18 +244,6 @@ public class DuctBlock extends Block implements EntityBlock, SimpleWaterloggedBl
     }
 
     @Override
-    public int getLightEmission(BlockState state, BlockGetter world, BlockPos pos) {
-
-        if (state.getLightEmission() > 0) {
-            return state.getLightEmission();
-        }
-        if (world.getBlockEntity(pos) instanceof IGridHostLuminous tile) {
-            return tile.getLightValue();
-        }
-        return state.getLightEmission();
-    }
-
-    @Override
     public VoxelShape getShape(BlockState state, BlockGetter worldIn, BlockPos pos, CollisionContext context) {
 
         BlockEntity tile = worldIn.getBlockEntity(pos);
@@ -302,11 +290,24 @@ public class DuctBlock extends Block implements EntityBlock, SimpleWaterloggedBl
         if (tile instanceof DuctBlockEntity<?, ?> duct) {
             duct.dismantleAttachments(player, returnDrops);
         }
-        ItemStack dropBlock = this.getCloneItemStack(state, target, world, pos, player);
+        ItemStack dropBlock = this.getCloneItemStack(world, pos, state);
         world.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL_IMMEDIATE);
         if (!returnDrops || player == null || !player.addItem(dropBlock)) {
             Utils.dropDismantleStackIntoWorld(dropBlock, world, pos);
         }
     }
     // endregion
+
+    @Override
+    public int getLightEmission(BlockState state, net.minecraft.world.level.BlockGetter world, BlockPos pos) {
+
+        if (state.getLightEmission() > 0) {
+            return state.getLightEmission();
+        }
+        if (world.getBlockEntity(pos) instanceof IGridHostLuminous tile) {
+            return tile.getLightValue();
+        }
+        return state.getLightEmission();
+    }
+
 }

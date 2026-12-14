@@ -40,14 +40,14 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.*;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import net.minecraft.core.Registry;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.minecraft.world.item.TooltipFlag;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -60,7 +60,7 @@ import static net.minecraft.ChatFormatting.DARK_GRAY;
 import static net.minecraft.ChatFormatting.GRAY;
 import static net.minecraft.nbt.Tag.TAG_COMPOUND;
 
-@Mod.EventBusSubscriber (value = Dist.CLIENT, modid = ModIds.ID_COFH_CORE)
+@Environment (EnvType.CLIENT)
 public class CoreClientEvents {
 
     public static int renderTime;
@@ -78,14 +78,20 @@ public class CoreClientEvents {
 
     }
 
-    @SubscribeEvent
-    public static void handleItemTooltipEvent(ItemTooltipEvent event) {
+    public static void register() {
 
-        List<Component> tooltip = event.getToolTip();
+        ItemTooltipCallback.EVENT.register(CoreClientEvents::handleItemTooltipEvent);
+        ClientTickEvents.END_CLIENT_TICK.register(client -> renderTime++);
+        WorldRenderEvents.START.register(context -> renderFrame = context.tickDelta());
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(CoreClientEvents::renderTranslucent);
+        WorldRenderEvents.BLOCK_OUTLINE.register(CoreClientEvents::renderSubHitboxes);
+    }
+
+    public static void handleItemTooltipEvent(ItemStack stack, TooltipFlag flags, List<Component> tooltip) {
+
         if (tooltip.isEmpty()) {
             return;
         }
-        ItemStack stack = event.getItemStack();
 
         if (CoreClientConfig.enableKeywords.get() && NAMESPACES.contains(Utils.getModId(stack.getItem()))) {
             String keywordKey = stack.getDescriptionId() + ".keyword";
@@ -120,8 +126,8 @@ public class CoreClientEvents {
         //
         //            }
         //        }
-        if (CoreClientConfig.enableItemTags.get() && event.getFlags().isAdvanced()) {
-            Item item = event.getItemStack().getItem();
+        if (CoreClientConfig.enableItemTags.get() && flags.isAdvanced()) {
+            Item item = stack.getItem();
             Block block = Block.byItem(item);
 
             Set<ResourceLocation> blockTags = block == Blocks.AIR ? Collections.emptySet() : Block.byItem(item).builtInRegistryHolder().tags().map(TagKey::location).collect(Collectors.toSet());
@@ -153,43 +159,21 @@ public class CoreClientEvents {
         }
     }
 
-    @SubscribeEvent
-    public static void handleRenderTooltipEvent(RenderTooltipEvent.GatherComponents event) {
+    /**
+     * Called from ScreenMixin: strips the invisible keyword markers from the first tooltip line before rendering.
+     */
+    public static List<Component> stripInvisibleKeywords(List<Component> tooltip) {
 
-        if (event.getTooltipElements().isEmpty()) {
-            return;
+        if (!tooltip.isEmpty() && tooltip.get(0) instanceof MutableComponent mutable) {
+            mutable.getSiblings().removeIf(string -> string.getStyle().equals(INVIS_STYLE));
         }
-        event.getTooltipElements().get(0).left().ifPresent((text) -> {
-            if (text instanceof MutableComponent mutable) {
-                mutable.getSiblings().removeIf(string -> string.getStyle().equals(INVIS_STYLE));
-            }
-        });
+        return tooltip;
     }
 
-    @SubscribeEvent
-    public static void clientTick(TickEvent.ClientTickEvent event) {
+    public static void renderTranslucent(WorldRenderContext event) {
 
-        if (event.phase == TickEvent.Phase.END) {
-            renderTime++;
-        }
-    }
-
-    @SubscribeEvent
-    public static void renderTick(TickEvent.RenderTickEvent event) {
-
-        if (event.phase == TickEvent.Phase.START) {
-            renderFrame = event.renderTickTime;
-        }
-    }
-
-    @SubscribeEvent
-    public static void renderTranslucent(RenderLevelStageEvent event) {
-
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
-            return;
-        }
-        PoseStack stack = event.getPoseStack();
-        float partialTick = event.getPartialTick();
+        PoseStack stack = event.matrixStack();
+        float partialTick = event.tickDelta();
         Minecraft minecraft = Minecraft.getInstance();
         MultiBufferSource buffer = minecraft.renderBuffers().bufferSource();
         TextureManager manager = minecraft.getTextureManager();
@@ -200,7 +184,7 @@ public class CoreClientEvents {
         light.turnOnLightLayer();
 
         stack.pushPose();
-        Vec3 pos = event.getCamera().getPosition();
+        Vec3 pos = event.camera().getPosition();
         stack.translate(-pos.x, -pos.y, -pos.z);
         for (ParticleRenderType renderType : delayedRenderParticles.keySet()) {
             RenderSystem.setShader(GameRenderer::getParticleShader);
@@ -215,43 +199,35 @@ public class CoreClientEvents {
         }
         stack.popPose();
         light.turnOffLightLayer();
-        ITranslucentRenderer.renderTranslucent(stack, partialTick, event.getLevelRenderer(), event.getProjectionMatrix());
+        ITranslucentRenderer.renderTranslucent(stack, partialTick, event.worldRenderer(), event.projectionMatrix());
     }
 
-    @SubscribeEvent (priority = EventPriority.HIGH)
-    public static <T extends LivingEntity, M extends EntityModel<T>> void handleTrueInvisibility(RenderLivingEvent<T, M> event) {
+    /**
+     * Called from LivingEntityRendererMixin and ItemInHandRendererMixin.
+     */
+    public static boolean isTrulyInvisible(LivingEntity entity) {
 
-        LivingEntity entity = event.getEntity();
-        if (entity.hasEffect(TRUE_INVISIBILITY.get()) && entity.isInvisible()) {
-            event.setCanceled(true);
-        }
+        return entity != null && entity.hasEffect(TRUE_INVISIBILITY.get()) && entity.isInvisible();
     }
 
-    @SubscribeEvent (priority = EventPriority.HIGH)
-    public static <T extends LivingEntity, M extends EntityModel<T>> void handleTrueInvisibility(RenderHandEvent event) {
+    public static boolean renderSubHitboxes(WorldRenderContext context, WorldRenderContext.BlockOutlineContext outline) {
 
-        Player player = Minecraft.getInstance().player;
-        if (player != null && player.hasEffect(TRUE_INVISIBILITY.get()) && player.isInvisible()) {
-            event.setCanceled(true);
-        }
-    }
-
-    @SubscribeEvent (priority = EventPriority.LOW)
-    public static void renderSubHitboxes(RenderHighlightEvent.Block event) {
-
-        BlockHitResult hit = event.getTarget();
-        if (hit instanceof VoxelShapeBlockHitResult voxelHit) {
-            PoseStack stack = event.getPoseStack();
+        if (Minecraft.getInstance().hitResult instanceof VoxelShapeBlockHitResult voxelHit && voxelHit.getBlockPos().equals(outline.blockPos())) {
+            PoseStack stack = context.matrixStack();
             BlockPos pos = voxelHit.getBlockPos();
-            event.setCanceled(true);
-
+            MultiBufferSource buffers = context.consumers();
+            if (buffers == null) {
+                return true;
+            }
             stack.pushPose();
             stack.translate(pos.getX(), pos.getY(), pos.getZ());
 
-            bufferShapeHitBox(stack, event.getMultiBufferSource(), event.getCamera(), voxelHit.shape);
+            bufferShapeHitBox(stack, buffers, context.camera(), voxelHit.shape);
 
             stack.popPose();
+            return false;
         }
+        return true;
     }
 
     // region HELPERS

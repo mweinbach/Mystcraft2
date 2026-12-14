@@ -1,5 +1,11 @@
 package cofh.thermal.dynamics.block.entity.duct;
 
+import cofh.lib.transfer.HandlerType;
+import cofh.lib.transfer.IEnergyStorage;
+import cofh.lib.transfer.IFluidHandler;
+import cofh.lib.transfer.IHandlerHost;
+import cofh.lib.transfer.IItemHandler;
+import cofh.lib.util.helpers.MenuHelper;
 import cofh.core.network.packet.client.ModelUpdatePacket;
 import cofh.core.network.packet.client.TileRedstonePacket;
 import cofh.core.network.packet.client.TileStatePacket;
@@ -33,7 +39,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import cofh.lib.client.model.ModelData;
-import net.minecraftforge.common.capabilities.Capability;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -43,7 +48,7 @@ import static cofh.lib.util.constants.NBTTags.*;
 import static cofh.thermal.dynamics.api.grid.IDuct.ConnectionType.*;
 import static cofh.thermal.dynamics.client.model.data.DuctModelData.DUCT_MODEL_DATA;
 
-public abstract class DuctBlockEntity<G extends Grid<G, N>, N extends GridNode<G>> extends BlockEntity implements IDuct<G, N>, ITileLocation, IPacketHandlerTile {
+public abstract class DuctBlockEntity<G extends Grid<G, N>, N extends GridNode<G>> extends BlockEntity implements IDuct<G, N>, ITileLocation, IPacketHandlerTile, IHandlerHost, net.fabricmc.fabric.api.rendering.data.v1.RenderAttachmentBlockEntity {
 
     protected final DuctModelData modelData = new DuctModelData();
     // Only available server side.
@@ -277,8 +282,13 @@ public abstract class DuctBlockEntity<G extends Grid<G, N>, N extends GridNode<G
 
     protected abstract boolean canConnectToBlock(Direction dir);
 
-    @Nonnull
     @Override
+    public Object getRenderAttachmentData() {
+
+        return getModelData();
+    }
+
+    @Nonnull
     public ModelData getModelData() {
 
         modelData.clearState();
@@ -539,14 +549,33 @@ public abstract class DuctBlockEntity<G extends Grid<G, N>, N extends GridNode<G
     }
     // endregion
 
-    @Nonnull
-    @Override
-    public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> cap, @Nullable Direction side) {
+    @Nullable
+    protected <T> T getGridHandler(HandlerType<T> cap, @Nullable Direction side) {
 
         if (side == null || level == null || level.isClientSide || connections[side.ordinal()] == DISABLED || getGrid() == null) {
             return null;
         }
-        return attachments[side.ordinal()].wrapGridCapability(cap, getGrid().getCapability(cap));
+        return attachments[side.ordinal()].wrapGridCapability(cap, getGrid().getCapability(cap)).orElse(null);
     }
+
+    // region IHandlerHost
+    @Override
+    public IItemHandler getItemHandler(@Nullable Direction side) {
+
+        return getGridHandler(HandlerType.ITEM, side);
+    }
+
+    @Override
+    public IFluidHandler getFluidHandler(@Nullable Direction side) {
+
+        return getGridHandler(HandlerType.FLUID, side);
+    }
+
+    @Override
+    public IEnergyStorage getEnergyStorage(@Nullable Direction side) {
+
+        return getGridHandler(HandlerType.ENERGY, side);
+    }
+    // endregion
 
 }

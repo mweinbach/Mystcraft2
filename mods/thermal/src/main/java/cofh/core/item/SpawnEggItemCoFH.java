@@ -6,19 +6,20 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.ForgeSpawnEggItem;
+import net.minecraft.world.item.SpawnEggItem;
 
 import java.util.function.Supplier;
 
 import static cofh.lib.util.Constants.TRUE;
 
-public class SpawnEggItemCoFH extends ForgeSpawnEggItem implements IColorableItem {
+public class SpawnEggItemCoFH extends SpawnEggItem implements IColorableItem {
 
     protected Supplier<Boolean> showInGroups = TRUE;
 
     public SpawnEggItemCoFH(Supplier<EntityType<? extends Mob>> typeSupIn, int primaryColorIn, int secondaryColorIn, Properties builder) {
 
-        super(typeSupIn, primaryColorIn, secondaryColorIn, builder);
+        // Entity types are registered before items, so the type exists here.
+        super(typeSupIn.get(), primaryColorIn, secondaryColorIn, builder);
     }
 
     public SpawnEggItemCoFH setShowInGroups(Supplier<Boolean> showInGroups) {

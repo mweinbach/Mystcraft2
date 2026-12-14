@@ -2,7 +2,6 @@ package cofh.core.client.settings;
 
 import cofh.core.network.packet.server.ItemModeChangePacket;
 import net.minecraft.client.KeyMapping;
-import net.minecraftforge.client.settings.KeyConflictContext;
 
 public class KeyBindingModeChange extends KeyMapping {
 
@@ -11,7 +10,6 @@ public class KeyBindingModeChange extends KeyMapping {
     public KeyBindingModeChange(String description, int keyCode, String category) {
 
         super(description, keyCode, category);
-        setKeyConflictContext(KeyConflictContext.IN_GAME);
     }
 
     public void setDown(boolean valueIn) {

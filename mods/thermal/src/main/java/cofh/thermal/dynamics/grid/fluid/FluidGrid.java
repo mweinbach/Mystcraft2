@@ -1,5 +1,9 @@
 package cofh.thermal.dynamics.grid.fluid;
 
+import cofh.lib.transfer.HandlerType;
+import java.util.Optional;
+import cofh.lib.transfer.FabricTransfer;
+
 import java.util.Optional;
 
 import cofh.core.util.helpers.FluidHelper;
@@ -10,10 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.util.LazyOptional;
 import cofh.lib.fluid.FluidStack;
-import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import cofh.lib.transfer.IFluidHandler;
 
 import javax.annotation.Nonnull;
@@ -33,7 +34,6 @@ public class FluidGrid extends Grid<FluidGrid, FluidGridNode> implements IFluidH
     protected static final int NODE_CAPACITY = 100;
 
     protected final GridFluidStorage storage = new GridFluidStorage(NODE_CAPACITY);
-    protected LazyOptional<?> fluidCap = LazyOptional.empty();
 
     protected FluidStack renderFluid = FluidStack.EMPTY;
     protected FluidStack prevRenderFluid = FluidStack.EMPTY;
@@ -212,21 +212,17 @@ public class FluidGrid extends Grid<FluidGrid, FluidGridNode> implements IFluidH
 
     @Nonnull
     @Override
-    public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> cap) {
+    public <T> Optional<T> getCapability(@Nonnull HandlerType<T> cap) {
 
-        if (cap == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) {
-            if (!fluidCap.isPresent()) {
-                fluidCap = LazyOptional.of(() -> storage);
-            }
-            return fluidCap.cast();
+        if (cap == HandlerType.FLUID) {
+            return HandlerType.cast(Optional.of(storage));
         }
-        return LazyOptional.empty();
+        return Optional.empty();
     }
 
     @Override
     public void refreshCapabilities() {
 
-        fluidCap.invalidate();
     }
 
     //@formatter:off

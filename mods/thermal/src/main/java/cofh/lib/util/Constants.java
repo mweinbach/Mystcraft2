@@ -8,9 +8,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.PlantType;
+import cofh.lib.block.PlantType;
 import cofh.lib.fluid.FluidStack;
-import net.minecraftforge.fluids.FluidType;
 
 import java.util.UUID;
 import java.util.function.Supplier;

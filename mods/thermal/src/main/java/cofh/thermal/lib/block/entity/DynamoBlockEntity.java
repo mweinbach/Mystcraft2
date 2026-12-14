@@ -1,5 +1,10 @@
 package cofh.thermal.lib.block.entity;
 
+import cofh.lib.transfer.FabricTransfer;
+import cofh.lib.transfer.IEnergyStorage;
+import cofh.lib.transfer.IFluidHandler;
+import cofh.lib.transfer.IItemHandler;
+
 import cofh.lib.client.model.ModelData;
 import java.util.Optional;
 

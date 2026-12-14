@@ -1,5 +1,7 @@
 package cofh.thermal.dynamics.attachment;
 
+import cofh.lib.transfer.HandlerType;
+import java.util.Optional;
 import cofh.lib.api.IConveyableData;
 import cofh.lib.util.helpers.MathHelper;
 import cofh.thermal.dynamics.api.grid.IDuct;
@@ -15,8 +17,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.util.LazyOptional;
 import cofh.lib.transfer.IEnergyStorage;
 import org.jetbrains.annotations.Nullable;
 
@@ -47,8 +47,8 @@ public class EnergyLimiterAttachment implements IAttachment, IRedstoneControllab
 
     protected RedstoneControlLogic rsControl = new RedstoneControlLogic(this);
 
-    protected LazyOptional<IEnergyStorage> gridCap = LazyOptional.empty();
-    protected LazyOptional<IEnergyStorage> externalCap = LazyOptional.empty();
+    protected Optional<IEnergyStorage> gridCap = Optional.empty();
+    protected Optional<IEnergyStorage> externalCap = Optional.empty();
 
     public EnergyLimiterAttachment(IDuct<?, ?> duct, Direction side) {
 
@@ -76,8 +76,8 @@ public class EnergyLimiterAttachment implements IAttachment, IRedstoneControllab
     @Override
     public void invalidate() {
 
-        gridCap.invalidate();
-        externalCap.invalidate();
+        gridCap = Optional.empty();
+        externalCap = Optional.empty();
     }
 
     @Override
@@ -133,35 +133,21 @@ public class EnergyLimiterAttachment implements IAttachment, IRedstoneControllab
     }
 
     @Override
-    public <T> LazyOptional<T> wrapGridCapability(@Nonnull Capability<T> cap, @Nonnull LazyOptional<T> gridLazOpt) {
+    public <T> Optional<T> wrapGridCapability(@Nonnull HandlerType<T> cap, @Nonnull Optional<T> gridLazOpt) {
 
-        if (cap == ThermalEnergyHelper.getBaseEnergySystem()) {
-            if (gridCap.isPresent()) {
-                return gridCap.cast();
-            }
-            Optional<T> gridOpt = gridLazOpt.resolve();
-            if (gridOpt.isPresent() && gridOpt.get() instanceof IEnergyStorage storage) {
-                gridCap = LazyOptional.of(() -> new WrappedEnergyStorage(storage, () -> rsControl.getState() ? amountInput : 0, () -> rsControl.getState() ? amountOutput : 0));
-                gridLazOpt.addListener(e -> gridCap.invalidate());
-                return gridCap.cast();
-            }
+        if (cap == HandlerType.ENERGY) {
+            gridCap = gridLazOpt.filter(IEnergyStorage.class::isInstance).map(IEnergyStorage.class::cast).<IEnergyStorage>map(storage -> new WrappedEnergyStorage(storage, () -> rsControl.getState() ? amountInput : 0, () -> rsControl.getState() ? amountOutput : 0));
+            return HandlerType.cast(gridCap);
         }
         return gridLazOpt;
     }
 
     @Override
-    public <T> LazyOptional<T> wrapExternalCapability(@Nonnull Capability<T> cap, @Nonnull LazyOptional<T> extLazOpt) {
+    public <T> Optional<T> wrapExternalCapability(@Nonnull HandlerType<T> cap, @Nonnull Optional<T> extLazOpt) {
 
-        if (cap == ThermalEnergyHelper.getBaseEnergySystem()) {
-            if (externalCap.isPresent()) {
-                return externalCap.cast();
-            }
-            Optional<T> extOpt = extLazOpt.resolve();
-            if (extOpt.isPresent() && extOpt.get() instanceof IEnergyStorage storage) {
-                externalCap = LazyOptional.of(() -> new WrappedEnergyStorage(storage, () -> rsControl.getState() ? amountOutput : 0, () -> rsControl.getState() ? amountInput : 0));
-                extLazOpt.addListener(e -> externalCap.invalidate());
-                return externalCap.cast();
-            }
+        if (cap == HandlerType.ENERGY) {
+            externalCap = extLazOpt.filter(IEnergyStorage.class::isInstance).map(IEnergyStorage.class::cast).<IEnergyStorage>map(storage -> new WrappedEnergyStorage(storage, () -> rsControl.getState() ? amountOutput : 0, () -> rsControl.getState() ? amountInput : 0));
+            return HandlerType.cast(externalCap);
         }
         return extLazOpt;
     }

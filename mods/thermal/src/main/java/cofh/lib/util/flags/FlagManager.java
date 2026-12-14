@@ -4,7 +4,6 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
-import net.minecraftforge.common.crafting.CraftingHelper;
 
 import java.util.function.Supplier;
 
@@ -26,7 +25,7 @@ public class FlagManager {
     public FlagManager(String modId, String path) {
 
         id = new ResourceLocation(modId, path);
-        CraftingHelper.register(new FlagRecipeCondition.Serializer(this, id));
+        FlagRecipeCondition.register(this);
         flagConditionType = new LootItemConditionType(new FlagLootCondition.Serializer(this));
     }
 

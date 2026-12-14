@@ -4,58 +4,59 @@ import cofh.thermal.core.client.renderer.model.*;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.TextureStitchEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+
+import cofh.lib.client.TextureStitchCallback;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.event.client.ClientSpriteRegistryCallback;
 
 import static cofh.lib.util.constants.ModIds.ID_THERMAL;
 
-@Mod.EventBusSubscriber (value = Dist.CLIENT, modid = ID_THERMAL, bus = Mod.EventBusSubscriber.Bus.MOD)
+@Environment (EnvType.CLIENT)
 public class ThermalTextures {
 
     private ThermalTextures() {
 
     }
 
-    private static final String BLOCK_ATLAS = "minecraft:textures/atlas/blocks.png";
+    public static void register() {
 
-    @SubscribeEvent
-    public static void preStitch(TextureStitchEvent.Pre event) {
-
-        if (!event.getAtlas().location().toString().equals(BLOCK_ATLAS)) {
-            return;
-        }
-        event.addSprite(DEVICE_COLLECTOR_UNDERLAY_LOC);
-
-        event.addSprite(MACHINE_CONFIG_NONE_LOC);
-        event.addSprite(MACHINE_CONFIG_INPUT_LOC);
-        event.addSprite(MACHINE_CONFIG_OUTPUT_LOC);
-        event.addSprite(MACHINE_CONFIG_BOTH_LOC);
-        event.addSprite(MACHINE_CONFIG_ACCESSIBLE_LOC);
-
-        event.addSprite(CELL_CONFIG_NONE_LOC);
-        event.addSprite(CELL_CONFIG_INPUT_LOC);
-        event.addSprite(CELL_CONFIG_OUTPUT_LOC);
-        event.addSprite(CELL_CONFIG_BOTH_LOC);
-
-        for (int i = 0; i < 9; ++i) {
-            event.addSprite(new ResourceLocation(ID_THERMAL + ":block/cells/energy_cell_level_" + i));
-            event.addSprite(new ResourceLocation(ID_THERMAL + ":block/cells/fluid_cell_level_" + i));
-            event.addSprite(new ResourceLocation(ID_THERMAL + ":block/cells/item_cell_level_" + i));
-        }
-        event.addSprite(new ResourceLocation(ID_THERMAL + ":block/cells/energy_cell_level_8c"));
-        event.addSprite(new ResourceLocation(ID_THERMAL + ":block/cells/fluid_cell_level_0c"));
-        event.addSprite(new ResourceLocation(ID_THERMAL + ":block/cells/fluid_cell_level_8c"));
-        event.addSprite(new ResourceLocation(ID_THERMAL + ":block/cells/item_cell_level_8c"));
+        ClientSpriteRegistryCallback.event(TextureAtlas.LOCATION_BLOCKS).register((atlas, registry) -> preStitch(registry));
+        TextureStitchCallback.registerPost(atlas -> {
+            if (atlas.location().equals(TextureAtlas.LOCATION_BLOCKS)) {
+                postStitch(atlas);
+            }
+        });
     }
 
-    @SubscribeEvent
-    public static void postStitch(TextureStitchEvent.Post event) {
+    private static void preStitch(ClientSpriteRegistryCallback.Registry event) {
 
-        if (!event.getAtlas().location().toString().equals(BLOCK_ATLAS)) {
-            return;
+        event.register(DEVICE_COLLECTOR_UNDERLAY_LOC);
+
+        event.register(MACHINE_CONFIG_NONE_LOC);
+        event.register(MACHINE_CONFIG_INPUT_LOC);
+        event.register(MACHINE_CONFIG_OUTPUT_LOC);
+        event.register(MACHINE_CONFIG_BOTH_LOC);
+        event.register(MACHINE_CONFIG_ACCESSIBLE_LOC);
+
+        event.register(CELL_CONFIG_NONE_LOC);
+        event.register(CELL_CONFIG_INPUT_LOC);
+        event.register(CELL_CONFIG_OUTPUT_LOC);
+        event.register(CELL_CONFIG_BOTH_LOC);
+
+        for (int i = 0; i < 9; ++i) {
+            event.register(new ResourceLocation(ID_THERMAL + ":block/cells/energy_cell_level_" + i));
+            event.register(new ResourceLocation(ID_THERMAL + ":block/cells/fluid_cell_level_" + i));
+            event.register(new ResourceLocation(ID_THERMAL + ":block/cells/item_cell_level_" + i));
         }
+        event.register(new ResourceLocation(ID_THERMAL + ":block/cells/energy_cell_level_8c"));
+        event.register(new ResourceLocation(ID_THERMAL + ":block/cells/fluid_cell_level_0c"));
+        event.register(new ResourceLocation(ID_THERMAL + ":block/cells/fluid_cell_level_8c"));
+        event.register(new ResourceLocation(ID_THERMAL + ":block/cells/item_cell_level_8c"));
+    }
+
+    private static void postStitch(TextureAtlas map) {
+
         UnderlayBakedModel.clearCache();
         DynamoBakedModel.clearCache();
         ReconfigurableBakedModel.clearCache();
@@ -63,7 +64,6 @@ public class ThermalTextures {
         FluidCellBakedModel.clearCache();
         ItemCellBakedModel.clearCache();
 
-        TextureAtlas map = event.getAtlas();
         MACHINE_CONFIG_NONE = map.getSprite(MACHINE_CONFIG_NONE_LOC);
         MACHINE_CONFIG_INPUT = map.getSprite(MACHINE_CONFIG_INPUT_LOC);
         MACHINE_CONFIG_OUTPUT = map.getSprite(MACHINE_CONFIG_OUTPUT_LOC);

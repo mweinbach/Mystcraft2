@@ -15,13 +15,12 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.crafting.IShapedRecipe;
 
 import java.util.Map;
 
 import static cofh.core.init.CoreRecipeSerializers.SHAPED_POTION_RECIPE_SERIALIZER;
 
-public class ShapedPotionNBTRecipe implements CraftingRecipe, IShapedRecipe<CraftingContainer> {
+public class ShapedPotionNBTRecipe implements CraftingRecipe {
 
     private final ShapedRecipeInternal wrappedRecipe;
 
@@ -93,13 +92,11 @@ public class ShapedPotionNBTRecipe implements CraftingRecipe, IShapedRecipe<Craf
         return SHAPED_POTION_RECIPE_SERIALIZER.get();
     }
 
-    @Override
     public int getRecipeWidth() {
 
         return wrappedRecipe.getWidth();
     }
 
-    @Override
     public int getRecipeHeight() {
 
         return wrappedRecipe.getHeight();

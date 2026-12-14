@@ -12,8 +12,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.energy.CapabilityEnergy;
 import cofh.lib.transfer.IEnergyStorage;
 
 import javax.annotation.Nullable;
@@ -65,11 +63,6 @@ public class EnergyCellBlockItem extends BlockItemAugmentable implements IEnergy
     //    }
 
     // region IEnergyContainerItem
-    @Override
-    public Capability<? extends IEnergyStorage> getEnergyCapability() {
-
-        return CapabilityEnergy.ENERGY;
-    }
 
     @Override
     public CompoundTag getOrCreateEnergyTag(ItemStack container) {

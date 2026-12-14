@@ -48,6 +48,9 @@ public class BlockItemCoFH extends BlockItem implements ICoFHItem {
     public BlockItemCoFH setBurnTime(int burnTime) {
 
         this.burnTime = burnTime;
+        if (burnTime > 0) {
+            net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.add(this, burnTime);
+        }
         return this;
     }
 
@@ -73,11 +76,6 @@ public class BlockItemCoFH extends BlockItem implements ICoFHItem {
 
     }
 
-    @Override
-    public String getCreatorModId(ItemStack itemStack) {
-
-        return modId == null || modId.isEmpty() ? super.getCreatorModId(itemStack) : modId;
-    }
 
     @Override
     public void fillItemCategory(CreativeModeTab group, NonNullList<ItemStack> items) {
@@ -115,16 +113,6 @@ public class BlockItemCoFH extends BlockItem implements ICoFHItem {
         return enchantability;
     }
 
-    @Override
-    public int getBurnTime(ItemStack itemStack, RecipeType<?> recipeType) {
 
-        return burnTime;
-    }
-
-    @Override
-    public Collection<CreativeModeTab> getCreativeTabs() {
-
-        return displayGroup != null && displayGroup.get() != null ? Collections.singletonList(displayGroup.get()) : super.getCreativeTabs();
-    }
 
 }

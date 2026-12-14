@@ -16,21 +16,17 @@ public interface ISecurableItem extends ICoFHItem {
         return SecurityHelper.getAccess(stack).matches(SecurityHelper.getOwner(stack), player);
     }
 
-    @Override
-    default boolean hasCustomEntity(ItemStack stack) {
+    /**
+     * Secured items never despawn and cannot be destroyed as item entities (Forge: createEntity); applied by
+     * {@code cofh.core.mixin.ItemEntityMixin}.
+     */
+    static void secureEntity(ItemEntity entity) {
 
-        return SecurityHelper.hasSecurity(stack);
-    }
-
-    @Override
-    @Nullable
-    default Entity createEntity(Level world, Entity location, ItemStack stack) {
-
-        if (SecurityHelper.hasSecurity(stack)) {
-            location.setInvulnerable(true);
-            ((ItemEntity) location).lifespan = Integer.MAX_VALUE;
+        ItemStack stack = entity.getItem();
+        if (stack.getItem() instanceof ISecurableItem && SecurityHelper.hasSecurity(stack)) {
+            entity.setInvulnerable(true);
+            entity.setUnlimitedLifetime();
         }
-        return null;
     }
 
 }

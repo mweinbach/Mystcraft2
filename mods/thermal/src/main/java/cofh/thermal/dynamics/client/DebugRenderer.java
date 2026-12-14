@@ -14,22 +14,17 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.fml.common.Mod;
 
 import java.util.*;
 
 import static cofh.core.client.CoreRenderType.THICK_LINES;
 import static cofh.lib.util.constants.ModIds.ID_THERMAL;
-import static net.minecraft.client.renderer.RenderStateShard.COLOR_DEPTH_WRITE;
-import static net.minecraft.client.renderer.RenderStateShard.NO_DEPTH_TEST;
+import static cofh.core.util.helpers.vfx.RenderTypes.WRITE_COLOR_DEPTH;
+import static cofh.core.util.helpers.vfx.RenderTypes.DEPTH_TEST_NONE;
 
 /**
  * Created by covers1624 on 12/12/21.
  */
-@Mod.EventBusSubscriber (value = Dist.CLIENT, modid = ID_THERMAL)
 public class DebugRenderer {
 
     private static final AABB smolBox = new AABB(0.25, 0.25, 0.25, 0.75, 0.75, 0.75);
@@ -47,10 +42,10 @@ public class DebugRenderer {
             .setLayeringState(RenderType.VIEW_OFFSET_Z_LAYERING)
             .setTransparencyState(RenderType.TRANSLUCENT_TRANSPARENCY)
             .setTextureState(RenderType.NO_TEXTURE)
-            .setDepthTestState(NO_DEPTH_TEST)
+            .setDepthTestState(DEPTH_TEST_NONE)
             .setCullState(RenderType.NO_CULL)
             .setLightmapState(RenderType.NO_LIGHTMAP)
-            .setWriteMaskState(COLOR_DEPTH_WRITE)
+            .setWriteMaskState(WRITE_COLOR_DEPTH)
             .createCompositeState(false)
     );
     private static final MultiBufferSource.BufferSource BUFFERS = MultiBufferSource.immediateWithBuffers(Util.make(new HashMap<>(), map -> {
@@ -62,15 +57,12 @@ public class DebugRenderer {
 
     public static void register() {
 
-        MinecraftForge.EVENT_BUS.addListener(DebugRenderer::renderWorldLast);
+        net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.LAST.register(DebugRenderer::renderWorldLast);
     }
 
-    private static void renderWorldLast(RenderLevelStageEvent event) {
+    private static void renderWorldLast(net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext context) {
 
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
-            return;
-        }
-        PoseStack pStack = event.getPoseStack();
+        PoseStack pStack = context.matrixStack();
         pStack.pushPose();
 
         Vec3 projectedView = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();

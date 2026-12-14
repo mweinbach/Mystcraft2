@@ -1,5 +1,7 @@
 package cofh.thermal.dynamics.grid;
 
+import cofh.lib.transfer.HandlerType;
+import java.util.Optional;
 import cofh.thermal.dynamics.api.grid.*;
 import cofh.thermal.dynamics.api.helper.GridHelper;
 import cofh.thermal.dynamics.handler.GridContainer;
@@ -18,9 +20,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraftforge.common.capabilities.Capability;
 import cofh.lib.api.INBTSerializable;
-import net.minecraftforge.common.util.LazyOptional;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.Nullable;
@@ -32,7 +32,7 @@ import java.util.function.LongFunction;
 import static cofh.lib.util.Constants.DIRECTIONS;
 import static cofh.thermal.dynamics.api.helper.GridHelper.numBetween;
 import static java.util.Objects.requireNonNull;
-import static net.covers1624.quack.util.SneakyUtils.unsafeCast;
+import static cofh.lib.util.CollectionUtils.unsafeCast;
 
 /**
  * Represents a Grid of nodes in a World.
@@ -638,9 +638,9 @@ public abstract class Grid<G extends Grid<G, N>, N extends GridNode<G>> implemen
         return canConnectOnSide(tile, dir);
     }
 
-    public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> cap) {
+    public <T> Optional<T> getCapability(@Nonnull HandlerType<T> cap) {
 
-        return LazyOptional.empty();
+        return Optional.empty();
     }
 
     public final void debugWriteToPacket(FriendlyByteBuf buffer) {

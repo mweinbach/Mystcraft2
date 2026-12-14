@@ -68,12 +68,6 @@ public class TFndBlocks {
             builder.add(BLOCKS.get("rubberwood_wall_sign"));
             BlockEntityType.SIGN.validBlocks = builder.build();
         }
-        // POTTED PLANTS
-        {
-            if (Blocks.FLOWER_POT instanceof FlowerPotBlock) {
-                ((FlowerPotBlock) Blocks.FLOWER_POT).addPlant(Utils.getRegistryName(BLOCKS.get(ID_RUBBERWOOD_SAPLING)), BLOCKS.getSup(ID_POTTED_RUBBERWOOD_SAPLING));
-            }
-        }
     }
 
     // region HELPERS
@@ -140,12 +134,12 @@ public class TFndBlocks {
         registerBlock(ID_RUBBERWOOD_LEAVES, () -> leaves(SoundType.GRASS), ID_THERMAL_FOUNDATION);
 
         if (Blocks.FLOWER_POT instanceof FlowerPotBlock) {
-            registerBlockOnly(ID_POTTED_RUBBERWOOD_SAPLING, () -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, BLOCKS.getSup(ID_RUBBERWOOD_SAPLING), BlockBehaviour.Properties.of(Material.DECORATION).instabreak().noOcclusion()));
+            registerBlockOnly(ID_POTTED_RUBBERWOOD_SAPLING, () -> new FlowerPotBlock(BLOCKS.get(ID_RUBBERWOOD_SAPLING), BlockBehaviour.Properties.of(Material.DECORATION).instabreak().noOcclusion()));
         }
         registerWoodBlockSet("rubberwood", Material.WOOD, MaterialColor.TERRACOTTA_GREEN, 1.5F, 2.5F, SoundType.WOOD, ID_THERMAL_FOUNDATION);
 
         registerBlockOnly("rubberwood_sign", () -> new StandingSignBlock(of(Material.WOOD).noCollission().strength(1.0F).sound(SoundType.WOOD), RUBBERWOOD));
-        registerBlockOnly("rubberwood_wall_sign", () -> new WallSignBlock(of(Material.WOOD).noCollission().strength(1.0F).sound(SoundType.WOOD).lootFrom(BLOCKS.getSup("rubberwood_sign")), RUBBERWOOD));
+        registerBlockOnly("rubberwood_wall_sign", () -> new WallSignBlock(of(Material.WOOD).noCollission().strength(1.0F).sound(SoundType.WOOD).dropsLike(BLOCKS.get("rubberwood_sign")), RUBBERWOOD));
     }
     // endregion
 
@@ -157,7 +151,7 @@ public class TFndBlocks {
 
     private static LeavesBlock leaves(SoundType soundType) {
 
-        return new LeavesBlock(BlockBehaviour.Properties.of(Material.LEAVES).strength(0.2F).randomTicks().sound(soundType).noOcclusion().isValidSpawn(Blocks::ocelotOrParrot).isSuffocating(Blocks::never).isViewBlocking(Blocks::never));
+        return new LeavesBlock(BlockBehaviour.Properties.of(Material.LEAVES).strength(0.2F).randomTicks().sound(soundType).noOcclusion().isValidSpawn((state, level, pos, type) -> type == net.minecraft.world.entity.EntityType.OCELOT || type == net.minecraft.world.entity.EntityType.PARROT).isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false));
     }
     // endregion
 }

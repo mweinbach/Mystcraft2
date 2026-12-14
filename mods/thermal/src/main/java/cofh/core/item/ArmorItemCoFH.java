@@ -2,7 +2,12 @@ package cofh.core.item;
 
 import cofh.core.util.ProxyUtils;
 import cofh.lib.api.item.ICoFHItem;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -87,23 +92,39 @@ public class ArmorItemCoFH extends ArmorItem implements ICoFHItem {
         super.fillItemCategory(group, items);
     }
 
-    @Override
-    public Collection<CreativeModeTab> getCreativeTabs() {
 
-        return displayGroup != null && displayGroup.get() != null ? Collections.singletonList(displayGroup.get()) : super.getCreativeTabs();
-    }
-
-    @Override
-    public String getCreatorModId(ItemStack itemStack) {
-
-        return modId == null || modId.isEmpty() ? super.getCreatorModId(itemStack) : modId;
-    }
     // endregion
 
     @Nullable
     public <A extends HumanoidModel<?>> A getArmorModel(LivingEntity entityLiving, ItemStack itemStack, EquipmentSlot armorSlot, A _default) {
 
         return (A) ProxyUtils.getModel(Registry.ITEM.getKey(this));
+    }
+
+    /**
+     * The model drawn for this armor piece; drawn by {@code cofh.core.client.renderer.ArmorRenderers}
+     * (Forge: IClientItemExtensions#getHumanoidArmorModel).
+     */
+    @Environment (EnvType.CLIENT)
+    public HumanoidModel<?> getHumanoidArmorModel(LivingEntity entityLiving, ItemStack itemStack, EquipmentSlot armorSlot, HumanoidModel<?> _default) {
+
+        return _default;
+    }
+
+    /**
+     * Called every tick while worn (Forge: onArmorTick).
+     */
+    public void onArmorTick(ItemStack stack, Level world, Player player) {
+
+    }
+
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
+
+        super.inventoryTick(stack, level, entity, slotId, isSelected);
+        if (entity instanceof Player player && slotId >= 0 && slotId < player.getInventory().armor.size() && player.getInventory().armor.get(slotId) == stack) {
+            onArmorTick(stack, level, player);
+        }
     }
 
 }

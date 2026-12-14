@@ -27,7 +27,6 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import cofh.lib.fluid.FluidStack;
-import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -50,7 +49,7 @@ public abstract class AugmentableMinecart extends AbstractMinecartCoFH implement
 
     public static void setup() {
 
-        FLUID_STACK_STORED = SynchedEntityData.defineId(AugmentableMinecart.class, FLUID_STACK_DATA_SERIALIZER.get());
+        FLUID_STACK_STORED = SynchedEntityData.defineId(AugmentableMinecart.class, FLUID_STACK_DATA_SERIALIZER);
     }
 
     protected SimpleItemInv inventory = new SimpleItemInv(this);
@@ -69,7 +68,8 @@ public abstract class AugmentableMinecart extends AbstractMinecartCoFH implement
 
     protected boolean attemptFluidHandlerInteraction(Player player, InteractionHand hand) {
 
-        return getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY).map(handler -> FluidHelper.interactWithHandler(player.getItemInHand(hand), handler, player, hand)).orElse(false);
+        cofh.lib.transfer.IFluidHandler handler = this instanceof cofh.lib.transfer.IHandlerHost host ? host.getFluidHandler(null) : null;
+        return handler != null && FluidHelper.interactWithHandler(player.getItemInHand(hand), handler, player, hand);
     }
 
     @Override

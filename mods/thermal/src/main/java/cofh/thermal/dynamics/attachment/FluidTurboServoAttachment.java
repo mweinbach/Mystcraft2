@@ -1,5 +1,7 @@
 package cofh.thermal.dynamics.attachment;
 
+import cofh.lib.transfer.HandlerType;
+import java.util.Optional;
 import cofh.lib.transfer.FabricTransfer;
 
 import cofh.core.util.filter.BaseFluidFilter;
@@ -18,10 +20,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.util.LazyOptional;
 import cofh.lib.fluid.FluidStack;
-import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import cofh.lib.transfer.IFluidHandler;
 import javax.annotation.Nonnull;
 import org.jetbrains.annotations.Nullable;
@@ -56,9 +55,9 @@ public class FluidTurboServoAttachment implements IFilterableAttachment, IRedsto
     protected BaseFluidFilter filter = new BaseFluidFilter(1);
     protected RedstoneControlLogic rsControl = new RedstoneControlLogic(this);
 
-    protected LazyOptional<IFluidHandler> internalGridCap = LazyOptional.empty();
-    protected LazyOptional<IFluidHandler> gridCap = LazyOptional.empty();
-    protected LazyOptional<IFluidHandler> externalCap = LazyOptional.empty();
+    protected Optional<IFluidHandler> internalGridCap = Optional.empty();
+    protected Optional<IFluidHandler> gridCap = Optional.empty();
+    protected Optional<IFluidHandler> externalCap = Optional.empty();
 
     public FluidTurboServoAttachment(IDuct<?, ?> duct, Direction side) {
 
@@ -86,8 +85,8 @@ public class FluidTurboServoAttachment implements IFilterableAttachment, IRedsto
     @Override
     public void invalidate() {
 
-        gridCap.invalidate();
-        externalCap.invalidate();
+        gridCap = Optional.empty();
+        externalCap = Optional.empty();
     }
 
     @Override
@@ -122,9 +121,7 @@ public class FluidTurboServoAttachment implements IFilterableAttachment, IRedsto
         if (!rsControl.getState()) {
             return;
         }
-        if (!internalGridCap.isPresent()) {
-            internalGridCap = Optional.ofNullable(FabricTransfer.getFluidHandler(duct.getGrid(), null));
-        }
+        internalGridCap = duct.getGrid() == null ? Optional.empty() : duct.getGrid().getCapability(HandlerType.FLUID);
         externalCap.ifPresent(e -> internalGridCap.ifPresent(i -> i.fill(e.drain(i.fill(e.drain(amountTransfer, SIMULATE), SIMULATE), EXECUTE), EXECUTE)));
     }
 
@@ -154,35 +151,21 @@ public class FluidTurboServoAttachment implements IFilterableAttachment, IRedsto
     }
 
     @Override
-    public <T> LazyOptional<T> wrapGridCapability(@Nonnull Capability<T> cap, @Nonnull LazyOptional<T> gridLazOpt) {
+    public <T> Optional<T> wrapGridCapability(@Nonnull HandlerType<T> cap, @Nonnull Optional<T> gridLazOpt) {
 
-        if (cap == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) {
-            if (gridCap.isPresent()) {
-                return gridCap.cast();
-            }
-            Optional<T> gridOpt = gridLazOpt;
-            if (gridOpt.isPresent() && gridOpt.get() instanceof IFluidHandler handler) {
-                gridCap = LazyOptional.of(() -> new WrappedGridFluidHandler(handler));
-                gridLazOpt.addListener(e -> gridCap.invalidate());
-                return gridCap.cast();
-            }
+        if (cap == HandlerType.FLUID) {
+            gridCap = gridLazOpt.filter(IFluidHandler.class::isInstance).map(IFluidHandler.class::cast).<IFluidHandler>map(handler -> new WrappedGridFluidHandler(handler));
+            return HandlerType.cast(gridCap);
         }
         return gridLazOpt;
     }
 
     @Override
-    public <T> LazyOptional<T> wrapExternalCapability(@Nonnull Capability<T> cap, @Nonnull LazyOptional<T> extLazOpt) {
+    public <T> Optional<T> wrapExternalCapability(@Nonnull HandlerType<T> cap, @Nonnull Optional<T> extLazOpt) {
 
-        if (cap == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) {
-            if (externalCap.isPresent()) {
-                return externalCap.cast();
-            }
-            Optional<T> extOpt = extLazOpt;
-            if (extOpt.isPresent() && extOpt.get() instanceof IFluidHandler handler) {
-                externalCap = LazyOptional.of(() -> new WrappedExternalFluidHandler(handler, e -> rsControl.getState() && filter.valid(e)));
-                extLazOpt.addListener(e -> externalCap.invalidate());
-                return externalCap.cast();
-            }
+        if (cap == HandlerType.FLUID) {
+            externalCap = extLazOpt.filter(IFluidHandler.class::isInstance).map(IFluidHandler.class::cast).<IFluidHandler>map(handler -> new WrappedExternalFluidHandler(handler, e -> rsControl.getState() && filter.valid(e)));
+            return HandlerType.cast(externalCap);
         }
         return extLazOpt;
     }

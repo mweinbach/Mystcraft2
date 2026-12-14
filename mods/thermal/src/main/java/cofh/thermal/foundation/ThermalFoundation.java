@@ -52,15 +52,15 @@ public class ThermalFoundation {
         setFlag(FLAG_RESOURCE_NICKEL, true);
     }
 
-    public static final WoodType RUBBERWOOD = new WoodType("thermal:rubberwood");
+    public static final WoodType RUBBERWOOD = cofh.lib.util.helpers.WoodTypes.create("thermal:rubberwood");
 
     // region INITIALIZATION
     public void commonSetup() {
 
-        WoodType.register(RUBBERWOOD);
 
         TFndBlocks.setup();
         TFndFeatures.setup();
+        cofh.thermal.foundation.world.TFndBiomeModifications.register();
         TFndCommonSetupEvents.register();
     }
 
@@ -72,7 +72,7 @@ public class ThermalFoundation {
         PROXY.registerBoatModels();
 
         registerRenderLayers();
-        Sheets.addWoodType(RUBBERWOOD);
+        cofh.lib.util.helpers.WoodTypes.registerClient(RUBBERWOOD, new net.minecraft.resources.ResourceLocation("thermal:rubberwood"));
     }
     // endregion
 

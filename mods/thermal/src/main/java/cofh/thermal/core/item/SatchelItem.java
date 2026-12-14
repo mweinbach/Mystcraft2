@@ -39,7 +39,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
 import net.minecraft.core.Registry;
 
 import javax.annotation.Nonnull;
@@ -104,17 +103,15 @@ public class SatchelItem extends InventoryContainerItemAugmentable implements IC
     }
 
     // region HELPERS
-    public static boolean onItemPickup(EntityItemPickupEvent event, ItemStack container) {
+    public static boolean onItemPickup(Player player, ItemEntity eventItem, ItemStack container) {
 
         SatchelItem satchelItem = (SatchelItem) container.getItem();
-        if (satchelItem.getMode(container) <= 0 || !satchelItem.canPlayerAccess(container, event.getEntity())) {
+        if (satchelItem.getMode(container) <= 0 || !satchelItem.canPlayerAccess(container, player)) {
             return false;
         }
-        ItemEntity eventItem = event.getItem();
         int count = eventItem.getItem().getCount();
 
         if (satchelItem.getFilter(container).valid(eventItem.getItem())) {
-            Player player = event.getEntity();
             dropExtraItems(container, player);
 
             SimpleItemInv containerInv = satchelItem.getContainerInventory(container);

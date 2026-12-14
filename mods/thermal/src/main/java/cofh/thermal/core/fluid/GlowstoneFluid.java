@@ -35,7 +35,7 @@ public class GlowstoneFluid extends FluidCoFH {
 
         super(FLUIDS, ID_FLUID_GLOWSTONE);
 
-        bucket = ITEMS.register(bucket(ID_FLUID_GLOWSTONE), () -> new BucketItem(stillFluid, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1).tab(ThermalItemGroups.THERMAL_ITEMS)));
+        bucket = ITEMS.register(bucket(ID_FLUID_GLOWSTONE), () -> new BucketItem(stillFluid.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1).tab(ThermalItemGroups.THERMAL_ITEMS)));
     }
 
     @Override

@@ -13,8 +13,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraft.core.Registry;
 
 import java.util.ArrayList;
@@ -70,10 +68,10 @@ public class StirlingFuelManager extends SingleItemFuelManager {
         if (stack.isEmpty()) {
             return 0;
         }
-        if (stack.getItem().hasCraftingRemainingItem(stack)) {
+        if (cofh.lib.api.item.IItemHooks.stackHasCraftingRemainingItem(stack)) {
             return 0;
         }
-        int energy = ForgeHooks.getBurnTime(stack, null) * RF_PER_FURNACE_UNIT;
+        int energy = java.util.Objects.requireNonNullElse(net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.get(stack.getItem()), 0) * RF_PER_FURNACE_UNIT;
         return energy >= MIN_ENERGY ? energy : 0;
     }
 

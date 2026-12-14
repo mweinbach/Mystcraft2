@@ -8,7 +8,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.capabilities.ICapabilityProvider;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -90,9 +89,9 @@ public abstract class EnergyContainerItem extends ItemCoFH implements IEnergyCon
     }
 
     @Override
-    public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
+    public boolean exposesEnergyStorage() {
 
-        return new EnergyContainerItemWrapper(stack, this, getEnergyCapability());
+        return true;
     }
 
     // region IEnergyContainerItem

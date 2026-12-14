@@ -1,5 +1,7 @@
 package cofh.thermal.core.block.entity.storage;
 
+import cofh.lib.transfer.FabricTransfer;
+
 import java.util.Optional;
 
 import cofh.core.network.packet.client.TileStatePacket;
@@ -249,7 +251,7 @@ public class EnergyCellBlockEntity extends StorageCellBlockEntity implements ITi
             return super.getEnergyCapability(side);
         }
         return switch (reconfigControl.getSideConfig(side)) {
-            case SIDE_NONE -> LazyOptional.empty();
+            case SIDE_NONE -> null;
             case SIDE_INPUT -> inputEnergyCap;
             case SIDE_OUTPUT -> outputEnergyCap;
             default -> super.getEnergyCapability(side);

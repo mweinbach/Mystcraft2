@@ -1,53 +1,58 @@
 package cofh.core.client.model;
 
 import cofh.core.util.helpers.FluidHelper;
+import cofh.lib.client.fluid.IFluidRenderInfo;
+import cofh.lib.client.model.IGeometryBakingContext;
+import cofh.lib.client.model.IGeometryLoader;
+import cofh.lib.client.model.IUnbakedGeometry;
+import cofh.lib.fluid.FluidAttributes;
+import cofh.lib.fluid.FluidStack;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.mojang.datafixers.util.Pair;
-import com.mojang.math.Quaternion;
-import com.mojang.math.Transformation;
 import com.mojang.math.Vector3f;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import net.fabricmc.fabric.api.renderer.v1.Renderer;
+import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
+import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
+import net.fabricmc.fabric.api.renderer.v1.model.FabricBakedModel;
+import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.client.renderer.block.model.*;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.client.ForgeHooksClient;
-import net.minecraftforge.client.ForgeRenderTypes;
-import net.minecraftforge.client.RenderTypeGroup;
-import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.minecraftforge.client.model.CompositeModel;
-import net.minecraftforge.client.model.IQuadTransformer;
-import net.minecraftforge.client.model.QuadTransformers;
-import net.minecraftforge.client.model.SimpleModelState;
-import net.minecraftforge.client.model.geometry.*;
-import cofh.lib.fluid.FluidStack;
-import net.minecraft.core.Registry;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.util.Collection;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 import static cofh.lib.util.Constants.BUCKET_VOLUME;
 import static cofh.lib.util.constants.ModIds.ID_COFH_CORE;
 
+/**
+ * Item model for fluid containers: a base layer plus the contained fluid's texture cut to the "fluid_mask" layer.
+ * Glowing fluids are drawn at full brightness.
+ */
 public final class FluidContainerItemModel implements IUnbakedGeometry<FluidContainerItemModel> {
 
-    // Depth offsets to prevent Z-fighting
-    private static final Transformation FLUID_TRANSFORM = new Transformation(Vector3f.ZERO, Quaternion.ONE, new Vector3f(1, 1, 1.002f), Quaternion.ONE);
-    private static final Transformation COVER_TRANSFORM = new Transformation(Vector3f.ZERO, Quaternion.ONE, new Vector3f(1, 1, 1.004f), Quaternion.ONE);
-    // Transformer to set quads to max brightness
-    private static final IQuadTransformer MAX_LIGHTMAP_TRANSFORMER = QuadTransformers.applyingLightmap(0x00F000F0);
+    // Depth offset to prevent Z-fighting
+    private static final float FLUID_DEPTH_SCALE = 1.002F;
+    private static final int MAX_LIGHT = 0x00F000F0;
 
     @Nonnull
     private final FluidStack fluidStack;
@@ -62,71 +67,110 @@ public final class FluidContainerItemModel implements IUnbakedGeometry<FluidCont
         return new FluidContainerItemModel(newFluid);
     }
 
+    private static Material material(IGeometryBakingContext context, String... names) {
+
+        for (String name : names) {
+            if (context.hasMaterial(name)) {
+                return context.getMaterial(name);
+            }
+        }
+        return null;
+    }
+
     @Override
     public BakedModel bake(IGeometryBakingContext context, ModelBakery bakery, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState, ItemOverrides overrides, ResourceLocation modelLocation) {
 
-        Material particleLocation = context.hasMaterial("particle") ? context.getMaterial("particle") : null;
-        Material fluidMaskLocation = context.hasMaterial("fluid_mask") ? context.getMaterial("fluid_mask") : null;
-        Material baseLocation = context.hasMaterial("layer0") ? context.getMaterial("layer0") : null;
+        Material particleLocation = material(context, "particle");
+        Material fluidMaskLocation = material(context, "fluid_mask");
+        Material baseLocation = material(context, "layer0", "base");
 
         Fluid fluid = fluidStack.getFluid();
 
-        TextureAtlasSprite fluidSprite = fluid != Fluids.EMPTY ? spriteGetter.apply(ForgeHooksClient.getBlockMaterial(IClientFluidTypeExtensions.of(fluid).getStillTexture(fluidStack))) : null;
+        TextureAtlasSprite fluidSprite = fluid != Fluids.EMPTY ? spriteGetter.apply(new Material(TextureAtlas.LOCATION_BLOCKS, IFluidRenderInfo.of(fluid).getStillTexture(fluidStack))) : null;
         TextureAtlasSprite particleSprite = particleLocation != null ? spriteGetter.apply(particleLocation) : null;
         if (particleSprite == null) {
-            particleSprite = fluidSprite != null ? fluidSprite : spriteGetter.apply(baseLocation);
+            particleSprite = fluidSprite != null ? fluidSprite : baseLocation != null ? spriteGetter.apply(baseLocation) : null;
         }
-        var itemContext = StandaloneGeometryBakingContext.builder(context).withGui3d(false).withUseBlockLight(false).build(modelLocation);
-        var modelBuilder = CompositeModel.Baked.builder(itemContext, particleSprite, new ContainedFluidOverrideHandler(bakery, itemContext, this), context.getTransforms());
-        var normalRenderTypes = getLayerRenderTypes();
+        List<BakedQuad> quads = new ArrayList<>();
+        List<BakedQuad> glowing = new ArrayList<>();
 
         if (baseLocation != null) {
-            var baseSprite = spriteGetter.apply(baseLocation);
-            var unbaked = UnbakedGeometryHelper.createUnbakedItemElements(0, baseSprite);
-            var quads = UnbakedGeometryHelper.bakeElements(unbaked, $ -> baseSprite, modelState, modelLocation);
-            modelBuilder.addQuads(normalRenderTypes, quads);
+            TextureAtlasSprite baseSprite = spriteGetter.apply(baseLocation);
+            for (BlockElement element : itemElements(0, baseSprite)) {
+                bakeElement(element, baseSprite, modelState, modelLocation, quads);
+            }
         }
-
         if (fluidMaskLocation != null && fluidSprite != null) {
             TextureAtlasSprite templateSprite = spriteGetter.apply(fluidMaskLocation);
             if (templateSprite != null) {
-                // Fluid layer
-                var transformedState = new SimpleModelState(modelState.getRotation().compose(FLUID_TRANSFORM), modelState.isUvLocked());
-                var unbaked = UnbakedGeometryHelper.createUnbakedItemMaskElements(1, templateSprite); // Use template as mask
-                var quads = UnbakedGeometryHelper.bakeElements(unbaked, $ -> fluidSprite, transformedState, modelLocation); // Bake with fluid texture
-
-                var unlit = fluid.getFluidType().getLightLevel() > 0;
-                var renderTypes = getLayerRenderTypes();
-                if (unlit) {
-                    MAX_LIGHTMAP_TRANSFORMER.processInPlace(quads);
+                ModelState fluidState = new FluidLayerState(modelState);
+                boolean unlit = FluidAttributes.isCoFH(fluid) ? FluidAttributes.of(fluid).getLightLevel() > 0 : fluid.defaultFluidState().createLegacyBlock().getLightEmission() > 0;
+                for (BlockElement element : maskElements(1, templateSprite)) {
+                    bakeElement(element, fluidSprite, fluidState, modelLocation, unlit ? glowing : quads);
                 }
-                modelBuilder.addQuads(renderTypes, quads);
             }
         }
-        modelBuilder.setParticle(particleSprite);
-        return modelBuilder.build();
+        ItemOverrides handler = new ContainedFluidOverrideHandler(bakery, context, this);
+        return new Baked(quads, glowing, particleSprite, context.getTransforms(), handler);
+    }
+
+    private static void bakeElement(BlockElement element, TextureAtlasSprite sprite, ModelState state, ResourceLocation location, List<BakedQuad> out) {
+
+        for (Map.Entry<Direction, BlockElementFace> face : element.faces.entrySet()) {
+            out.add(BlockModel.bakeFace(element, face.getValue(), sprite, face.getKey(), state, location));
+        }
+    }
+
+    /**
+     * Vanilla's generated-item elements for one layer (front, back and edge faces).
+     */
+    private static List<BlockElement> itemElements(int layer, TextureAtlasSprite sprite) {
+
+        return new ItemModelGenerator().processFrames(layer, "layer" + layer, sprite);
+    }
+
+    /**
+     * Front and back faces covering only the opaque pixels of the mask, one element per horizontal run of pixels.
+     */
+    private static List<BlockElement> maskElements(int tintIndex, TextureAtlasSprite mask) {
+
+        List<BlockElement> elements = new ArrayList<>();
+        int width = mask.getWidth();
+        int height = mask.getHeight();
+        float xScale = 16.0F / width;
+        float yScale = 16.0F / height;
+        for (int y = 0; y < height; ++y) {
+            int start = -1;
+            for (int x = 0; x <= width; ++x) {
+                boolean opaque = x < width && !mask.isTransparent(0, x, y);
+                if (opaque && start < 0) {
+                    start = x;
+                } else if (!opaque && start >= 0) {
+                    float u0 = start * xScale;
+                    float u1 = x * xScale;
+                    float v0 = y * yScale;
+                    float v1 = (y + 1) * yScale;
+                    Map<Direction, BlockElementFace> faces = new EnumMap<>(Direction.class);
+                    faces.put(Direction.SOUTH, new BlockElementFace(null, tintIndex, "layer" + tintIndex, new BlockFaceUV(new float[]{u0, v0, u1, v1}, 0)));
+                    faces.put(Direction.NORTH, new BlockElementFace(null, tintIndex, "layer" + tintIndex, new BlockFaceUV(new float[]{u1, v0, u0, v1}, 0)));
+                    elements.add(new BlockElement(new Vector3f(u0, 16.0F - v1, 7.5F), new Vector3f(u1, 16.0F - v0, 8.5F), faces, null, true));
+                    start = -1;
+                }
+            }
+        }
+        return elements;
     }
 
     @Override
     public Collection<Material> getMaterials(IGeometryBakingContext owner, Function<ResourceLocation, UnbakedModel> modelGetter, Set<Pair<String, String>> missingTextureErrors) {
 
         Set<Material> texs = Sets.newHashSet();
-
-        if (owner.hasMaterial("particle")) {
-            texs.add(owner.getMaterial("particle"));
-        }
-        if (owner.hasMaterial("fluid_mask")) {
-            texs.add(owner.getMaterial("fluid_mask"));
-        }
-        if (owner.hasMaterial("layer0")) {
-            texs.add(owner.getMaterial("layer0"));
+        for (String name : new String[]{"particle", "fluid_mask", "layer0", "base"}) {
+            if (owner.hasMaterial(name)) {
+                texs.add(owner.getMaterial(name));
+            }
         }
         return texs;
-    }
-
-    public static RenderTypeGroup getLayerRenderTypes() {
-
-        return new RenderTypeGroup(RenderType.cutout(), ForgeRenderTypes.ITEM_LAYERED_CUTOUT.get());
     }
 
     public static class Loader implements IGeometryLoader<FluidContainerItemModel> {
@@ -138,12 +182,130 @@ public final class FluidContainerItemModel implements IUnbakedGeometry<FluidCont
             if (jsonObject.has("fluid")) {
                 ResourceLocation fluidName = new ResourceLocation(jsonObject.get("fluid").getAsString());
                 Fluid fluid = Registry.FLUID.get(fluidName);
-                if (fluid != null) {
+                if (fluid != Fluids.EMPTY) {
                     stack = new FluidStack(fluid, BUCKET_VOLUME);
                 }
             }
             // create new model with correct liquid
             return new FluidContainerItemModel(stack);
+        }
+
+    }
+
+    /**
+     * Pushes the fluid layer slightly outwards so it does not Z-fight with the base layer.
+     */
+    private record FluidLayerState(ModelState parent) implements ModelState {
+
+        @Override
+        public com.mojang.math.Transformation getRotation() {
+
+            return parent.getRotation().compose(new com.mojang.math.Transformation(null, null, new Vector3f(1, 1, FLUID_DEPTH_SCALE), null));
+        }
+
+        @Override
+        public boolean isUvLocked() {
+
+            return parent.isUvLocked();
+        }
+
+    }
+
+    private static final class Baked implements BakedModel, FabricBakedModel {
+
+        private final List<BakedQuad> quads;
+        private final List<BakedQuad> glowing;
+        private final List<BakedQuad> all;
+        private final TextureAtlasSprite particle;
+        private final ItemTransforms transforms;
+        private final ItemOverrides overrides;
+
+        Baked(List<BakedQuad> quads, List<BakedQuad> glowing, TextureAtlasSprite particle, ItemTransforms transforms, ItemOverrides overrides) {
+
+            this.quads = quads;
+            this.glowing = glowing;
+            this.all = new ArrayList<>(quads);
+            this.all.addAll(glowing);
+            this.particle = particle;
+            this.transforms = transforms;
+            this.overrides = overrides;
+        }
+
+        @Override
+        public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand) {
+
+            return side == null ? all : Collections.emptyList();
+        }
+
+        @Override
+        public boolean isVanillaAdapter() {
+
+            return glowing.isEmpty() || RendererAccess.INSTANCE.getRenderer() == null;
+        }
+
+        @Override
+        public void emitBlockQuads(BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, RenderContext context) {
+
+            context.fallbackConsumer().accept(this);
+        }
+
+        @Override
+        public void emitItemQuads(ItemStack stack, Supplier<RandomSource> randomSupplier, RenderContext context) {
+
+            Renderer renderer = RendererAccess.INSTANCE.getRenderer();
+            var material = renderer.materialFinder().find();
+            QuadEmitter emitter = context.getEmitter();
+            for (BakedQuad quad : quads) {
+                emitter.fromVanilla(quad, material, null);
+                emitter.emit();
+            }
+            for (BakedQuad quad : glowing) {
+                emitter.fromVanilla(quad, material, null);
+                emitter.lightmap(MAX_LIGHT, MAX_LIGHT, MAX_LIGHT, MAX_LIGHT);
+                emitter.emit();
+            }
+        }
+
+        @Override
+        public boolean useAmbientOcclusion() {
+
+            return false;
+        }
+
+        @Override
+        public boolean isGui3d() {
+
+            return false;
+        }
+
+        @Override
+        public boolean usesBlockLight() {
+
+            return false;
+        }
+
+        @Override
+        public boolean isCustomRenderer() {
+
+            return false;
+        }
+
+        @Override
+        public TextureAtlasSprite getParticleIcon() {
+
+            return particle;
+        }
+
+        @Override
+        public ItemTransforms getTransforms() {
+
+            return transforms;
+        }
+
+        @Override
+        public ItemOverrides getOverrides() {
+
+            return overrides;
         }
 
     }
@@ -167,13 +329,13 @@ public final class FluidContainerItemModel implements IUnbakedGeometry<FluidCont
 
             FluidStack fluidStack = FluidHelper.getFluidContainedInItem(stack).orElse(FluidStack.EMPTY);
             int fluidHash = FluidHelper.fluidHashcode(fluidStack);
-            if (!cache.containsKey(fluidHash)) {
+            BakedModel cached = cache.get(fluidHash);
+            if (cached == null) {
                 FluidContainerItemModel unbaked = this.parent.withProperties(fluidStack);
-                BakedModel bakedModel = unbaked.bake(owner, bakery, Material::sprite, BlockModelRotation.X0_Y0, this, new ResourceLocation(ID_COFH_CORE, "fluid_container_override"));
-                cache.put(fluidHash, bakedModel);
-                return bakedModel;
+                cached = unbaked.bake(owner, bakery, Material::sprite, BlockModelRotation.X0_Y0, this, new ResourceLocation(ID_COFH_CORE, "fluid_container_override"));
+                cache.put(fluidHash, cached);
             }
-            return cache.get(fluidHash);
+            return cached;
         }
 
     }

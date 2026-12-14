@@ -1,5 +1,7 @@
 package cofh.core.util.helpers;
 
+import cofh.lib.transfer.FabricTransfer;
+
 import cofh.lib.api.item.IFluidContainerItem;
 import cofh.lib.fluid.FluidStorageCoFH;
 import cofh.lib.tags.FluidTagsCoFH;
@@ -31,16 +33,13 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fluids.FluidActionResult;
 import cofh.lib.fluid.FluidStack;
-import net.minecraftforge.fluids.FluidUtil;
-import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
+import cofh.lib.fluid.FluidAttributes;
+import cofh.lib.client.fluid.IFluidRenderInfo;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import cofh.lib.transfer.IFluidHandler;
 import cofh.lib.transfer.IFluidHandlerItem;
 import cofh.lib.transfer.IItemHandler;
-import net.minecraftforge.items.wrapper.InvWrapper;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -194,7 +193,7 @@ public final class FluidHelper {
         return !item.isEmpty() && Optional.ofNullable(FabricTransfer.getFluidHandler(item, null)).isPresent();
     }
 
-    public static LazyOptional<IFluidHandlerItem> getFluidHandlerCap(@Nonnull ItemStack stack) {
+    public static Optional<IFluidHandlerItem> getFluidHandlerCap(@Nonnull ItemStack stack) {
 
         return Optional.ofNullable(FabricTransfer.getFluidHandler(stack, null));
     }
@@ -331,13 +330,7 @@ public final class FluidHelper {
             player.level.playSound(null, player.getX(), player.getY() + 0.5, player.getZ(), SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
             return true;
         }
-        IItemHandler playerInv = new InvWrapper(player.getInventory());
-        FluidActionResult result = FluidUtil.tryEmptyContainerAndStow(stack, handler, playerInv, Integer.MAX_VALUE, player, true);
-        if (result.isSuccess()) {
-            player.setItemInHand(hand, result.getResult());
-            return true;
-        }
-        return false;
+        return FabricTransfer.emptyHeldContainer(handler, player, hand);
     }
 
     /**
@@ -366,16 +359,17 @@ public final class FluidHelper {
                     if (player.getAbilities().instabuild) {
                         handler.drain(new FluidStack(containedFluid, tankSpace), EXECUTE);
                     } else {
-                        FluidUtil.tryFluidTransfer(e, handler, new FluidStack(containedFluid, tankSpace), true);
+                        FluidStack drained = handler.drain(new FluidStack(containedFluid, tankSpace), SIMULATE);
+                        int filled = e.fill(drained, EXECUTE);
+                        if (filled > 0) {
+                            handler.drain(new FluidStack(containedFluid, filled), EXECUTE);
+                        }
                     }
                 });
                 return true;
             }
         }
-        IItemHandler playerInv = new InvWrapper(player.getInventory());
-        FluidActionResult result = FluidUtil.tryFillContainerAndStow(stack, handler, playerInv, Integer.MAX_VALUE, player, true);
-        if (result.isSuccess()) {
-            player.setItemInHand(hand, result.getResult());
+        if (FabricTransfer.fillHeldContainer(handler, player, hand)) {
             return true;
         }
         return false;
@@ -488,27 +482,27 @@ public final class FluidHelper {
     // region PROPERTY HELPERS
     public static int color(FluidStack stack) {
 
-        return !stack.isEmpty() && stack.getFluid() != null ? IClientFluidTypeExtensions.of(stack.getFluid()).getTintColor(stack) : 0;
+        return !stack.isEmpty() && stack.getFluid() != null ? IFluidRenderInfo.of(stack.getFluid()).getTintColor(stack) : 0;
     }
 
     public static int luminosity(FluidStack stack) {
 
-        return !stack.isEmpty() && stack.getFluid() != null ? stack.getFluid().getFluidType().getLightLevel(stack) : 0;
+        return !stack.isEmpty() && stack.getFluid() != null ? (FluidAttributes.isCoFH(stack.getFluid()) ? FluidAttributes.of(stack.getFluid()).getLightLevel(stack) : FluidVariantAttributes.getLuminance(stack.variant())) : 0;
     }
 
     public static int density(FluidStack stack) {
 
-        return !stack.isEmpty() && stack.getFluid() != null ? stack.getFluid().getFluidType().getDensity(stack) : 0;
+        return !stack.isEmpty() && stack.getFluid() != null ? (FluidAttributes.isCoFH(stack.getFluid()) ? FluidAttributes.of(stack.getFluid()).getDensity(stack) : FluidVariantAttributes.isLighterThanAir(stack.variant()) ? -1000 : 1000) : 0;
     }
 
     public static int temperature(FluidStack stack) {
 
-        return !stack.isEmpty() && stack.getFluid() != null ? stack.getFluid().getFluidType().getTemperature(stack) : 0;
+        return !stack.isEmpty() && stack.getFluid() != null ? (FluidAttributes.isCoFH(stack.getFluid()) ? FluidAttributes.of(stack.getFluid()).getTemperature(stack) : FluidVariantAttributes.getTemperature(stack.variant())) : 0;
     }
 
     public static int viscosity(FluidStack stack) {
 
-        return !stack.isEmpty() && stack.getFluid() != null ? stack.getFluid().getFluidType().getViscosity(stack) : 0;
+        return !stack.isEmpty() && stack.getFluid() != null ? (FluidAttributes.isCoFH(stack.getFluid()) ? FluidAttributes.of(stack.getFluid()).getViscosity(stack) : FluidVariantAttributes.getViscosity(stack.variant(), null) * 200) : 0;
     }
     // endregion
 

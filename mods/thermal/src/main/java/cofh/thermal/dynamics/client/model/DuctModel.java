@@ -14,9 +14,9 @@ import net.minecraft.client.resources.model.*;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
-import net.minecraftforge.client.model.geometry.IGeometryBakingContext;
-import net.minecraftforge.client.model.geometry.IGeometryLoader;
-import net.minecraftforge.client.model.geometry.IUnbakedGeometry;
+import cofh.lib.client.model.IGeometryBakingContext;
+import cofh.lib.client.model.IGeometryLoader;
+import cofh.lib.client.model.IUnbakedGeometry;
 
 import javax.annotation.Nullable;
 import java.util.*;

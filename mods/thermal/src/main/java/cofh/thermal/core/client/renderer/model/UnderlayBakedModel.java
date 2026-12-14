@@ -13,8 +13,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.model.BakedModelWrapper;
-import net.minecraftforge.client.model.IDynamicBakedModel;
+import cofh.lib.client.model.BakedModelWrapper;
+import cofh.lib.client.model.IDynamicBakedModel;
 import cofh.lib.client.model.ModelData;
 import cofh.lib.fluid.FluidStack;
 
@@ -47,7 +47,7 @@ public class UnderlayBakedModel extends BakedModelWrapper<BakedModel> implements
     @Nonnull
     public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, @Nonnull RandomSource rand, @Nonnull ModelData extraData, @Nullable RenderType renderType) {
 
-        return addUnderlayQuads(new LinkedList<>(originalModel.getQuads(state, side, rand, extraData, renderType)), state, side, rand, extraData, renderType);
+        return addUnderlayQuads(new LinkedList<>(cofh.lib.client.model.IDynamicBakedModel.quadsOf(originalModel, state, side, rand, extraData, renderType)), state, side, rand, extraData, renderType);
     }
 
     // region HELPERS

@@ -1,5 +1,6 @@
 package cofh.thermal.core.block.entity.device;
 
+import cofh.lib.transfer.FabricTransfer;
 import cofh.core.util.helpers.AugmentDataHelper;
 import cofh.core.util.helpers.FluidHelper;
 import cofh.lib.api.block.entity.ITickableTile;
@@ -20,7 +21,6 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import cofh.lib.client.model.ModelData;
 import cofh.lib.fluid.FluidStack;
-import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -70,7 +70,7 @@ public class DeviceWaterGenTile extends DeviceBlockEntity implements ITickableTi
     @Override
     protected void updateValidity() {
 
-        if (level == null || !level.isAreaLoaded(worldPosition, 1)) {
+        if (level == null || !level.hasChunksAt(worldPosition.offset(-(1), -(1), -(1)), worldPosition.offset(1, 1, 1))) {
             return;
         }
         int adjWaterSource = 0;
@@ -114,8 +114,7 @@ public class DeviceWaterGenTile extends DeviceBlockEntity implements ITickableTi
     protected void fillFluid() {
 
         if (!fillSlot.isEmpty()) {
-            fillSlot.getItemStack()
-                    .getCapability(CapabilityFluidHandler.FLUID_HANDLER_ITEM_CAPABILITY, null)
+            java.util.Optional.ofNullable(FabricTransfer.getFluidHandler(fillSlot.getItemStack()))
                     .ifPresent(c -> {
                         tank.drain(c.fill(new FluidStack(tank.getFluidStack(), (int) (BUCKET_VOLUME * baseMod)), EXECUTE), EXECUTE);
                         fillSlot.setItemStack(c.getContainer());

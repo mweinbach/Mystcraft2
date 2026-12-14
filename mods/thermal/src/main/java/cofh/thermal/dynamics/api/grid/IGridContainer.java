@@ -1,6 +1,5 @@
 package cofh.thermal.dynamics.api.grid;
 
-import cofh.thermal.dynamics.api.TDynApi;
 import cofh.thermal.dynamics.grid.Grid;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -52,7 +51,7 @@ public interface IGridContainer {
     static IGridContainer getCapability(LevelAccessor la) {
 
         if (!(la instanceof Level level)) return null;
-        return level.getCapability(TDynApi.GRID_CONTAINER_CAPABILITY).resolve().orElse(null);
+        return cofh.thermal.dynamics.handler.GridContainerStorage.get(level);
     }
 
 }

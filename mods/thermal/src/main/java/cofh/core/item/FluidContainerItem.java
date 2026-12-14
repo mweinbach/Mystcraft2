@@ -12,7 +12,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import cofh.lib.fluid.FluidStack;
 
 import javax.annotation.Nullable;
@@ -116,9 +115,9 @@ public class FluidContainerItem extends ItemCoFH implements IFluidContainerItem,
     }
 
     @Override
-    public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
+    public boolean exposesFluidHandler() {
 
-        return new FluidContainerItemWrapper(stack, this);
+        return true;
     }
 
     // region IFluidContainerItem

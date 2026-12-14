@@ -20,7 +20,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.common.capabilities.Capability;
 import cofh.lib.transfer.IEnergyStorage;
 
 import static cofh.lib.util.Constants.FALSE;
@@ -186,12 +185,6 @@ public class TCoreItems {
         registerItem(ID_WRENCH, () -> new WrenchItem(new Item.Properties().stacksTo(1).tab(group)));
         registerItem(ID_REDPRINT, () -> new RedprintItem(new Item.Properties().stacksTo(1).tab(group)));
         registerItem(ID_RF_POTATO, () -> new EnergyContainerItem(new Item.Properties().stacksTo(1).tab(group), 100000, 40) {
-
-            @Override
-            public Capability<? extends IEnergyStorage> getEnergyCapability() {
-
-                return ThermalEnergyHelper.getBaseEnergySystem();
-            }
         });
         registerItem(ID_XP_CRYSTAL, () -> new XpCrystalItem(new Item.Properties().stacksTo(1).tab(group), 10000));
         registerItem(ID_LOCK, () -> new LockItem(new Item.Properties().tab(group)));

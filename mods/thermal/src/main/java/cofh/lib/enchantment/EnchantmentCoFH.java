@@ -5,7 +5,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentCategory;
 
-public abstract class EnchantmentCoFH extends Enchantment {
+public abstract class EnchantmentCoFH extends Enchantment implements cofh.lib.api.item.IEnchantmentHooks {
 
     protected boolean enable = true;
 
@@ -76,7 +76,7 @@ public abstract class EnchantmentCoFH extends Enchantment {
     @Override
     public boolean canApplyAtEnchantingTable(ItemStack stack) {
 
-        return enable && super.canApplyAtEnchantingTable(stack);
+        return enable && cofh.lib.api.item.IEnchantmentHooks.super.canApplyAtEnchantingTable(stack);
     }
 
     @Override

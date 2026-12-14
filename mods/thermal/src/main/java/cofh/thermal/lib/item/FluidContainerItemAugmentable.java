@@ -51,7 +51,7 @@ public class FluidContainerItemAugmentable extends FluidContainerItem implements
     @Override
     public int getEnchantmentValue(ItemStack stack) {
 
-        return Math.round(super.getEnchantmentValue(stack) * getBaseMod(stack));
+        return Math.round(super.getEnchantmentValue() * getBaseMod(stack));
     }
 
     protected float getBaseMod(ItemStack stack) {

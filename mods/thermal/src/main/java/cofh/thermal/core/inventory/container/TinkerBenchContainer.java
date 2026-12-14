@@ -151,7 +151,7 @@ public class TinkerBenchContainer extends TileCoFHContainer {
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
 
-        if (index == tinkerSlot.getSlotIndex()) {
+        if (index == tinkerSlot.getContainerSlot()) {
             writeAugmentsToItem(tinkerSlot.getItem());
         }
         return super.quickMoveStack(player, index);

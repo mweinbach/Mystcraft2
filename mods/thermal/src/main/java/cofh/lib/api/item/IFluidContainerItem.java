@@ -19,6 +19,15 @@ import static cofh.lib.util.constants.NBTTags.TAG_FLUID;
  */
 public interface IFluidContainerItem extends IContainerItem {
 
+    /**
+     * Whether stacks of this item expose their tank to other blocks and mods (Forge's item capability). Upstream
+     * attached the capability only to some container items, such as {@code cofh.core.item.FluidContainerItem}.
+     */
+    default boolean exposesFluidHandler() {
+
+        return false;
+    }
+
     default CompoundTag getOrCreateTankTag(ItemStack container) {
 
         return container.getOrCreateTag();

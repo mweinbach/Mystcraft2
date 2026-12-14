@@ -204,7 +204,7 @@ public class DetonateUtils {
             double distance = iterPos.distToCenterSqr(explosive.position());
             if (distance < f2) {
                 BlockState state = level.getBlockState(iterPos);
-                if (!state.isAir() && state.getBlock().getExplosionResistance(state, level, iterPos, explosion) < maxResistance - (maxResistance * distance / f2)) {
+                if (!state.isAir() && state.getBlock().getExplosionResistance() < maxResistance - (maxResistance * distance / f2)) {
                     level.setBlockAndUpdate(iterPos, Blocks.AIR.defaultBlockState());
                 }
             }

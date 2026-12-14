@@ -81,7 +81,7 @@ public class TileBlockCoFH extends Block implements EntityBlock, IDismantleable 
                         return InteractionResult.SUCCESS;
                     }
                 } else {
-                    BlockState rotState = rotate(state, worldIn, pos, Rotation.CLOCKWISE_90);
+                    BlockState rotState = state.rotate(Rotation.CLOCKWISE_90);
                     if (rotState != state) {
                         worldIn.setBlockAndUpdate(pos, rotState);
                         return InteractionResult.SUCCESS;

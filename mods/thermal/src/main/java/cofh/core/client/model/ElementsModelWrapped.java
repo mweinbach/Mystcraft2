@@ -18,11 +18,12 @@ import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
-import net.minecraftforge.client.model.IModelBuilder;
-import net.minecraftforge.client.model.SimpleModelState;
-import net.minecraftforge.client.model.geometry.IGeometryBakingContext;
-import net.minecraftforge.client.model.geometry.IGeometryLoader;
-import net.minecraftforge.client.model.geometry.SimpleUnbakedGeometry;
+import cofh.lib.client.model.IGeometryBakingContext;
+import cofh.lib.client.model.IGeometryLoader;
+import cofh.lib.client.model.IUnbakedGeometry;
+import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.SimpleBakedModel;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -31,9 +32,9 @@ import java.util.Set;
 import java.util.function.Function;
 
 /**
- * Why does this class exist? Because Forge made some dumb decisions.
+ * Bakes a model's "elements" like vanilla does, for geometry loaders that wrap the result.
  */
-public class ElementsModelWrapped extends SimpleUnbakedGeometry<ElementsModelWrapped> {
+public class ElementsModelWrapped implements IUnbakedGeometry<ElementsModelWrapped> {
 
     private final List<BlockElement> elements;
 
@@ -43,26 +44,25 @@ public class ElementsModelWrapped extends SimpleUnbakedGeometry<ElementsModelWra
     }
 
     @Override
-    public void addQuads(IGeometryBakingContext context, IModelBuilder<?> modelBuilder, ModelBakery bakery, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState, ResourceLocation modelLocation) {
+    public BakedModel bake(IGeometryBakingContext context, ModelBakery bakery, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState, ItemOverrides overrides, ResourceLocation modelLocation) {
 
-        var rootTransform = context.getRootTransform();
-        if (!rootTransform.isIdentity())
-            modelState = new SimpleModelState(modelState.getRotation().compose(rootTransform), modelState.isUvLocked());
-
+        TextureAtlasSprite particle = spriteGetter.apply(context.getMaterial("particle"));
+        SimpleBakedModel.Builder builder = new SimpleBakedModel.Builder(context.useAmbientOcclusion(), context.useBlockLight(), context.isGui3d(), context.getTransforms(), overrides).particle(particle);
         for (BlockElement element : elements) {
             for (Direction direction : element.faces.keySet()) {
                 var face = element.faces.get(direction);
                 var sprite = spriteGetter.apply(context.getMaterial(face.texture));
                 var quad = BlockModel.bakeFace(element, face, sprite, direction, modelState, modelLocation);
 
-                if (face.cullForDirection == null)
-                    modelBuilder.addUnculledFace(quad);
-                else
-                    modelBuilder.addCulledFace(modelState.getRotation().rotateTransform(face.cullForDirection), quad);
+                if (face.cullForDirection == null) {
+                    builder.addUnculledFace(quad);
+                } else {
+                    builder.addCulledFace(Direction.rotate(modelState.getRotation().getMatrix(), face.cullForDirection), quad);
+                }
             }
         }
+        return builder.build();
     }
-
     @Override
     public Collection<Material> getMaterials(IGeometryBakingContext context, Function<ResourceLocation, UnbakedModel> modelGetter, Set<Pair<String, String>> missingTextureErrors) {
 

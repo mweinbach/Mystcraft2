@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.IPlantable;
+import cofh.lib.block.PlantType;
 
 public class TilledChargedSoilBlock extends ChargedSoilBlock {
 
@@ -43,9 +43,9 @@ public class TilledChargedSoilBlock extends ChargedSoilBlock {
     }
 
     @Override
-    public boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, Direction facing, IPlantable plantable) {
+    public boolean isTilled() {
 
-        return canSustainPlant(state, world, pos, facing, plantable, true);
+        return true;
     }
 
     @Override

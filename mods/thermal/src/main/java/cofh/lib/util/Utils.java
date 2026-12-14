@@ -1,5 +1,6 @@
 package cofh.lib.util;
 
+import cofh.lib.util.helpers.MenuHelper;
 import cofh.lib.enchantment.EnchantmentCoFH;
 import cofh.lib.tags.ItemTagsCoFH;
 import cofh.lib.util.helpers.MathHelper;
@@ -41,13 +42,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
 import cofh.lib.config.ConfigBuilder;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.EntityTeleportEvent;
 import cofh.lib.fluid.FluidStack;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.fml.ModList;
 import net.minecraft.core.Registry;
 import org.lwjgl.glfw.GLFW;
 
@@ -68,7 +64,7 @@ public class Utils {
 
     public static boolean isModLoaded(String modid) {
 
-        return ModList.get().isLoaded(modid);
+        return net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded(modid);
     }
 
     public static boolean isClientWorld(Level world) {
@@ -414,23 +410,19 @@ public class Utils {
 
     public static boolean teleportEntityTo(LivingEntity entity, double x, double y, double z) {
 
-        EntityTeleportEvent.EnderEntity event = new EntityTeleportEvent.EnderEntity(entity, x, y, z);
-        if (MinecraftForge.EVENT_BUS.post(event)) {
-            return false;
-        }
         if (entity instanceof ServerPlayer player && !isFakePlayer(entity)) {
             if (player.connection.getConnection().isConnected() && !player.isSleeping()) {
                 if (entity.isPassenger()) {
                     entity.stopRiding();
                 }
-                entity.teleportTo(event.getTargetX(), event.getTargetY(), event.getTargetZ());
+                entity.teleportTo(x, y, z);
                 entity.fallDistance = 0.0F;
             }
         } else {
             if (entity.isPassenger()) {
                 entity.stopRiding();
             }
-            entity.teleportTo(event.getTargetX(), event.getTargetY(), event.getTargetZ());
+            entity.teleportTo(x, y, z);
             entity.fallDistance = 0.0F;
         }
         entity.playSound(SoundEvents.ENDERMAN_TELEPORT, 1.0F, 1.0F);

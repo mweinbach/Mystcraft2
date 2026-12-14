@@ -7,9 +7,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.capabilities.Capability;
+import cofh.lib.transfer.HandlerType;
 import cofh.lib.api.INBTSerializable;
-import net.minecraftforge.common.util.LazyOptional;
+import java.util.Optional;
 
 import javax.annotation.Nonnull;
 
@@ -66,10 +66,10 @@ public interface IAttachment extends INBTSerializable<CompoundTag> {
      * This allows for the grid's capability to be "wrapped" by an attachment.
      *
      * @param cap        The capability being queried (e.g., ENERGY).
-     * @param gridLazOpt The returned LazyOptional from the grid (or a LazyOptional.empty())
+     * @param gridLazOpt The returned handler from the grid (or empty)
      * @return The wrapped capability.
      */
-    default <T> LazyOptional<T> wrapGridCapability(@Nonnull Capability<T> cap, @Nonnull LazyOptional<T> gridLazOpt) {
+    default <T> Optional<T> wrapGridCapability(@Nonnull HandlerType<T> cap, @Nonnull Optional<T> gridLazOpt) {
 
         return gridLazOpt;
     }
@@ -78,10 +78,10 @@ public interface IAttachment extends INBTSerializable<CompoundTag> {
      * This allows for a tile's capability to be "wrapped" by an attachment.
      *
      * @param cap       The capability being queried (e.g., ENERGY).
-     * @param extLazOpt The returned LazyOptional from the tile (or a LazyOptional.empty())
+     * @param extLazOpt The returned handler from the tile (or empty)
      * @return The wrapped capability.
      */
-    default <T> LazyOptional<T> wrapExternalCapability(@Nonnull Capability<T> cap, @Nonnull LazyOptional<T> extLazOpt) {
+    default <T> Optional<T> wrapExternalCapability(@Nonnull HandlerType<T> cap, @Nonnull Optional<T> extLazOpt) {
 
         return extLazOpt;
     }

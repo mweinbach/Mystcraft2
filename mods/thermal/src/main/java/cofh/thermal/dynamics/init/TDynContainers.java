@@ -1,5 +1,6 @@
 package cofh.thermal.dynamics.init;
 
+import cofh.lib.util.helpers.MenuHelper;
 import cofh.core.util.ProxyUtils;
 import cofh.thermal.dynamics.inventory.container.ItemBufferContainer;
 import cofh.thermal.dynamics.inventory.container.attachment.EnergyLimiterAttachmentContainer;

@@ -1,6 +1,5 @@
 package cofh.thermal.dynamics.api.grid;
 
-import cofh.thermal.dynamics.api.TDynApi;
 import cofh.thermal.dynamics.attachment.IAttachment;
 import cofh.thermal.dynamics.grid.Grid;
 import cofh.thermal.dynamics.grid.GridNode;
@@ -10,7 +9,6 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.capabilities.Capability;
 import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.Nonnull;
@@ -24,7 +22,7 @@ import javax.annotation.Nonnull;
  * or exposed via a {@link Capability}.
  *
  * @author covers1624
- * @see TDynApi#GRID_HOST_CAPABILITY
+ * Block entities expose this by implementing it.
  */
 public interface IDuct<G extends Grid<G, N>, N extends GridNode<G>> {
 

@@ -157,7 +157,7 @@ public class Blizz extends Monster {
     }
 
     @Override
-    public ItemStack getPickedResult(HitResult target) {
+    public ItemStack getPickResult() {
 
         return new ItemStack(ITEMS.get("blizz_spawn_egg"));
     }

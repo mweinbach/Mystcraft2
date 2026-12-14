@@ -10,25 +10,45 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.IPlantable;
-import net.minecraftforge.common.PlantType;
-import net.minecraftforge.common.ToolAction;
-import net.minecraftforge.common.ToolActions;
+import cofh.lib.block.PlantType;
+import net.fabricmc.fabric.api.registry.TillableBlockRegistry;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Supplier;
 
 import static cofh.lib.util.Constants.FUNGUS;
-import static net.minecraftforge.common.PlantType.*;
+import static cofh.lib.block.PlantType.*;
 
 public class SoilBlock extends Block {
 
     protected static final VoxelShape SHAPE_TILLED = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 15.0D, 16.0D);
+
+    private static final List<SoilBlock> SOILS = new ArrayList<>();
 
     protected Supplier<Block> otherBlock = () -> Blocks.DIRT;
 
     public SoilBlock(Properties properties) {
 
         super(properties);
+        SOILS.add(this);
+    }
+
+    /**
+     * Lets hoes till untilled soils into their tilled block (Forge: getToolModifiedState with HOE_TILL).
+     */
+    public static void registerTillables() {
+
+        for (SoilBlock soil : SOILS) {
+            if (!soil.isTilled()) {
+                TillableBlockRegistry.register(soil, context -> context.getLevel().getBlockState(context.getClickedPos().above()).isAir(), soil.otherBlock.get().defaultBlockState());
+            }
+        }
+    }
+
+    public boolean isTilled() {
+
+        return false;
     }
 
     public SoilBlock otherBlock(Supplier<Block> dirt) {
@@ -37,18 +57,20 @@ public class SoilBlock extends Block {
         return this;
     }
 
-    @Override
-    public boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, Direction facing, IPlantable plantable) {
+    /**
+     * Whether a plant of the given type may grow on this soil; checked from {@code cofh.core.mixin.CropBlockMixin},
+     * {@code StemBlockMixin} and {@code BushBlockMixin}.
+     */
+    public boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, Direction facing, PlantType type) {
 
-        return canSustainPlant(state, world, pos, facing, plantable, false);
+        return canSustainPlant(state, world, pos, facing, type, isTilled());
     }
 
-    protected boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, Direction facing, IPlantable plantable, boolean tilled) {
+    protected boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, Direction facing, PlantType type, boolean tilled) {
 
-        if (plantable.getPlant(world, pos.relative(facing)).getBlock() instanceof AttachedStemBlock) {
+        if (world.getBlockState(pos.relative(facing)).getBlock() instanceof AttachedStemBlock) {
             return true;
         }
-        PlantType type = plantable.getPlantType(world, pos.above());
 
         if (type == CROP) {
             return tilled;
@@ -70,21 +92,9 @@ public class SoilBlock extends Block {
         return false;
     }
 
-    @Override
     public boolean isFertile(BlockState state, BlockGetter world, BlockPos pos) {
 
         return true;
-    }
-
-    @Override
-    public BlockState getToolModifiedState(BlockState state, UseOnContext context, ToolAction toolAction, boolean simulate) {
-
-        if (ToolActions.HOE_TILL == toolAction && context.getItemInHand().canPerformAction(ToolActions.HOE_TILL)) {
-            if (context.getLevel().getBlockState(context.getClickedPos().above()).isAir()) {
-                return otherBlock.get().defaultBlockState();
-            }
-        }
-        return state;
     }
 
 }

@@ -89,7 +89,7 @@ public class DeviceRockGenTile extends DeviceBlockEntity implements ITickableTil
     @Override
     protected void updateValidity() {
 
-        if (level == null || !level.isAreaLoaded(worldPosition, 1)) {
+        if (level == null || !level.hasChunksAt(worldPosition.offset(-(1), -(1), -(1)), worldPosition.offset(1, 1, 1))) {
             return;
         }
         adjLava = 0;

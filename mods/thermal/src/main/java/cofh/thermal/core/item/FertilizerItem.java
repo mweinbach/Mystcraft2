@@ -19,8 +19,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.IPlantable;
-import net.minecraftforge.event.ForgeEventFactory;
+import cofh.lib.block.PlantType;
 
 import javax.annotation.Nullable;
 
@@ -63,10 +62,6 @@ public class FertilizerItem extends ItemCoFH {
         BlockState state = world.getBlockState(pos);
         Player player = context.getPlayer();
         if (player != null) {
-            int hook = ForgeEventFactory.onApplyBonemeal(player, world, pos, state, stack);
-            if (hook != 0) {
-                return hook > 0;
-            }
         }
         boolean used;
         used = growPlant(world, pos, state, strength);
@@ -157,7 +152,7 @@ public class FertilizerItem extends ItemCoFH {
 
     protected static void makeAreaOfEffectCloud(Level world, BlockPos pos, int radius) {
 
-        boolean isPlant = world.getBlockState(pos).getBlock() instanceof IPlantable;
+        boolean isPlant = PlantType.isPlant(world.getBlockState(pos).getBlock());
         AreaEffectCloud cloud = new AreaEffectCloud(world, pos.getX() + 0.5D, pos.getY() + (isPlant ? 0.0D : 1.0D), pos.getZ() + 0.5D);
         cloud.setRadius(1);
         cloud.setParticle(ParticleTypes.HAPPY_VILLAGER);

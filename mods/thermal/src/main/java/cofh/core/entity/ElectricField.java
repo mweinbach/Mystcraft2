@@ -20,14 +20,13 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.entity.IEntityAdditionalSpawnData;
 
 import java.util.List;
 import java.util.function.Predicate;
 
 import static cofh.core.init.CoreEntities.ELECTRIC_FIELD;
 
-public class ElectricField extends AbstractAoESpell implements IEntityAdditionalSpawnData {
+public class ElectricField extends AbstractAoESpell implements cofh.lib.network.ISpawnDataEntity {
 
     protected float power;
     protected int lastArc = 0;

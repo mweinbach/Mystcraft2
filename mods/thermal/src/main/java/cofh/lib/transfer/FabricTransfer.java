@@ -16,6 +16,12 @@ import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageUtil;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -73,10 +79,10 @@ public final class FabricTransfer {
         List<Item> energy = new ArrayList<>();
         List<Item> fluid = new ArrayList<>();
         for (Item item : Registry.ITEM) {
-            if (item instanceof IEnergyContainerItem) {
+            if (item instanceof IEnergyContainerItem container && container.exposesEnergyStorage()) {
                 energy.add(item);
             }
-            if (item instanceof IFluidContainerItem) {
+            if (item instanceof IFluidContainerItem container && container.exposesFluidHandler()) {
                 fluid.add(item);
             }
         }
@@ -166,7 +172,7 @@ public final class FabricTransfer {
             return null;
         }
         if (stack.getItem() instanceof IEnergyContainerItem item) {
-            return new cofh.lib.energy.EnergyContainerItemWrapper(stack, item);
+            return item.exposesEnergyStorage() ? new cofh.lib.energy.EnergyContainerItemWrapper(stack, item) : null;
         }
         if (EnergyStorage.ITEM.find(stack, ContainerItemContext.withInitial(stack)) == null) {
             return null;
@@ -182,12 +188,63 @@ public final class FabricTransfer {
             return null;
         }
         if (stack.getItem() instanceof IFluidContainerItem item) {
-            return new cofh.lib.fluid.FluidContainerItemWrapper(stack, item);
+            return item.exposesFluidHandler() ? new cofh.lib.fluid.FluidContainerItemWrapper(stack, item) : null;
         }
         if (FluidStorage.ITEM.find(stack, ContainerItemContext.withInitial(stack)) == null) {
             return null;
         }
         return new StackFluidHandler(stack);
+    }
+
+    /** Item stacks have no sides; the direction is ignored, as Forge's item capabilities ignored it. */
+    @Nullable
+    public static IEnergyStorage getEnergyStorage(ItemStack stack, @Nullable Direction side) {
+
+        return getEnergyStorage(stack);
+    }
+
+    /** Item stacks have no sides; the direction is ignored, as Forge's item capabilities ignored it. */
+    @Nullable
+    public static IFluidHandlerItem getFluidHandler(ItemStack stack, @Nullable Direction side) {
+
+        return getFluidHandler(stack);
+    }
+
+    /**
+     * Empties the fluid container in a player's hand into a handler, like a bucket into a tank. Buckets and other
+     * mods' containers are reached through Fabric's {@link FluidStorage#ITEM}; creative players keep their item.
+     *
+     * @return true if any fluid moved.
+     */
+    public static boolean emptyHeldContainer(IFluidHandler handler, Player player, InteractionHand hand) {
+
+        Storage<FluidVariant> item = ContainerItemContext.forPlayerInteraction(player, hand).find(FluidStorage.ITEM);
+        return item != null && moveFluid(item, wrap(handler), player, true);
+    }
+
+    /**
+     * Fills the fluid container in a player's hand from a handler, like a bucket from a tank.
+     *
+     * @return true if any fluid moved.
+     */
+    public static boolean fillHeldContainer(IFluidHandler handler, Player player, InteractionHand hand) {
+
+        Storage<FluidVariant> item = ContainerItemContext.forPlayerInteraction(player, hand).find(FluidStorage.ITEM);
+        return item != null && moveFluid(wrap(handler), item, player, false);
+    }
+
+    private static boolean moveFluid(Storage<FluidVariant> from, Storage<FluidVariant> to, Player player, boolean emptying) {
+
+        try (Transaction tx = Transaction.openOuter()) {
+            FluidVariant moved = StorageUtil.findExtractableResource(from, tx);
+            if (moved == null || StorageUtil.move(from, to, v -> true, Long.MAX_VALUE, tx) <= 0) {
+                return false;
+            }
+            tx.commit();
+            SoundEvent sound = emptying ? FluidVariantAttributes.getEmptySound(moved) : FluidVariantAttributes.getFillSound(moved);
+            player.level.playSound(null, player.getX(), player.getY() + 0.5, player.getZ(), sound, SoundSource.BLOCKS, 1.0F, 1.0F);
+            return true;
+        }
     }
 
     public static boolean hasEnergyStorage(ItemStack stack) {

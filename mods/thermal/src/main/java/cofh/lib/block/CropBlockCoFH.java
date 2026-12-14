@@ -24,8 +24,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.common.PlantType;
+import cofh.lib.block.PlantType;
 
 import java.util.List;
 import java.util.function.Supplier;
@@ -107,17 +106,16 @@ public class CropBlockCoFH extends CropBlock implements IHarvestable {
     @Override
     public void randomTick(BlockState state, ServerLevel worldIn, BlockPos pos, RandomSource rand) {
 
-        if (!worldIn.isAreaLoaded(pos, 1)) {
+        if (!worldIn.hasChunksAt(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
             return;
         }
         if (worldIn.getRawBrightness(pos, 0) >= growLight) {
             if (!canHarvest(state)) {
                 int age = getAge(state);
                 float growthChance = Math.max(getGrowthSpeed(this, worldIn, pos) * growMod, 0.1F);
-                if (ForgeHooks.onCropsGrowPre(worldIn, pos, state, rand.nextInt((int) (25.0F / growthChance) + 1) == 0)) {
+                if (rand.nextInt((int) (25.0F / growthChance) + 1) == 0) {
                     int newAge = age + 1 == getPostHarvestAge() ? getMaxAge() : age + 1;
                     worldIn.setBlock(pos, getStateForAge(newAge), 2);
-                    ForgeHooks.onCropsGrowPost(worldIn, pos, state);
                 }
             }
         }
@@ -252,7 +250,6 @@ public class CropBlockCoFH extends CropBlock implements IHarvestable {
     // endregion
 
     // region IPlantable
-    @Override
     public PlantType getPlantType(BlockGetter world, BlockPos pos) {
 
         return type;

@@ -1,5 +1,7 @@
 package cofh.thermal.core.block.entity.storage;
 
+import cofh.lib.transfer.FabricTransfer;
+
 import java.util.Optional;
 
 import cofh.core.network.packet.client.TileStatePacket;
@@ -23,7 +25,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import cofh.lib.client.model.ModelData;
 import cofh.lib.fluid.FluidStack;
-import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import cofh.lib.transfer.IFluidHandler;
 
 import javax.annotation.Nonnull;
@@ -256,7 +257,7 @@ public class FluidCellBlockEntity extends StorageCellBlockEntity implements ITic
             return super.getFluidHandlerCapability(side);
         }
         return switch (reconfigControl.getSideConfig(side)) {
-            case SIDE_NONE -> LazyOptional.empty();
+            case SIDE_NONE -> null;
             case SIDE_INPUT -> inputFluidCap;
             case SIDE_OUTPUT -> outputFluidCap;
             default -> super.getFluidHandlerCapability(side);

@@ -25,7 +25,6 @@ import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import cofh.lib.fluid.FluidStack;
 import org.lwjgl.opengl.GL11;
 
@@ -98,7 +97,7 @@ public final class RenderHelper {
 
     public static float partialTick() {
 
-        return Minecraft.getInstance().getPartialTick();
+        return Minecraft.getInstance().getFrameTime();
     }
 
     public static float frameDelta() {
@@ -137,7 +136,7 @@ public final class RenderHelper {
         setPosTexShader();
         setBlockTextureSheet();
         setShaderColorFromInt(color);
-        drawTiledTexture(x, y, getTexture(IClientFluidTypeExtensions.of(fluid.getFluid()).getStillTexture(fluid)), width, height);
+        drawTiledTexture(x, y, getFluidTexture(fluid), width, height);
     }
 
     public static void drawIcon(TextureAtlasSprite icon, double z) {
@@ -243,7 +242,7 @@ public final class RenderHelper {
         setBlockTextureSheet();
         setShaderColorFromInt(color);
 
-        drawTiledTexture(matrixStack, x, y, getTexture(IClientFluidTypeExtensions.of(fluid.getFluid()).getStillTexture(fluid)), width, height);
+        drawTiledTexture(matrixStack, x, y, getFluidTexture(fluid), width, height);
     }
 
     public static void drawIcon(PoseStack matrixStack, TextureAtlasSprite icon, float z) {
@@ -378,12 +377,12 @@ public final class RenderHelper {
 
     public static TextureAtlasSprite getFluidTexture(Fluid fluid) {
 
-        return getTexture(IClientFluidTypeExtensions.of(fluid).getStillTexture());
+        return getFluidTexture(new FluidStack(fluid, 1));
     }
 
     public static TextureAtlasSprite getFluidTexture(FluidStack fluid) {
 
-        return getTexture(IClientFluidTypeExtensions.of(fluid.getFluid()).getStillTexture(fluid));
+        return getFluidTexture(fluid);
     }
 
     public static boolean textureExists(String location) {
@@ -438,8 +437,8 @@ public final class RenderHelper {
 
         int length = Math.min(4, to.length);
         VertexFormatElement element = formatFrom.getElements().get(e);
-        int vertexStart = v * formatFrom.getVertexSize() + formatFrom.getOffset(e);
-        int count = element.getElementCount();
+        int vertexStart = v * formatFrom.getVertexSize() + formatFrom.offsets.getInt(e);
+        int count = element.getCount();
         VertexFormatElement.Type type = element.getType();
         VertexFormatElement.Usage usage = element.getUsage();
         int size = type.getSize();
@@ -477,8 +476,8 @@ public final class RenderHelper {
     public static void packLight(float[] from, int[] to, VertexFormat formatTo, int v, int e) {
 
         VertexFormatElement element = formatTo.getElements().get(e);
-        int vertexStart = v * formatTo.getVertexSize() + formatTo.getOffset(e);
-        int count = element.getElementCount();
+        int vertexStart = v * formatTo.getVertexSize() + formatTo.offsets.getInt(e);
+        int count = element.getCount();
         VertexFormatElement.Type type = element.getType();
         int size = type.getSize();
         int mask = (256 << (8 * (size - 1))) - 1;

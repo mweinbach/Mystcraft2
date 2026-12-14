@@ -48,7 +48,7 @@ public class XpCrystalItem extends XpContainerItem implements IMultiModeItem {
         if (Utils.isClientWorld(worldIn) || Utils.isFakePlayer(entityIn) || getMode(stack) <= 0) {
             return;
         }
-        entityIn.getPersistentData().putLong(TAG_XP_TIMER, entityIn.level.getGameTime());
+        cofh.lib.api.IPersistentDataHolder.of(entityIn).putLong(TAG_XP_TIMER, entityIn.level.getGameTime());
     }
 
     // region IXpContainerItem

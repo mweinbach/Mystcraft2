@@ -8,14 +8,14 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.common.util.Lazy;
+import com.google.common.base.Suppliers;
+import java.util.function.Supplier;
 
-import static net.minecraft.client.model.geom.LayerDefinitions.OUTER_ARMOR_DEFORMATION;
 
 public class ArmorFullSuitModel<T extends LivingEntity> extends HumanoidModel<T> {
 
     public static final ModelLayerLocation ARMOR_FULL_SUIT_LAYER = new ModelLayerLocation(new ResourceLocation("cofh_core:armor_full_suit"), "outer_armor");
-    public static final Lazy<HumanoidModel<LivingEntity>> INSTANCE = Lazy.of(() -> new HumanoidModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(ARMOR_FULL_SUIT_LAYER)));
+    public static final Supplier<HumanoidModel<LivingEntity>> INSTANCE = Suppliers.memoize(() -> new HumanoidModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(ARMOR_FULL_SUIT_LAYER)));
 
     public ArmorFullSuitModel(ModelPart root) {
 
@@ -24,7 +24,7 @@ public class ArmorFullSuitModel<T extends LivingEntity> extends HumanoidModel<T>
 
     public static LayerDefinition createBodyLayer() {
 
-        CubeDeformation scale = OUTER_ARMOR_DEFORMATION;
+        CubeDeformation scale = new CubeDeformation(1.0F);
         MeshDefinition meshdefinition = HumanoidModel.createMesh(scale, 0.0F);
         PartDefinition partdefinition = meshdefinition.getRoot();
 
