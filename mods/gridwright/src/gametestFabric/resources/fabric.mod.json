@@ -10,6 +10,7 @@
     "main": ["ports.gridwright.gametest.fabric.FabricTestSetup"],
     "fabric-gametest": [
       "ports.gridwright.gametest.GridGameTests",
+      "ports.gridwright.gametest.ShareGameTests",
       "ports.gridwright.gametest.ProducerGameTests",
       "ports.gridwright.gametest.GeneratorGameTests",
       "ports.gridwright.gametest.ResonatorGameTests",
