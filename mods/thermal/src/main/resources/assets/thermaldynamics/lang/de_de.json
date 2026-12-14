@@ -150,5 +150,6 @@
   "item.thermaldynamics.relay.info": "Überträgt Redstonesignale.",
   "item.thermaldynamics.retriever.info": "Zieht entfernte Items oder Flüssigkeiten an.",
   "item.thermaldynamics.servo.info": "Extrahiert Items oder Flüssigkeiten.",
-  "recipe.thermaldynamics.covers": "Fassadenfertigung"
+  "recipe.thermaldynamics.covers": "Fassadenfertigung",
+  "emi.category.thermaldynamics.covers": "Fassadenfertigung"
 }

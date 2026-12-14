@@ -57,6 +57,12 @@ public class ItemBlockDuct extends BlockItem {
         DuctTooltips.addInformation(duct, stack, tooltip);
     }
 
+    /** The shift tooltip's duct details, also shown on the EMI information pages. */
+    public static void addDetails(Duct duct, ItemStack stack, List<Component> tooltip) {
+
+        DuctTooltips.addInformation(duct, stack, tooltip);
+    }
+
     static Component info(String key) {
 
         return Component.translatable(key).withStyle(ChatFormatting.GREEN);

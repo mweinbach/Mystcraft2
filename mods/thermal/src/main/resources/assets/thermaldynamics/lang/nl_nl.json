@@ -104,5 +104,6 @@
   "item.thermaldynamics.filter.info": "Begrenst wat er langs mag.",
   "item.thermaldynamics.retriever.info": "Haalt items/vloeistoffen ver weg naar zichzelf toe.",
   "item.thermaldynamics.servo.info": "Ontrekt items/vloeistoffen uit iets.",
-  "recipe.thermaldynamics.covers": "Beschutting Vervaardiging"
+  "recipe.thermaldynamics.covers": "Beschutting Vervaardiging",
+  "emi.category.thermaldynamics.covers": "Beschutting Vervaardiging"
 }

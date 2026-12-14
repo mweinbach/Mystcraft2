@@ -174,5 +174,6 @@
   "tab.thermaldynamics.retrieverItem.0": "이 네트워크의 다른 인벤토리에서 연결된 인벤토리로 항목을 가져옵니다.",
   "tab.thermaldynamics.retrieverItem.1": "필터 옵션을 사용하여 검색되는 아이템을 제어합니다.",
   "tab.thermaldynamics.servoItem.0": "첨부된 인벤토리에서 아이템을 추출합니다.",
-  "tab.thermaldynamics.servoItem.1": "추출되는 아이템을 제어하기 위해 필터 옵션을 사용합니다."
+  "tab.thermaldynamics.servoItem.1": "추출되는 아이템을 제어하기 위해 필터 옵션을 사용합니다.",
+  "emi.category.thermaldynamics.covers": "덮개 제작에 사용됩니다."
 }

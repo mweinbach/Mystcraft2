@@ -48,7 +48,7 @@ public class ShapelessNBTRecipeSerializer implements RecipeSerializer<ShapelessR
         RecipeSerializer.SHAPELESS_RECIPE.toNetwork(buffer, recipe);
     }
 
-    static class NBTRecipe extends ShapelessRecipe {
+    public static class NBTRecipe extends ShapelessRecipe {
 
         NBTRecipe(ResourceLocation id, String group, ItemStack result, ShapelessRecipe base) {
 

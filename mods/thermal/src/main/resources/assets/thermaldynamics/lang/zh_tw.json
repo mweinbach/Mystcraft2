@@ -105,5 +105,6 @@
   "item.thermaldynamics.filter.info": "限制哪些東西可以通過它.",
   "item.thermaldynamics.retriever.info": "自我拉取遠處的物品/液體.",
   "item.thermaldynamics.servo.info": "從設備抽取物品/液體.",
-  "recipe.thermaldynamics.covers": "覆蓋板合成"
+  "recipe.thermaldynamics.covers": "覆蓋板合成",
+  "emi.category.thermaldynamics.covers": "覆蓋板合成"
 }

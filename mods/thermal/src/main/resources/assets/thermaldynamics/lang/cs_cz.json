@@ -115,5 +115,6 @@
   "item.thermaldynamics.relay.info": "Přenáší ruditové signály.",
   "item.thermaldynamics.retriever.info": "Přitahuje vzdálené předměty/tekutiny k sobě.",
   "item.thermaldynamics.servo.info": "Vytahuje předměty/tekutiny z něčeho.",
-  "recipe.thermaldynamics.covers": "Výroba krytů"
+  "recipe.thermaldynamics.covers": "Výroba krytů",
+  "emi.category.thermaldynamics.covers": "Výroba krytů"
 }

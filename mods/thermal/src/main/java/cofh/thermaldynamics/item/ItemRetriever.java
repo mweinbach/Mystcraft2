@@ -46,6 +46,12 @@ public class ItemRetriever extends ItemAttachmentTiered {
             tooltip.add(holdShift());
             return;
         }
+        addDetails(tooltip);
+    }
+
+    @Override
+    public void addDetails(List<Component> tooltip) {
+
         addServoDetails(tooltip, type);
     }
 

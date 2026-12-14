@@ -15,6 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import javax.annotation.Nullable;
+import java.util.List;
 
 /**
  * Base of the attachment items (servos, filters, retrievers, relays, covers): using one on a duct, or on a block
@@ -85,6 +86,13 @@ public abstract class ItemAttachment extends Item {
      */
     @Nullable
     public abstract Attachment getAttachment(Direction side, ItemStack stack, TileGrid tile);
+
+    /**
+     * The details of the shift tooltip (tier stats), also shown on the EMI information pages. Empty by default.
+     */
+    public void addDetails(List<Component> tooltip) {
+
+    }
 
     // region TOOLTIP HELPERS
     static Component info(String key) {

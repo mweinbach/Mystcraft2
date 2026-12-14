@@ -29,5 +29,7 @@ public class TDProps {
 
     /* MISC */
     public static boolean enableCoverCreativeTab = true;
+    /** 1.12's {@code CoversInJEI}: list a cover of every block in EMI (otherwise only the stone cover). */
+    public static boolean showCoversInEmi = false;
 
 }

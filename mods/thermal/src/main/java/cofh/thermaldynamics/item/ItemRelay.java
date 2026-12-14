@@ -31,6 +31,12 @@ public class ItemRelay extends ItemAttachment {
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
 
         super.appendHoverText(stack, level, tooltip, flag);
+        addDetails(tooltip);
+    }
+
+    @Override
+    public void addDetails(List<Component> tooltip) {
+
         tooltip.add(info("item.thermaldynamics.relay.info"));
         tooltip.add(Component.translatable("info.thermaldynamics.toggle").withStyle(ChatFormatting.YELLOW, ChatFormatting.ITALIC));
     }

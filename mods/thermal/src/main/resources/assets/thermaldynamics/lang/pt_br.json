@@ -158,5 +158,6 @@
   "tab.thermaldynamics.retrieverItem.0": "Puxa itens de outros inventários para o inventário anexado.",
   "tab.thermaldynamics.retrieverItem.1": "Use as opções de filtro para determinar quais itens serão puxados.",
   "tab.thermaldynamics.servoItem.0": "Extrai itens do inventário anexado.",
-  "tab.thermaldynamics.servoItem.1": "Use as opções de filtro para determinar quais itens serão extraídos."
+  "tab.thermaldynamics.servoItem.1": "Use as opções de filtro para determinar quais itens serão extraídos.",
+  "emi.category.thermaldynamics.covers": "Receita de Cobertura"
 }

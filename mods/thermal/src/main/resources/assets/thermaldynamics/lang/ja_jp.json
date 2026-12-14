@@ -174,5 +174,6 @@
   "tab.thermaldynamics.retrieverItem.0": "ネットワーク上の別のインベントリから、隣接するインベントリへ指定されたアイテムを引き入れます。",
   "tab.thermaldynamics.retrieverItem.1": "フィルタによって引き入れるアイテムを設定します。",
   "tab.thermaldynamics.servoItem.0": "隣接するインベントリからアイテムを搬出します。",
-  "tab.thermaldynamics.servoItem.1": "フィルタによって搬出するアイテムを設定します。"
+  "tab.thermaldynamics.servoItem.1": "フィルタによって搬出するアイテムを設定します。",
+  "emi.category.thermaldynamics.covers": "カバーレシピ"
 }

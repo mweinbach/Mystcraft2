@@ -106,5 +106,6 @@
   "item.thermaldynamics.filter.info": "Limita ciò che può passare attraverso.",
   "item.thermaldynamics.retriever.info": "Spinge oggetti/fluidi distanti verso se stesso.",
   "item.thermaldynamics.servo.info": "Estrae oggetti/fluidi da qualcosa.",
-  "recipe.thermaldynamics.covers": "Fabbr. copertura"
+  "recipe.thermaldynamics.covers": "Fabbr. copertura",
+  "emi.category.thermaldynamics.covers": "Fabbr. copertura"
 }

@@ -107,6 +107,7 @@ public final class TDConfig {
         private Supplier<Double> innerScale;
         private Supplier<Double> largeInnerScale;
         private Supplier<Boolean> coverTab;
+        private Supplier<Boolean> coversInEmi;
 
         @Override
         public void apply(ConfigBuilder builder) {
@@ -119,6 +120,7 @@ public final class TDConfig {
             builder.pop();
             builder.push("Interface");
             coverTab = builder.comment("If TRUE, Thermal Dynamics Covers will have a Creative Tab. Requires a restart.").define("ItemsInCommonTab", TDProps.enableCoverCreativeTab);
+            coversInEmi = builder.comment("If TRUE, Thermal Dynamics Covers will be shown in EMI (1.12: CoversInJEI). If FALSE, only the Stone Cover is listed; every cover recipe stays in the Covers category.").define("CoversInEMI", TDProps.showCoversInEmi);
             builder.pop();
         }
 
@@ -128,6 +130,7 @@ public final class TDConfig {
             TDProps.smallInnerModelScaling = innerScale.get().floatValue();
             TDProps.largeInnerModelScaling = largeInnerScale.get().floatValue();
             TDProps.enableCoverCreativeTab = coverTab.get();
+            TDProps.showCoversInEmi = coversInEmi.get();
         }
     };
 

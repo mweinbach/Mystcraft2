@@ -46,9 +46,15 @@ public class ItemFilter extends ItemAttachmentTiered {
             tooltip.add(holdShift());
             return;
         }
-        tooltip.add(header("info.cofh.items"));
+        addDetails(tooltip);
+    }
+
+    @Override
+    public void addDetails(List<Component> tooltip) {
+
+        tooltip.add(header("info.thermaldynamics.info.items"));
         addFiltering(tooltip, type, Duct.Type.ITEM);
-        tooltip.add(header("info.cofh.fluids"));
+        tooltip.add(header("info.thermaldynamics.info.fluid"));
         addFiltering(tooltip, type, Duct.Type.FLUID);
     }
 

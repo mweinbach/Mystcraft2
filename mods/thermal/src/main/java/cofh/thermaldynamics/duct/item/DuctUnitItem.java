@@ -55,6 +55,12 @@ public class DuctUnitItem extends DuctUnit<DuctUnitItem, GridItem, DuctUnitItem.
     static int INSERT_SIZE = 16;
     static boolean searching = false;
 
+    /** Ticks an item at speed 1 takes to cross one duct of this item duct type (0-3); for the EMI information pages. */
+    public static int ductLength(int type) {
+
+        return _DUCT_LEN[type];
+    }
+
     static {
         for (int i = 0; i < 4; i++) {
             float j = _DUCT_TICK_LEN[i];

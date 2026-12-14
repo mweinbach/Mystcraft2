@@ -50,7 +50,7 @@ public abstract class ItemAttachmentTiered extends ItemAttachment {
     static void addServoDetails(List<Component> tooltip, int type) {
 
         tooltip.add(plain(ServoBase.canAlterRS(type) ? "info.thermaldynamics.servo.redstoneInt" : "info.thermaldynamics.servo.redstoneExt"));
-        tooltip.add(header("info.cofh.items"));
+        tooltip.add(header("info.thermaldynamics.info.items"));
         int delay = ServoItem.tickDelays[type];
         tooltip.add(detail("info.thermaldynamics.servo.extractRate", (delay % 20 == 0 ? Integer.toString(delay / 20) : Float.toString(delay / 20F)) + "s"));
         tooltip.add(detail("info.thermaldynamics.servo.maxStackSize", ServoItem.maxSize[type]));
@@ -59,7 +59,7 @@ public abstract class ItemAttachmentTiered extends ItemAttachment {
         if (ServoItem.speedBoost[type] != 1) {
             tooltip.add(detail("info.thermaldynamics.servo.speedBoost", ServoItem.speedBoost[type] + "x"));
         }
-        tooltip.add(header("info.cofh.fluids"));
+        tooltip.add(header("info.thermaldynamics.info.fluid"));
         tooltip.add(detail("info.thermaldynamics.servo.extractRate", (int) (ServoFluid.throttle[type] * 100) + "%"));
         addFiltering(tooltip, type, Duct.Type.FLUID);
     }

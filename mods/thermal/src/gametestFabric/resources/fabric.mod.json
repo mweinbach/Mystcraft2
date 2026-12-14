@@ -28,6 +28,7 @@
       "cofh.gametest.ThermalTrinketsGameTests",
       "cofh.gametest.CombatGameTests",
       "cofh.gametest.ThermalDynamicsExtraDuctGameTests",
+      "cofh.gametest.ThermalDynamicsEmiGameTests",
       "cofh.gametest.ThermalCompatGameTests",
       "cofh.gametest.ThermalPlatformGameTests"
     ]

@@ -174,5 +174,6 @@
   "tab.thermaldynamics.retrieverItem.0": "Tracte les objets dans leur inventaire rattaché depuis d'autres inventaires de ce réseau.",
   "tab.thermaldynamics.retrieverItem.1": "Utiliser les options de filtre pour contrôler quels objets sont récupérés.",
   "tab.thermaldynamics.servoItem.0": "Extrait les objets de l'inventaire rattaché.",
-  "tab.thermaldynamics.servoItem.1": "Utiliser les options pour contrôler quels objets sont extraits."
+  "tab.thermaldynamics.servoItem.1": "Utiliser les options pour contrôler quels objets sont extraits.",
+  "emi.category.thermaldynamics.covers": "Fabrication de couverture"
 }

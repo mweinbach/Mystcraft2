@@ -167,5 +167,6 @@
   "tab.thermaldynamics.retrieverItem.0": "Przyciąga przedmioty do dołączonego ekwipunku z innych ekwipunków w sieci.",
   "tab.thermaldynamics.retrieverItem.1": "Użyj opcji filtra, aby dostować jakie przedmioty są przyciągane.",
   "tab.thermaldynamics.servoItem.0": "Wyciąga przedmioty z dołączonego ekwipunku.",
-  "tab.thermaldynamics.servoItem.1": "Użyj opcji filtra, aby dostować jakie przedmioty są wyciągane."
+  "tab.thermaldynamics.servoItem.1": "Użyj opcji filtra, aby dostować jakie przedmioty są wyciągane.",
+  "emi.category.thermaldynamics.covers": "Wytwarzanie osłon"
 }
