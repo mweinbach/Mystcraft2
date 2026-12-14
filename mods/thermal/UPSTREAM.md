@@ -1,7 +1,10 @@
 # Changes to upstream
 
 The eight upstream source trees are merged into `src/main` (Java packages and resource namespaces are unchanged:
-`cofh.core`, `cofh.lib`, `cofh.thermal.*`; `cofh_core`, `thermal`, `thermal_foundation`, `thermal_dynamics`).
+`cofh.core`, `cofh.lib`, `cofh.thermal.*`; `cofh_core`, `thermal`, `thermal_foundation`). The 1.19 Thermal Dynamics
+module (`cofh.thermal.dynamics`, its `thermal` blocks, items, assets, data, lang keys, guide book entries and
+`thermal_dynamics` resources) was removed in favour of Thermal Dynamics 1.12 (below); its feature flags (collector,
+nullifier, XP storage augment) are also set by Thermal Expansion.
 Resources shared between modules (tags, lang files, Curios tags) are merged; where two modules shipped the same file
 with different content, the five core modules' copy is kept. Every
 Forge API call was rewritten onto vanilla and Fabric API; nothing in the jar references `net.minecraftforge`.
@@ -13,8 +16,6 @@ Forge API call was rewritten onto vanilla and Fabric API; nothing in the jar ref
 | `@Mod` classes, mod event bus | `cofh.ThermalSuite` / `cofh.ThermalSuiteClient` construct the eight modules in dependency order, then run each module's setup |
 | `DeferredRegister` | `cofh.lib.util.DeferredRegisterCoFH` queues entries and `registerAll()` registers them in vanilla registry order |
 | Capabilities (`IItemHandler`, `IFluidHandler`, `IEnergyStorage`) | CoFH's own interfaces in `cofh.lib.transfer`; block entities implement `IHandlerHost`, and `FabricTransfer` exposes them as Fabric Transfer API storages and Team Reborn Energy (1 RF = 1 unit, 81 droplets per mB) and wraps other mods' storages |
-| `Capability` keys in Thermal Dynamics | `cofh.lib.transfer.HandlerType` (item, fluid, energy); `LazyOptional` became `Optional` |
-| Level capability holding duct grids | `GridContainerStorage`: `SavedData` (`thermal_dynamics_grids`) on servers, memory on clients |
 | `FluidType`, `FluidStack` | `cofh.lib.fluid.FluidAttributes` and `FluidStack` (mB amounts), rendered through Fabric's fluid rendering API; entity physics through `mods/fluidphysics` |
 | `ForgeConfigSpec` | `cofh.lib.config` writes the same TOML files under `config/` with night-config |
 | Forge networking | Fabric networking (`cofh.lib.network`); `IEntityAdditionalSpawnData` became `ISpawnDataEntity` (`ServerEntityMixin`) |
@@ -23,7 +24,7 @@ Forge API call was rewritten onto vanilla and Fabric API; nothing in the jar ref
 | Texture stitch, key mappings, tooltip, render, tick and lifecycle events | Fabric API events, plus client mixins under `cofh.core.mixin.client` |
 | Forge block/item/entity hooks | `IItemHooks`, `IEnchantmentHooks`, `IFlammableBlock`, `ILightEmissionBlock`, `IPersistentDataHolder` and the mixins under `cofh.core.mixin` / `cofh.thermal.core.mixin` |
 | `onCaughtFire` | `IFlammableBlock`, called by `FireBlockMixin` and `TntBlockMixin` |
-| Position-aware light emission (cells, windowed ducts) | `ILightEmissionBlock`, applied by `BlockLightEngineMixin` |
+| Position-aware light emission (cells, windowed Fluiducts) | `ILightEmissionBlock`, applied by `BlockLightEngineMixin` |
 | Forge biome modifiers (`data/thermal/forge/biome_modifier`) | `TFndBiomeModifications` registers the same ores, trees and spawns with the Fabric Biome API; `#forge:is_sandy` maps to `#c:desert`, `#c:beach` and `#c:badlands`, `#forge:is_snowy` to `#c:snowy` |
 | Forge recipe `conditions` | `fabric:load_conditions`, converted in place by `scripts/convert_conditions.py`; `thermal:flag` and `cofh_core:tag_exists` are registered as Fabric resource conditions |
 | forge: tags | Kept; `scripts/generate_fabric_tags.py` writes Fabric bridges into `src/fabric/resources` (forge: tags with optional c: members, and c: tags for Thermal's content) |
@@ -62,13 +63,6 @@ Forge API call was rewritten onto vanilla and Fabric API; nothing in the jar ref
 
 ## Behaviour fixes
 
-- **Duct grids placed twice.** Fabric's `Level#getBlockEntity` creates the duct block entity inside
-  `DuctBlock#onPlace`, so the placement hook builds the grid before `DuctBlockItem#placeBlock` calls
-  `onDuctPlaced` a second time. That second grid for the same host left duplicate nodes and edges with
-  identical endpoints; `GridHelper.isOnEdge` then threw `IllegalArgumentException: A == B` and the player
-  was kicked while breaking a Fluxduct. `GridContainer#onDuctPlaced` now ignores a host that already has a
-  grid and `DuctBlockItem#placeBlock` skips the second call. `ductGridSurvivesRepeatedPlacementAndRemoval`
-  checks the repeated call and removal.
 - **Feature flags of the other Thermal modules.** Thermal Core registers the beekeeper, diving and hazmat armor, the
   elemental and phytogro explosives, the potion augments, the charge bench, the hive extractor and the soil infuser,
   but upstream only Thermal Innovation, Cultivation and Locomotion turn on the flags their recipes need. Those modules

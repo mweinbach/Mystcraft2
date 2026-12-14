@@ -3,6 +3,8 @@ package cofh.thermaldynamics.duct.tiles;
 import cofh.thermaldynamics.duct.DuctUnitStructural;
 import cofh.thermaldynamics.duct.GridStructural;
 import cofh.thermaldynamics.duct.energy.DuctUnitEnergy;
+import cofh.thermaldynamics.duct.entity.DuctUnitTransportBase;
+import cofh.thermaldynamics.duct.entity.GridTransport;
 import cofh.thermaldynamics.duct.energy.GridEnergy;
 import cofh.thermaldynamics.duct.fluid.DuctUnitFluid;
 import cofh.thermaldynamics.duct.fluid.GridFluid;
@@ -26,6 +28,9 @@ public class DuctToken<T extends DuctUnit<T, G, C>, G extends MultiBlockGrid<T>,
     // Fluid grid
     public static final DuctToken<DuctUnitFluid, GridFluid, DuctUnitFluid.Cache> FLUID = new DuctToken<>("Fluid", 3);
 
+    // Viaduct grid, for players travelling through Viaducts
+    public static final DuctToken<DuctUnitTransportBase, GridTransport, DuctUnitTransportBase.TransportDestination> TRANSPORT = new DuctToken<>("Transport", 4);
+
     /**
      * Indexed by id. The ids are those of 1.12 ({@code STRUCTURAL, ENERGY, ITEMS, FLUID, TRANSPORT, LIGHT}); they
      * route GUI information packets. Upstream never registered the light duct, so LIGHT is not ported.
@@ -37,6 +42,7 @@ public class DuctToken<T extends DuctUnit<T, G, C>, G extends MultiBlockGrid<T>,
         TOKENS[1] = ENERGY;
         TOKENS[2] = ITEMS;
         TOKENS[3] = FLUID;
+        TOKENS[4] = TRANSPORT;
     }
 
     public final String key;

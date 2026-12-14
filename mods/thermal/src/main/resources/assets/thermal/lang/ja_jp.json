@@ -866,67 +866,24 @@
 
   "item.thermal.watering_can.keyword": "crops farm fertilizer",
 
-  "_comment": "========================================================================================================",
-  "_comment": "Thermal Dynamics",
-  "_comment": "========================================================================================================",
 
-  "attachment.thermal.energy_limiter": "RFリミッター",
-  "attachment.thermal.filter": "流体ダクトフィルター",
-  "attachment.thermal.servo": "流体ダクトサーボ",
-  "attachment.thermal.turbo_servo": "流体ダクトターボサーボ",
 
-  "block.thermal.energy_duct": "フラックスダクト",
-  "block.thermal.fluid_duct": "流体ダクト",
-  "block.thermal.fluid_duct_windowed": "流体ダクト(窓付き)",
 
-  "block.thermal.energy_distributor": "RF配給インターフェイス",
-  "block.thermal.fluid_distributor": "流体配給インターフェイス",
 
-  "block.thermal.item_buffer": "物流アイテムバッファ",
 
-  "info.thermal.energy_limiter_attachment.0": "これを通して流れるエネルギー量を制限します。",
-  "info.thermal.energy_limiter_attachment.1": "それぞれの方向へ向かう量をそれぞれ変更できます。",
-  "info.thermal.energy_limiter_attachment.2": "ShiftキーやCtrlキーで入出力量を細かく設定できます。",
 
-  "info.thermal.filter_attachment.mode.0": "双方向フィルタリング",
-  "info.thermal.filter_attachment.mode.1": "アウトバウンド(ダクトから)フィルタリング",
-  "info.thermal.filter_attachment.mode.2": "インバウンド(ダクトへ)フィルタリング",
 
-  "info.thermal.fluid_filter_attachment.0": "液体を含むアイテムをスロットに置くと、フィルターリストに液体が登録されます。",
-  "info.thermal.fluid_filter_attachment.1": "追加オプションからより細かいフィルター設定を行えます。",
-  "info.thermal.fluid_filter_attachment.2": "レッドストーン制御でフィルター設定を一時的に無効にできます。",
 
-  "info.thermal.fluid_servo_attachment.0": "液体を含むアイテムをスロットに置くと、フィルターリストに液体が登録されます。",
-  "info.thermal.fluid_servo_attachment.1": "追加オプションからより細かいフィルター設定や流出量の微調整を行えます。",
-  "info.thermal.fluid_servo_attachment.2": "レッドストーン制御で流体の流出を有効にできます。",
 
-  "info.thermal.fluid_turbo_servo_attachment.0": "フィルター項目が少ないがとても早いサーボです。",
-  "info.thermal.fluid_turbo_servo_attachment.1": "液体の入ったアイテムをスロットに置いてフィルタリング設定できます。",
-  "info.thermal.fluid_turbo_servo_attachment.2": "追加オプションからより細かいフィルター設定や流出量の微調整を行えます。",
-  "info.thermal.fluid_turbo_servo_attachment.3": "レッドストーン制御で流体の流出を有効にできます。",
 
-  "info.thermal.item_buffer.0": "アイテムの数と流量を制限します。",
-  "info.thermal.item_buffer.1": "左のグリッドで、希望するアイテムとその個数を設定します。",
-  "info.thermal.item_buffer.2": "ラッチI/Oは、搬出にはすべてのアイテムが存在する必要があります。",
-  "info.thermal.item_buffer.3": "特定のアイテムの比率を維持するのに役立ちます。",
 
-  "info.thermal.item_buffer.mode.0": "I/O: 通常",
-  "info.thermal.item_buffer.mode.1": "I/O: ラッチ",
 
-  "item.thermal.energy_limiter_attachment": "アタッチメント: RFリミッター",
-  "item.thermal.filter_attachment": "アタッチメント: フィルター",
-  "item.thermal.servo_attachment": "アタッチメント: サーボ",
-  "item.thermal.turbo_servo_attachment": "アタッチメント: ターボサーボ",
 
   "_comment": "========================================================================================================",
   "_comment": "Keywords - These terms help things show up in JEI or other tooltip searches! :)",
   "_comment": "========================================================================================================",
 
-  "block.thermal.energy_duct.keyword": "energy rf transfer",
-  "block.thermal.fluid_duct.keyword": "energy rf transfer",
 
-  "block.thermal.energy_distributor.keyword": "energy rf transfer",
-  "block.thermal.fluid_distributor.keyword": "fluid transfer",
 
   "block.thermal.ender_tunnel.keyword": "entangloporter quantum tesseract",
 

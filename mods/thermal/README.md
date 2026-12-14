@@ -6,7 +6,7 @@ used Forge capabilities, events or registries was rewritten onto the Fabric Tran
 Energy, Fabric events, mixins and the Fabric biome API. [`UPSTREAM.md`](UPSTREAM.md) lists every
 replacement.
 
-One jar carries eight upstream projects and provides their mod ids:
+One jar carries seven 1.19 upstream projects and Thermal Dynamics for 1.12, and provides their mod ids:
 
 | Upstream | Mod id provided | Package |
 | --- | --- | --- |
@@ -14,11 +14,10 @@ One jar carries eight upstream projects and provides their mod ids:
 | Thermal Core | `thermal` | `cofh.thermal.core`, `cofh.thermal.lib` |
 | Thermal Foundation | `thermal_foundation` | `cofh.thermal.foundation` |
 | Thermal Expansion | `thermal_expansion` | `cofh.thermal.expansion` |
-| Thermal Dynamics | `thermal_dynamics` | `cofh.thermal.dynamics` |
 | Thermal Innovation | `thermal_innovation` | `cofh.thermal.innovation` |
 | Thermal Cultivation | `thermal_cultivation` | `cofh.thermal.cultivation` |
 | Thermal Locomotion | `thermal_locomotion` | `cofh.thermal.locomotion` |
-| Thermal Dynamics 1.12 (classic ducts) | content namespace `thermaldynamics` | `cofh.thermaldynamics` |
+| Thermal Dynamics 1.12 (classic ducts) | `thermaldynamics` | `cofh.thermaldynamics` |
 
 The jar also carries five Team CoFH add-ons (see [CoFH add-ons](#cofh-add-ons)): Ensorcellation, Archer's Paradox,
 Tools Complement, Redstone Arsenal and Thermal Integration.
@@ -33,8 +32,12 @@ license ([`LICENSE`](LICENSE)), ported with Team CoFH's permission as recorded t
   fluid fog, machine recipes that gain EMC by design) are in [`PARITY.md`](PARITY.md). EMC values are
   in [`emc/README.md`](emc/README.md).
 
-The classic 1.12 Thermal Dynamics ducts (Fluxducts, Fluiducts, Itemducts, attachments, Viaducts) are being ported
-alongside; their status, design and gaps are in [`PARITY.md`](PARITY.md#thermal-dynamics-112-classic-ducts).
+Thermal Dynamics is the classic 1.12 version (tiered Fluxducts, Fluiducts, Itemducts, servos, filters, retrievers,
+relays, covers and Viaducts); its status, design and gaps are in
+[`PARITY.md`](PARITY.md#thermal-dynamics-112-classic-ducts). It replaced the 1.19 Thermal Dynamics module
+(`cofh.thermal.dynamics`: `thermal:energy_duct`, `thermal:fluid_duct`, `thermal:fluid_duct_windowed`, the
+`thermal:*_attachment` items and `thermal:item_buffer`), which was removed together with its `thermal_dynamics` mod id;
+worlds that contain those blocks or items lose them.
 
 ## CoFH add-ons
 

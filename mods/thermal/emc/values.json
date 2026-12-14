@@ -1037,16 +1037,6 @@
       "itemalchemy": 6088,
       "source": "recipe"
     },
-    "thermal:energy_duct": {
-      "projecte": 222,
-      "itemalchemy": 222,
-      "source": "recipe"
-    },
-    "thermal:energy_limiter_attachment": {
-      "projecte": 1329,
-      "itemalchemy": 1329,
-      "source": "recipe"
-    },
     "thermal:energy_minecart": {
       "projecte": 8448,
       "itemalchemy": 8428,
@@ -1055,11 +1045,6 @@
     "thermal:explosive_grenade": {
       "projecte": 257,
       "itemalchemy": 256,
-      "source": "recipe"
-    },
-    "thermal:filter_attachment": {
-      "projecte": 293,
-      "itemalchemy": 289,
       "source": "recipe"
     },
     "thermal:fire_grenade": {
@@ -1100,16 +1085,6 @@
     "thermal:fluid_cell_frame": {
       "projecte": 912,
       "itemalchemy": 912,
-      "source": "recipe"
-    },
-    "thermal:fluid_duct": {
-      "projecte": 112,
-      "itemalchemy": 112,
-      "source": "recipe"
-    },
-    "thermal:fluid_duct_windowed": {
-      "projecte": 130,
-      "itemalchemy": 113,
       "source": "recipe"
     },
     "thermal:fluid_filter_augment": {
@@ -1379,11 +1354,6 @@
       "projecte": 256,
       "itemalchemy": 252,
       "source": "conversion iron_plate_from_ingot"
-    },
-    "thermal:item_buffer": {
-      "projecte": 1563,
-      "itemalchemy": 1563,
-      "source": "recipe"
     },
     "thermal:item_filter_augment": {
       "projecte": 363,
@@ -2393,11 +2363,6 @@
       "itemalchemy": 576,
       "source": "recipe"
     },
-    "thermal:servo_attachment": {
-      "projecte": 309,
-      "itemalchemy": 305,
-      "source": "recipe"
-    },
     "thermal:side_config_augment": {
       "projecte": 2132,
       "itemalchemy": 2127,
@@ -2753,11 +2718,6 @@
       "itemalchemy": 768,
       "source": "conversion tree_oil_bucket"
     },
-    "thermal:turbo_servo_attachment": {
-      "projecte": 508,
-      "itemalchemy": 506,
-      "source": "recipe"
-    },
     "thermal:underwater_minecart": {
       "projecte": 4357,
       "itemalchemy": 4337,
@@ -2811,6 +2771,224 @@
     "thermal:yellow_rockwool": {
       "projecte": 20,
       "itemalchemy": 20,
+      "source": "recipe"
+    },
+    "thermaldynamics:cover": {
+      "excluded": "A cover's block lives in its NBT, which ProjectE and Item Alchemy do not price, so one value for every cover would let covers of cheap blocks be sold as dear ones (or the reverse). Covers have no EMC."
+    },
+    "thermaldynamics:energy_duct_hardened": {
+      "projecte": 308,
+      "itemalchemy": 308,
+      "source": "recipe"
+    },
+    "thermaldynamics:energy_duct_leadstone": {
+      "projecte": 148,
+      "itemalchemy": 148,
+      "source": "recipe"
+    },
+    "thermaldynamics:energy_duct_reinforced": {
+      "projecte": 605,
+      "itemalchemy": 593,
+      "source": "explicit"
+    },
+    "thermaldynamics:energy_duct_reinforced_empty": {
+      "projecte": 477,
+      "itemalchemy": 465,
+      "source": "recipe"
+    },
+    "thermaldynamics:energy_duct_resonant": {
+      "projecte": 2656,
+      "itemalchemy": 1621,
+      "source": "explicit"
+    },
+    "thermaldynamics:energy_duct_resonant_empty": {
+      "projecte": 2528,
+      "itemalchemy": 1493,
+      "source": "recipe"
+    },
+    "thermaldynamics:energy_duct_signalum": {
+      "projecte": 762,
+      "itemalchemy": 750,
+      "source": "explicit"
+    },
+    "thermaldynamics:energy_duct_signalum_empty": {
+      "projecte": 634,
+      "itemalchemy": 622,
+      "source": "recipe"
+    },
+    "thermaldynamics:energy_duct_super": {
+      "projecte": 10633,
+      "itemalchemy": 9322,
+      "source": "recipe"
+    },
+    "thermaldynamics:energy_duct_super_empty": {
+      "projecte": 9032,
+      "itemalchemy": 7721,
+      "source": "recipe"
+    },
+    "thermaldynamics:filter_basic": {
+      "projecte": 300,
+      "itemalchemy": 296,
+      "source": "recipe"
+    },
+    "thermaldynamics:filter_hardened": {
+      "projecte": 332,
+      "itemalchemy": 332,
+      "source": "recipe"
+    },
+    "thermaldynamics:filter_reinforced": {
+      "projecte": 1313,
+      "itemalchemy": 1313,
+      "source": "recipe"
+    },
+    "thermaldynamics:filter_resonant": {
+      "projecte": 5534,
+      "itemalchemy": 2465,
+      "source": "recipe"
+    },
+    "thermaldynamics:filter_signalum": {
+      "projecte": 323,
+      "itemalchemy": 323,
+      "source": "recipe"
+    },
+    "thermaldynamics:fluid_duct_basic": {
+      "projecte": 42,
+      "itemalchemy": 42,
+      "source": "recipe"
+    },
+    "thermaldynamics:fluid_duct_basic_opaque": {
+      "projecte": 84,
+      "itemalchemy": 84,
+      "source": "recipe"
+    },
+    "thermaldynamics:fluid_duct_energy": {
+      "projecte": 666,
+      "itemalchemy": 654,
+      "source": "recipe"
+    },
+    "thermaldynamics:fluid_duct_energy_opaque": {
+      "projecte": 654,
+      "itemalchemy": 654,
+      "source": "recipe"
+    },
+    "thermaldynamics:fluid_duct_hardened": {
+      "projecte": 150,
+      "itemalchemy": 138,
+      "source": "recipe"
+    },
+    "thermaldynamics:fluid_duct_hardened_opaque": {
+      "projecte": 138,
+      "itemalchemy": 138,
+      "source": "recipe"
+    },
+    "thermaldynamics:fluid_duct_super": {
+      "projecte": 1846,
+      "itemalchemy": 1558,
+      "source": "recipe"
+    },
+    "thermaldynamics:fluid_duct_super_opaque": {
+      "projecte": 1834,
+      "itemalchemy": 1558,
+      "source": "recipe"
+    },
+    "thermaldynamics:item_duct_basic": {
+      "projecte": 117,
+      "itemalchemy": 105,
+      "source": "recipe"
+    },
+    "thermaldynamics:item_duct_basic_opaque": {
+      "projecte": 105,
+      "itemalchemy": 105,
+      "source": "recipe"
+    },
+    "thermaldynamics:item_duct_energy": {
+      "projecte": 633,
+      "itemalchemy": 621,
+      "source": "recipe"
+    },
+    "thermaldynamics:item_duct_energy_fast": {
+      "projecte": 940,
+      "itemalchemy": 928,
+      "source": "explicit"
+    },
+    "thermaldynamics:item_duct_energy_fast_opaque": {
+      "projecte": 928,
+      "itemalchemy": 928,
+      "source": "explicit"
+    },
+    "thermaldynamics:item_duct_energy_opaque": {
+      "projecte": 621,
+      "itemalchemy": 621,
+      "source": "recipe"
+    },
+    "thermaldynamics:item_duct_fast": {
+      "projecte": 424,
+      "itemalchemy": 412,
+      "source": "explicit"
+    },
+    "thermaldynamics:item_duct_fast_opaque": {
+      "projecte": 412,
+      "itemalchemy": 412,
+      "source": "explicit"
+    },
+    "thermaldynamics:relay": {
+      "projecte": 443,
+      "itemalchemy": 443,
+      "source": "recipe"
+    },
+    "thermaldynamics:retriever_basic": {
+      "projecte": 1180,
+      "itemalchemy": 1176,
+      "source": "recipe"
+    },
+    "thermaldynamics:retriever_hardened": {
+      "projecte": 1212,
+      "itemalchemy": 1212,
+      "source": "recipe"
+    },
+    "thermaldynamics:retriever_reinforced": {
+      "projecte": 2193,
+      "itemalchemy": 2193,
+      "source": "recipe"
+    },
+    "thermaldynamics:retriever_resonant": {
+      "projecte": 6414,
+      "itemalchemy": 3345,
+      "source": "recipe"
+    },
+    "thermaldynamics:retriever_signalum": {
+      "projecte": 1203,
+      "itemalchemy": 1203,
+      "source": "recipe"
+    },
+    "thermaldynamics:servo_basic": {
+      "projecte": 316,
+      "itemalchemy": 312,
+      "source": "recipe"
+    },
+    "thermaldynamics:servo_hardened": {
+      "projecte": 348,
+      "itemalchemy": 348,
+      "source": "recipe"
+    },
+    "thermaldynamics:servo_reinforced": {
+      "projecte": 1329,
+      "itemalchemy": 1329,
+      "source": "recipe"
+    },
+    "thermaldynamics:servo_resonant": {
+      "projecte": 5550,
+      "itemalchemy": 2481,
+      "source": "recipe"
+    },
+    "thermaldynamics:servo_signalum": {
+      "projecte": 339,
+      "itemalchemy": 339,
+      "source": "recipe"
+    },
+    "thermaldynamics:structure_duct": {
+      "projecte": 51,
+      "itemalchemy": 51,
       "source": "recipe"
     },
     "tools_complement:bronze_axe": {

@@ -804,26 +804,11 @@
   "item.thermal.watering_can": "Regador",
   "item.thermal.watering_can.desc": "Melhora o crescimento da planta com água.",
 
-  "_comment": "========================================================================================================",
-  "_comment": "Thermal Dynamics",
-  "_comment": "========================================================================================================",
 
-  "block.thermal.energy_duct": "Tubo de Fluxo",
-  "block.thermal.fluid_duct": "Tubo de Fluido",
-  "block.thermal.fluid_duct_windowed": "Tubo de Fluido (Com Janela)",
 
-  "block.thermal.energy_distributor": "Interface de Distribuição de RF",
-  "block.thermal.fluid_distributor": "Interface de Distribuição de Fluidos",
 
-  "block.thermal.item_buffer": "Buffer de Itens Logísticos",
 
-  "info.thermal.item_buffer.0": "Restringe a quantidade e o fluxo de itens.",
-  "info.thermal.item_buffer.1": "Defina os itens e quantidades desejada usando a grade esquerda.",
-  "info.thermal.item_buffer.2": "A trava de E/S requer que todos os itens estejam presentes antes que a extração seja permitida.",
-  "info.thermal.item_buffer.3": "Muito útil para manter proporções de itens específicos.",
 
-  "info.thermal.item_buffer.mode.0": "E/S: Normal",
-  "info.thermal.item_buffer.mode.1": "E/S: Travado",
 
   "_comment": "========================================================================================================",
   "_comment": "Thermal Expansion",

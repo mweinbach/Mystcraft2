@@ -1,6 +1,11 @@
 {
   "replace": false,
   "values": [
-    "thermal:energy_duct"
+    "thermaldynamics:energy_duct_leadstone",
+    "thermaldynamics:energy_duct_hardened",
+    "thermaldynamics:energy_duct_reinforced",
+    "thermaldynamics:energy_duct_signalum",
+    "thermaldynamics:energy_duct_resonant",
+    "thermaldynamics:energy_duct_super"
   ]
 }

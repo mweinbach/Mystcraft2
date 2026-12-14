@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_bottom_top",
-  "textures": {
-    "top": "thermal:block/item_buffer_face",
-    "bottom": "thermal:block/item_buffer_back",
-    "side": "thermal:block/item_buffer_side"
-  }
-}

@@ -104,7 +104,9 @@ Status: **in progress**, like the rest of the jar. Every add-on compiles, its da
 
 Team CoFH's ThermalDynamics-1.12-Legacy (`1.12` branch, rev `c9b70757b1a6`) is ported into the same jar under its
 1.12 namespace `thermaldynamics` (package `cofh.thermaldynamics`). Status per item is kept current below; "done" means
-covered by `ThermalDynamicsLegacyGameTests`, never "played through". **Rendering is unverified**: GameTests run on a
+covered by `ThermalDynamicsLegacyGameTests`, never "played through". It replaces the 1.19 Thermal Dynamics module, which was removed (with
+its `thermal_dynamics` mod id): worlds made with the earlier jar lose its Fluxducts, Fluiducts, attachments and item
+buffers, and there is no conversion to the 1.12 ducts. **Rendering is unverified**: GameTests run on a
 dedicated server and cannot see models, and no client run has been inspected.
 
 ### Design

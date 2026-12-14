@@ -969,32 +969,16 @@
   "_comment": "Thermal Dynamics",
   "_comment": "========================================================================================================",
 
-  "block.thermal.energy_duct": "Cable Fluxé",
-  "block.thermal.fluid_duct": "Cable à fluide",
-  "block.thermal.fluid_duct_glass": "Cable à fluide (Transparent)",
 
-  "block.thermal.energy_distributor": "Interface de distribution de RF",
-  "block.thermal.fluid_distributor": "Interface de distribution de fluides",
 
-  "block.thermal.item_buffer": "Tampon à objet logistique",
 
-  "info.thermal.item_buffer.0": "Limite la quantité et la circulation des objets.",
-  "info.thermal.item_buffer.1": "Définissez les objets et les quantités souhaités à l'aide de la grille à gauche.",
-  "info.thermal.item_buffer.2": "Le verrouillage de L'entrée/sortie nécessite que tous les objets soient présents avant que l'extraction ne soit autorisée.",
-  "info.thermal.item_buffer.3": "Très utile pour maintenir des ratios d'objets spécifiques.",
 
-  "info.thermal.item_buffer.mode.0": "Entrée/Sortie: Normale",
-  "info.thermal.item_buffer.mode.1": "Entrée/Sortie: Verrouillé",
 
   "_comment": "========================================================================================================",
   "_comment": "Keywords - These terms help things show up in JEI or other tooltip searches! :)",
   "_comment": "========================================================================================================",
 
-  "block.thermal.energy_duct.keyword": "energy rf transfer",
-  "block.thermal.fluid_duct.keyword": "energy rf transfer",
 
-  "block.thermal.energy_distributor.keyword": "energy rf transfer",
-  "block.thermal.fluid_distributor.keyword": "fluid transfer",
 
   "block.thermal.ender_tunnel.keyword": "entangloporter quantum tesseract",
 

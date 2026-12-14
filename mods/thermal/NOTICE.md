@@ -12,7 +12,6 @@ All code and assets come from Team CoFH's public repositories, branch `1.19.x`:
 | Thermal Core | https://github.com/CoFH/ThermalCore | `a6844ec60c81` | 10.3.x |
 | Thermal Foundation | https://github.com/CoFH/ThermalFoundation | `55fdee67b26b` | 10.3.x |
 | Thermal Expansion | https://github.com/CoFH/ThermalExpansion | `dd34d744a219` | 10.3.1 |
-| Thermal Dynamics | https://github.com/CoFH/ThermalDynamics | `1cb824003705` | 10.3.1 |
 | Thermal Innovation | https://github.com/CoFH/ThermalInnovation | `4ba5918df437` | 10.3.0 |
 | Thermal Cultivation | https://github.com/CoFH/ThermalCultivation | `5205a6fd464d` | 10.3.0 |
 | Thermal Locomotion | https://github.com/CoFH/ThermalLocomotion | `5c2c76f4c892` | 10.3.0 |
@@ -54,6 +53,9 @@ Team CoFH keeps every right to its code and art, and only the Fabric adaptation 
 written for this repository. Only Team CoFH's official repositories were used.
 
 ## Thermal Dynamics 1.12 (classic ducts)
+
+The 1.19 Thermal Dynamics module (https://github.com/CoFH/ThermalDynamics, `1cb824003705`) was ported earlier and has
+been removed; no files from it remain in the jar.
 
 The `thermaldynamics` content (package `cofh.thermaldynamics`, assets and data under the `thermaldynamics` namespace)
 is a port of Team CoFH's Thermal Dynamics for Minecraft 1.12:

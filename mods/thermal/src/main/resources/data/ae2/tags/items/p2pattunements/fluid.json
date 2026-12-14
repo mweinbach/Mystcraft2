@@ -1,7 +1,13 @@
 {
   "replace": false,
   "values": [
-    "thermal:fluid_duct",
-    "thermal:fluid_duct_windowed"
+    "thermaldynamics:fluid_duct_basic",
+    "thermaldynamics:fluid_duct_basic_opaque",
+    "thermaldynamics:fluid_duct_hardened",
+    "thermaldynamics:fluid_duct_hardened_opaque",
+    "thermaldynamics:fluid_duct_energy",
+    "thermaldynamics:fluid_duct_energy_opaque",
+    "thermaldynamics:fluid_duct_super",
+    "thermaldynamics:fluid_duct_super_opaque"
   ]
 }

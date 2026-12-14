@@ -866,67 +866,24 @@
 
   "item.thermal.watering_can.keyword": "作物 農場 肥料",
 
-  "_comment": "========================================================================================================",
-  "_comment": "Thermal Dynamics",
-  "_comment": "========================================================================================================",
 
-  "attachment.thermal.energy_limiter": "紅石通量限流器",
-  "attachment.thermal.filter": "流體管道篩選器",
-  "attachment.thermal.servo": "流體管道伺服",
-  "attachment.thermal.turbo_servo": "流體管道渦輪伺服",
 
-  "block.thermal.energy_duct": "能量管道",
-  "block.thermal.fluid_duct": "流體管道",
-  "block.thermal.fluid_duct_windowed": "流體管道（窺視窗）",
 
-  "block.thermal.energy_distributor": "通量分配介面",
-  "block.thermal.fluid_distributor": "流體分配介面",
 
-  "block.thermal.item_buffer": "邏輯物品緩衝器",
 
-  "info.thermal.energy_limiter_attachment.0": "限制流經它的能量傳輸速率。",
-  "info.thermal.energy_limiter_attachment.1": "可為每個方向設定不同上限。",
-  "info.thermal.energy_limiter_attachment.2": "按住 §e§oShift§r 鍵和/或 §e§oCtrl§r 鍵來精確調整數值。",
 
-  "info.thermal.filter_attachment.mode.0": "雙向篩選",
-  "info.thermal.filter_attachment.mode.1": "輸出（從管道）篩選",
-  "info.thermal.filter_attachment.mode.2": "輸入（到管道）篩選",
 
-  "info.thermal.fluid_filter_attachment.0": "將存有流體的物品放入欄位，以此把對應的流體新增到篩選器清單中。",
-  "info.thermal.fluid_filter_attachment.1": "額外選項可用於微調篩選。",
-  "info.thermal.fluid_filter_attachment.2": "紅石控制可用於暫時關閉篩選...",
 
-  "info.thermal.fluid_servo_attachment.0": "將存有流體的物品放入欄位，以此把對應的流體新增到篩選器清單中。",
-  "info.thermal.fluid_servo_attachment.1": "額外選項可用於微調篩選。",
-  "info.thermal.fluid_servo_attachment.2": "紅石控制用於啟用提取。",
 
-  "info.thermal.fluid_turbo_servo_attachment.0": "一種更快的伺服，有限的篩選。",
-  "info.thermal.fluid_turbo_servo_attachment.1": "將存有流體的物品放入篩選欄位。",
-  "info.thermal.fluid_turbo_servo_attachment.2": "額外選項可用於微調篩選和提取數量。",
-  "info.thermal.fluid_turbo_servo_attachment.3": "紅石控制用於啟用提取。",
 
-  "info.thermal.item_buffer.0": "限制物品的傳送速率和數量。",
-  "info.thermal.item_buffer.1": "使用左側網格來設定所需物品及其數量",
-  "info.thermal.item_buffer.2": "閂鎖模式下，只有所有物品均滿足要求才會允許提取。",
-  "info.thermal.item_buffer.3": "非常適合用來維持特定物品比例。",
 
-  "info.thermal.item_buffer.mode.0": "I/O：正常",
-  "info.thermal.item_buffer.mode.1": "I/O：閂鎖",
 
-  "item.thermal.energy_limiter_attachment": "附件：紅石通量限流器",
-  "item.thermal.filter_attachment": "附件：篩選器",
-  "item.thermal.servo_attachment": "附件：伺服",
-  "item.thermal.turbo_servo_attachment": "附件：渦輪伺服",
 
   "_comment": "========================================================================================================",
   "_comment": "Keywords - These terms help things show up in JEI or other tooltip searches! :)",
   "_comment": "========================================================================================================",
 
-  "block.thermal.energy_duct.keyword": "能量 rf 傳輸",
-  "block.thermal.fluid_duct.keyword": "能量 rf 傳輸",
 
-  "block.thermal.energy_distributor.keyword": "能量 rf 傳輸",
-  "block.thermal.fluid_distributor.keyword": "流體 傳輸",
 
   "block.thermal.ender_tunnel.keyword": "傳送 量子 超立方體",
 

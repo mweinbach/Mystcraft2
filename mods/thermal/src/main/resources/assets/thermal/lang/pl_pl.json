@@ -932,15 +932,8 @@
   "_comment": "Thermal Dynamics",
   "_comment": "========================================================================================================",
 
-  "block.thermal.item_buffer": "Logistyczny bufor przedmiotów",
 
-  "info.thermal.item_buffer.0": "Ogranicza przepływ przedmiotów.",
-  "info.thermal.item_buffer.1": "Ustaw odpowiednie przedmioty i ilości używając siatki po lewej.",
-  "info.thermal.item_buffer.2": "Tryb ograniczonego przesyłu wymaga, aby wszystkie ustawione przedmioty były obecne, zanim zostaną przesłane dalej.",
-  "info.thermal.item_buffer.3": "Bardzo przydatne do utrzymywania stałych proporcji przedmiotów.",
 
-  "info.thermal.item_buffer.mode.0": "Tryb we/wy: normalny",
-  "info.thermal.item_buffer.mode.1": "Tryb we/wy: ograniczony",
 
   "_comment": "========================================================================================================",
   "_comment": "Keywords - These terms help things show up in JEI or other tooltip searches! :)",
