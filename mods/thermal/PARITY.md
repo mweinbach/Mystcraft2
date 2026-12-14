@@ -38,7 +38,9 @@ come.
   bars and animations; converted vanilla recipes (furnace, bottler, brewer, Stirling, Disenchantment and Gourmand
   fuels) and every potion's bottling recipe; machines and dynamos as workstations, the Composter for composting and
   the Sequential Fabricator for crafting; side panels as exclusion areas, items and fluid buckets dragged onto ghost
-  slots, and potion fluids told apart by NBT. `runAutotestClient -PwithEmi` opens every category. Not carried over:
+  slots, and potion fluids told apart by NBT. Converted and potion recipes get stable synthetic ids built from their
+  inputs and outputs (upstream's ids repeat), and every tag Thermal ships has an EMI name, so EMI's development mode
+  reports no warnings from Thermal. `runAutotestClient -PwithEmi` opens every category and checks both. Not carried over:
   upstream's recipe click areas on machine screens (EMI 1.1 has no screen click areas; the machine is a workstation
   instead), and its `jeiBucketTanks` option, which upstream hard-codes on, as here (tanks are drawn as one bucket). No
   JEI-Fabric or REI plugin is shipped.

@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import dev.emi.emi.api.EmiApi;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
+import dev.emi.emi.runtime.EmiReloadLog;
 import dev.emi.emi.runtime.EmiReloadManager;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -41,13 +42,20 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import static cofh.lib.util.constants.ModIds.ID_THERMAL;
 import static cofh.thermal.core.ThermalCore.BLOCKS;
@@ -375,6 +383,81 @@ public class ThermalAutotestClient implements ClientModInitializer {
      */
     private static final class EmiSteps {
 
+        /**
+         * Namespaces of the mods this jar provides.
+         */
+        private static final Pattern THERMAL_ID = Pattern.compile("\\b(thermal|thermaldynamics|cofh_core|thermal_foundation|thermal_expansion|thermal_innovation|"
+                + "thermal_cultivation|thermal_locomotion|thermal_integration|tools_complement|archers_paradox|ensorcellation|redstone_arsenal):");
+
+        /**
+         * Duplicate recipe ids among Thermal's EMI recipes, and the EMI reload warnings (dev mode) that concern Thermal:
+         * its recipes and categories, and untranslated tags that Thermal's data defines. All warnings are written to
+         * {@code autotest/emi_warnings.txt}; Thermal's must be zero.
+         */
+        static void audit(ThermalAutotestClient test) {
+
+            Map<ResourceLocation, Integer> ids = new TreeMap<>();
+            for (EmiRecipe recipe : EmiApi.getRecipeManager().getRecipes()) {
+                ResourceLocation id = recipe.getId();
+                if (id != null && THERMAL_ID.matcher(id + " ").lookingAt()) {
+                    ids.merge(id, 1, Integer::sum);
+                }
+            }
+            List<String> duplicates = ids.entrySet().stream().filter(e -> e.getValue() > 1).map(e -> e.getValue() + "x " + e.getKey()).toList();
+            test.report.add("emi recipe ids (Thermal): " + ids.size() + " unique, " + duplicates.size() + " duplicated");
+            duplicates.stream().limit(30).forEach(d -> test.report.add("  duplicate id " + d));
+
+            Set<String> tags = thermalTags();
+            List<String> warnings = List.copyOf(EmiReloadLog.warnings);
+            List<String> thermal = warnings.stream().filter(w -> concernsThermal(w, tags)).toList();
+            test.report.add("emi warnings: " + warnings.size() + " in total, " + thermal.size() + " from Thermal");
+            thermal.stream().limit(60).forEach(w -> test.report.add("  warning " + w));
+            try {
+                Files.createDirectories(test.outDir);
+                Files.write(test.outDir.resolve("emi_warnings.txt"), warnings, StandardCharsets.UTF_8);
+            } catch (IOException e) {
+                test.fail("could not write emi_warnings.txt: " + e);
+            }
+            if (!duplicates.isEmpty() || !thermal.isEmpty()) {
+                test.failed = true;
+            }
+        }
+
+        private static boolean concernsThermal(String warning, Set<String> tags) {
+
+            int tag = warning.indexOf('#');
+            if (warning.startsWith("Untranslated tag") && tag >= 0) {
+                return tags.contains(warning.substring(tag).trim());
+            }
+            return THERMAL_ID.matcher(warning).find();
+        }
+
+        /**
+         * Every tag Thermal's data defines or adds to, as {@code #namespace:path}.
+         */
+        private static Set<String> thermalTags() {
+
+            Set<String> tags = new HashSet<>();
+            for (Path root : FabricLoader.getInstance().getModContainer(ID_THERMAL).orElseThrow().getRootPaths()) {
+                Path data = root.resolve("data");
+                if (!Files.isDirectory(data)) {
+                    continue;
+                }
+                try (Stream<Path> files = Files.walk(data)) {
+                    files.filter(f -> f.toString().endsWith(".json")).forEach(f -> {
+                        Path relative = data.relativize(f);
+                        if (relative.getNameCount() > 3 && relative.getName(1).toString().equals("tags")) {
+                            String path = relative.subpath(3, relative.getNameCount()).toString().replace('\\', '/');
+                            tags.add("#" + relative.getName(0) + ":" + path.substring(0, path.length() - 5));
+                        }
+                    });
+                } catch (IOException e) {
+                    throw new UncheckedIOException(e);
+                }
+            }
+            return tags;
+        }
+
         static void plan(ThermalAutotestClient test, Minecraft minecraft) {
 
             if (!EmiReloadManager.isLoaded()) {
@@ -385,6 +468,7 @@ public class ThermalAutotestClient implements ClientModInitializer {
                     .filter(c -> c.getId().getNamespace().equals(ID_THERMAL))
                     .toList();
             test.report.add("emi: " + categories.size() + " Thermal categories");
+            audit(test);
             int at = test.step;
             for (EmiRecipeCategory category : categories) {
                 List<EmiRecipe> recipes = EmiApi.getRecipeManager().getRecipes(category);

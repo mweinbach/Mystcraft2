@@ -117,6 +117,8 @@ Run these after changing upstream data; CI runs each with `--check`.
 - `python3 mods/thermal/scripts/generate_duct_textures.py` composites the classic duct textures (1.12 built them at
   runtime).
 - `python3 mods/thermal/scripts/generate_td_recipes.py` writes the classic Thermal Dynamics recipes.
+- `python3 mods/thermal/scripts/generate_tag_translations.py` writes EMI names for Thermal's item, block and fluid tags
+  (`assets/thermal_emi/lang/en_us.json` in `src/fabric/resources`).
 
 ## Build and test
 
@@ -128,6 +130,7 @@ python3 mods/thermal/scripts/generate_fabric_tags.py --check
 python3 mods/thermal/scripts/generate_render_layers.py --check
 python3 mods/thermal/scripts/generate_duct_textures.py --check
 python3 mods/thermal/scripts/generate_td_recipes.py --check
+python3 mods/thermal/scripts/generate_tag_translations.py --check
 ./scripts/gradle.sh -p mods/thermal/fabric runGametest
 ./scripts/gradle.sh -p mods/thermal/fabric runGametest -PwithEmi -PwithPatchouli
 ```
@@ -145,7 +148,9 @@ containing `data/` (for example `.../userdata/...`) it loads no mod's book in de
 
 `./scripts/gradle.sh -p mods/thermal/fabric runAutotestClient -PwithEmi` opens a game window, builds a test scene and
 writes screenshots (machines, the camera in each fluid, a boat on crude oil, a machine screen, every Thermal EMI
-category) and `report.txt` to `fabric/build/autotest-client/autotest/`, then quits.
+category) and `report.txt` to `fabric/build/autotest-client/autotest/`, then quits. The report also lists duplicate
+Thermal EMI recipe ids and EMI's development-mode warnings that concern Thermal (all warnings go to
+`emi_warnings.txt`); either fails the run.
 
 Thermal Dynamics rendering is checked in a client: `./scripts/gradle.sh -p mods/thermal/fabric runDynamicsAutotestClient`
 opens a game window, builds a superflat-like test scene of every duct, attachment, cover and menu (plus a Viaduct
