@@ -187,10 +187,8 @@
   "item.thermal.resin_bucket": "Wiadro żywicy",
   "item.thermal.sap_bucket": "Wiadro soku roślinnego",
   "item.thermal.seed_oil_bucket": "Wiadro oleju nasiennego",
-  "item.thermal.syrup_bottle": "Butelka syropu"
-  "item.thermal.syrup_bucket": "	
-  Wiadro syropu
-  ",
+  "item.thermal.syrup_bottle": "Butelka syropu",
+  "item.thermal.syrup_bucket": "Wiadro syropu",
   "item.thermal.tree_oil_bucket": "Wiadro oleju drzewnego",
 
   "item.thermal.apatite": "Apatyt",
