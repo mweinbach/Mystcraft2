@@ -58,29 +58,19 @@
       "excluded": "Spawn eggs are creative-only."
     },
     "thermal:beekeeper_boots": {
-      "projecte": 256,
-      "itemalchemy": 256,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the beekeeper_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:beekeeper_chestplate": {
-      "projecte": 512,
-      "itemalchemy": 512,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the beekeeper_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:beekeeper_fabric": {
-      "projecte": 64,
-      "itemalchemy": 64,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the beekeeper_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:beekeeper_helmet": {
-      "projecte": 320,
-      "itemalchemy": 320,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the beekeeper_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:beekeeper_leggings": {
-      "projecte": 448,
-      "itemalchemy": 448,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the beekeeper_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:beetroot_block": {
       "projecte": 576,
@@ -184,9 +174,7 @@
       "source": "recipe"
     },
     "thermal:charge_bench": {
-      "projecte": 11415,
-      "itemalchemy": 11400,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the charge_bench flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:chiller_ball_cast": {
       "projecte": 1196,
@@ -325,13 +313,13 @@
       "source": "conversion crude_oil_bucket"
     },
     "thermal:cured_rubber": {
-      "projecte": 64,
-      "itemalchemy": 64,
+      "projecte": 53,
+      "itemalchemy": 53,
       "source": "recipe"
     },
     "thermal:cured_rubber_block": {
-      "projecte": 256,
-      "itemalchemy": 256,
+      "projecte": 212,
+      "itemalchemy": 212,
       "source": "recipe"
     },
     "thermal:cyan_rockwool": {
@@ -415,9 +403,7 @@
       "source": "recipe"
     },
     "thermal:device_hive_extractor": {
-      "projecte": 1954,
-      "itemalchemy": 1926,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the device_hive_extractor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:device_nullifier": {
       "projecte": 1270,
@@ -435,9 +421,7 @@
       "source": "recipe"
     },
     "thermal:device_soil_infuser": {
-      "projecte": 4092,
-      "itemalchemy": 4087,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the device_soil_infuser flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:device_tree_extractor": {
       "projecte": 2210,
@@ -465,29 +449,19 @@
       "source": "conversion diamond_gear_from_gems"
     },
     "thermal:diving_boots": {
-      "projecte": 3296,
-      "itemalchemy": 3291,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the diving_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:diving_chestplate": {
-      "projecte": 7456,
-      "itemalchemy": 7446,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the diving_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:diving_fabric": {
-      "projecte": 560,
-      "itemalchemy": 560,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the diving_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:diving_helmet": {
-      "projecte": 7264,
-      "itemalchemy": 7250,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the diving_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:diving_leggings": {
-      "projecte": 6896,
-      "itemalchemy": 6886,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the diving_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:drill_head": {
       "projecte": 1664,
@@ -550,14 +524,10 @@
       "source": "recipe"
     },
     "thermal:earth_grenade": {
-      "projecte": 1024,
-      "itemalchemy": 1023,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:earth_tnt": {
-      "projecte": 4032,
-      "itemalchemy": 4032,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:electrum_block": {
       "projecte": 11421,
@@ -610,9 +580,7 @@
       "source": "conversion ender_bucket"
     },
     "thermal:ender_grenade": {
-      "projecte": 1280,
-      "itemalchemy": 1279,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:ender_pearl_dust": {
       "projecte": 1024,
@@ -620,9 +588,7 @@
       "source": "conversion ender_pearl_dust_from_gem"
     },
     "thermal:ender_tnt": {
-      "projecte": 5056,
-      "itemalchemy": 5056,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:enderium_block": {
       "projecte": 49410,
@@ -665,8 +631,8 @@
       "source": "conversion enderium_plate_from_ingot"
     },
     "thermal:energy_cell": {
-      "projecte": 9608,
-      "itemalchemy": 9595,
+      "projecte": 9564,
+      "itemalchemy": 9551,
       "source": "recipe"
     },
     "thermal:energy_cell_frame": {
@@ -695,18 +661,14 @@
       "source": "recipe"
     },
     "thermal:fire_grenade": {
-      "projecte": 1024,
-      "itemalchemy": 639,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:fire_tnt": {
-      "projecte": 4032,
-      "itemalchemy": 2496,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:fluid_cell": {
-      "projecte": 2389,
-      "itemalchemy": 2308,
+      "projecte": 2345,
+      "itemalchemy": 2264,
       "source": "recipe"
     },
     "thermal:fluid_cell_frame": {
@@ -730,8 +692,8 @@
       "source": "explicit"
     },
     "thermal:fluid_tank_augment": {
-      "projecte": 1605,
-      "itemalchemy": 1520,
+      "projecte": 1561,
+      "itemalchemy": 1476,
       "source": "recipe"
     },
     "thermal:fluid_tank_creative_augment": {
@@ -743,14 +705,10 @@
       "source": "conversion glowstone_bucket"
     },
     "thermal:glowstone_grenade": {
-      "projecte": 640,
-      "itemalchemy": 639,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:glowstone_tnt": {
-      "projecte": 2496,
-      "itemalchemy": 2496,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:gold_coin": {
       "projecte": 681,
@@ -788,29 +746,19 @@
       "source": "recipe"
     },
     "thermal:hazmat_boots": {
-      "projecte": 416,
-      "itemalchemy": 416,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the hazmat_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:hazmat_chestplate": {
-      "projecte": 1184,
-      "itemalchemy": 1176,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the hazmat_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:hazmat_fabric": {
-      "projecte": 112,
-      "itemalchemy": 112,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the hazmat_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:hazmat_helmet": {
-      "projecte": 992,
-      "itemalchemy": 981,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the hazmat_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:hazmat_leggings": {
-      "projecte": 1072,
-      "itemalchemy": 1064,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the hazmat_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:heavy_oil_bucket": {
       "projecte": 768,
@@ -823,14 +771,10 @@
       "source": "recipe"
     },
     "thermal:ice_grenade": {
-      "projecte": 1024,
-      "itemalchemy": 1023,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:ice_tnt": {
-      "projecte": 4032,
-      "itemalchemy": 4032,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:invar_block": {
       "projecte": 2592,
@@ -916,8 +860,8 @@
       "excluded": "Upstream registers it but ships no recipe, so it cannot be obtained in survival."
     },
     "thermal:latex_bucket": {
-      "projecte": 768,
-      "itemalchemy": 768,
+      "projecte": 928,
+      "itemalchemy": 928,
       "source": "conversion latex_bucket"
     },
     "thermal:lead_block": {
@@ -984,14 +928,10 @@
       "source": "recipe"
     },
     "thermal:lightning_grenade": {
-      "projecte": 1024,
-      "itemalchemy": 1023,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:lightning_tnt": {
-      "projecte": 4032,
-      "itemalchemy": 4032,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:lime_rockwool": {
       "projecte": 16,
@@ -1271,14 +1211,10 @@
       "source": "recipe"
     },
     "thermal:phyto_grenade": {
-      "projecte": 302,
-      "itemalchemy": 301,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the phytogro_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:phyto_tnt": {
-      "projecte": 1144,
-      "itemalchemy": 1144,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the phytogro_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:phytogro": {
       "projecte": 46,
@@ -1306,14 +1242,10 @@
       "source": "recipe"
     },
     "thermal:potion_amplifier_augment": {
-      "projecte": 2813,
-      "itemalchemy": 2744,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the potion_augments flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:potion_duration_augment": {
-      "projecte": 4253,
-      "itemalchemy": 4184,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the potion_augments flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:press_coin_die": {
       "projecte": 17536,
@@ -1435,9 +1367,7 @@
       "source": "conversion redstone_bucket"
     },
     "thermal:redstone_grenade": {
-      "projecte": 320,
-      "itemalchemy": 319,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:redstone_servo": {
       "projecte": 384,
@@ -1445,9 +1375,7 @@
       "source": "recipe"
     },
     "thermal:redstone_tnt": {
-      "projecte": 1216,
-      "itemalchemy": 1216,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:refined_fuel_bucket": {
       "projecte": 768,
@@ -1483,8 +1411,8 @@
       "source": "recipe"
     },
     "thermal:rf_potato": {
-      "projecte": 468,
-      "itemalchemy": 468,
+      "projecte": 446,
+      "itemalchemy": 446,
       "source": "recipe"
     },
     "thermal:rich_slag": {
@@ -1514,13 +1442,13 @@
       "source": "recipe"
     },
     "thermal:rubber": {
-      "projecte": 64,
-      "itemalchemy": 64,
-      "source": "recipe"
+      "projecte": 53,
+      "itemalchemy": 53,
+      "source": "explicit"
     },
     "thermal:rubber_block": {
-      "projecte": 256,
-      "itemalchemy": 256,
+      "projecte": 212,
+      "itemalchemy": 212,
       "source": "recipe"
     },
     "thermal:rubberwood_boat": {
@@ -1783,14 +1711,10 @@
       "source": "recipe"
     },
     "thermal:slime_grenade": {
-      "projecte": 288,
-      "itemalchemy": 287,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:slime_tnt": {
-      "projecte": 1088,
-      "itemalchemy": 1088,
-      "source": "recipe"
+      "excluded": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
     },
     "thermal:slot_seal": {
       "projecte": 368,

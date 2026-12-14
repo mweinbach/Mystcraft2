@@ -14,7 +14,7 @@ in each mod's shared resources. No port depends on an EMC mod, so nothing change
 | JurassiCraft | Fabric, Forge | 626 | 326 | 55 | [`mods/jurassicraft/emc`](../mods/jurassicraft/emc/README.md) |
 | Mekanism | Fabric, Forge | 779 | 15 | 27 | [`mods/mekanism/emc`](../mods/mekanism/emc/README.md) |
 | Mystcraft | Fabric, Forge | 25 | 1 | 8 | [`mods/mystcraft/emc`](../mods/mystcraft/emc/README.md) |
-| Thermal Series | Fabric | 391 | 31 | 31 | [`mods/thermal/emc`](../mods/thermal/emc/README.md) |
+| Thermal Series | Fabric | 391 | 32 | 69 | [`mods/thermal/emc`](../mods/thermal/emc/README.md) |
 
 Each port's `emc/README.md` is generated. It lists every explicit value and exclusion with its reason, the
 values ProjectE's own mappers decide, the machine conversions, and the processes checked for EMC gain.
@@ -421,6 +421,8 @@ Use this for any new port.
    - `ignored` is only for test-only registrations.
    - `conditions` fixes the outcome of the port's own recipe condition types, such as Extreme Reactors'
      `bigreactors:config_condition`, with `holds` set to the shipped config default and a `why`.
+     When the outcome depends on one of the condition's fields, `holds` is an object keyed by that field's
+     values, with `field` naming it and `default` for values not listed; Thermal's `thermal:flag` uses this.
    - `optional_mods` maps another mod's id to the port directory under `mods/` that prices it (`port`) and a
      `why`. Declare one when the port ships recipes that load only with that mod. For example, ICBM declares
      `mekanism` → `mekanism` so its atomic-alloy recipes are priced. That port's `emc/values.json` must be

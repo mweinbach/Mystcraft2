@@ -247,7 +247,7 @@ def condition_holds(condition, loader, tags, mods, custom=None):
     ``custom`` maps a port's own condition types to the outcome the policy fixes for them."""
     kind = condition.get("condition" if loader == "fabric" else "type")
     if custom and kind in custom:
-        return custom[kind]
+        return custom_outcome(custom[kind], condition)
     if kind in ("fabric:not", "forge:not"):
         return not condition_holds(condition["value"], loader, tags, mods, custom)
     if kind in ("fabric:and", "forge:and"):
@@ -269,6 +269,19 @@ def condition_holds(condition, loader, tags, mods, custom=None):
     raise PolicyError(f"unsupported recipe condition {kind}")
 
 
+def custom_conditions(policy):
+    """The policy's own condition types: each maps to a boolean or to its keyed entry."""
+    return {kind: entry if isinstance(entry["holds"], dict) else entry["holds"]
+            for kind, entry in policy.get("conditions", {}).items()}
+
+
+def custom_outcome(outcome, condition):
+    """A fixed outcome, or one looked up by the condition's ``field`` (such as a Thermal flag name)."""
+    if isinstance(outcome, dict):
+        return outcome["holds"].get(condition.get(outcome["field"]), outcome["default"])
+    return outcome
+
+
 def condition_possible(condition, loader, mods, custom=None):
     """``(can hold, can fail)`` for a load condition when the loaded mods are fixed but item tags are not.
 
@@ -277,7 +290,8 @@ def condition_possible(condition, loader, mods, custom=None):
     """
     kind = condition.get("condition" if loader == "fabric" else "type")
     if custom and kind in custom:
-        return custom[kind], not custom[kind]
+        holds = custom_outcome(custom[kind], condition)
+        return holds, not holds
     if kind in ("fabric:not", "forge:not"):
         can_hold, can_fail = condition_possible(condition["value"], loader, mods, custom)
         return can_fail, can_hold
@@ -679,9 +693,14 @@ def validate_policy(policy):
             raise PolicyError(f"ignored.{key} needs a reason")
     namespaces = policy_namespaces(policy)
     for kind, entry in policy.get("conditions", {}).items():
-        if (not isinstance(entry, dict) or set(entry) != {"holds", "why"} or not isinstance(entry["holds"], bool)
-                or not entry["why"] or not any(kind.startswith(namespace + ":") for namespace in namespaces)):
-            raise PolicyError(f"conditions.{kind}: the port's own condition type, with a boolean holds and a why")
+        keyed = isinstance(entry, dict) and isinstance(entry.get("holds"), dict)
+        if (not isinstance(entry, dict) or set(entry) != ({"holds", "why", "field", "default"} if keyed else {"holds", "why"})
+                or not entry["why"] or not any(kind.startswith(namespace + ":") for namespace in namespaces)
+                or (keyed and (not isinstance(entry["field"], str) or not isinstance(entry["default"], bool)
+                               or not all(isinstance(v, bool) for v in entry["holds"].values())))
+                or (not keyed and not isinstance(entry["holds"], bool))):
+            raise PolicyError(f"conditions.{kind}: the port's own condition type, with a why and either a boolean "
+                              f"holds or a holds object keyed by the condition's field, plus that field and a default")
     optional = policy.get("optional_mods", {})
     if not isinstance(optional, dict) or len(optional) > 4:
         raise PolicyError("optional_mods must map at most four mod ids to their ports")
@@ -806,7 +825,7 @@ class Port:
             for item in (expand(key, set(self.items)) if "*" in key else [key]):
                 remainders[item] = entry if isinstance(entry, str) else entry["item"]
         mods = self._mods(loader)
-        custom = {kind: entry["holds"] for kind, entry in self.policy.get("conditions", {}).items()}
+        custom = custom_conditions(self.policy)
         recipes, skipped = load_recipes(roots, loader, tags, mods, custom)
         return tags, remainders, recipes, skipped
 
@@ -870,7 +889,7 @@ class Port:
         """
         loader = self.policy["loaders"][system]
         roots = [self.dir / r for r in self.policy["resources"][system]]
-        custom = {kind: entry["holds"] for kind, entry in self.policy.get("conditions", {}).items()}
+        custom = custom_conditions(self.policy)
         key = "fabric:load_conditions" if loader == "fabric" else "conditions"
         base_tags = self._optional_tags(system, ())
         base, _skipped = load_recipes(roots, loader, base_tags, self._mods(loader), custom)
@@ -1443,7 +1462,7 @@ class Port:
         loader = self.policy["loaders"][system]
         tags = self.inputs[system][0]
         mods = {"minecraft", loader, *self.namespaces} | ({"fabric-api"} if loader == "fabric" else set())
-        custom = {kind: entry["holds"] for kind, entry in self.policy.get("conditions", {}).items()}
+        custom = custom_conditions(self.policy)
         key = "fabric:load_conditions" if loader == "fabric" else "conditions"
         for relative in self.policy["resources"][system]:
             data = self.dir / relative / "data"

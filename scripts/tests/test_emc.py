@@ -137,6 +137,21 @@ class ConditionTests(unittest.TestCase):
             with self.assertRaises(emc.PolicyError):
                 emc.validate_policy({**base, "conditions": bad})
 
+    def test_port_conditions_may_depend_on_a_field(self):
+        entry = {"field": "flag", "default": True, "holds": {"armor": False}, "why": "w"}
+        custom = emc.custom_conditions({"conditions": {"a:flag": entry}})
+        self.assertFalse(emc.condition_holds({"condition": "a:flag", "flag": "armor"}, "fabric", self.tags, set(), custom))
+        self.assertTrue(emc.condition_holds({"condition": "a:flag", "flag": "tools"}, "fabric", self.tags, set(), custom))
+        self.assertEqual(emc.condition_possible({"condition": "a:flag", "flag": "armor"}, "fabric", set(), custom),
+                         (False, True))
+        base = {"namespace": "a", "loaders": {"projecte": "fabric", "itemalchemy": "fabric"},
+                "resources": {"projecte": ["r"], "itemalchemy": ["r"]}}
+        emc.validate_policy({**base, "conditions": {"a:flag": entry}})
+        for bad in ({**entry, "default": "yes"}, {k: v for k, v in entry.items() if k != "field"},
+                    {**entry, "holds": {"armor": "no"}}):
+            with self.assertRaises(emc.PolicyError):
+                emc.validate_policy({**base, "conditions": {"a:flag": bad}})
+
 
 class PolicyTests(unittest.TestCase):
     def test_exact_ids_beat_patterns_and_ties_are_reported(self):
