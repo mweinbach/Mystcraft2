@@ -2,6 +2,7 @@ package moze_intel.projecte.emc.mappers;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -68,9 +69,9 @@ class PackEMCMapperTest {
 		collector.setValueBefore("copper", 128L);
 		collector.setValueBefore("zinc", 32L);
 		// Brass is mixed from copper and zinc by a machine ProjectE cannot see, but has a cheaper crafting recipe here
-		collector.addConversion(1, "brass", Map.of("zinc", 2));
+		collector.addConversion(1, "brass", new HashMap<>(Map.of("zinc", 2)));
 		// Rubber has no recipe at all; a belt is crafted from it
-		collector.addConversion(1, "belt", Map.of("rubber", 3));
+		collector.addConversion(1, "belt", new HashMap<>(Map.of("rubber", 3)));
 		Map<String, Long> pack = new LinkedHashMap<>();
 		pack.put("brass", 288L);
 		pack.put("rubber", 32L);

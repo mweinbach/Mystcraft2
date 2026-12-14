@@ -11,6 +11,7 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -126,7 +127,12 @@ public class PackEMCMapper implements IEMCMapper<NormalizedSimpleStack, Long> {
 			return;
 		}
 		mapper.setValueBefore(unit, 1L);
-		values.forEach((item, value) -> mapper.addConversion(1, item, Map.of(unit, value.intValue())));
+		values.forEach((item, value) -> {
+			//Not Map.of: ProjectE's collector checks containsKey(null), which immutable maps reject
+			Map<T, Integer> ingredients = new HashMap<>();
+			ingredients.put(unit, value.intValue());
+			mapper.addConversion(1, item, ingredients);
+		});
 	}
 
 	@Nullable
