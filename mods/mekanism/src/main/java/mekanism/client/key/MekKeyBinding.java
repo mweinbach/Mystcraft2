@@ -40,6 +40,7 @@ public class MekKeyBinding extends KeyMapping {
     private boolean lastState;
     private boolean down;
     private boolean physicallyDown;
+    private boolean pendingPress;
 
     MekKeyBinding(String description, MekKeyConflictContext keyConflictContext, MekKeyModifier keyModifier, InputConstants.Key key, String category,
           @Nullable BiConsumer<KeyMapping, Boolean> onKeyDown, @Nullable Consumer<KeyMapping> onKeyUp, @Nullable BooleanSupplier toggleable, boolean repeating) {
@@ -104,8 +105,32 @@ public class MekKeyBinding extends KeyMapping {
         return toggleable != null && toggleable.getAsBoolean();
     }
 
+    /**
+     * Called by the port's key mapping mixin for every key vanilla presses or releases. A press is remembered until the
+     * next poll, so a tap that starts and ends between two client ticks still runs the binding once.
+     */
+    public static void onKeyEvent(InputConstants.Key key, boolean held) {
+        if (held) {
+            for (MekKeyBinding binding : ALL) {
+                if (key.equals(binding.getBoundKey())) {
+                    binding.pendingPress = true;
+                }
+            }
+        }
+    }
+
     private void poll() {
         boolean held = isPhysicallyDown();
+        if (pendingPress && !held && !physicallyDown) {
+            //Pressed and released since the last poll: run the press, then the release
+            update(true);
+            held = false;
+        }
+        pendingPress = false;
+        update(held);
+    }
+
+    private void update(boolean held) {
         boolean pressed = held && !physicallyDown;
         physicallyDown = held;
         if (isToggleable()) {

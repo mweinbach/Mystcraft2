@@ -43,7 +43,8 @@ Key mappings:
   mappings, including sprint on left control and sneak on left shift, behave exactly as without Mekanism. The earlier
   port changed every key mapping, vanilla's included; that is gone.
 - Each Mekanism binding polls its own key once per client tick and applies its conflict context (universal, GUI or in
-  game) and modifier itself, as upstream's `MekKeyBinding` did through Forge. Toggleable bindings flip on a press while
+  game) and modifier itself, as upstream's `MekKeyBinding` did through Forge. A press vanilla reports between two ticks
+  is remembered, so a tap shorter than a tick still runs the binding's press and release. Toggleable bindings flip on a press while
   their context and modifier are active. A held modifier blocks an unmodified binding in a screen, so Shift+N shows
   the description instead of the details key; in game an unmodified binding stays active while a modifier is held.
 - Modifiers are fixed at their defaults. The controls screen rebinds the key but cannot change or clear a modifier,
