@@ -71,7 +71,7 @@ dedicated server and cannot see models, and no client run has been inspected.
 | Cryo-Stabilized Fluxduct | `energy_duct_super` | Ported (no buffer, direct delivery); transfer not yet tested |
 | Empty Fluxduct crafting stages | `energy_duct_reinforced_empty`, `_signalum_empty`, `_resonant_empty`, `_super_empty` | Done (structural block entity) |
 | Structuralduct | `structure_duct` | Done (grid) |
-| Fluiducts (basic, hardened, energy, super-laminar; windowed and opaque) | `fluid_duct_*`, `fluid_duct_*_opaque` | Phase 3 |
+| Fluiduct, Hardened, Signalum-Plated (with Hardened-tier energy), Super-Laminar; windowed and opaque | `fluid_duct_basic`, `_hardened`, `_energy`, `_super` and `_opaque` variants | Done: tiers join one grid (Super-Laminar its own), transfer through the Fabric Transfer API, saved contents, basic duct bursts from hot fluids. Fill rendering (block entity renderer) unverified |
 | Itemducts (basic, impulse, signalum-plated, both; windowed and opaque; dense/vacuum) | `item_duct_*` | Phase 4 |
 | Servos, filters, retrievers (five tiers), GUIs | `servo_<tier>`, `filter_<tier>`, `retriever_<tier>` | Phase 4 |
 | Redstone Relay | `relay` | Logic ported; item and GUI phase 5 |
@@ -93,5 +93,8 @@ dedicated server and cannot see models, and no client run has been inspected.
   their defaults; there is no config file yet.
 - **Neighbour tile changes** without a block update (Forge's `onNeighborTileChange`) are not seen.
 - **Placed empty Fluxducts** render as their own duct; 1.12 rendered every structural block entity as a Structuralduct.
+- **Fluid properties** (viscosity for flow rate, temperature for basic Fluiducts, luminance, gas) come from Fabric's
+  fluid variant attributes; Fabric's viscosity scale (water 5) is converted to Forge's (water 1,000).
+- **Fluid input sides.** As in 1.12, a Fluiduct accepts fluid only on sides facing a block it outputs to or a servo.
 - **Large ducts' hit boxes** are large on servers too (1.12 sized them from client-only sprite registration, so
   dedicated servers used small boxes).

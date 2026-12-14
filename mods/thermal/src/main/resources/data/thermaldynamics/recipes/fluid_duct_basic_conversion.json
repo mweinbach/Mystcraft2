@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:fluid_duct_basic_opaque"
+    },
+    {
+      "item": "thermaldynamics:fluid_duct_basic_opaque"
+    },
+    {
+      "item": "thermaldynamics:fluid_duct_basic_opaque"
+    },
+    {
+      "item": "thermaldynamics:fluid_duct_basic_opaque"
+    },
+    {
+      "item": "thermaldynamics:fluid_duct_basic_opaque"
+    },
+    {
+      "item": "thermaldynamics:fluid_duct_basic_opaque"
+    },
+    {
+      "tag": "forge:glass"
+    }
+  ],
+  "result": {
+    "item": "thermaldynamics:fluid_duct_basic",
+    "count": 6
+  }
+}

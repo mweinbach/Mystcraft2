@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:fluid_duct_hardened_opaque"
+    },
+    {
+      "item": "thermaldynamics:fluid_duct_hardened_opaque"
+    },
+    {
+      "item": "thermaldynamics:fluid_duct_hardened_opaque"
+    },
+    {
+      "item": "thermaldynamics:fluid_duct_hardened_opaque"
+    },
+    {
+      "item": "thermaldynamics:fluid_duct_hardened_opaque"
+    },
+    {
+      "item": "thermaldynamics:fluid_duct_hardened_opaque"
+    },
+    {
+      "tag": "thermal:glass/hardened"
+    }
+  ],
+  "result": {
+    "item": "thermaldynamics:fluid_duct_hardened",
+    "count": 6
+  }
+}

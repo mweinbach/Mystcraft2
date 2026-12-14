@@ -1,9 +1,10 @@
 package cofh.thermaldynamics;
 
-import cofh.thermaldynamics.block.BlockDuct;
 import cofh.thermaldynamics.duct.Duct;
 import cofh.thermaldynamics.duct.TDDucts;
 import cofh.thermaldynamics.render.DuctUnbakedModel;
+import cofh.thermaldynamics.render.RenderDuctFluids;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
@@ -33,6 +34,9 @@ public final class ThermalDynamicsClient {
             if (duct.block != null) {
                 ducts.put(Registry.BLOCK.getKey(duct.block), duct);
                 BlockRenderLayerMap.INSTANCE.putBlock(duct.block, RenderType.cutout());
+                if (duct.ductType == Duct.Type.FLUID && !duct.opaque) {
+                    BlockEntityRendererRegistry.register(duct.tileType, RenderDuctFluids::new);
+                }
             }
         }
         // Every duct block state and item uses the same dynamic model; no blockstate or item model files are needed.

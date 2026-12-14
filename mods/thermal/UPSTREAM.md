@@ -105,6 +105,11 @@ design table in [`PARITY.md`](PARITY.md#thermal-dynamics-112-classic-ducts) list
   Team Reborn Energy). Other ducts are cached with their block entity, so their side connection is checked on send
   like 1.12's `canConnectEnergy`. RF `EnergyStorage` is `EnergyStorageRF`. `GridEnergy`'s config-scaled base transfer
   uses the 1.12 default (1,000 RF/t).
+- **Fluids.** `DuctUnitFluid` caches neighbours as CoFH `IFluidHandler`s (any mod's through Fabric's fluid lookup);
+  `FluidTankGrid` inlines CoFH Core 1.12's `FluidTankCore`. Fluid properties come from Fabric's fluid variant
+  attributes. Burst basic Fluiducts place the fluid's flowing block through vanilla's `FlowingFluid`. 1.12's
+  `sendOpaqueTempPacket` never remembered the last temperature it sent and resent every update; the port sends on
+  change. `PacketFluid` uses the Thermal Dynamics channel; fluid fill rendering is a block entity renderer.
 - **Network.** Tile info packets keep 1.12's byte layout on a Fabric channel; description packets ride in the update
   tag.
 - **Covers** store a block state (`NbtUtils`) instead of a block id and metadata.

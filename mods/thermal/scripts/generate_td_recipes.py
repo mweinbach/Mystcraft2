@@ -78,11 +78,39 @@ def energy():
               item('thermal:blizz_powder'), item('thermal:blizz_powder'), item('minecraft:snowball'), REDSTONE)
 
 
+def conversions(pairs, glass):
+    """1.12's CONVERSIONS: six opaque ducts and glass make six windowed ones, six windowed and lead six opaque."""
+    for windowed, opaque in pairs:
+        shapeless(windowed + '_conversion', stack(windowed, 6), *[item(opaque)] * 6, glass)
+        shapeless(opaque + '_conversion', stack(opaque, 6), *[item(windowed)] * 6, tag('ingots/lead'))
+
+
+def fluid():
+    shaped('fluid_duct_basic', stack('fluid_duct_basic', 6), ['IGI'], {'I': tag('ingots/copper'), 'G': GLASS})
+    shaped('fluid_duct_basic_opaque', stack('fluid_duct_basic_opaque', 6), ['IGI'],
+           {'I': tag('ingots/copper'), 'G': tag('ingots/lead')})
+    shaped('fluid_duct_hardened', stack('fluid_duct_hardened', 6), ['IGI'], {'I': tag('ingots/invar'), 'G': GLASS_HARDENED})
+    shaped('fluid_duct_hardened_opaque', stack('fluid_duct_hardened_opaque', 6), ['IGI'],
+           {'I': tag('ingots/invar'), 'G': tag('ingots/lead')})
+    for suffix in ('', '_opaque'):
+        hardened = 'fluid_duct_hardened' + suffix
+        energy_duct = 'fluid_duct_energy' + suffix
+        shapeless(energy_duct, stack(energy_duct), item(hardened), *[tag('nuggets/signalum')] * 3,
+                  *[tag('nuggets/electrum')] * 3)
+        shapeless(energy_duct + '_3', stack(energy_duct, 3), *[item(hardened)] * 3, tag('ingots/signalum'),
+                  tag('ingots/electrum'))
+        shaped('fluid_duct_super' + suffix, stack('fluid_duct_super' + suffix), ['IGI', 'GEG', 'IGI'],
+               {'I': tag('ingots/bronze'), 'G': GLASS_HARDENED, 'E': item(hardened)})
+    conversions([('fluid_duct_hardened', 'fluid_duct_hardened_opaque'), ('fluid_duct_energy', 'fluid_duct_energy_opaque'),
+                 ('fluid_duct_super', 'fluid_duct_super_opaque')], GLASS_HARDENED)
+    conversions([('fluid_duct_basic', 'fluid_duct_basic_opaque')], GLASS)
+
+
 def structure():
     shaped('structure_duct', stack('structure_duct', 6), ['iIi'], {'i': tag('nuggets/iron'), 'I': tag('ingots/lead')})
 
 
-GROUPS = [energy, structure]
+GROUPS = [energy, fluid, structure]
 
 
 def main():

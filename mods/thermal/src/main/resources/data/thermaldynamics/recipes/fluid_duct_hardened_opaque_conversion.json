@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:fluid_duct_hardened"
+    },
+    {
+      "item": "thermaldynamics:fluid_duct_hardened"
+    },
+    {
+      "item": "thermaldynamics:fluid_duct_hardened"
+    },
+    {
+      "item": "thermaldynamics:fluid_duct_hardened"
+    },
+    {
+      "item": "thermaldynamics:fluid_duct_hardened"
+    },
+    {
+      "item": "thermaldynamics:fluid_duct_hardened"
+    },
+    {
+      "tag": "forge:ingots/lead"
+    }
+  ],
+  "result": {
+    "item": "thermaldynamics:fluid_duct_hardened_opaque",
+    "count": 6
+  }
+}

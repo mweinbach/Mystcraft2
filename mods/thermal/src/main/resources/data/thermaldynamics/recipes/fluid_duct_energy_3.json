@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:fluid_duct_hardened"
+    },
+    {
+      "item": "thermaldynamics:fluid_duct_hardened"
+    },
+    {
+      "item": "thermaldynamics:fluid_duct_hardened"
+    },
+    {
+      "tag": "forge:ingots/signalum"
+    },
+    {
+      "tag": "forge:ingots/electrum"
+    }
+  ],
+  "result": {
+    "item": "thermaldynamics:fluid_duct_energy",
+    "count": 3
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IGI",
+    "GEG",
+    "IGI"
+  ],
+  "key": {
+    "I": {
+      "tag": "forge:ingots/bronze"
+    },
+    "G": {
+      "tag": "thermal:glass/hardened"
+    },
+    "E": {
+      "item": "thermaldynamics:fluid_duct_hardened"
+    }
+  },
+  "result": {
+    "item": "thermaldynamics:fluid_duct_super"
+  }
+}

@@ -4,6 +4,8 @@ import cofh.thermaldynamics.duct.DuctUnitStructural;
 import cofh.thermaldynamics.duct.GridStructural;
 import cofh.thermaldynamics.duct.energy.DuctUnitEnergy;
 import cofh.thermaldynamics.duct.energy.GridEnergy;
+import cofh.thermaldynamics.duct.fluid.DuctUnitFluid;
+import cofh.thermaldynamics.duct.fluid.GridFluid;
 import cofh.thermaldynamics.multiblock.MultiBlockGrid;
 
 import javax.annotation.Nonnull;
@@ -16,6 +18,9 @@ public class DuctToken<T extends DuctUnit<T, G, C>, G extends MultiBlockGrid<T>,
     // Energy grid, for any energy transfer
     public static final DuctToken<DuctUnitEnergy, GridEnergy, DuctUnitEnergy.Cache> ENERGY = new DuctToken<>("Energy", 1);
 
+    // Fluid grid
+    public static final DuctToken<DuctUnitFluid, GridFluid, DuctUnitFluid.Cache> FLUID = new DuctToken<>("Fluid", 3);
+
     /**
      * Indexed by id. The ids are those of 1.12 ({@code STRUCTURAL, ENERGY, ITEMS, FLUID, TRANSPORT, LIGHT}); they
      * route GUI information packets. Upstream never registered the light duct, so LIGHT is not ported.
@@ -25,6 +30,7 @@ public class DuctToken<T extends DuctUnit<T, G, C>, G extends MultiBlockGrid<T>,
     static {
         TOKENS[0] = STRUCTURAL;
         TOKENS[1] = ENERGY;
+        TOKENS[3] = FLUID;
     }
 
     public final String key;

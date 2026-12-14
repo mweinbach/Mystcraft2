@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:fluid_duct_hardened_opaque"
+    },
+    {
+      "tag": "forge:nuggets/signalum"
+    },
+    {
+      "tag": "forge:nuggets/signalum"
+    },
+    {
+      "tag": "forge:nuggets/signalum"
+    },
+    {
+      "tag": "forge:nuggets/electrum"
+    },
+    {
+      "tag": "forge:nuggets/electrum"
+    },
+    {
+      "tag": "forge:nuggets/electrum"
+    }
+  ],
+  "result": {
+    "item": "thermaldynamics:fluid_duct_energy_opaque"
+  }
+}

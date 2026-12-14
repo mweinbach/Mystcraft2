@@ -33,6 +33,23 @@ final class DuctTooltips {
                 }
                 tooltip.add(notice("info.thermaldynamics.transferConnection"));
             }
+            case FLUID -> {
+                if (duct.type == 2) {
+                    tooltip.add(plain("info.thermaldynamics.duct.fluidEnergy"));
+                    tooltip.add(transfer(GridEnergy.XFER[1], ChatFormatting.YELLOW));
+                } else {
+                    tooltip.add(plain("info.thermaldynamics.duct.fluid"));
+                }
+                String info = switch (duct.type) {
+                    case 0 -> "block.thermaldynamics.fluid_duct_basic.info";
+                    case 3 -> "block.thermaldynamics.fluid_duct_super.info";
+                    default -> "block.thermaldynamics.fluid_duct_hardened.info";
+                };
+                tooltip.add(ItemBlockDuct.info(info));
+                if (duct.type != 3) {
+                    tooltip.add(notice("info.thermaldynamics.transferFluid"));
+                }
+            }
             case STRUCTURAL -> {
                 if (duct == TDDucts.structure) {
                     tooltip.add(plain("info.thermaldynamics.duct.structure"));

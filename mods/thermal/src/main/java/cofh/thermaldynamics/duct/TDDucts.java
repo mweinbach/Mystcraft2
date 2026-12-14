@@ -4,6 +4,7 @@ import cofh.thermaldynamics.ThermalDynamics;
 import cofh.thermaldynamics.duct.Duct.Type;
 import cofh.thermaldynamics.duct.tiles.TileDuctEnergy;
 import cofh.thermaldynamics.duct.tiles.TileDuctEnergySuper;
+import cofh.thermaldynamics.duct.tiles.TileDuctFluid;
 import cofh.thermaldynamics.duct.tiles.TileStructuralDuct;
 
 import java.util.ArrayList;
@@ -41,6 +42,19 @@ public class TDDucts {
     public static Duct energyResonantEmpty;
     public static Duct energySignalumEmpty;
     public static Duct energySuperCondEmpty;
+
+    /* FLUID */
+    public static Duct fluidBasic;
+    public static Duct fluidBasicOpaque;
+
+    public static Duct fluidHardened;
+    public static Duct fluidHardenedOpaque;
+
+    public static Duct fluidSuper;
+    public static Duct fluidSuperOpaque;
+
+    public static Duct fluidEnergy;
+    public static Duct fluidEnergyOpaque;
 
     /* STRUCTURE */
     public static Duct structure;
@@ -122,6 +136,7 @@ public class TDDucts {
             return;
         }
         addEnergyDucts();
+        addFluidDucts();
         addSupportDucts();
     }
 
@@ -150,6 +165,30 @@ public class TDDucts {
         energySignalumEmpty.setRarity(1);
         energyResonantEmpty.setRarity(2);
         energySuperCondEmpty.setRarity(2);
+    }
+
+    static void addFluidDucts() {
+
+        fluidBasic = addDuct(OFFSET_FLUID, "fluid_duct_basic", false, 1, 0, "fluidBasic", Type.FLUID, TileDuctFluid::basic, "copper", "copper", null, 0, null, null, 0);
+        fluidBasicOpaque = addDuct(OFFSET_FLUID + 1, "fluid_duct_basic_opaque", true, 1, 0, "fluidBasic", Type.FLUID, TileDuctFluid::basic, "copper", "copper", null, 0, null, null, 0);
+
+        fluidHardened = addDuct(OFFSET_FLUID + 2, "fluid_duct_hardened", false, 1, 1, "fluidHardened", Type.FLUID, TileDuctFluid::hardened, "invar", "invar", null, 0, null, null, 0);
+        fluidHardenedOpaque = addDuct(OFFSET_FLUID + 3, "fluid_duct_hardened_opaque", true, 1, 1, "fluidHardened", Type.FLUID, TileDuctFluid::hardened, "invar", "invar", null, 0, null, null, 0);
+
+        fluidEnergy = addDuct(OFFSET_FLUID + 4, "fluid_duct_energy", false, 1, 2, "fluidEnergy", Type.FLUID, TileDuctFluid::energy, "invar_signalum", "invar", null, 0, null, null, 0);
+        fluidEnergyOpaque = addDuct(OFFSET_FLUID + 5, "fluid_duct_energy_opaque", true, 1, 2, "fluidEnergy", Type.FLUID, TileDuctFluid::energy, "invar_signalum", "invar", null, 0, null, null, 0);
+
+        fluidSuper = addDuct(OFFSET_FLUID + 6, "fluid_duct_super", false, 1, 3, "fluidSuper", Type.FLUID, TileDuctFluid::superLaminar, "invar", "invar", null, 0, "bronze_large", null, 0);
+        fluidSuperOpaque = addDuct(OFFSET_FLUID + 7, "fluid_duct_super_opaque", true, 1, 3, "fluidSuper", Type.FLUID, TileDuctFluid::superLaminar, "invar", "invar", null, 0, "bronze_large", null, 0);
+
+        fluidHardened.setRarity(1);
+        fluidHardenedOpaque.setRarity(1);
+
+        fluidEnergy.setRarity(1);
+        fluidEnergyOpaque.setRarity(1);
+
+        fluidSuper.setRarity(2);
+        fluidSuperOpaque.setRarity(2);
     }
 
     static void addSupportDucts() {

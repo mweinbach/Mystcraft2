@@ -5,6 +5,7 @@ import cofh.thermaldynamics.duct.AttachmentRegistry;
 import cofh.thermaldynamics.duct.TDDucts;
 import cofh.thermaldynamics.duct.attachments.cover.Cover;
 import cofh.thermaldynamics.duct.attachments.relay.Relay;
+import cofh.thermaldynamics.duct.fluid.PacketFluid;
 import cofh.thermaldynamics.init.TDBlocks;
 import cofh.thermaldynamics.init.TDItems;
 import cofh.thermaldynamics.network.PacketTileInfo;
@@ -46,6 +47,7 @@ public class ThermalDynamics {
     private void registerPackets() {
 
         PACKET_HANDLER.registerPacket(PacketTileInfo.ID, PacketTileInfo::new);
+        PACKET_HANDLER.registerPacket(PacketFluid.ID, PacketFluid::new);
     }
 
     // region INITIALIZATION
