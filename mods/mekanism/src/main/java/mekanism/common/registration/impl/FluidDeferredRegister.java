@@ -10,9 +10,11 @@ import mekanism.common.base.IChemicalConstant;
 import mekanism.common.fluid.MekanismFlowingFluid;
 import mekanism.common.fluid.MekanismFlowingFluid.Flowing;
 import mekanism.common.fluid.MekanismFlowingFluid.Source;
+import mekanism.common.registration.MekanismDeferredRegister;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockSource;
+import net.minecraft.core.Registry;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.network.chat.Component;
@@ -33,9 +35,6 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Material;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -69,16 +68,16 @@ public class FluidDeferredRegister {
 
     private final List<FluidRegistryObject<? extends MekanismFluidType, ?, ?, ?, ?>> allFluids = new ArrayList<>();
 
-    private final DeferredRegister<Fluid> fluidRegister;
-    private final DeferredRegister<Block> blockRegister;
-    private final DeferredRegister<Item> itemRegister;
+    private final MekanismDeferredRegister<Fluid> fluidRegister;
+    private final MekanismDeferredRegister<Block> blockRegister;
+    private final MekanismDeferredRegister<Item> itemRegister;
     private final String modid;
 
     public FluidDeferredRegister(String modid) {
         this.modid = modid;
-        blockRegister = DeferredRegister.create(ForgeRegistries.BLOCKS, modid);
-        fluidRegister = DeferredRegister.create(ForgeRegistries.FLUIDS, modid);
-        itemRegister = DeferredRegister.create(ForgeRegistries.ITEMS, modid);
+        blockRegister = MekanismDeferredRegister.create(Registry.BLOCK, modid);
+        fluidRegister = MekanismDeferredRegister.create(Registry.FLUID, modid);
+        itemRegister = MekanismDeferredRegister.create(Registry.ITEM, modid);
     }
 
     public FluidRegistryObject<MekanismFluidType, Source, Flowing, LiquidBlock, BucketItem> registerLiquidChemical(IChemicalConstant constants) {
@@ -133,10 +132,10 @@ public class FluidDeferredRegister {
         return fluidRegistryObject;
     }
 
-    public void register(IEventBus bus) {
-        blockRegister.register(bus);
-        fluidRegister.register(bus);
-        itemRegister.register(bus);
+    public void register() {
+        blockRegister.register();
+        fluidRegister.register();
+        itemRegister.register();
     }
 
     public List<FluidRegistryObject<? extends MekanismFluidType, ?, ?, ?, ?>> getAllFluids() {

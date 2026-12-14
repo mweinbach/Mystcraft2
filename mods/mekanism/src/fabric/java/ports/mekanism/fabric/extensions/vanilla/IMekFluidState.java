@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.material.FluidState;
-import ports.mekanism.lib.fluids.FluidType;
+import ports.mekanism.fabric.fluid.FluidType;
 
 /**
  * Methods Forge adds to {@link FluidState}, injected into it on Fabric. Each one asks the state's fluid.

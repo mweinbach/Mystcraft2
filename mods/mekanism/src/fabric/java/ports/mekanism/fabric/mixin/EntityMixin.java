@@ -22,13 +22,12 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import ports.mekanism.fabric.common.MekanismAttributes;
-import ports.mekanism.lib.common.MinecraftForge;
 import mekanism.common.capabilities.AttachedCapabilities;
 import ports.mekanism.fabric.extensions.vanilla.IMekEntity;
-import ports.mekanism.lib.event.AttachCapabilitiesEvent;
+import mekanism.common.capabilities.CapabilityAttachEvents;
 
 /**
- * Gives entities the capabilities attached through {@link AttachCapabilitiesEvent}, saved with the entity under
+ * Gives entities the capabilities attached through {@link CapabilityAttachEvents#ENTITY}, saved with the entity under
  * Forge's key, invalidated when the entity is removed and revived when it is brought back.
  */
 @Mixin(Entity.class)
@@ -58,9 +57,7 @@ public abstract class EntityMixin implements IMekEntity, AttachedCapabilities.Ho
     @Override
     public AttachedCapabilities mekanism$capabilities() {
         if (mekanism$capabilities == null) {
-            AttachCapabilitiesEvent<Entity> event = new AttachCapabilitiesEvent<>(Entity.class, (Entity) (Object) this);
-            MinecraftForge.EVENT_BUS.post(event);
-            mekanism$capabilities = new AttachedCapabilities(event.getCapabilities(), event.getListeners());
+            mekanism$capabilities = CapabilityAttachEvents.attach(CapabilityAttachEvents.ENTITY, (Entity) (Object) this);
         }
         return mekanism$capabilities;
     }

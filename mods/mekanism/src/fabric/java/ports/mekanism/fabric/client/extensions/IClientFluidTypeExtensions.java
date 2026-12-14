@@ -29,8 +29,8 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import org.jetbrains.annotations.Nullable;
 import mekanism.api.fluid.FluidStack;
-import ports.mekanism.lib.fluids.FluidType;
-import ports.mekanism.lib.fluids.FluidTypes;
+import ports.mekanism.fabric.fluid.FluidType;
+import ports.mekanism.fabric.fluid.FluidTypes;
 
 /**
  * How a fluid type renders. Types that do not define their own, including vanilla's and other Fabric mods' fluids,

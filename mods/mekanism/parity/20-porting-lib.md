@@ -1,7 +1,7 @@
 ## Porting Lib (Create, Flux Networks and other Fabric mods)
 
 Porting Lib is the Forge-to-Fabric layer Create for Fabric, Flux Networks for Fabric and many other Fabric mods nest.
-Like this port's Forge API layer (`ports.mekanism.lib`), it adds Forge-shaped methods to vanilla classes and patches
+Like this port's Forge API layer did (`ports.mekanism.lib`, deleted in native rewrite step 9) and its injected interfaces still do, it adds Forge-shaped methods to vanilla classes and patches
 vanilla code with mixins. Until this change the two layers added methods with the same names and descriptors to the
 same classes, and Mekanism Fabric could not run in a pack with any Porting Lib mod: the server stopped with
 `IncompatibleClassChangeError: Conflicting default methods: IForgeBlockEntity.onLoad vs BlockEntityExtensions.onLoad`.

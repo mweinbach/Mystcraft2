@@ -1,8 +1,8 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - Fabric support code for Mekanism.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.fluids;
+package ports.mekanism.fabric.fluid;
 
 import mekanism.api.fluid.FluidStack;
 
@@ -20,20 +20,14 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import org.jetbrains.annotations.Nullable;
-import ports.mekanism.lib.common.SoundActions;
-import ports.mekanism.lib.registries.ForgeRegistries;
-import ports.mekanism.lib.registries.RegistryManager;
-import ports.mekanism.lib.registries.SimpleForgeRegistry;
 
 /**
- * Fabric home of Forge's {@code forge:fluid_type} registry and of the {@code Fluid -> FluidType} mapping Forge patches
- * into {@link Fluid}. Fluids registered by other Fabric mods get a type built from their
- * {@link FluidVariantAttributes}; the result is cached per fluid.
+ * The {@code Fluid -> FluidType} mapping Forge patches into {@link Fluid}, for the fluid physics and rendering code ported from
+ * Forge. Water, lava and empty have fixed types; every other fluid, Mekanism's included, gets a type built from its
+ * {@link FluidVariantAttributes}, cached per fluid. Mekanism's own fluid properties are
+ * {@code FluidDeferredRegister.MekanismFluidType}, which Fabric's attributes are set from.
  */
 public final class FluidTypes {
-
-    public static final SimpleForgeRegistry<FluidType> REGISTRY = new SimpleForgeRegistry<>(ForgeRegistries.Keys.FLUID_TYPES,
-          new ResourceLocation("empty"), null);
 
     public static final FluidType EMPTY = new FluidType(FluidType.Properties.create()
           .descriptionId("block.minecraft.air")
@@ -72,18 +66,11 @@ public final class FluidTypes {
 
     private static final Map<Fluid, FluidType> DERIVED = new ConcurrentHashMap<>();
 
-    static {
-        REGISTRY.register(new ResourceLocation("empty"), EMPTY);
-        REGISTRY.register(new ResourceLocation("water"), WATER);
-        REGISTRY.register(new ResourceLocation("lava"), LAVA);
-        RegistryManager.ACTIVE.add(REGISTRY);
-    }
-
     private FluidTypes() {
     }
 
     /**
-     * The type of a fluid that does not define its own, which is every fluid not built on {@link ForgeFlowingFluid}.
+     * The type of a fluid.
      */
     public static FluidType of(Fluid fluid) {
         if (fluid == Fluids.EMPTY) {
@@ -134,9 +121,12 @@ public final class FluidTypes {
 
     @Nullable
     static ResourceLocation registryName(FluidType type) {
-        ResourceLocation name = REGISTRY.getKey(type);
-        if (name != null && (type == EMPTY || !name.equals(REGISTRY.getDefaultKey()))) {
-            return name;
+        if (type == EMPTY) {
+            return new ResourceLocation("empty");
+        } else if (type == WATER) {
+            return new ResourceLocation("water");
+        } else if (type == LAVA) {
+            return new ResourceLocation("lava");
         }
         for (Map.Entry<Fluid, FluidType> entry : DERIVED.entrySet()) {
             if (entry.getValue() == type) {

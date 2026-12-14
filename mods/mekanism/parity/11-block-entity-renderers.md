@@ -1,7 +1,7 @@
 ## Block entity renderers
 
 Checked on the Fabric client at noon, HUD hidden, in a Creative superflat world. The shared renderer classes match
-upstream 10.3.9. Forge registers them on its event bus; Fabric posts the same events into Fabric's renderer registries.
+upstream 10.3.9. Forge registers them on its event bus; Fabric registers them with Fabric's renderer registries.
 No separate gameplay was added.
 
 The energy cube, industrial alarm, seismic vibrator and pigment mixer block-entity renderers, and the energy cube item

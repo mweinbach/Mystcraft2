@@ -1,8 +1,5 @@
 package mekanism.common.integration.crafttweaker.recipe.handler;
 
-// region forge-only: CraftTweaker for Fabric 1.19.2 has no fluid stack API
-import com.blamejared.crafttweaker.api.fluid.MCFluidStack;
-// endregion forge-only
 import com.blamejared.crafttweaker.api.ingredient.IIngredient;
 import com.blamejared.crafttweaker.api.item.IItemStack;
 import com.blamejared.crafttweaker.api.item.MCItemStack;
@@ -123,10 +120,6 @@ public abstract class MekanismRecipeHandler<RECIPE extends MekanismRecipe> imple
     private String convertParam(Object param) {
         if (param instanceof ItemStack stack) {
             return ItemStackUtil.getCommandString(stack);
-        // region forge-only: CraftTweaker for Fabric 1.19.2 has no fluid stack API
-        } else if (param instanceof FluidStack stack) {
-            return new MCFluidStack(stack).getCommandString();
-        // endregion forge-only
         } else if (param instanceof GasStack stack) {
             return new CrTGasStack(stack).getCommandString();
         } else if (param instanceof InfusionStack stack) {
@@ -149,10 +142,6 @@ public abstract class MekanismRecipeHandler<RECIPE extends MekanismRecipe> imple
             return param.toString();
         } else if (param instanceof ItemStackIngredient ingredient) {
             return convertIngredient(ingredient);
-        // region forge-only: CraftTweaker for Fabric 1.19.2 has no fluid stack API
-        } else if (param instanceof FluidStackIngredient ingredient) {
-            return convertIngredient(ingredient);
-        // endregion forge-only
         } else if (param instanceof GasStackIngredient ingredient) {
             return convertIngredient(CrTConstants.CLASS_GAS_STACK_INGREDIENT, CrTUtils.gasTags(), ChemicalIngredientDeserializer.GAS, ingredient);
         } else if (param instanceof InfusionStackIngredient ingredient) {
@@ -223,24 +212,6 @@ public abstract class MekanismRecipeHandler<RECIPE extends MekanismRecipe> imple
         return "Unimplemented itemstack ingredient: " + ingredient;
     }
 
-    // region forge-only: CraftTweaker for Fabric 1.19.2 has no fluid stack API
-    private String convertIngredient(FluidStackIngredient ingredient) {
-        if (ingredient instanceof SingleFluidStackIngredient) {
-            JsonObject serialized = ingredient.serialize().getAsJsonObject();
-            //Note: Handled via implicit casts
-            return new MCFluidStack(SerializerHelper.deserializeFluid(serialized)).getCommandString();
-        } else if (ingredient instanceof TaggedFluidStackIngredient) {
-            JsonObject serialized = ingredient.serialize().getAsJsonObject();
-            //Note: Handled via implicit casts
-            return CrTUtils.fluidTags().tag(serialized.get(JsonConstants.TAG).getAsString())
-                  .withAmount(serialized.getAsJsonPrimitive(JsonConstants.AMOUNT).getAsInt()).getCommandString();
-        } else if (ingredient instanceof MultiFluidStackIngredient multiIngredient) {
-            return convertMultiIngredient(CrTConstants.CLASS_FLUID_STACK_INGREDIENT, multiIngredient, this::convertIngredient);
-        }
-        return "Unimplemented fluidstack ingredient: " + ingredient;
-    }
-    // endregion forge-only
-
     private <CHEMICAL extends Chemical<CHEMICAL>, STACK extends ChemicalStack<CHEMICAL>> String convertIngredient(String crtClass,
           KnownTagManager<CHEMICAL> tagManager, ChemicalIngredientDeserializer<CHEMICAL, STACK, ?> deserializer,
           ChemicalStackIngredient<CHEMICAL, STACK> ingredient) {
@@ -298,18 +269,10 @@ public abstract class MekanismRecipeHandler<RECIPE extends MekanismRecipe> imple
             }
             if (data instanceof ItemStackIngredient ingredient) {
                 inputs.addItem(ingredient);
-            // region forge-only: CraftTweaker for Fabric 1.19.2 has no fluid stack API
-            } else if (data instanceof FluidStackIngredient ingredient) {
-                inputs.addFluid(ingredient);
-            // endregion forge-only
             } else if (data instanceof ChemicalStackIngredient<?, ?> ingredient) {
                 inputs.addChemical(ingredient);
             } else if (data instanceof ItemStack stack) {
                 outputs.addItem(new MCItemStack(stack));
-            // region forge-only: CraftTweaker for Fabric 1.19.2 has no fluid stack API
-            } else if (data instanceof FluidStack stack) {
-                outputs.addFluid(stack);
-            // endregion forge-only
             } else if (data instanceof ChemicalStack<?> stack) {
                 outputs.addChemical(stack);
             } else if (data instanceof BoxedChemicalStack stack) {
@@ -344,12 +307,6 @@ public abstract class MekanismRecipeHandler<RECIPE extends MekanismRecipe> imple
         DecomposedRecipeBuilder builder = IDecomposedRecipe.builder();
         inputs.addItemToBuilder(builder, CrTRecipeComponents.ITEM.input());
         outputs.addItemToBuilder(builder, CrTRecipeComponents.ITEM.output());
-        // region forge-only: CraftTweaker for Fabric 1.19.2 has no fluid stack API
-        inputs.addFluidToBuilder(builder, CrTRecipeComponents.FLUID.input());
-        if (!outputs.fluidData.isEmpty()) {
-            builder.with(CrTRecipeComponents.FLUID.output(), CrTUtils.convertFluids(outputs.fluidData));
-        }
-        // endregion forge-only
         for (ChemicalRecipeComponent<?, ?, ?, ?> chemicalComponent : CrTRecipeComponents.CHEMICAL_COMPONENTS) {
             addChemicals(builder, inputs, outputs, chemicalComponent);
         }

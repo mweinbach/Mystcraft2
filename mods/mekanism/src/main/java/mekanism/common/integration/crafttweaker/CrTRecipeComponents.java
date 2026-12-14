@@ -1,8 +1,5 @@
 package mekanism.common.integration.crafttweaker;
 
-// region forge-only: CraftTweaker for Fabric 1.19.2 has no fluid stack API
-import com.blamejared.crafttweaker.api.fluid.IFluidStack;
-// endregion forge-only
 import com.blamejared.crafttweaker.api.ingredient.IIngredient;
 import com.blamejared.crafttweaker.api.item.IItemStack;
 import com.blamejared.crafttweaker.api.recipe.component.BuiltinRecipeComponents;
@@ -75,20 +72,6 @@ public class CrTRecipeComponents {
           CrTRecipeComponents::unwrapIngredient,
           ingredients -> IngredientCreatorAccess.item().from(ingredients.stream())
     ), BuiltinRecipeComponents.Output.ITEMS);
-    // region forge-only: CraftTweaker for Fabric 1.19.2 has no fluid stack API
-    public static final PairedRecipeComponent<FluidStackIngredient, IFluidStack> FLUID = new PairedRecipeComponent<>(IRecipeComponent.composite(
-          Mekanism.rl("input/fluid"),
-          //Port: TypeToken.get rather than an anonymous subclass, so the Fabric copy without this field has the same anonymous classes
-          TypeToken.get(FluidStackIngredient.class),
-          Objects::equals,
-          CrTRecipeComponents::unwrapIngredient,
-          ingredients -> IngredientCreatorAccess.fluid().from(ingredients.stream())
-    ), IRecipeComponent.simple(
-          Mekanism.rl("output/fluid"),
-          TypeToken.get(IFluidStack.class),
-          (a, b) -> a.getInternal().isFluidStackIdentical(b.getInternal())
-    ));
-    // endregion forge-only
 
     //Compiler can't actually infer these
     @SuppressWarnings("Convert2Diamond")

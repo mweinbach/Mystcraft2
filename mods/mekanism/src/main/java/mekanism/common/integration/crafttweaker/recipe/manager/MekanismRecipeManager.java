@@ -1,9 +1,5 @@
 package mekanism.common.integration.crafttweaker.recipe.manager;
 
-// region forge-only: CraftTweaker for Fabric 1.19.2 has no fluid stack API
-import com.blamejared.crafttweaker.api.fluid.IFluidStack;
-import mekanism.api.fluid.FluidStack;
-// endregion forge-only
 import com.blamejared.crafttweaker.api.CraftTweakerAPI;
 import com.blamejared.crafttweaker.api.action.recipe.ActionAddRecipe;
 import com.blamejared.crafttweaker.api.annotation.ZenRegister;
@@ -72,15 +68,6 @@ public abstract class MekanismRecipeManager<RECIPE extends MekanismRecipe> imple
         }
         return stack.getImmutableInternal();
     }
-
-    // region forge-only: CraftTweaker for Fabric 1.19.2 has no fluid stack API
-    protected FluidStack getAndValidateNotEmpty(IFluidStack stack) {
-        if (stack.isEmpty()) {
-            throw new IllegalArgumentException("Output stack cannot be empty.");
-        }
-        return stack.getImmutableInternal();
-    }
-    // endregion forge-only
 
     protected <CHEMICAL extends Chemical<CHEMICAL>, STACK extends ChemicalStack<CHEMICAL>> STACK getAndValidateNotEmpty(ICrTChemicalStack<CHEMICAL, STACK, ?> stack) {
         if (stack.isEmpty()) {

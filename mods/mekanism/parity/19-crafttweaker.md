@@ -72,12 +72,11 @@ recipe dumps and recipe-to-script handlers for the non-fluid types; and the exam
 
   Removal works on both loaders through `<recipetype:mekanism:...>`. The upstream example scripts for evaporating,
   rotary gas to fluid and the `<fluid:>` forms in separating, washing and reaction only work on Forge.
-  Shared files mark this code with `// region forge-only` ... `// endregion forge-only`, which the Fabric build
-  blanks. Whole Forge-only classes are in `src/forge` (removed with the Forge build).
+  That code is deleted from the shared files (it was marked `// region forge-only` until native rewrite step 9).
 - **Custom content.** `#loader mekanismcontent` scripts (custom gases, infuse types, pigments, slurries and robit
-  skins) run inside Mekanism's first registry event, from a listener on CraftTweaker's Forge mod bus. Fabric posts the
-  same registry events, but CraftTweaker for Fabric initialises in its own entrypoint with no ordering against
-  Mekanism's, so the hook is Forge-only. The builders are shared.
+  skins) run, on Forge, inside Mekanism's first registry event from a listener on CraftTweaker's Forge mod bus. Fabric
+  has no registry event to hook (Mekanism fills its registries directly) and CraftTweaker for Fabric initialises in its
+  own entrypoint with no ordering against Mekanism's, so these scripts are not run. The builders are shared.
 - **ProjectE expansions** (`CrTNSSResolverExpansion`, `CrTNSSCastingExpansion`) are Forge-only because ProjectE is.
 
 ## Deviations from upstream

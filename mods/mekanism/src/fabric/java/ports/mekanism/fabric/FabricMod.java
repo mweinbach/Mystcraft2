@@ -6,7 +6,7 @@ package ports.mekanism.fabric;
 
 import mekanism.common.Mekanism;
 import net.fabricmc.api.ModInitializer;
-import ports.mekanism.lib.common.MinecraftForge;
+import mekanism.common.capabilities.CapabilityAttachEvents;
 import ports.mekanism.platform.Platform;
 
 /**
@@ -18,7 +18,7 @@ public final class FabricMod implements ModInitializer {
     public void onInitialize() {
         Platform.install(FabricPlatform.INSTANCE);
         FabricGameEvents.register();
-        MinecraftForge.EVENT_BUS.register(FabricPlayerInventory.class);
+        CapabilityAttachEvents.ENTITY.register(FabricPlayerInventory::attach);
         FabricLifecycle.addMod(Mekanism.MODID, Mekanism::new);
         // Other module jars register themselves and call tryStart. With only the core jar installed, this is the start.
         FabricLifecycle.tryStart();

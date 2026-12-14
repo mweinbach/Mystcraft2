@@ -28,12 +28,12 @@ import mekanism.api.capabilities.Capability;
 import mekanism.api.capabilities.ICapabilitySerializable;
 import ports.mekanism.fabric.common.util.ITeleporter;
 import mekanism.api.capabilities.LazyOptional;
-import ports.mekanism.lib.fluids.FluidType;
-import ports.mekanism.lib.fluids.FluidTypes;
+import ports.mekanism.fabric.fluid.FluidType;
+import ports.mekanism.fabric.fluid.FluidTypes;
 
 /**
  * Methods Forge adds to {@link Entity}, including those of its capability provider base class, injected into it on
- * Fabric. The capabilities come from {@link ports.mekanism.lib.event.AttachCapabilitiesEvent} and are saved with the
+ * Fabric. The capabilities come from {@link mekanism.common.capabilities.CapabilityAttachEvents} and are saved with the
  * entity. Mixins invalidate them from {@link Entity#remove}. {@link #onRemovedFromWorld} runs when the entity leaves
  * the level's tracking lists, including a chunk unload, which is where Forge calls it.
  */

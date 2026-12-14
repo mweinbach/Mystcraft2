@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Validate the built Mekanism jars: the main mod and its generators, tools and additions modules.
 
-Shared classes keep upstream's `mekanism` package. The Fabric build rewrites Forge calls onto `ports.mekanism.lib`
-at build time. Fabric tag bridges replace some shared data files; everything else under assets/ and data/ is the
+Shared classes keep upstream's `mekanism` package and are compiled as checked in: the port has no Forge API layer
+(`ports.mekanism.lib`) and no build-time source rewrite. Fabric tag bridges replace some shared data files; everything else under assets/ and data/ is the
 bytes of src/main.
 """
 from pathlib import Path
@@ -75,7 +75,6 @@ REQUIRED_CLASSES = (
     'mekanism/common/network/to_server/PacketModeChangeCurios',
     'mekanism/common/integration/gender/GenderArmorCapability',
     'mekanism/common/integration/recipestages/RecipeStagesCompat',
-    'ports/mekanism/lib/',
     'ports/mekanism/fabric/',
 )
 
@@ -130,6 +129,9 @@ with zipfile.ZipFile(fabric) as jar:
     require(not any(name.startswith(UNBUILT) for name in names), 'an integration without a Fabric mod is built')
     for prefix in REQUIRED_CLASSES:
         require(any(name.startswith(prefix) for name in names), f'the jar is missing {prefix}')
+    require(not any(name.startswith('ports/mekanism/lib/') for name in names), 'the removed Forge API layer shipped')
+    require(not any(b'net/minecraftforge/' in jar.read(name) for name in names if name.endswith('.class')),
+            'a class still references net.minecraftforge')
 
     config = json.loads(jar.read(MIXIN_CONFIG))
     require(config.get('required') is True, 'mixin config must be required')

@@ -9,8 +9,8 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
-import ports.mekanism.lib.fluids.FluidType;
-import ports.mekanism.lib.fluids.FluidTypes;
+import ports.mekanism.fabric.fluid.FluidType;
+import ports.mekanism.fabric.fluid.FluidTypes;
 
 /**
  * Methods Forge adds to {@link Fluid}, injected into it on Fabric. Every fluid, Mekanism's included, gets its type from

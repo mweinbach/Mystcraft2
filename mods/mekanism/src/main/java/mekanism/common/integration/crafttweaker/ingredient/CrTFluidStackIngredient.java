@@ -3,10 +3,6 @@ package mekanism.common.integration.crafttweaker.ingredient;
 import com.blamejared.crafttweaker.api.annotation.ZenRegister;
 import com.blamejared.crafttweaker.api.data.IData;
 import com.blamejared.crafttweaker.api.data.converter.JSONConverter;
-// region forge-only: CraftTweaker for Fabric 1.19.2 has no fluid stack API
-import com.blamejared.crafttweaker.api.fluid.CTFluidIngredient;
-import com.blamejared.crafttweaker.api.fluid.IFluidStack;
-// endregion forge-only
 import com.blamejared.crafttweaker.api.tag.type.KnownTag;
 import com.blamejared.crafttweaker.api.util.Many;
 import com.blamejared.crafttweaker_annotations.annotations.NativeTypeRegistration;
@@ -45,23 +41,6 @@ public class CrTFluidStackIngredient {
         return IngredientCreatorAccess.fluid().from(fluid, amount);
     }
 
-    // region forge-only: CraftTweaker for Fabric 1.19.2 has no fluid stack API
-    /**
-     * Creates a {@link FluidStackIngredient} that matches a given fluid stack.
-     *
-     * @param instance Fluid stack to match
-     *
-     * @return A {@link FluidStackIngredient} that matches a given fluid stack.
-     */
-    @ZenCodeType.StaticExpansionMethod
-    public static FluidStackIngredient from(IFluidStack instance) {
-        if (instance.isEmpty()) {
-            throw new IllegalArgumentException("FluidStackIngredients cannot be created from an empty stack.");
-        }
-        return IngredientCreatorAccess.fluid().from(instance.getImmutableInternal());
-    }
-
-    // endregion forge-only
     /**
      * Creates a {@link FluidStackIngredient} that matches a given fluid tag with a given amount.
      *
@@ -88,25 +67,6 @@ public class CrTFluidStackIngredient {
         return from(fluidTag.getData(), fluidTag.getAmount());
     }
 
-    // region forge-only: CraftTweaker for Fabric 1.19.2 has no fluid stack API
-    /**
-     * Creates a {@link FluidStackIngredient} that matches the given CraftTweaker fluid ingredient.
-     *
-     * @param ingredient Ingredient to match.
-     *
-     * @return A {@link FluidStackIngredient} that matches a given CraftTweaker fluid ingredient.
-     */
-    @ZenCodeType.StaticExpansionMethod
-    public static FluidStackIngredient from(CTFluidIngredient ingredient) {
-        IFluidStackIngredientCreator ingredientCreator = IngredientCreatorAccess.fluid();
-        return ingredient.mapTo(
-              ingredientCreator::from,
-              ingredientCreator::from,
-              ingredientCreator::from
-        );
-    }
-
-    // endregion forge-only
     /**
      * Combines multiple {@link FluidStackIngredient}s into a single {@link FluidStackIngredient}.
      *
@@ -130,42 +90,6 @@ public class CrTFluidStackIngredient {
         return JSONConverter.convert(_this.serialize());
     }
 
-    // region forge-only: CraftTweaker for Fabric 1.19.2 has no fluid stack API
-    /**
-     * Checks if a given {@link IFluidStack} has a type match for this {@link FluidStackIngredient}. Type matches ignore stack size.
-     *
-     * @param type Type to check for a match
-     *
-     * @return {@code true} if the type is supported by this {@link FluidStackIngredient}.
-     */
-    @ZenCodeType.Method
-    public static boolean testType(FluidStackIngredient _this, IFluidStack type) {
-        return _this.testType(type.getInternal());
-    }
-
-    /**
-     * Checks if a given {@link IFluidStack} matches this {@link FluidStackIngredient}. (Checks size for >=)
-     *
-     * @param stack Stack to check for a match
-     *
-     * @return {@code true} if the stack fulfills the requirements for this {@link FluidStackIngredient}.
-     */
-    @ZenCodeType.Method
-    public static boolean test(FluidStackIngredient _this, IFluidStack stack) {
-        return _this.test(stack.getInternal());
-    }
-
-    /**
-     * Gets a list of valid instances for this {@link FluidStackIngredient}, may not include all or may be empty depending on how complex the ingredient is as the
-     * internal version is mostly used for JEI display purposes.
-     */
-    @ZenCodeType.Method
-    @ZenCodeType.Getter("representations")
-    public static List<IFluidStack> getRepresentations(FluidStackIngredient _this) {
-        return CrTUtils.convertFluids(_this.getRepresentations());
-    }
-
-    // endregion forge-only
     /**
      * OR's this {@link FluidStackIngredient} with another {@link FluidStackIngredient} to create a multi {@link FluidStackIngredient}
      *

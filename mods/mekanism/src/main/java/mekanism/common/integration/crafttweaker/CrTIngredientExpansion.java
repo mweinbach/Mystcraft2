@@ -1,9 +1,5 @@
 package mekanism.common.integration.crafttweaker;
 
-// region forge-only: CraftTweaker for Fabric 1.19.2 has no fluid stack API
-import com.blamejared.crafttweaker.api.fluid.CTFluidIngredient;
-import com.blamejared.crafttweaker.api.fluid.IFluidStack;
-// endregion forge-only
 import com.blamejared.crafttweaker.api.annotation.ZenRegister;
 import com.blamejared.crafttweaker.api.ingredient.IIngredient;
 import com.blamejared.crafttweaker.api.ingredient.IIngredientWithAmount;
@@ -156,24 +152,6 @@ public class CrTIngredientExpansion {
         }
     }
 
-    // region forge-only: CraftTweaker for Fabric 1.19.2 has no fluid stack API
-    @ZenRegister
-    @TypedExpansion(IFluidStack.class)
-    public static class IFluidStackExpansion {
-
-        private IFluidStackExpansion() {
-        }
-
-        /**
-         * Allows for casting {@link IFluidStack}s to {@link FluidStackIngredient} without even needing to specify the cast.
-         */
-        @ZenCodeType.Caster(implicit = true)
-        public static FluidStackIngredient asFluidStackIngredient(IFluidStack _this) {
-            return CrTFluidStackIngredient.from(_this);
-        }
-    }
-    // endregion forge-only
-
     @ZenRegister
     @ZenCodeType.Expansion(CrTConstants.EXPANSION_TARGET_FLUID_AMOUNT_TAG)
     public static class FluidTagWithAmountExpansion {
@@ -189,24 +167,6 @@ public class CrTIngredientExpansion {
             return CrTFluidStackIngredient.from(_this);
         }
     }
-
-    // region forge-only: CraftTweaker for Fabric 1.19.2 has no fluid stack API
-    @ZenRegister
-    @TypedExpansion(CTFluidIngredient.class)
-    public static class CTFluidIngredientExpansion {
-
-        private CTFluidIngredientExpansion() {
-        }
-
-        /**
-         * Allows for casting {@link CTFluidIngredient}s to {@link FluidStackIngredient} without even needing to specify the cast.
-         */
-        @ZenCodeType.Caster(implicit = true)
-        public static FluidStackIngredient asFluidStackIngredient(CTFluidIngredient _this) {
-            return CrTFluidStackIngredient.from(_this);
-        }
-    }
-    // endregion forge-only
 
     @ZenRegister
     @ZenCodeType.Expansion(CrTConstants.EXPANSION_TARGET_GAS_AMOUNT_TAG)

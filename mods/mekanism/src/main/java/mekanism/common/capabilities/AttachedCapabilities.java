@@ -16,12 +16,10 @@ import mekanism.api.capabilities.Capability;
 import mekanism.api.capabilities.ICapabilityProvider;
 import mekanism.api.capabilities.LazyOptional;
 import ports.mekanism.fabric.common.util.INBTSerializable;
-import ports.mekanism.fabric.common.util.INBTSerializable;
-import mekanism.api.capabilities.LazyOptional;
 
 /**
  * The capabilities attached to one item stack, entity or block entity. Mixins give those classes a lazily created
- * instance; the providers come from {@link ports.mekanism.lib.event.AttachCapabilitiesEvent} or, for item stacks,
+ * instance; the providers come from {@link CapabilityAttachEvents} or, for item stacks,
  * from {@code Item.initCapabilities}. Serializable providers are saved under {@link #TAG_KEY}, the key Forge uses, so
  * saved data reads the same on both loaders.
  */
