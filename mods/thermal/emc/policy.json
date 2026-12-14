@@ -1,0 +1,1933 @@
+{
+  "namespace": "thermal",
+  "namespaces": [
+    "thermal",
+    "cofh_core"
+  ],
+  "loaders": {
+    "projecte": "fabric",
+    "itemalchemy": "fabric"
+  },
+  "resources": {
+    "projecte": [
+      "src/main/resources",
+      "src/fabric/resources"
+    ],
+    "itemalchemy": [
+      "src/main/resources",
+      "src/fabric/resources"
+    ]
+  },
+  "output": "src/main/resources",
+  "outputs": {
+    "thermal": "src/main/resources",
+    "cofh_core": "src/main/resources"
+  },
+  "conditions": {
+    "thermal:flag": {
+      "holds": true,
+      "why": "Every feature flag these recipes name is on by default when the whole suite is loaded (one jar carries Foundation, Expansion and Dynamics). The only flag that is off without another mod, mod_quark, gates two insolator recipes, a machine type the EMC mods do not map."
+    },
+    "cofh_core:tag_exists": {
+      "holds": true,
+      "why": "Only the smelter and pulverizer recycling recipes use it, keyed on forge:tools/* and forge:armor/* tags that the shipped tag bridges define; counting them as loaded keeps them in the gain checks."
+    }
+  },
+  "vanilla": {
+    "minecraft:experience_bottle": {
+      "systems": [
+        "projecte"
+      ],
+      "emc": 48,
+      "why": "ProjectE 1.1.0 does not value a bottle o' enchanting. Item Alchemy does, at 48, and the XP crystal, XP condenser, XP storage augment and disenchantment dynamo are crafted from one, so ProjectE uses the same figure."
+    }
+  },
+  "values": {
+    "thermal:tin_ingot": {
+      "emc": 189,
+      "why": "Item Alchemy values raw tin at 192, a nugget at a ninth of that rounded down, and nine nuggets craft the ingot, so the ingot is 189. ProjectE's metals.json would price #forge:ingots/tin higher than the nuggets that make it, so both systems use 189 (the Mekanism port's value for the same tag)."
+    },
+    "thermal:lead_ingot": {
+      "emc": 252,
+      "why": "Item Alchemy values raw lead at 256, a nugget at a ninth of that rounded down, and nine nuggets craft the ingot, so the ingot is 252. ProjectE's metals.json would price #forge:ingots/lead higher than the nuggets that make it, so both systems use 252 (the Mekanism port's value for the same tag)."
+    },
+    "thermal:silver_ingot": {
+      "emc": 504,
+      "why": "Item Alchemy values raw silver at 512, a nugget at a ninth of that rounded down, and nine nuggets craft the ingot, so the ingot is 504. ProjectE's metals.json would price #forge:ingots/silver higher than the nuggets that make it, so both systems use 504."
+    },
+    "thermal:nickel_ingot": {
+      "emc": 378,
+      "why": "Item Alchemy values raw nickel at 384, a nugget at a ninth of that rounded down, and nine nuggets craft the ingot, so the ingot is 378. ProjectE's metals.json would price #forge:ingots/nickel higher than the nuggets that make it, so both systems use 378."
+    },
+    "thermal:bronze_ingot": {
+      "emc": 99,
+      "why": "The Mekanism port fixes #forge:ingots/bronze at 99, and both mods' ingots share the tag and every recipe that takes it. Three copper and one tin dust (762) make four bronze dust, so 99 is below that recipe."
+    },
+    "thermal:electrum_ingot": {
+      "emc": 1269,
+      "why": "One gold and one silver dust make two electrum dust: 1,276 each in ProjectE and 1,273 in Item Alchemy. 1,269 is the largest multiple of nine below both."
+    },
+    "thermal:invar_ingot": {
+      "emc": 288,
+      "why": "Two iron and one nickel dust make three invar dust: 296 each in ProjectE and 294 in Item Alchemy. 288 is the largest multiple of nine below both."
+    },
+    "thermal:constantan_ingot": {
+      "emc": 252,
+      "why": "One copper and one nickel dust make two constantan dust, 253 each. 252 is the largest multiple of nine below that."
+    },
+    "thermal:signalum_ingot": {
+      "emc": 279,
+      "why": "Three copper, one silver and four redstone dust make four signalum dust, 286 each. 279 is the largest multiple of nine below that."
+    },
+    "thermal:lumium_ingot": {
+      "emc": 459,
+      "why": "Three tin, one silver and two glowstone dust make four lumium dust, 459.75 each. 459 is the largest multiple of nine below that."
+    },
+    "thermal:enderium_ingot": {
+      "projecte": 5490,
+      "itemalchemy": 2421,
+      "why": "Three lead dust, one diamond dust and two ender pearls make two enderium dust: 5,498 each in ProjectE (diamond 8,192) and 2,426 in Item Alchemy (diamond 2,048). Each system takes the largest multiple of nine below its recipe."
+    },
+    "thermal:sulfur": {
+      "like": "minecraft:gunpowder",
+      "why": "Sulfur is gunpowder's ingredient and the Mekanism port's sulfur dust, which shares #forge:dusts/sulfur, is worth one gunpowder."
+    },
+    "thermal:niter": {
+      "emc": 272,
+      "why": "Charcoal, two niter and one sulfur craft four gunpowder (768). With sulfur at 192, niter must be at least 272 or that recipe would devalue vanilla gunpowder."
+    },
+    "thermal:apatite": {
+      "like": "minecraft:bone_meal",
+      "why": "Apatite is a fertilizer mineral, valued like bone meal. One apatite crafts a cyan dye, which is worth less."
+    },
+    "thermal:cinnabar": {
+      "like": "minecraft:quartz",
+      "why": "Cinnabar is a rare drop of its own ore and a chance byproduct of redstone ore, valued like nether quartz."
+    },
+    "thermal:ruby": {
+      "projecte": 2048,
+      "itemalchemy": 323,
+      "why": "ProjectE values #forge:gems/ruby at 2,048. Tekxit's Item Alchemy config values Tech Reborn's ruby at 323, and both rubies share the gem tag."
+    },
+    "thermal:sapphire": {
+      "projecte": 2048,
+      "itemalchemy": 1965,
+      "why": "ProjectE values #forge:gems/sapphire at 2,048. Tekxit's Item Alchemy config values Tech Reborn's sapphire at 1,965, and both sapphires share the gem tag."
+    },
+    "thermal:basalz_rod": {
+      "like": "minecraft:blaze_rod",
+      "why": "The Basalz drops its rod as a Blaze drops a blaze rod."
+    },
+    "thermal:blitz_rod": {
+      "like": "minecraft:blaze_rod",
+      "why": "The Blitz drops its rod as a Blaze drops a blaze rod."
+    },
+    "thermal:blizz_rod": {
+      "like": "minecraft:blaze_rod",
+      "why": "The Blizz drops its rod as a Blaze drops a blaze rod."
+    },
+    "thermal:coal_coke": {
+      "like": "minecraft:coal",
+      "why": "The pyrolyzer turns one coal into one coal coke, plus tar and creosote as by-products."
+    },
+    "thermal:bitumen": {
+      "like": "minecraft:coal",
+      "why": "Bitumen is a fuel mined from oil sand; the pyrolyzer turns it into one coal coke."
+    },
+    "thermal:sawdust": {
+      "emc": 64,
+      "why": "The Mekanism port fixes sawdust at 64 (three craft six paper), and both mods' sawdust share #forge:dusts/wood."
+    },
+    "thermal:rich_slag": {
+      "emc": 32,
+      "why": "Rich slag is a chance by-product of smelting ores, used for phytogro and concrete powder. It is valued at 32, between gravel and a slimeball."
+    },
+    "thermal:compost": {
+      "like": "minecraft:bone_meal",
+      "why": "The composter makes compost from organic matter, as a vanilla composter makes bone meal."
+    },
+    "thermal:syrup_bottle": {
+      "like": "minecraft:glass_bottle",
+      "why": "Syrup is refined from tree sap, which the tree extractor draws for free, so a bottle of it is worth its glass bottle."
+    },
+    "thermal:fluid_filter_augment": {
+      "emc": 336,
+      "why": "Crafted from one signalum ingot (279) and four copper nuggets. Copper nuggets have no EMC, so the augment counts them at four ninths of a copper ingot, rounded up."
+    },
+    "thermal:raw_tin": {
+      "emc": 192,
+      "why": "Item Alchemy's raw tin tag value. ProjectE's raw-ore blacklist gives it 0 there."
+    },
+    "thermal:raw_lead": {
+      "emc": 256,
+      "why": "Item Alchemy's raw lead tag value. ProjectE's raw-ore blacklist gives it 0 there."
+    },
+    "thermal:raw_silver": {
+      "emc": 512,
+      "why": "Item Alchemy's raw silver tag value. ProjectE's raw-ore blacklist gives it 0 there."
+    },
+    "thermal:raw_nickel": {
+      "emc": 384,
+      "why": "Item Alchemy's raw nickel tag value. ProjectE's raw-ore blacklist gives it 0 there."
+    }
+  },
+  "exclude": {
+    "thermal:tar": "A chance by-product (of coking, oil sand and refining) that no recipe consumes. Without a value it cannot make the pyrolyzer, centrifuge or refinery gain EMC.",
+    "thermal:tar_block": "Nine tar, which has no EMC.",
+    "thermal:rosin": "A chance by-product (of coking, oil sand and refining) that no recipe consumes. Without a value it cannot make the pyrolyzer, centrifuge or refinery gain EMC.",
+    "thermal:rosin_block": "Nine rosin, which has no EMC.",
+    "cofh_core:dev_stick": "A developer debugging item with no recipe.",
+    "thermal:basalz_spawn_egg": "Spawn eggs are creative-only.",
+    "thermal:blitz_spawn_egg": "Spawn eggs are creative-only.",
+    "thermal:blizz_spawn_egg": "Spawn eggs are creative-only.",
+    "thermal:fluid_tank_creative_augment": "Creative-only augment with no survival recipe.",
+    "thermal:machine_catalyst_creative_augment": "Creative-only augment with no survival recipe.",
+    "thermal:machine_efficiency_creative_augment": "Creative-only augment with no survival recipe.",
+    "thermal:rf_coil_creative_augment": "Creative-only augment with no survival recipe.",
+    "thermal:apatite_ore": "Drops a Fortune-boosted number of apatite. Only the gems are valued, as ProjectE does for ores.",
+    "thermal:deepslate_apatite_ore": "Drops a Fortune-boosted number of apatite. Only the gems are valued, as ProjectE does for ores.",
+    "thermal:cinnabar_ore": "Drops a Fortune-boosted number of cinnabar. Only the gems are valued, as ProjectE does for ores.",
+    "thermal:deepslate_cinnabar_ore": "Drops a Fortune-boosted number of cinnabar. Only the gems are valued, as ProjectE does for ores.",
+    "thermal:niter_ore": "Drops a Fortune-boosted number of niter. Only the gems are valued, as ProjectE does for ores.",
+    "thermal:deepslate_niter_ore": "Drops a Fortune-boosted number of niter. Only the gems are valued, as ProjectE does for ores.",
+    "thermal:sulfur_ore": "Drops a Fortune-boosted number of sulfur. Only the gems are valued, as ProjectE does for ores.",
+    "thermal:deepslate_sulfur_ore": "Drops a Fortune-boosted number of sulfur. Only the gems are valued, as ProjectE does for ores.",
+    "thermal:ruby_ore": "Drops a Fortune-boosted number of ruby. Only the gems are valued, as ProjectE does for ores.",
+    "thermal:deepslate_ruby_ore": "Drops a Fortune-boosted number of ruby. Only the gems are valued, as ProjectE does for ores.",
+    "thermal:sapphire_ore": "Drops a Fortune-boosted number of sapphire. Only the gems are valued, as ProjectE does for ores.",
+    "thermal:deepslate_sapphire_ore": "Drops a Fortune-boosted number of sapphire. Only the gems are valued, as ProjectE does for ores.",
+    "thermal:oil_sand": "Worldgen deposit that the centrifuge splits into sand, bitumen, tar and crude oil. Only those products are valued, as for ores.",
+    "thermal:oil_red_sand": "Worldgen deposit that the centrifuge splits into red sand, bitumen, tar and crude oil. Only those products are valued, as for ores.",
+    "thermal:netherite_nugget": "A netherite ingot is 57,344, which nine nuggets cannot split evenly; any nugget value lets one of the two crafting recipes gain EMC or devalue the vanilla ingot.",
+    "thermal:laser_diode": "Upstream registers it but ships no recipe, so it cannot be obtained in survival.",
+    "thermal:nuke_grenade": "Upstream registers it but ships no recipe, so it cannot be obtained in survival.",
+    "thermal:nuke_tnt": "Upstream registers it but ships no recipe, so it cannot be obtained in survival.",
+    "thermal:copper_nugget": "A copper ingot is 128 in both systems, which nine nuggets cannot split evenly; any nugget value lets one of the two crafting recipes gain EMC or devalue the vanilla ingot."
+  },
+  "conversions": [
+    {
+      "name": "iron_dust_from_ingot",
+      "why": "The pulverizer grinds one ingot into one dust.",
+      "output": "thermal:iron_dust",
+      "ingredients": {
+        "minecraft:iron_ingot": 1
+      }
+    },
+    {
+      "name": "iron_plate_from_ingot",
+      "why": "The press flattens one ingot into one plate.",
+      "output": "thermal:iron_plate",
+      "ingredients": {
+        "minecraft:iron_ingot": 1
+      }
+    },
+    {
+      "name": "iron_coins_from_ingot",
+      "why": "The press stamps one ingot into three coins.",
+      "output": "thermal:iron_coin",
+      "count": 3,
+      "ingredients": {
+        "minecraft:iron_ingot": 1
+      }
+    },
+    {
+      "name": "iron_gear_from_ingots",
+      "why": "The press makes a gear from four ingots, without the crafting recipe's iron nugget.",
+      "output": "thermal:iron_gear",
+      "ingredients": {
+        "minecraft:iron_ingot": 4
+      }
+    },
+    {
+      "name": "gold_dust_from_ingot",
+      "why": "The pulverizer grinds one ingot into one dust.",
+      "output": "thermal:gold_dust",
+      "ingredients": {
+        "minecraft:gold_ingot": 1
+      }
+    },
+    {
+      "name": "gold_plate_from_ingot",
+      "why": "The press flattens one ingot into one plate.",
+      "output": "thermal:gold_plate",
+      "ingredients": {
+        "minecraft:gold_ingot": 1
+      }
+    },
+    {
+      "name": "gold_coins_from_ingot",
+      "why": "The press stamps one ingot into three coins.",
+      "output": "thermal:gold_coin",
+      "count": 3,
+      "ingredients": {
+        "minecraft:gold_ingot": 1
+      }
+    },
+    {
+      "name": "gold_gear_from_ingots",
+      "why": "The press makes a gear from four ingots, without the crafting recipe's iron nugget.",
+      "output": "thermal:gold_gear",
+      "ingredients": {
+        "minecraft:gold_ingot": 4
+      }
+    },
+    {
+      "name": "copper_dust_from_ingot",
+      "why": "The pulverizer grinds one ingot into one dust.",
+      "output": "thermal:copper_dust",
+      "ingredients": {
+        "minecraft:copper_ingot": 1
+      }
+    },
+    {
+      "name": "copper_plate_from_ingot",
+      "why": "The press flattens one ingot into one plate.",
+      "output": "thermal:copper_plate",
+      "ingredients": {
+        "minecraft:copper_ingot": 1
+      }
+    },
+    {
+      "name": "copper_coins_from_ingot",
+      "why": "The press stamps one ingot into three coins.",
+      "output": "thermal:copper_coin",
+      "count": 3,
+      "ingredients": {
+        "minecraft:copper_ingot": 1
+      }
+    },
+    {
+      "name": "copper_gear_from_ingots",
+      "why": "The press makes a gear from four ingots, without the crafting recipe's iron nugget.",
+      "output": "thermal:copper_gear",
+      "ingredients": {
+        "minecraft:copper_ingot": 4
+      }
+    },
+    {
+      "name": "netherite_dust_from_ingot",
+      "why": "The pulverizer grinds one ingot into one dust.",
+      "output": "thermal:netherite_dust",
+      "ingredients": {
+        "minecraft:netherite_ingot": 1
+      }
+    },
+    {
+      "name": "netherite_plate_from_ingot",
+      "why": "The press flattens one ingot into one plate.",
+      "output": "thermal:netherite_plate",
+      "ingredients": {
+        "minecraft:netherite_ingot": 1
+      }
+    },
+    {
+      "name": "netherite_coins_from_ingot",
+      "why": "The press stamps one ingot into three coins.",
+      "output": "thermal:netherite_coin",
+      "count": 3,
+      "ingredients": {
+        "minecraft:netherite_ingot": 1
+      }
+    },
+    {
+      "name": "netherite_gear_from_ingots",
+      "why": "The press makes a gear from four ingots, without the crafting recipe's iron nugget.",
+      "output": "thermal:netherite_gear",
+      "ingredients": {
+        "minecraft:netherite_ingot": 4
+      }
+    },
+    {
+      "name": "tin_dust_from_ingot",
+      "why": "The pulverizer grinds one ingot into one dust.",
+      "output": "thermal:tin_dust",
+      "ingredients": {
+        "thermal:tin_ingot": 1
+      }
+    },
+    {
+      "name": "tin_plate_from_ingot",
+      "why": "The press flattens one ingot into one plate.",
+      "output": "thermal:tin_plate",
+      "ingredients": {
+        "thermal:tin_ingot": 1
+      }
+    },
+    {
+      "name": "tin_coins_from_ingot",
+      "why": "The press stamps one ingot into three coins.",
+      "output": "thermal:tin_coin",
+      "count": 3,
+      "ingredients": {
+        "thermal:tin_ingot": 1
+      }
+    },
+    {
+      "name": "tin_gear_from_ingots",
+      "why": "The press makes a gear from four ingots, without the crafting recipe's iron nugget.",
+      "output": "thermal:tin_gear",
+      "ingredients": {
+        "thermal:tin_ingot": 4
+      }
+    },
+    {
+      "name": "lead_dust_from_ingot",
+      "why": "The pulverizer grinds one ingot into one dust.",
+      "output": "thermal:lead_dust",
+      "ingredients": {
+        "thermal:lead_ingot": 1
+      }
+    },
+    {
+      "name": "lead_plate_from_ingot",
+      "why": "The press flattens one ingot into one plate.",
+      "output": "thermal:lead_plate",
+      "ingredients": {
+        "thermal:lead_ingot": 1
+      }
+    },
+    {
+      "name": "lead_coins_from_ingot",
+      "why": "The press stamps one ingot into three coins.",
+      "output": "thermal:lead_coin",
+      "count": 3,
+      "ingredients": {
+        "thermal:lead_ingot": 1
+      }
+    },
+    {
+      "name": "lead_gear_from_ingots",
+      "why": "The press makes a gear from four ingots, without the crafting recipe's iron nugget.",
+      "output": "thermal:lead_gear",
+      "ingredients": {
+        "thermal:lead_ingot": 4
+      }
+    },
+    {
+      "name": "silver_dust_from_ingot",
+      "why": "The pulverizer grinds one ingot into one dust.",
+      "output": "thermal:silver_dust",
+      "ingredients": {
+        "thermal:silver_ingot": 1
+      }
+    },
+    {
+      "name": "silver_plate_from_ingot",
+      "why": "The press flattens one ingot into one plate.",
+      "output": "thermal:silver_plate",
+      "ingredients": {
+        "thermal:silver_ingot": 1
+      }
+    },
+    {
+      "name": "silver_coins_from_ingot",
+      "why": "The press stamps one ingot into three coins.",
+      "output": "thermal:silver_coin",
+      "count": 3,
+      "ingredients": {
+        "thermal:silver_ingot": 1
+      }
+    },
+    {
+      "name": "silver_gear_from_ingots",
+      "why": "The press makes a gear from four ingots, without the crafting recipe's iron nugget.",
+      "output": "thermal:silver_gear",
+      "ingredients": {
+        "thermal:silver_ingot": 4
+      }
+    },
+    {
+      "name": "nickel_dust_from_ingot",
+      "why": "The pulverizer grinds one ingot into one dust.",
+      "output": "thermal:nickel_dust",
+      "ingredients": {
+        "thermal:nickel_ingot": 1
+      }
+    },
+    {
+      "name": "nickel_plate_from_ingot",
+      "why": "The press flattens one ingot into one plate.",
+      "output": "thermal:nickel_plate",
+      "ingredients": {
+        "thermal:nickel_ingot": 1
+      }
+    },
+    {
+      "name": "nickel_coins_from_ingot",
+      "why": "The press stamps one ingot into three coins.",
+      "output": "thermal:nickel_coin",
+      "count": 3,
+      "ingredients": {
+        "thermal:nickel_ingot": 1
+      }
+    },
+    {
+      "name": "nickel_gear_from_ingots",
+      "why": "The press makes a gear from four ingots, without the crafting recipe's iron nugget.",
+      "output": "thermal:nickel_gear",
+      "ingredients": {
+        "thermal:nickel_ingot": 4
+      }
+    },
+    {
+      "name": "bronze_dust_from_ingot",
+      "why": "The pulverizer grinds one ingot into one dust.",
+      "output": "thermal:bronze_dust",
+      "ingredients": {
+        "thermal:bronze_ingot": 1
+      }
+    },
+    {
+      "name": "bronze_plate_from_ingot",
+      "why": "The press flattens one ingot into one plate.",
+      "output": "thermal:bronze_plate",
+      "ingredients": {
+        "thermal:bronze_ingot": 1
+      }
+    },
+    {
+      "name": "bronze_coins_from_ingot",
+      "why": "The press stamps one ingot into three coins.",
+      "output": "thermal:bronze_coin",
+      "count": 3,
+      "ingredients": {
+        "thermal:bronze_ingot": 1
+      }
+    },
+    {
+      "name": "bronze_gear_from_ingots",
+      "why": "The press makes a gear from four ingots, without the crafting recipe's iron nugget.",
+      "output": "thermal:bronze_gear",
+      "ingredients": {
+        "thermal:bronze_ingot": 4
+      }
+    },
+    {
+      "name": "electrum_dust_from_ingot",
+      "why": "The pulverizer grinds one ingot into one dust.",
+      "output": "thermal:electrum_dust",
+      "ingredients": {
+        "thermal:electrum_ingot": 1
+      }
+    },
+    {
+      "name": "electrum_plate_from_ingot",
+      "why": "The press flattens one ingot into one plate.",
+      "output": "thermal:electrum_plate",
+      "ingredients": {
+        "thermal:electrum_ingot": 1
+      }
+    },
+    {
+      "name": "electrum_coins_from_ingot",
+      "why": "The press stamps one ingot into three coins.",
+      "output": "thermal:electrum_coin",
+      "count": 3,
+      "ingredients": {
+        "thermal:electrum_ingot": 1
+      }
+    },
+    {
+      "name": "electrum_gear_from_ingots",
+      "why": "The press makes a gear from four ingots, without the crafting recipe's iron nugget.",
+      "output": "thermal:electrum_gear",
+      "ingredients": {
+        "thermal:electrum_ingot": 4
+      }
+    },
+    {
+      "name": "invar_dust_from_ingot",
+      "why": "The pulverizer grinds one ingot into one dust.",
+      "output": "thermal:invar_dust",
+      "ingredients": {
+        "thermal:invar_ingot": 1
+      }
+    },
+    {
+      "name": "invar_plate_from_ingot",
+      "why": "The press flattens one ingot into one plate.",
+      "output": "thermal:invar_plate",
+      "ingredients": {
+        "thermal:invar_ingot": 1
+      }
+    },
+    {
+      "name": "invar_coins_from_ingot",
+      "why": "The press stamps one ingot into three coins.",
+      "output": "thermal:invar_coin",
+      "count": 3,
+      "ingredients": {
+        "thermal:invar_ingot": 1
+      }
+    },
+    {
+      "name": "invar_gear_from_ingots",
+      "why": "The press makes a gear from four ingots, without the crafting recipe's iron nugget.",
+      "output": "thermal:invar_gear",
+      "ingredients": {
+        "thermal:invar_ingot": 4
+      }
+    },
+    {
+      "name": "constantan_dust_from_ingot",
+      "why": "The pulverizer grinds one ingot into one dust.",
+      "output": "thermal:constantan_dust",
+      "ingredients": {
+        "thermal:constantan_ingot": 1
+      }
+    },
+    {
+      "name": "constantan_plate_from_ingot",
+      "why": "The press flattens one ingot into one plate.",
+      "output": "thermal:constantan_plate",
+      "ingredients": {
+        "thermal:constantan_ingot": 1
+      }
+    },
+    {
+      "name": "constantan_coins_from_ingot",
+      "why": "The press stamps one ingot into three coins.",
+      "output": "thermal:constantan_coin",
+      "count": 3,
+      "ingredients": {
+        "thermal:constantan_ingot": 1
+      }
+    },
+    {
+      "name": "constantan_gear_from_ingots",
+      "why": "The press makes a gear from four ingots, without the crafting recipe's iron nugget.",
+      "output": "thermal:constantan_gear",
+      "ingredients": {
+        "thermal:constantan_ingot": 4
+      }
+    },
+    {
+      "name": "signalum_dust_from_ingot",
+      "why": "The pulverizer grinds one ingot into one dust.",
+      "output": "thermal:signalum_dust",
+      "ingredients": {
+        "thermal:signalum_ingot": 1
+      }
+    },
+    {
+      "name": "signalum_plate_from_ingot",
+      "why": "The press flattens one ingot into one plate.",
+      "output": "thermal:signalum_plate",
+      "ingredients": {
+        "thermal:signalum_ingot": 1
+      }
+    },
+    {
+      "name": "signalum_coins_from_ingot",
+      "why": "The press stamps one ingot into three coins.",
+      "output": "thermal:signalum_coin",
+      "count": 3,
+      "ingredients": {
+        "thermal:signalum_ingot": 1
+      }
+    },
+    {
+      "name": "signalum_gear_from_ingots",
+      "why": "The press makes a gear from four ingots, without the crafting recipe's iron nugget.",
+      "output": "thermal:signalum_gear",
+      "ingredients": {
+        "thermal:signalum_ingot": 4
+      }
+    },
+    {
+      "name": "lumium_dust_from_ingot",
+      "why": "The pulverizer grinds one ingot into one dust.",
+      "output": "thermal:lumium_dust",
+      "ingredients": {
+        "thermal:lumium_ingot": 1
+      }
+    },
+    {
+      "name": "lumium_plate_from_ingot",
+      "why": "The press flattens one ingot into one plate.",
+      "output": "thermal:lumium_plate",
+      "ingredients": {
+        "thermal:lumium_ingot": 1
+      }
+    },
+    {
+      "name": "lumium_coins_from_ingot",
+      "why": "The press stamps one ingot into three coins.",
+      "output": "thermal:lumium_coin",
+      "count": 3,
+      "ingredients": {
+        "thermal:lumium_ingot": 1
+      }
+    },
+    {
+      "name": "lumium_gear_from_ingots",
+      "why": "The press makes a gear from four ingots, without the crafting recipe's iron nugget.",
+      "output": "thermal:lumium_gear",
+      "ingredients": {
+        "thermal:lumium_ingot": 4
+      }
+    },
+    {
+      "name": "enderium_dust_from_ingot",
+      "why": "The pulverizer grinds one ingot into one dust.",
+      "output": "thermal:enderium_dust",
+      "ingredients": {
+        "thermal:enderium_ingot": 1
+      }
+    },
+    {
+      "name": "enderium_plate_from_ingot",
+      "why": "The press flattens one ingot into one plate.",
+      "output": "thermal:enderium_plate",
+      "ingredients": {
+        "thermal:enderium_ingot": 1
+      }
+    },
+    {
+      "name": "enderium_coins_from_ingot",
+      "why": "The press stamps one ingot into three coins.",
+      "output": "thermal:enderium_coin",
+      "count": 3,
+      "ingredients": {
+        "thermal:enderium_ingot": 1
+      }
+    },
+    {
+      "name": "enderium_gear_from_ingots",
+      "why": "The press makes a gear from four ingots, without the crafting recipe's iron nugget.",
+      "output": "thermal:enderium_gear",
+      "ingredients": {
+        "thermal:enderium_ingot": 4
+      }
+    },
+    {
+      "name": "iron_coin_from_nuggets",
+      "why": "The press stamps three nuggets into one coin.",
+      "output": "thermal:iron_coin",
+      "ingredients": {
+        "minecraft:iron_nugget": 3
+      }
+    },
+    {
+      "name": "gold_coin_from_nuggets",
+      "why": "The press stamps three nuggets into one coin.",
+      "output": "thermal:gold_coin",
+      "ingredients": {
+        "minecraft:gold_nugget": 3
+      }
+    },
+    {
+      "name": "tin_coin_from_nuggets",
+      "why": "The press stamps three nuggets into one coin.",
+      "output": "thermal:tin_coin",
+      "ingredients": {
+        "thermal:tin_nugget": 3
+      }
+    },
+    {
+      "name": "lead_coin_from_nuggets",
+      "why": "The press stamps three nuggets into one coin.",
+      "output": "thermal:lead_coin",
+      "ingredients": {
+        "thermal:lead_nugget": 3
+      }
+    },
+    {
+      "name": "silver_coin_from_nuggets",
+      "why": "The press stamps three nuggets into one coin.",
+      "output": "thermal:silver_coin",
+      "ingredients": {
+        "thermal:silver_nugget": 3
+      }
+    },
+    {
+      "name": "nickel_coin_from_nuggets",
+      "why": "The press stamps three nuggets into one coin.",
+      "output": "thermal:nickel_coin",
+      "ingredients": {
+        "thermal:nickel_nugget": 3
+      }
+    },
+    {
+      "name": "bronze_coin_from_nuggets",
+      "why": "The press stamps three nuggets into one coin.",
+      "output": "thermal:bronze_coin",
+      "ingredients": {
+        "thermal:bronze_nugget": 3
+      }
+    },
+    {
+      "name": "electrum_coin_from_nuggets",
+      "why": "The press stamps three nuggets into one coin.",
+      "output": "thermal:electrum_coin",
+      "ingredients": {
+        "thermal:electrum_nugget": 3
+      }
+    },
+    {
+      "name": "invar_coin_from_nuggets",
+      "why": "The press stamps three nuggets into one coin.",
+      "output": "thermal:invar_coin",
+      "ingredients": {
+        "thermal:invar_nugget": 3
+      }
+    },
+    {
+      "name": "constantan_coin_from_nuggets",
+      "why": "The press stamps three nuggets into one coin.",
+      "output": "thermal:constantan_coin",
+      "ingredients": {
+        "thermal:constantan_nugget": 3
+      }
+    },
+    {
+      "name": "signalum_coin_from_nuggets",
+      "why": "The press stamps three nuggets into one coin.",
+      "output": "thermal:signalum_coin",
+      "ingredients": {
+        "thermal:signalum_nugget": 3
+      }
+    },
+    {
+      "name": "lumium_coin_from_nuggets",
+      "why": "The press stamps three nuggets into one coin.",
+      "output": "thermal:lumium_coin",
+      "ingredients": {
+        "thermal:lumium_nugget": 3
+      }
+    },
+    {
+      "name": "enderium_coin_from_nuggets",
+      "why": "The press stamps three nuggets into one coin.",
+      "output": "thermal:enderium_coin",
+      "ingredients": {
+        "thermal:enderium_nugget": 3
+      }
+    },
+    {
+      "name": "diamond_dust_from_gem",
+      "why": "The pulverizer grinds one into one dust.",
+      "output": "thermal:diamond_dust",
+      "ingredients": {
+        "minecraft:diamond": 1
+      }
+    },
+    {
+      "name": "emerald_dust_from_gem",
+      "why": "The pulverizer grinds one into one dust.",
+      "output": "thermal:emerald_dust",
+      "ingredients": {
+        "minecraft:emerald": 1
+      }
+    },
+    {
+      "name": "lapis_dust_from_gem",
+      "why": "The pulverizer grinds one into one dust.",
+      "output": "thermal:lapis_dust",
+      "ingredients": {
+        "minecraft:lapis_lazuli": 1
+      }
+    },
+    {
+      "name": "quartz_dust_from_gem",
+      "why": "The pulverizer grinds one into one dust.",
+      "output": "thermal:quartz_dust",
+      "ingredients": {
+        "minecraft:quartz": 1
+      }
+    },
+    {
+      "name": "ender_pearl_dust_from_gem",
+      "why": "The pulverizer grinds one into one dust.",
+      "output": "thermal:ender_pearl_dust",
+      "ingredients": {
+        "minecraft:ender_pearl": 1
+      }
+    },
+    {
+      "name": "diamond_gear_from_gems",
+      "why": "The press makes a gear from four gems, without the crafting recipe's iron nugget.",
+      "output": "thermal:diamond_gear",
+      "ingredients": {
+        "minecraft:diamond": 4
+      }
+    },
+    {
+      "name": "emerald_gear_from_gems",
+      "why": "The press makes a gear from four gems, without the crafting recipe's iron nugget.",
+      "output": "thermal:emerald_gear",
+      "ingredients": {
+        "minecraft:emerald": 4
+      }
+    },
+    {
+      "name": "lapis_gear_from_gems",
+      "why": "The press makes a gear from four gems, without the crafting recipe's iron nugget.",
+      "output": "thermal:lapis_gear",
+      "ingredients": {
+        "minecraft:lapis_lazuli": 4
+      }
+    },
+    {
+      "name": "quartz_gear_from_gems",
+      "why": "The press makes a gear from four gems, without the crafting recipe's iron nugget.",
+      "output": "thermal:quartz_gear",
+      "ingredients": {
+        "minecraft:quartz": 4
+      }
+    },
+    {
+      "name": "ruby_gear_from_gems",
+      "why": "The press makes a gear from four gems, without the crafting recipe's iron nugget.",
+      "output": "thermal:ruby_gear",
+      "ingredients": {
+        "thermal:ruby": 4
+      }
+    },
+    {
+      "name": "sapphire_gear_from_gems",
+      "why": "The press makes a gear from four gems, without the crafting recipe's iron nugget.",
+      "output": "thermal:sapphire_gear",
+      "ingredients": {
+        "thermal:sapphire": 4
+      }
+    },
+    {
+      "name": "apatite_dust_from_gem",
+      "why": "The pulverizer grinds one gem into one dust.",
+      "output": "thermal:apatite_dust",
+      "ingredients": {
+        "thermal:apatite": 1
+      }
+    },
+    {
+      "name": "cinnabar_dust_from_gem",
+      "why": "The pulverizer grinds one gem into one dust.",
+      "output": "thermal:cinnabar_dust",
+      "ingredients": {
+        "thermal:cinnabar": 1
+      }
+    },
+    {
+      "name": "niter_dust_from_gem",
+      "why": "The pulverizer grinds one gem into one dust.",
+      "output": "thermal:niter_dust",
+      "ingredients": {
+        "thermal:niter": 1
+      }
+    },
+    {
+      "name": "sulfur_dust_from_gem",
+      "why": "The pulverizer grinds one gem into one dust.",
+      "output": "thermal:sulfur_dust",
+      "ingredients": {
+        "thermal:sulfur": 1
+      }
+    },
+    {
+      "name": "ruby_dust_from_gem",
+      "why": "The pulverizer grinds one gem into one dust.",
+      "output": "thermal:ruby_dust",
+      "ingredients": {
+        "thermal:ruby": 1
+      }
+    },
+    {
+      "name": "sapphire_dust_from_gem",
+      "why": "The pulverizer grinds one gem into one dust.",
+      "output": "thermal:sapphire_dust",
+      "ingredients": {
+        "thermal:sapphire": 1
+      }
+    },
+    {
+      "name": "creosote_bucket",
+      "why": "Tree extractors draw sap, resin and latex from living trees, and the oils and creosote are by-products of oil sand and pyrolysis; like water, a bucket of each costs the empty bucket.",
+      "output": "thermal:creosote_bucket",
+      "ingredients": {
+        "minecraft:bucket": 1
+      }
+    },
+    {
+      "name": "crude_oil_bucket",
+      "why": "Tree extractors draw sap, resin and latex from living trees, and the oils and creosote are by-products of oil sand and pyrolysis; like water, a bucket of each costs the empty bucket.",
+      "output": "thermal:crude_oil_bucket",
+      "ingredients": {
+        "minecraft:bucket": 1
+      }
+    },
+    {
+      "name": "heavy_oil_bucket",
+      "why": "Tree extractors draw sap, resin and latex from living trees, and the oils and creosote are by-products of oil sand and pyrolysis; like water, a bucket of each costs the empty bucket.",
+      "output": "thermal:heavy_oil_bucket",
+      "ingredients": {
+        "minecraft:bucket": 1
+      }
+    },
+    {
+      "name": "light_oil_bucket",
+      "why": "Tree extractors draw sap, resin and latex from living trees, and the oils and creosote are by-products of oil sand and pyrolysis; like water, a bucket of each costs the empty bucket.",
+      "output": "thermal:light_oil_bucket",
+      "ingredients": {
+        "minecraft:bucket": 1
+      }
+    },
+    {
+      "name": "refined_fuel_bucket",
+      "why": "Tree extractors draw sap, resin and latex from living trees, and the oils and creosote are by-products of oil sand and pyrolysis; like water, a bucket of each costs the empty bucket.",
+      "output": "thermal:refined_fuel_bucket",
+      "ingredients": {
+        "minecraft:bucket": 1
+      }
+    },
+    {
+      "name": "tree_oil_bucket",
+      "why": "Tree extractors draw sap, resin and latex from living trees, and the oils and creosote are by-products of oil sand and pyrolysis; like water, a bucket of each costs the empty bucket.",
+      "output": "thermal:tree_oil_bucket",
+      "ingredients": {
+        "minecraft:bucket": 1
+      }
+    },
+    {
+      "name": "sap_bucket",
+      "why": "Tree extractors draw sap, resin and latex from living trees, and the oils and creosote are by-products of oil sand and pyrolysis; like water, a bucket of each costs the empty bucket.",
+      "output": "thermal:sap_bucket",
+      "ingredients": {
+        "minecraft:bucket": 1
+      }
+    },
+    {
+      "name": "syrup_bucket",
+      "why": "Tree extractors draw sap, resin and latex from living trees, and the oils and creosote are by-products of oil sand and pyrolysis; like water, a bucket of each costs the empty bucket.",
+      "output": "thermal:syrup_bucket",
+      "ingredients": {
+        "minecraft:bucket": 1
+      }
+    },
+    {
+      "name": "resin_bucket",
+      "why": "Tree extractors draw sap, resin and latex from living trees, and the oils and creosote are by-products of oil sand and pyrolysis; like water, a bucket of each costs the empty bucket.",
+      "output": "thermal:resin_bucket",
+      "ingredients": {
+        "minecraft:bucket": 1
+      }
+    },
+    {
+      "name": "latex_bucket",
+      "why": "Tree extractors draw sap, resin and latex from living trees, and the oils and creosote are by-products of oil sand and pyrolysis; like water, a bucket of each costs the empty bucket.",
+      "output": "thermal:latex_bucket",
+      "ingredients": {
+        "minecraft:bucket": 1
+      }
+    },
+    {
+      "name": "redstone_bucket",
+      "why": "The crucible melts one redstone into 100 mB.",
+      "output": "thermal:redstone_bucket",
+      "ingredients": {
+        "minecraft:bucket": 1,
+        "minecraft:redstone": 10
+      }
+    },
+    {
+      "name": "glowstone_bucket",
+      "why": "The crucible melts one glowstone dust into 250 mB.",
+      "output": "thermal:glowstone_bucket",
+      "ingredients": {
+        "minecraft:bucket": 1,
+        "minecraft:glowstone_dust": 4
+      }
+    },
+    {
+      "name": "ender_bucket",
+      "why": "The crucible melts one ender pearl into 250 mB.",
+      "output": "thermal:ender_bucket",
+      "ingredients": {
+        "minecraft:bucket": 1,
+        "minecraft:ender_pearl": 4
+      }
+    },
+    {
+      "name": "ruby_block",
+      "why": "Upstream ships no recipe for the ruby block; it holds nine ruby, as every other storage block does.",
+      "output": "thermal:ruby_block",
+      "ingredients": {
+        "thermal:ruby": 9
+      }
+    },
+    {
+      "name": "sapphire_block",
+      "why": "Upstream ships no recipe for the sapphire block; it holds nine sapphire, as every other storage block does.",
+      "output": "thermal:sapphire_block",
+      "ingredients": {
+        "thermal:sapphire": 9
+      }
+    }
+  ],
+  "recipe_processes": [
+    {
+      "name": "press",
+      "why": "Plates, coins, gears and packing or unpacking storage blocks. Dies are not consumed.",
+      "type": "thermal:press",
+      "format": "thermal",
+      "fluids": {
+        "minecraft:water": {
+          "item": "minecraft:water_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "minecraft:lava": {
+          "item": "minecraft:lava_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:redstone": {
+          "item": "minecraft:redstone",
+          "per": 100
+        },
+        "thermal:glowstone": {
+          "item": "minecraft:glowstone_dust",
+          "per": 250
+        },
+        "thermal:ender": {
+          "item": "minecraft:ender_pearl",
+          "per": 250
+        },
+        "cofh_core:honey": {
+          "item": "minecraft:honey_block",
+          "per": 1000
+        },
+        "#forge:honey": {
+          "item": "minecraft:honey_block",
+          "per": 1000
+        },
+        "cofh_core:experience": {
+          "item": "minecraft:experience_bottle",
+          "per": 250,
+          "container": "minecraft:glass_bottle"
+        },
+        "#forge:experience": {
+          "item": "minecraft:experience_bottle",
+          "per": 250,
+          "container": "minecraft:glass_bottle"
+        },
+        "thermal:creosote": {
+          "item": "thermal:creosote_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:crude_oil": {
+          "item": "thermal:crude_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:heavy_oil": {
+          "item": "thermal:heavy_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:light_oil": {
+          "item": "thermal:light_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:refined_fuel": {
+          "item": "thermal:refined_fuel_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:tree_oil": {
+          "item": "thermal:tree_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:sap": {
+          "item": "thermal:sap_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:syrup": {
+          "item": "thermal:syrup_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:resin": {
+          "item": "thermal:resin_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:latex": {
+          "item": "thermal:latex_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "#forge:crude_oil": {
+          "item": "thermal:crude_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        }
+      },
+      "free": [
+        "thermal:crafting/dies",
+        "thermal:crafting/casts"
+      ]
+    },
+    {
+      "name": "bottler",
+      "why": "Filling items with fluids, such as concrete and honey bottles.",
+      "type": "thermal:bottler",
+      "format": "thermal",
+      "fluids": {
+        "minecraft:water": {
+          "item": "minecraft:water_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "minecraft:lava": {
+          "item": "minecraft:lava_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:redstone": {
+          "item": "minecraft:redstone",
+          "per": 100
+        },
+        "thermal:glowstone": {
+          "item": "minecraft:glowstone_dust",
+          "per": 250
+        },
+        "thermal:ender": {
+          "item": "minecraft:ender_pearl",
+          "per": 250
+        },
+        "cofh_core:honey": {
+          "item": "minecraft:honey_block",
+          "per": 1000
+        },
+        "#forge:honey": {
+          "item": "minecraft:honey_block",
+          "per": 1000
+        },
+        "cofh_core:experience": {
+          "item": "minecraft:experience_bottle",
+          "per": 250,
+          "container": "minecraft:glass_bottle"
+        },
+        "#forge:experience": {
+          "item": "minecraft:experience_bottle",
+          "per": 250,
+          "container": "minecraft:glass_bottle"
+        },
+        "thermal:creosote": {
+          "item": "thermal:creosote_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:crude_oil": {
+          "item": "thermal:crude_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:heavy_oil": {
+          "item": "thermal:heavy_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:light_oil": {
+          "item": "thermal:light_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:refined_fuel": {
+          "item": "thermal:refined_fuel_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:tree_oil": {
+          "item": "thermal:tree_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:sap": {
+          "item": "thermal:sap_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:syrup": {
+          "item": "thermal:syrup_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:resin": {
+          "item": "thermal:resin_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:latex": {
+          "item": "thermal:latex_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "#forge:crude_oil": {
+          "item": "thermal:crude_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        }
+      },
+      "free": [
+        "thermal:crafting/dies",
+        "thermal:crafting/casts"
+      ]
+    },
+    {
+      "name": "chiller",
+      "why": "Freezing fluids back into items. Casts are not consumed.",
+      "type": "thermal:chiller",
+      "format": "thermal",
+      "fluids": {
+        "minecraft:water": {
+          "item": "minecraft:water_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "minecraft:lava": {
+          "item": "minecraft:lava_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:redstone": {
+          "item": "minecraft:redstone",
+          "per": 100
+        },
+        "thermal:glowstone": {
+          "item": "minecraft:glowstone_dust",
+          "per": 250
+        },
+        "thermal:ender": {
+          "item": "minecraft:ender_pearl",
+          "per": 250
+        },
+        "cofh_core:honey": {
+          "item": "minecraft:honey_block",
+          "per": 1000
+        },
+        "#forge:honey": {
+          "item": "minecraft:honey_block",
+          "per": 1000
+        },
+        "cofh_core:experience": {
+          "item": "minecraft:experience_bottle",
+          "per": 250,
+          "container": "minecraft:glass_bottle"
+        },
+        "#forge:experience": {
+          "item": "minecraft:experience_bottle",
+          "per": 250,
+          "container": "minecraft:glass_bottle"
+        },
+        "thermal:creosote": {
+          "item": "thermal:creosote_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:crude_oil": {
+          "item": "thermal:crude_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:heavy_oil": {
+          "item": "thermal:heavy_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:light_oil": {
+          "item": "thermal:light_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:refined_fuel": {
+          "item": "thermal:refined_fuel_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:tree_oil": {
+          "item": "thermal:tree_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:sap": {
+          "item": "thermal:sap_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:syrup": {
+          "item": "thermal:syrup_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:resin": {
+          "item": "thermal:resin_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:latex": {
+          "item": "thermal:latex_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "#forge:crude_oil": {
+          "item": "thermal:crude_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        }
+      },
+      "free": [
+        "thermal:crafting/dies",
+        "thermal:crafting/casts"
+      ]
+    },
+    {
+      "name": "crucible",
+      "why": "Melting items into fluids; the chiller and bottler turn those fluids back into items.",
+      "type": "thermal:crucible",
+      "format": "thermal",
+      "fluids": {
+        "minecraft:water": {
+          "item": "minecraft:water_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "minecraft:lava": {
+          "item": "minecraft:lava_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:redstone": {
+          "item": "minecraft:redstone",
+          "per": 100
+        },
+        "thermal:glowstone": {
+          "item": "minecraft:glowstone_dust",
+          "per": 250
+        },
+        "thermal:ender": {
+          "item": "minecraft:ender_pearl",
+          "per": 250
+        },
+        "cofh_core:honey": {
+          "item": "minecraft:honey_block",
+          "per": 1000
+        },
+        "#forge:honey": {
+          "item": "minecraft:honey_block",
+          "per": 1000
+        },
+        "cofh_core:experience": {
+          "item": "minecraft:experience_bottle",
+          "per": 250,
+          "container": "minecraft:glass_bottle"
+        },
+        "#forge:experience": {
+          "item": "minecraft:experience_bottle",
+          "per": 250,
+          "container": "minecraft:glass_bottle"
+        },
+        "thermal:creosote": {
+          "item": "thermal:creosote_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:crude_oil": {
+          "item": "thermal:crude_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:heavy_oil": {
+          "item": "thermal:heavy_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:light_oil": {
+          "item": "thermal:light_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:refined_fuel": {
+          "item": "thermal:refined_fuel_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:tree_oil": {
+          "item": "thermal:tree_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:sap": {
+          "item": "thermal:sap_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:syrup": {
+          "item": "thermal:syrup_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:resin": {
+          "item": "thermal:resin_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:latex": {
+          "item": "thermal:latex_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "#forge:crude_oil": {
+          "item": "thermal:crude_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        }
+      },
+      "free": [
+        "thermal:crafting/dies",
+        "thermal:crafting/casts"
+      ]
+    },
+    {
+      "name": "crystallizer",
+      "why": "Growing gems from dust and water.",
+      "type": "thermal:crystallizer",
+      "format": "thermal",
+      "fluids": {
+        "minecraft:water": {
+          "item": "minecraft:water_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "minecraft:lava": {
+          "item": "minecraft:lava_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:redstone": {
+          "item": "minecraft:redstone",
+          "per": 100
+        },
+        "thermal:glowstone": {
+          "item": "minecraft:glowstone_dust",
+          "per": 250
+        },
+        "thermal:ender": {
+          "item": "minecraft:ender_pearl",
+          "per": 250
+        },
+        "cofh_core:honey": {
+          "item": "minecraft:honey_block",
+          "per": 1000
+        },
+        "#forge:honey": {
+          "item": "minecraft:honey_block",
+          "per": 1000
+        },
+        "cofh_core:experience": {
+          "item": "minecraft:experience_bottle",
+          "per": 250,
+          "container": "minecraft:glass_bottle"
+        },
+        "#forge:experience": {
+          "item": "minecraft:experience_bottle",
+          "per": 250,
+          "container": "minecraft:glass_bottle"
+        },
+        "thermal:creosote": {
+          "item": "thermal:creosote_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:crude_oil": {
+          "item": "thermal:crude_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:heavy_oil": {
+          "item": "thermal:heavy_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:light_oil": {
+          "item": "thermal:light_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:refined_fuel": {
+          "item": "thermal:refined_fuel_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:tree_oil": {
+          "item": "thermal:tree_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:sap": {
+          "item": "thermal:sap_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:syrup": {
+          "item": "thermal:syrup_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:resin": {
+          "item": "thermal:resin_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:latex": {
+          "item": "thermal:latex_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "#forge:crude_oil": {
+          "item": "thermal:crude_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        }
+      },
+      "free": [
+        "thermal:crafting/dies",
+        "thermal:crafting/casts"
+      ]
+    },
+    {
+      "name": "pyrolyzer",
+      "why": "Coking coal and bitumen; tar has no EMC.",
+      "type": "thermal:pyrolyzer",
+      "format": "thermal",
+      "fluids": {
+        "minecraft:water": {
+          "item": "minecraft:water_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "minecraft:lava": {
+          "item": "minecraft:lava_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:redstone": {
+          "item": "minecraft:redstone",
+          "per": 100
+        },
+        "thermal:glowstone": {
+          "item": "minecraft:glowstone_dust",
+          "per": 250
+        },
+        "thermal:ender": {
+          "item": "minecraft:ender_pearl",
+          "per": 250
+        },
+        "cofh_core:honey": {
+          "item": "minecraft:honey_block",
+          "per": 1000
+        },
+        "#forge:honey": {
+          "item": "minecraft:honey_block",
+          "per": 1000
+        },
+        "cofh_core:experience": {
+          "item": "minecraft:experience_bottle",
+          "per": 250,
+          "container": "minecraft:glass_bottle"
+        },
+        "#forge:experience": {
+          "item": "minecraft:experience_bottle",
+          "per": 250,
+          "container": "minecraft:glass_bottle"
+        },
+        "thermal:creosote": {
+          "item": "thermal:creosote_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:crude_oil": {
+          "item": "thermal:crude_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:heavy_oil": {
+          "item": "thermal:heavy_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:light_oil": {
+          "item": "thermal:light_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:refined_fuel": {
+          "item": "thermal:refined_fuel_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:tree_oil": {
+          "item": "thermal:tree_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:sap": {
+          "item": "thermal:sap_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:syrup": {
+          "item": "thermal:syrup_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:resin": {
+          "item": "thermal:resin_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:latex": {
+          "item": "thermal:latex_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "#forge:crude_oil": {
+          "item": "thermal:crude_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        }
+      },
+      "free": [
+        "thermal:crafting/dies",
+        "thermal:crafting/casts"
+      ]
+    },
+    {
+      "name": "smelter_recycle",
+      "why": "Melting metal tools and armor back into ingots.",
+      "type": "thermal:smelter_recycle",
+      "format": "thermal",
+      "fluids": {
+        "minecraft:water": {
+          "item": "minecraft:water_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "minecraft:lava": {
+          "item": "minecraft:lava_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:redstone": {
+          "item": "minecraft:redstone",
+          "per": 100
+        },
+        "thermal:glowstone": {
+          "item": "minecraft:glowstone_dust",
+          "per": 250
+        },
+        "thermal:ender": {
+          "item": "minecraft:ender_pearl",
+          "per": 250
+        },
+        "cofh_core:honey": {
+          "item": "minecraft:honey_block",
+          "per": 1000
+        },
+        "#forge:honey": {
+          "item": "minecraft:honey_block",
+          "per": 1000
+        },
+        "cofh_core:experience": {
+          "item": "minecraft:experience_bottle",
+          "per": 250,
+          "container": "minecraft:glass_bottle"
+        },
+        "#forge:experience": {
+          "item": "minecraft:experience_bottle",
+          "per": 250,
+          "container": "minecraft:glass_bottle"
+        },
+        "thermal:creosote": {
+          "item": "thermal:creosote_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:crude_oil": {
+          "item": "thermal:crude_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:heavy_oil": {
+          "item": "thermal:heavy_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:light_oil": {
+          "item": "thermal:light_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:refined_fuel": {
+          "item": "thermal:refined_fuel_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:tree_oil": {
+          "item": "thermal:tree_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:sap": {
+          "item": "thermal:sap_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:syrup": {
+          "item": "thermal:syrup_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:resin": {
+          "item": "thermal:resin_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:latex": {
+          "item": "thermal:latex_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "#forge:crude_oil": {
+          "item": "thermal:crude_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        }
+      },
+      "free": [
+        "thermal:crafting/dies",
+        "thermal:crafting/casts"
+      ]
+    },
+    {
+      "name": "furnace",
+      "why": "The redstone furnace's own recipes.",
+      "type": "thermal:furnace",
+      "format": "thermal",
+      "fluids": {
+        "minecraft:water": {
+          "item": "minecraft:water_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "minecraft:lava": {
+          "item": "minecraft:lava_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:redstone": {
+          "item": "minecraft:redstone",
+          "per": 100
+        },
+        "thermal:glowstone": {
+          "item": "minecraft:glowstone_dust",
+          "per": 250
+        },
+        "thermal:ender": {
+          "item": "minecraft:ender_pearl",
+          "per": 250
+        },
+        "cofh_core:honey": {
+          "item": "minecraft:honey_block",
+          "per": 1000
+        },
+        "#forge:honey": {
+          "item": "minecraft:honey_block",
+          "per": 1000
+        },
+        "cofh_core:experience": {
+          "item": "minecraft:experience_bottle",
+          "per": 250,
+          "container": "minecraft:glass_bottle"
+        },
+        "#forge:experience": {
+          "item": "minecraft:experience_bottle",
+          "per": 250,
+          "container": "minecraft:glass_bottle"
+        },
+        "thermal:creosote": {
+          "item": "thermal:creosote_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:crude_oil": {
+          "item": "thermal:crude_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:heavy_oil": {
+          "item": "thermal:heavy_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:light_oil": {
+          "item": "thermal:light_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:refined_fuel": {
+          "item": "thermal:refined_fuel_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:tree_oil": {
+          "item": "thermal:tree_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:sap": {
+          "item": "thermal:sap_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:syrup": {
+          "item": "thermal:syrup_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:resin": {
+          "item": "thermal:resin_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "thermal:latex": {
+          "item": "thermal:latex_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        },
+        "#forge:crude_oil": {
+          "item": "thermal:crude_oil_bucket",
+          "per": 1000,
+          "container": "minecraft:bucket"
+        }
+      },
+      "free": [
+        "thermal:crafting/dies",
+        "thermal:crafting/casts"
+      ]
+    }
+  ],
+  "notes": [
+    "Thermal's metals follow the values Item Alchemy derives from its raw-ore tags, the same values the Mekanism port uses for the tags both mods share: tin 189, lead 252, silver 504, nickel 378 and bronze 99. ProjectE's metals.json would price those ingots above the nuggets that craft them, so both systems use these figures.",
+    "Alloy ingots sit just under their cheapest dust recipe and are multiples of nine, so nine nuggets craft an ingot without gaining EMC. Dust and plates are worth one ingot, a coin a third of one (or three nuggets, whichever is less) and a gear four ingots, which is what the press and pulverizer pay. Copper and netherite nuggets have no EMC, because 128 and 57,344 do not divide by nine.",
+    "Sulfur is worth a gunpowder and niter 272, so Thermal's charcoal, niter and sulfur recipe never makes gunpowder cheaper than vanilla's 192. Apatite and compost are worth bone meal, cinnabar nether quartz, and the three elemental rods a blaze rod.",
+    "Tar and rosin have no EMC: nothing consumes them, and without a value they cannot make the pyrolyzer, centrifuge or refinery gain. Sap, resin, latex, syrup and the oils cost only their bucket, as water does, because tree extractors and oil sand produce them for nothing.",
+    "Machine recipes checked for gain are listed below. Recipes that turn vanilla items into vanilla items are skipped, as for every port. Not checked, by design: the pulverizer and smelter multiply ores and return chance by-products (Mekanism's ore factories are treated the same way); the insolator grows crops; the sawmill returns more planks than crafting plus sawdust; the refinery turns bucket-priced oils into bitumen and sulfur; the centrifuge splits alloy dust back into its slightly dearer components; and grinding a diamond tool returns its diamond plus one sawdust (64), 56 EMC more than a diamond shovel.",
+    "Known vanilla gap: the press unpacks a magma block into four magma cream. ProjectE values the block at 128 and the cream at 800 each, Item Alchemy at 128 and 416, so that recipe gains EMC in both systems. Fixing it means changing vanilla values, which emc.py leaves to the pack."
+  ]
+}

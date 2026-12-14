@@ -1,0 +1,1953 @@
+{
+  "namespace": "thermal",
+  "generator": "scripts/emc.py from emc/policy.json and emc/registry.txt",
+  "ignored": [],
+  "items": {
+    "cofh_core:dev_stick": {
+      "excluded": "A developer debugging item with no recipe."
+    },
+    "thermal:apatite": {
+      "projecte": 48,
+      "itemalchemy": 48,
+      "source": "explicit"
+    },
+    "thermal:apatite_block": {
+      "projecte": 432,
+      "itemalchemy": 432,
+      "source": "recipe"
+    },
+    "thermal:apatite_dust": {
+      "projecte": 48,
+      "itemalchemy": 48,
+      "source": "conversion apatite_dust_from_gem"
+    },
+    "thermal:apatite_ore": {
+      "excluded": "Drops a Fortune-boosted number of apatite. Only the gems are valued, as ProjectE does for ores."
+    },
+    "thermal:apple_block": {
+      "projecte": 1152,
+      "itemalchemy": 1152,
+      "source": "recipe"
+    },
+    "thermal:aquachow": {
+      "projecte": 20,
+      "itemalchemy": 20,
+      "source": "recipe"
+    },
+    "thermal:area_radius_augment": {
+      "projecte": 2810,
+      "itemalchemy": 2774,
+      "source": "recipe"
+    },
+    "thermal:bamboo_block": {
+      "projecte": 288,
+      "itemalchemy": 288,
+      "source": "recipe"
+    },
+    "thermal:basalz_powder": {
+      "projecte": 768,
+      "itemalchemy": 768,
+      "source": "recipe"
+    },
+    "thermal:basalz_rod": {
+      "projecte": 1536,
+      "itemalchemy": 1536,
+      "source": "explicit"
+    },
+    "thermal:basalz_spawn_egg": {
+      "excluded": "Spawn eggs are creative-only."
+    },
+    "thermal:beekeeper_boots": {
+      "projecte": 256,
+      "itemalchemy": 256,
+      "source": "recipe"
+    },
+    "thermal:beekeeper_chestplate": {
+      "projecte": 512,
+      "itemalchemy": 512,
+      "source": "recipe"
+    },
+    "thermal:beekeeper_fabric": {
+      "projecte": 64,
+      "itemalchemy": 64,
+      "source": "recipe"
+    },
+    "thermal:beekeeper_helmet": {
+      "projecte": 320,
+      "itemalchemy": 320,
+      "source": "recipe"
+    },
+    "thermal:beekeeper_leggings": {
+      "projecte": 448,
+      "itemalchemy": 448,
+      "source": "recipe"
+    },
+    "thermal:beetroot_block": {
+      "projecte": 576,
+      "itemalchemy": 576,
+      "source": "recipe"
+    },
+    "thermal:bitumen": {
+      "projecte": 128,
+      "itemalchemy": 3904,
+      "source": "explicit"
+    },
+    "thermal:bitumen_block": {
+      "projecte": 1152,
+      "itemalchemy": 35136,
+      "source": "recipe"
+    },
+    "thermal:black_rockwool": {
+      "projecte": 20,
+      "itemalchemy": 20,
+      "source": "recipe"
+    },
+    "thermal:blitz_powder": {
+      "projecte": 768,
+      "itemalchemy": 768,
+      "source": "recipe"
+    },
+    "thermal:blitz_rod": {
+      "projecte": 1536,
+      "itemalchemy": 1536,
+      "source": "explicit"
+    },
+    "thermal:blitz_spawn_egg": {
+      "excluded": "Spawn eggs are creative-only."
+    },
+    "thermal:blizz_powder": {
+      "projecte": 768,
+      "itemalchemy": 768,
+      "source": "recipe"
+    },
+    "thermal:blizz_rod": {
+      "projecte": 1536,
+      "itemalchemy": 1536,
+      "source": "explicit"
+    },
+    "thermal:blizz_spawn_egg": {
+      "excluded": "Spawn eggs are creative-only."
+    },
+    "thermal:blue_rockwool": {
+      "projecte": 20,
+      "itemalchemy": 20,
+      "source": "recipe"
+    },
+    "thermal:bronze_block": {
+      "projecte": 891,
+      "itemalchemy": 891,
+      "source": "recipe"
+    },
+    "thermal:bronze_coin": {
+      "projecte": 33,
+      "itemalchemy": 33,
+      "source": "conversion bronze_coin_from_nuggets, bronze_coins_from_ingot"
+    },
+    "thermal:bronze_dust": {
+      "projecte": 99,
+      "itemalchemy": 99,
+      "source": "conversion bronze_dust_from_ingot"
+    },
+    "thermal:bronze_gear": {
+      "projecte": 396,
+      "itemalchemy": 396,
+      "source": "conversion bronze_gear_from_ingots"
+    },
+    "thermal:bronze_ingot": {
+      "projecte": 99,
+      "itemalchemy": 99,
+      "source": "explicit"
+    },
+    "thermal:bronze_nugget": {
+      "projecte": 11,
+      "itemalchemy": 11,
+      "source": "recipe"
+    },
+    "thermal:bronze_plate": {
+      "projecte": 99,
+      "itemalchemy": 99,
+      "source": "conversion bronze_plate_from_ingot"
+    },
+    "thermal:brown_rockwool": {
+      "projecte": 68,
+      "itemalchemy": 20,
+      "source": "recipe"
+    },
+    "thermal:carrot_block": {
+      "projecte": 576,
+      "itemalchemy": 576,
+      "source": "recipe"
+    },
+    "thermal:charcoal_block": {
+      "projecte": 288,
+      "itemalchemy": 288,
+      "source": "recipe"
+    },
+    "thermal:charge_bench": {
+      "projecte": 11415,
+      "itemalchemy": 11400,
+      "source": "recipe"
+    },
+    "thermal:chiller_ball_cast": {
+      "projecte": 1196,
+      "itemalchemy": 812,
+      "source": "recipe"
+    },
+    "thermal:chiller_ingot_cast": {
+      "projecte": 397,
+      "itemalchemy": 400,
+      "source": "recipe"
+    },
+    "thermal:chiller_rod_cast": {
+      "projecte": 1932,
+      "itemalchemy": 1932,
+      "source": "recipe"
+    },
+    "thermal:chiseled_rich_slag": {
+      "projecte": 128,
+      "itemalchemy": 128,
+      "source": "recipe"
+    },
+    "thermal:chiseled_slag": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "recipe"
+    },
+    "thermal:cinnabar": {
+      "projecte": 256,
+      "itemalchemy": 256,
+      "source": "explicit"
+    },
+    "thermal:cinnabar_block": {
+      "projecte": 2304,
+      "itemalchemy": 2304,
+      "source": "recipe"
+    },
+    "thermal:cinnabar_dust": {
+      "projecte": 256,
+      "itemalchemy": 256,
+      "source": "conversion cinnabar_dust_from_gem"
+    },
+    "thermal:cinnabar_ore": {
+      "excluded": "Drops a Fortune-boosted number of cinnabar. Only the gems are valued, as ProjectE does for ores."
+    },
+    "thermal:coal_coke": {
+      "projecte": 128,
+      "itemalchemy": 3904,
+      "source": "explicit"
+    },
+    "thermal:coal_coke_block": {
+      "projecte": 1152,
+      "itemalchemy": 35136,
+      "source": "recipe"
+    },
+    "thermal:compost": {
+      "projecte": 48,
+      "itemalchemy": 48,
+      "source": "explicit"
+    },
+    "thermal:constantan_block": {
+      "projecte": 2268,
+      "itemalchemy": 2268,
+      "source": "recipe"
+    },
+    "thermal:constantan_coin": {
+      "projecte": 84,
+      "itemalchemy": 84,
+      "source": "conversion constantan_coin_from_nuggets, constantan_coins_from_ingot"
+    },
+    "thermal:constantan_dust": {
+      "projecte": 252,
+      "itemalchemy": 252,
+      "source": "conversion constantan_dust_from_ingot"
+    },
+    "thermal:constantan_gear": {
+      "projecte": 1008,
+      "itemalchemy": 1008,
+      "source": "conversion constantan_gear_from_ingots"
+    },
+    "thermal:constantan_ingot": {
+      "projecte": 252,
+      "itemalchemy": 252,
+      "source": "explicit"
+    },
+    "thermal:constantan_nugget": {
+      "projecte": 28,
+      "itemalchemy": 28,
+      "source": "recipe"
+    },
+    "thermal:constantan_plate": {
+      "projecte": 252,
+      "itemalchemy": 252,
+      "source": "conversion constantan_plate_from_ingot"
+    },
+    "thermal:copper_coin": {
+      "projecte": 42,
+      "itemalchemy": 42,
+      "source": "conversion copper_coins_from_ingot"
+    },
+    "thermal:copper_dust": {
+      "projecte": 128,
+      "itemalchemy": 128,
+      "source": "conversion copper_dust_from_ingot"
+    },
+    "thermal:copper_gear": {
+      "projecte": 512,
+      "itemalchemy": 512,
+      "source": "conversion copper_gear_from_ingots"
+    },
+    "thermal:copper_nugget": {
+      "excluded": "A copper ingot is 128 in both systems, which nine nuggets cannot split evenly; any nugget value lets one of the two crafting recipes gain EMC or devalue the vanilla ingot."
+    },
+    "thermal:copper_plate": {
+      "projecte": 128,
+      "itemalchemy": 128,
+      "source": "conversion copper_plate_from_ingot"
+    },
+    "thermal:cracked_rich_slag_bricks": {
+      "projecte": 128,
+      "itemalchemy": 128,
+      "source": "recipe"
+    },
+    "thermal:cracked_slag_bricks": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "recipe"
+    },
+    "thermal:creosote_bucket": {
+      "projecte": 768,
+      "itemalchemy": 768,
+      "source": "conversion creosote_bucket"
+    },
+    "thermal:crude_oil_bucket": {
+      "projecte": 768,
+      "itemalchemy": 768,
+      "source": "conversion crude_oil_bucket"
+    },
+    "thermal:cured_rubber": {
+      "projecte": 64,
+      "itemalchemy": 64,
+      "source": "recipe"
+    },
+    "thermal:cured_rubber_block": {
+      "projecte": 256,
+      "itemalchemy": 256,
+      "source": "recipe"
+    },
+    "thermal:cyan_rockwool": {
+      "projecte": 16,
+      "itemalchemy": 20,
+      "source": "recipe"
+    },
+    "thermal:deep_aquachow": {
+      "projecte": 37,
+      "itemalchemy": 37,
+      "source": "recipe"
+    },
+    "thermal:deepslate_apatite_ore": {
+      "excluded": "Drops a Fortune-boosted number of apatite. Only the gems are valued, as ProjectE does for ores."
+    },
+    "thermal:deepslate_cinnabar_ore": {
+      "excluded": "Drops a Fortune-boosted number of cinnabar. Only the gems are valued, as ProjectE does for ores."
+    },
+    "thermal:deepslate_lead_ore": {
+      "projecte": 0,
+      "no_value": {
+        "projecte": "#forge:ores (OresBlacklistMapper)"
+      },
+      "itemalchemy": 256,
+      "source": "tag #c:lead_ores"
+    },
+    "thermal:deepslate_nickel_ore": {
+      "projecte": 0,
+      "no_value": {
+        "projecte": "#forge:ores (OresBlacklistMapper)"
+      },
+      "itemalchemy": 384,
+      "source": "tag #c:nickel_ores"
+    },
+    "thermal:deepslate_niter_ore": {
+      "excluded": "Drops a Fortune-boosted number of niter. Only the gems are valued, as ProjectE does for ores."
+    },
+    "thermal:deepslate_ruby_ore": {
+      "excluded": "Drops a Fortune-boosted number of ruby. Only the gems are valued, as ProjectE does for ores."
+    },
+    "thermal:deepslate_sapphire_ore": {
+      "excluded": "Drops a Fortune-boosted number of sapphire. Only the gems are valued, as ProjectE does for ores."
+    },
+    "thermal:deepslate_silver_ore": {
+      "projecte": 0,
+      "no_value": {
+        "projecte": "#forge:ores (OresBlacklistMapper)"
+      },
+      "itemalchemy": 512,
+      "source": "tag #c:silver_ores"
+    },
+    "thermal:deepslate_sulfur_ore": {
+      "excluded": "Drops a Fortune-boosted number of sulfur. Only the gems are valued, as ProjectE does for ores."
+    },
+    "thermal:deepslate_tin_ore": {
+      "projecte": 0,
+      "no_value": {
+        "projecte": "#forge:ores (OresBlacklistMapper)"
+      },
+      "itemalchemy": 192,
+      "source": "tag #c:tin_ores"
+    },
+    "thermal:detonator": {
+      "projecte": 2900,
+      "itemalchemy": 2880,
+      "source": "recipe"
+    },
+    "thermal:device_collector": {
+      "projecte": 3510,
+      "itemalchemy": 3486,
+      "source": "recipe"
+    },
+    "thermal:device_composter": {
+      "projecte": 1470,
+      "itemalchemy": 1478,
+      "source": "recipe"
+    },
+    "thermal:device_fisher": {
+      "projecte": 966,
+      "itemalchemy": 938,
+      "source": "recipe"
+    },
+    "thermal:device_hive_extractor": {
+      "projecte": 1954,
+      "itemalchemy": 1926,
+      "source": "recipe"
+    },
+    "thermal:device_nullifier": {
+      "projecte": 1270,
+      "itemalchemy": 1266,
+      "source": "recipe"
+    },
+    "thermal:device_potion_diffuser": {
+      "projecte": 3411,
+      "itemalchemy": 3454,
+      "source": "recipe"
+    },
+    "thermal:device_rock_gen": {
+      "projecte": 2894,
+      "itemalchemy": 2886,
+      "source": "recipe"
+    },
+    "thermal:device_soil_infuser": {
+      "projecte": 4092,
+      "itemalchemy": 4087,
+      "source": "recipe"
+    },
+    "thermal:device_tree_extractor": {
+      "projecte": 2210,
+      "itemalchemy": 2190,
+      "source": "recipe"
+    },
+    "thermal:device_water_gen": {
+      "projecte": 1922,
+      "itemalchemy": 1914,
+      "source": "recipe"
+    },
+    "thermal:device_xp_condenser": {
+      "projecte": 40402,
+      "itemalchemy": 8654,
+      "source": "recipe"
+    },
+    "thermal:diamond_dust": {
+      "projecte": 8192,
+      "itemalchemy": 2048,
+      "source": "conversion diamond_dust_from_gem"
+    },
+    "thermal:diamond_gear": {
+      "projecte": 32768,
+      "itemalchemy": 8192,
+      "source": "conversion diamond_gear_from_gems"
+    },
+    "thermal:diving_boots": {
+      "projecte": 3296,
+      "itemalchemy": 3291,
+      "source": "recipe"
+    },
+    "thermal:diving_chestplate": {
+      "projecte": 7456,
+      "itemalchemy": 7446,
+      "source": "recipe"
+    },
+    "thermal:diving_fabric": {
+      "projecte": 560,
+      "itemalchemy": 560,
+      "source": "recipe"
+    },
+    "thermal:diving_helmet": {
+      "projecte": 7264,
+      "itemalchemy": 7250,
+      "source": "recipe"
+    },
+    "thermal:diving_leggings": {
+      "projecte": 6896,
+      "itemalchemy": 6886,
+      "source": "recipe"
+    },
+    "thermal:drill_head": {
+      "projecte": 1664,
+      "itemalchemy": 1640,
+      "source": "recipe"
+    },
+    "thermal:dynamo_compression": {
+      "projecte": 3346,
+      "itemalchemy": 3333,
+      "source": "recipe"
+    },
+    "thermal:dynamo_disenchantment": {
+      "projecte": 4864,
+      "itemalchemy": 4851,
+      "source": "recipe"
+    },
+    "thermal:dynamo_fuel_augment": {
+      "projecte": 3259,
+      "itemalchemy": 3190,
+      "source": "recipe"
+    },
+    "thermal:dynamo_gourmand": {
+      "projecte": 3642,
+      "itemalchemy": 3629,
+      "source": "recipe"
+    },
+    "thermal:dynamo_lapidary": {
+      "projecte": 12672,
+      "itemalchemy": 12639,
+      "source": "recipe"
+    },
+    "thermal:dynamo_magmatic": {
+      "projecte": 4480,
+      "itemalchemy": 4467,
+      "source": "recipe"
+    },
+    "thermal:dynamo_numismatic": {
+      "projecte": 4012,
+      "itemalchemy": 3999,
+      "source": "recipe"
+    },
+    "thermal:dynamo_output_augment": {
+      "projecte": 4915,
+      "itemalchemy": 4846,
+      "source": "recipe"
+    },
+    "thermal:dynamo_stirling": {
+      "projecte": 3778,
+      "itemalchemy": 3749,
+      "source": "recipe"
+    },
+    "thermal:dynamo_throttle_augment": {
+      "projecte": 1381,
+      "itemalchemy": 1381,
+      "source": "recipe"
+    },
+    "thermal:earth_charge": {
+      "projecte": 330,
+      "itemalchemy": 330,
+      "source": "recipe"
+    },
+    "thermal:earth_grenade": {
+      "projecte": 1024,
+      "itemalchemy": 1023,
+      "source": "recipe"
+    },
+    "thermal:earth_tnt": {
+      "projecte": 4032,
+      "itemalchemy": 4032,
+      "source": "recipe"
+    },
+    "thermal:electrum_block": {
+      "projecte": 11421,
+      "itemalchemy": 11421,
+      "source": "recipe"
+    },
+    "thermal:electrum_coin": {
+      "projecte": 423,
+      "itemalchemy": 423,
+      "source": "conversion electrum_coin_from_nuggets, electrum_coins_from_ingot"
+    },
+    "thermal:electrum_dust": {
+      "projecte": 1269,
+      "itemalchemy": 1269,
+      "source": "conversion electrum_dust_from_ingot"
+    },
+    "thermal:electrum_gear": {
+      "projecte": 5076,
+      "itemalchemy": 5076,
+      "source": "conversion electrum_gear_from_ingots"
+    },
+    "thermal:electrum_ingot": {
+      "projecte": 1269,
+      "itemalchemy": 1269,
+      "source": "explicit"
+    },
+    "thermal:electrum_nugget": {
+      "projecte": 141,
+      "itemalchemy": 141,
+      "source": "recipe"
+    },
+    "thermal:electrum_plate": {
+      "projecte": 1269,
+      "itemalchemy": 1269,
+      "source": "conversion electrum_plate_from_ingot"
+    },
+    "thermal:emerald_dust": {
+      "projecte": 16384,
+      "itemalchemy": 512,
+      "source": "conversion emerald_dust_from_gem"
+    },
+    "thermal:emerald_gear": {
+      "projecte": 65536,
+      "itemalchemy": 2048,
+      "source": "conversion emerald_gear_from_gems"
+    },
+    "thermal:ender_bucket": {
+      "projecte": 4864,
+      "itemalchemy": 4864,
+      "source": "conversion ender_bucket"
+    },
+    "thermal:ender_grenade": {
+      "projecte": 1280,
+      "itemalchemy": 1279,
+      "source": "recipe"
+    },
+    "thermal:ender_pearl_dust": {
+      "projecte": 1024,
+      "itemalchemy": 1024,
+      "source": "conversion ender_pearl_dust_from_gem"
+    },
+    "thermal:ender_tnt": {
+      "projecte": 5056,
+      "itemalchemy": 5056,
+      "source": "recipe"
+    },
+    "thermal:enderium_block": {
+      "projecte": 49410,
+      "itemalchemy": 21789,
+      "source": "recipe"
+    },
+    "thermal:enderium_coin": {
+      "projecte": 1830,
+      "itemalchemy": 807,
+      "source": "conversion enderium_coin_from_nuggets, enderium_coins_from_ingot"
+    },
+    "thermal:enderium_dust": {
+      "projecte": 5490,
+      "itemalchemy": 2421,
+      "source": "conversion enderium_dust_from_ingot"
+    },
+    "thermal:enderium_gear": {
+      "projecte": 21960,
+      "itemalchemy": 9684,
+      "source": "conversion enderium_gear_from_ingots"
+    },
+    "thermal:enderium_glass": {
+      "projecte": 3235,
+      "itemalchemy": 1562,
+      "source": "recipe"
+    },
+    "thermal:enderium_ingot": {
+      "projecte": 5490,
+      "itemalchemy": 2421,
+      "source": "explicit"
+    },
+    "thermal:enderium_nugget": {
+      "projecte": 610,
+      "itemalchemy": 269,
+      "source": "recipe"
+    },
+    "thermal:enderium_plate": {
+      "projecte": 5490,
+      "itemalchemy": 2421,
+      "source": "conversion enderium_plate_from_ingot"
+    },
+    "thermal:energy_cell": {
+      "projecte": 9608,
+      "itemalchemy": 9595,
+      "source": "recipe"
+    },
+    "thermal:energy_cell_frame": {
+      "projecte": 6088,
+      "itemalchemy": 6088,
+      "source": "recipe"
+    },
+    "thermal:energy_duct": {
+      "projecte": 222,
+      "itemalchemy": 222,
+      "source": "recipe"
+    },
+    "thermal:energy_limiter_attachment": {
+      "projecte": 1329,
+      "itemalchemy": 1329,
+      "source": "recipe"
+    },
+    "thermal:explosive_grenade": {
+      "projecte": 257,
+      "itemalchemy": 256,
+      "source": "recipe"
+    },
+    "thermal:filter_attachment": {
+      "projecte": 293,
+      "itemalchemy": 289,
+      "source": "recipe"
+    },
+    "thermal:fire_grenade": {
+      "projecte": 1024,
+      "itemalchemy": 639,
+      "source": "recipe"
+    },
+    "thermal:fire_tnt": {
+      "projecte": 4032,
+      "itemalchemy": 2496,
+      "source": "recipe"
+    },
+    "thermal:fluid_cell": {
+      "projecte": 2389,
+      "itemalchemy": 2308,
+      "source": "recipe"
+    },
+    "thermal:fluid_cell_frame": {
+      "projecte": 912,
+      "itemalchemy": 912,
+      "source": "recipe"
+    },
+    "thermal:fluid_duct": {
+      "projecte": 112,
+      "itemalchemy": 112,
+      "source": "recipe"
+    },
+    "thermal:fluid_duct_windowed": {
+      "projecte": 130,
+      "itemalchemy": 113,
+      "source": "recipe"
+    },
+    "thermal:fluid_filter_augment": {
+      "projecte": 336,
+      "itemalchemy": 336,
+      "source": "explicit"
+    },
+    "thermal:fluid_tank_augment": {
+      "projecte": 1605,
+      "itemalchemy": 1520,
+      "source": "recipe"
+    },
+    "thermal:fluid_tank_creative_augment": {
+      "excluded": "Creative-only augment with no survival recipe."
+    },
+    "thermal:glowstone_bucket": {
+      "projecte": 2304,
+      "itemalchemy": 2304,
+      "source": "conversion glowstone_bucket"
+    },
+    "thermal:glowstone_grenade": {
+      "projecte": 640,
+      "itemalchemy": 639,
+      "source": "recipe"
+    },
+    "thermal:glowstone_tnt": {
+      "projecte": 2496,
+      "itemalchemy": 2496,
+      "source": "recipe"
+    },
+    "thermal:gold_coin": {
+      "projecte": 681,
+      "itemalchemy": 681,
+      "source": "conversion gold_coin_from_nuggets, gold_coins_from_ingot"
+    },
+    "thermal:gold_dust": {
+      "projecte": 2048,
+      "itemalchemy": 2043,
+      "source": "conversion gold_dust_from_ingot"
+    },
+    "thermal:gold_gear": {
+      "projecte": 8192,
+      "itemalchemy": 8172,
+      "source": "conversion gold_gear_from_ingots"
+    },
+    "thermal:gold_plate": {
+      "projecte": 2048,
+      "itemalchemy": 2043,
+      "source": "conversion gold_plate_from_ingot"
+    },
+    "thermal:gray_rockwool": {
+      "projecte": 20,
+      "itemalchemy": 20,
+      "source": "recipe"
+    },
+    "thermal:green_rockwool": {
+      "projecte": 12,
+      "itemalchemy": 20,
+      "source": "recipe"
+    },
+    "thermal:gunpowder_block": {
+      "projecte": 1728,
+      "itemalchemy": 1728,
+      "source": "recipe"
+    },
+    "thermal:hazmat_boots": {
+      "projecte": 416,
+      "itemalchemy": 416,
+      "source": "recipe"
+    },
+    "thermal:hazmat_chestplate": {
+      "projecte": 1184,
+      "itemalchemy": 1176,
+      "source": "recipe"
+    },
+    "thermal:hazmat_fabric": {
+      "projecte": 112,
+      "itemalchemy": 112,
+      "source": "recipe"
+    },
+    "thermal:hazmat_helmet": {
+      "projecte": 992,
+      "itemalchemy": 981,
+      "source": "recipe"
+    },
+    "thermal:hazmat_leggings": {
+      "projecte": 1072,
+      "itemalchemy": 1064,
+      "source": "recipe"
+    },
+    "thermal:heavy_oil_bucket": {
+      "projecte": 768,
+      "itemalchemy": 768,
+      "source": "conversion heavy_oil_bucket"
+    },
+    "thermal:ice_charge": {
+      "projecte": 330,
+      "itemalchemy": 330,
+      "source": "recipe"
+    },
+    "thermal:ice_grenade": {
+      "projecte": 1024,
+      "itemalchemy": 1023,
+      "source": "recipe"
+    },
+    "thermal:ice_tnt": {
+      "projecte": 4032,
+      "itemalchemy": 4032,
+      "source": "recipe"
+    },
+    "thermal:invar_block": {
+      "projecte": 2592,
+      "itemalchemy": 2592,
+      "source": "recipe"
+    },
+    "thermal:invar_coin": {
+      "projecte": 96,
+      "itemalchemy": 96,
+      "source": "conversion invar_coin_from_nuggets, invar_coins_from_ingot"
+    },
+    "thermal:invar_dust": {
+      "projecte": 288,
+      "itemalchemy": 288,
+      "source": "conversion invar_dust_from_ingot"
+    },
+    "thermal:invar_gear": {
+      "projecte": 1152,
+      "itemalchemy": 1152,
+      "source": "conversion invar_gear_from_ingots"
+    },
+    "thermal:invar_ingot": {
+      "projecte": 288,
+      "itemalchemy": 288,
+      "source": "explicit"
+    },
+    "thermal:invar_nugget": {
+      "projecte": 32,
+      "itemalchemy": 32,
+      "source": "recipe"
+    },
+    "thermal:invar_plate": {
+      "projecte": 288,
+      "itemalchemy": 288,
+      "source": "conversion invar_plate_from_ingot"
+    },
+    "thermal:iron_coin": {
+      "projecte": 84,
+      "itemalchemy": 84,
+      "source": "conversion iron_coin_from_nuggets, iron_coins_from_ingot"
+    },
+    "thermal:iron_dust": {
+      "projecte": 256,
+      "itemalchemy": 252,
+      "source": "conversion iron_dust_from_ingot"
+    },
+    "thermal:iron_gear": {
+      "projecte": 1024,
+      "itemalchemy": 1008,
+      "source": "conversion iron_gear_from_ingots"
+    },
+    "thermal:iron_plate": {
+      "projecte": 256,
+      "itemalchemy": 252,
+      "source": "conversion iron_plate_from_ingot"
+    },
+    "thermal:item_buffer": {
+      "projecte": 1563,
+      "itemalchemy": 1563,
+      "source": "recipe"
+    },
+    "thermal:item_filter_augment": {
+      "projecte": 363,
+      "itemalchemy": 363,
+      "source": "recipe"
+    },
+    "thermal:junk_net": {
+      "projecte": 164,
+      "itemalchemy": 164,
+      "source": "recipe"
+    },
+    "thermal:lapis_dust": {
+      "projecte": 864,
+      "itemalchemy": 864,
+      "source": "conversion lapis_dust_from_gem"
+    },
+    "thermal:lapis_gear": {
+      "projecte": 3456,
+      "itemalchemy": 3456,
+      "source": "conversion lapis_gear_from_gems"
+    },
+    "thermal:laser_diode": {
+      "excluded": "Upstream registers it but ships no recipe, so it cannot be obtained in survival."
+    },
+    "thermal:latex_bucket": {
+      "projecte": 768,
+      "itemalchemy": 768,
+      "source": "conversion latex_bucket"
+    },
+    "thermal:lead_block": {
+      "projecte": 2268,
+      "itemalchemy": 2268,
+      "source": "recipe"
+    },
+    "thermal:lead_coin": {
+      "projecte": 84,
+      "itemalchemy": 84,
+      "source": "conversion lead_coin_from_nuggets, lead_coins_from_ingot"
+    },
+    "thermal:lead_dust": {
+      "projecte": 252,
+      "itemalchemy": 252,
+      "source": "conversion lead_dust_from_ingot"
+    },
+    "thermal:lead_gear": {
+      "projecte": 1008,
+      "itemalchemy": 1008,
+      "source": "conversion lead_gear_from_ingots"
+    },
+    "thermal:lead_ingot": {
+      "projecte": 252,
+      "itemalchemy": 252,
+      "source": "explicit"
+    },
+    "thermal:lead_nugget": {
+      "projecte": 28,
+      "itemalchemy": 28,
+      "source": "recipe"
+    },
+    "thermal:lead_ore": {
+      "projecte": 0,
+      "no_value": {
+        "projecte": "#forge:ores (OresBlacklistMapper)"
+      },
+      "itemalchemy": 256,
+      "source": "tag #c:lead_ores"
+    },
+    "thermal:lead_plate": {
+      "projecte": 252,
+      "itemalchemy": 252,
+      "source": "conversion lead_plate_from_ingot"
+    },
+    "thermal:light_blue_rockwool": {
+      "projecte": 20,
+      "itemalchemy": 20,
+      "source": "recipe"
+    },
+    "thermal:light_gray_rockwool": {
+      "projecte": 20,
+      "itemalchemy": 20,
+      "source": "recipe"
+    },
+    "thermal:light_oil_bucket": {
+      "projecte": 768,
+      "itemalchemy": 768,
+      "source": "conversion light_oil_bucket"
+    },
+    "thermal:lightning_charge": {
+      "projecte": 330,
+      "itemalchemy": 330,
+      "source": "recipe"
+    },
+    "thermal:lightning_grenade": {
+      "projecte": 1024,
+      "itemalchemy": 1023,
+      "source": "recipe"
+    },
+    "thermal:lightning_tnt": {
+      "projecte": 4032,
+      "itemalchemy": 4032,
+      "source": "recipe"
+    },
+    "thermal:lime_rockwool": {
+      "projecte": 16,
+      "itemalchemy": 20,
+      "source": "recipe"
+    },
+    "thermal:lock": {
+      "projecte": 447,
+      "itemalchemy": 447,
+      "source": "recipe"
+    },
+    "thermal:lumium_block": {
+      "projecte": 4131,
+      "itemalchemy": 4131,
+      "source": "recipe"
+    },
+    "thermal:lumium_coin": {
+      "projecte": 153,
+      "itemalchemy": 153,
+      "source": "conversion lumium_coin_from_nuggets, lumium_coins_from_ingot"
+    },
+    "thermal:lumium_dust": {
+      "projecte": 459,
+      "itemalchemy": 459,
+      "source": "conversion lumium_dust_from_ingot"
+    },
+    "thermal:lumium_gear": {
+      "projecte": 1836,
+      "itemalchemy": 1836,
+      "source": "conversion lumium_gear_from_ingots"
+    },
+    "thermal:lumium_glass": {
+      "projecte": 719,
+      "itemalchemy": 581,
+      "source": "recipe"
+    },
+    "thermal:lumium_ingot": {
+      "projecte": 459,
+      "itemalchemy": 459,
+      "source": "explicit"
+    },
+    "thermal:lumium_nugget": {
+      "projecte": 51,
+      "itemalchemy": 51,
+      "source": "recipe"
+    },
+    "thermal:lumium_plate": {
+      "projecte": 459,
+      "itemalchemy": 459,
+      "source": "conversion lumium_plate_from_ingot"
+    },
+    "thermal:machine_bottler": {
+      "projecte": 5754,
+      "itemalchemy": 5733,
+      "source": "recipe"
+    },
+    "thermal:machine_brewer": {
+      "projecte": 7517,
+      "itemalchemy": 7496,
+      "source": "recipe"
+    },
+    "thermal:machine_catalyst_augment": {
+      "projecte": 2904,
+      "itemalchemy": 2900,
+      "source": "recipe"
+    },
+    "thermal:machine_catalyst_creative_augment": {
+      "excluded": "Creative-only augment with no survival recipe."
+    },
+    "thermal:machine_centrifuge": {
+      "projecte": 7442,
+      "itemalchemy": 7405,
+      "source": "recipe"
+    },
+    "thermal:machine_chiller": {
+      "projecte": 6283,
+      "itemalchemy": 6262,
+      "source": "recipe"
+    },
+    "thermal:machine_crafter": {
+      "projecte": 5394,
+      "itemalchemy": 5373,
+      "source": "recipe"
+    },
+    "thermal:machine_crucible": {
+      "projecte": 6273,
+      "itemalchemy": 6276,
+      "source": "recipe"
+    },
+    "thermal:machine_crystallizer": {
+      "projecte": 6859,
+      "itemalchemy": 6769,
+      "source": "recipe"
+    },
+    "thermal:machine_cycle_augment": {
+      "projecte": 5136,
+      "itemalchemy": 5132,
+      "source": "recipe"
+    },
+    "thermal:machine_efficiency_augment": {
+      "projecte": 6118,
+      "itemalchemy": 6113,
+      "source": "recipe"
+    },
+    "thermal:machine_efficiency_creative_augment": {
+      "excluded": "Creative-only augment with no survival recipe."
+    },
+    "thermal:machine_frame": {
+      "projecte": 1784,
+      "itemalchemy": 1768,
+      "source": "recipe"
+    },
+    "thermal:machine_furnace": {
+      "projecte": 5176,
+      "itemalchemy": 5155,
+      "source": "recipe"
+    },
+    "thermal:machine_insolator": {
+      "projecte": 7635,
+      "itemalchemy": 7614,
+      "source": "recipe"
+    },
+    "thermal:machine_null_augment": {
+      "projecte": 120,
+      "itemalchemy": 120,
+      "source": "recipe"
+    },
+    "thermal:machine_output_augment": {
+      "projecte": 1752,
+      "itemalchemy": 1748,
+      "source": "recipe"
+    },
+    "thermal:machine_press": {
+      "projecte": 8478,
+      "itemalchemy": 8421,
+      "source": "recipe"
+    },
+    "thermal:machine_pulverizer": {
+      "projecte": 5340,
+      "itemalchemy": 5315,
+      "source": "recipe"
+    },
+    "thermal:machine_pyrolyzer": {
+      "projecte": 7520,
+      "itemalchemy": 7523,
+      "source": "recipe"
+    },
+    "thermal:machine_refinery": {
+      "projecte": 6521,
+      "itemalchemy": 6500,
+      "source": "recipe"
+    },
+    "thermal:machine_sawmill": {
+      "projecte": 6650,
+      "itemalchemy": 6605,
+      "source": "recipe"
+    },
+    "thermal:machine_smelter": {
+      "projecte": 7557,
+      "itemalchemy": 7516,
+      "source": "recipe"
+    },
+    "thermal:machine_speed_augment": {
+      "projecte": 6730,
+      "itemalchemy": 6725,
+      "source": "recipe"
+    },
+    "thermal:magenta_rockwool": {
+      "projecte": 20,
+      "itemalchemy": 20,
+      "source": "recipe"
+    },
+    "thermal:netherite_coin": {
+      "projecte": 19114,
+      "itemalchemy": 19114,
+      "source": "conversion netherite_coins_from_ingot"
+    },
+    "thermal:netherite_dust": {
+      "projecte": 57344,
+      "itemalchemy": 57344,
+      "source": "conversion netherite_dust_from_ingot"
+    },
+    "thermal:netherite_gear": {
+      "projecte": 229376,
+      "itemalchemy": 229376,
+      "source": "conversion netherite_gear_from_ingots"
+    },
+    "thermal:netherite_nugget": {
+      "excluded": "A netherite ingot is 57,344, which nine nuggets cannot split evenly; any nugget value lets one of the two crafting recipes gain EMC or devalue the vanilla ingot."
+    },
+    "thermal:netherite_plate": {
+      "projecte": 57344,
+      "itemalchemy": 57344,
+      "source": "conversion netherite_plate_from_ingot"
+    },
+    "thermal:nickel_block": {
+      "projecte": 3402,
+      "itemalchemy": 3402,
+      "source": "recipe"
+    },
+    "thermal:nickel_coin": {
+      "projecte": 126,
+      "itemalchemy": 126,
+      "source": "conversion nickel_coin_from_nuggets, nickel_coins_from_ingot"
+    },
+    "thermal:nickel_dust": {
+      "projecte": 378,
+      "itemalchemy": 378,
+      "source": "conversion nickel_dust_from_ingot"
+    },
+    "thermal:nickel_gear": {
+      "projecte": 1512,
+      "itemalchemy": 1512,
+      "source": "conversion nickel_gear_from_ingots"
+    },
+    "thermal:nickel_ingot": {
+      "projecte": 378,
+      "itemalchemy": 378,
+      "source": "explicit"
+    },
+    "thermal:nickel_nugget": {
+      "projecte": 42,
+      "itemalchemy": 42,
+      "source": "recipe"
+    },
+    "thermal:nickel_ore": {
+      "projecte": 0,
+      "no_value": {
+        "projecte": "#forge:ores (OresBlacklistMapper)"
+      },
+      "itemalchemy": 384,
+      "source": "tag #c:nickel_ores"
+    },
+    "thermal:nickel_plate": {
+      "projecte": 378,
+      "itemalchemy": 378,
+      "source": "conversion nickel_plate_from_ingot"
+    },
+    "thermal:niter": {
+      "projecte": 272,
+      "itemalchemy": 272,
+      "source": "explicit"
+    },
+    "thermal:niter_block": {
+      "projecte": 2448,
+      "itemalchemy": 2448,
+      "source": "recipe"
+    },
+    "thermal:niter_dust": {
+      "projecte": 272,
+      "itemalchemy": 272,
+      "source": "conversion niter_dust_from_gem"
+    },
+    "thermal:niter_ore": {
+      "excluded": "Drops a Fortune-boosted number of niter. Only the gems are valued, as ProjectE does for ores."
+    },
+    "thermal:nuke_grenade": {
+      "excluded": "Upstream registers it but ships no recipe, so it cannot be obtained in survival."
+    },
+    "thermal:nuke_tnt": {
+      "excluded": "Upstream registers it but ships no recipe, so it cannot be obtained in survival."
+    },
+    "thermal:obsidian_glass": {
+      "projecte": 325,
+      "itemalchemy": 256,
+      "source": "recipe"
+    },
+    "thermal:oil_red_sand": {
+      "excluded": "Worldgen deposit that the centrifuge splits into red sand, bitumen, tar and crude oil. Only those products are valued, as for ores."
+    },
+    "thermal:oil_sand": {
+      "excluded": "Worldgen deposit that the centrifuge splits into sand, bitumen, tar and crude oil. Only those products are valued, as for ores."
+    },
+    "thermal:orange_rockwool": {
+      "projecte": 20,
+      "itemalchemy": 20,
+      "source": "recipe"
+    },
+    "thermal:phyto_grenade": {
+      "projecte": 302,
+      "itemalchemy": 301,
+      "source": "recipe"
+    },
+    "thermal:phyto_tnt": {
+      "projecte": 1144,
+      "itemalchemy": 1144,
+      "source": "recipe"
+    },
+    "thermal:phytogro": {
+      "projecte": 46,
+      "itemalchemy": 46,
+      "source": "recipe"
+    },
+    "thermal:pink_rockwool": {
+      "projecte": 20,
+      "itemalchemy": 20,
+      "source": "recipe"
+    },
+    "thermal:polished_rich_slag": {
+      "projecte": 128,
+      "itemalchemy": 128,
+      "source": "recipe"
+    },
+    "thermal:polished_slag": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "recipe"
+    },
+    "thermal:potato_block": {
+      "projecte": 576,
+      "itemalchemy": 576,
+      "source": "recipe"
+    },
+    "thermal:potion_amplifier_augment": {
+      "projecte": 2813,
+      "itemalchemy": 2744,
+      "source": "recipe"
+    },
+    "thermal:potion_duration_augment": {
+      "projecte": 4253,
+      "itemalchemy": 4184,
+      "source": "recipe"
+    },
+    "thermal:press_coin_die": {
+      "projecte": 17536,
+      "itemalchemy": 1664,
+      "source": "recipe"
+    },
+    "thermal:press_gear_die": {
+      "projecte": 33920,
+      "itemalchemy": 9344,
+      "source": "recipe"
+    },
+    "thermal:press_packing_2x2_die": {
+      "projecte": 1088,
+      "itemalchemy": 1088,
+      "source": "recipe"
+    },
+    "thermal:press_packing_3x3_die": {
+      "projecte": 1088,
+      "itemalchemy": 1088,
+      "source": "recipe"
+    },
+    "thermal:press_unpacking_die": {
+      "projecte": 1088,
+      "itemalchemy": 1088,
+      "source": "recipe"
+    },
+    "thermal:purple_rockwool": {
+      "projecte": 20,
+      "itemalchemy": 20,
+      "source": "recipe"
+    },
+    "thermal:quartz_dust": {
+      "projecte": 256,
+      "itemalchemy": 256,
+      "source": "conversion quartz_dust_from_gem"
+    },
+    "thermal:quartz_gear": {
+      "projecte": 1024,
+      "itemalchemy": 1024,
+      "source": "conversion quartz_gear_from_gems"
+    },
+    "thermal:raw_lead": {
+      "projecte": 0,
+      "no_value": {
+        "projecte": "#forge:raw_materials (RawOresBlacklistMapper)"
+      },
+      "itemalchemy": 256,
+      "source": "explicit"
+    },
+    "thermal:raw_lead_block": {
+      "projecte": 0,
+      "no_value": {
+        "projecte": "made only from items ProjectE's ore blacklists zero"
+      },
+      "itemalchemy": 2304,
+      "source": "recipe"
+    },
+    "thermal:raw_nickel": {
+      "projecte": 0,
+      "no_value": {
+        "projecte": "#forge:raw_materials (RawOresBlacklistMapper)"
+      },
+      "itemalchemy": 384,
+      "source": "explicit"
+    },
+    "thermal:raw_nickel_block": {
+      "projecte": 0,
+      "no_value": {
+        "projecte": "made only from items ProjectE's ore blacklists zero"
+      },
+      "itemalchemy": 3456,
+      "source": "recipe"
+    },
+    "thermal:raw_silver": {
+      "projecte": 0,
+      "no_value": {
+        "projecte": "#forge:raw_materials (RawOresBlacklistMapper)"
+      },
+      "itemalchemy": 512,
+      "source": "explicit"
+    },
+    "thermal:raw_silver_block": {
+      "projecte": 0,
+      "no_value": {
+        "projecte": "made only from items ProjectE's ore blacklists zero"
+      },
+      "itemalchemy": 4608,
+      "source": "recipe"
+    },
+    "thermal:raw_tin": {
+      "projecte": 0,
+      "no_value": {
+        "projecte": "#forge:raw_materials (RawOresBlacklistMapper)"
+      },
+      "itemalchemy": 192,
+      "source": "explicit"
+    },
+    "thermal:raw_tin_block": {
+      "projecte": 0,
+      "no_value": {
+        "projecte": "made only from items ProjectE's ore blacklists zero"
+      },
+      "itemalchemy": 1728,
+      "source": "recipe"
+    },
+    "thermal:red_rockwool": {
+      "projecte": 20,
+      "itemalchemy": 20,
+      "source": "recipe"
+    },
+    "thermal:redprint": {
+      "projecte": 192,
+      "itemalchemy": 192,
+      "source": "recipe"
+    },
+    "thermal:redstone_bucket": {
+      "projecte": 1408,
+      "itemalchemy": 1408,
+      "source": "conversion redstone_bucket"
+    },
+    "thermal:redstone_grenade": {
+      "projecte": 320,
+      "itemalchemy": 319,
+      "source": "recipe"
+    },
+    "thermal:redstone_servo": {
+      "projecte": 384,
+      "itemalchemy": 380,
+      "source": "recipe"
+    },
+    "thermal:redstone_tnt": {
+      "projecte": 1216,
+      "itemalchemy": 1216,
+      "source": "recipe"
+    },
+    "thermal:refined_fuel_bucket": {
+      "projecte": 768,
+      "itemalchemy": 768,
+      "source": "conversion refined_fuel_bucket"
+    },
+    "thermal:resin_bucket": {
+      "projecte": 768,
+      "itemalchemy": 768,
+      "source": "conversion resin_bucket"
+    },
+    "thermal:rf_coil": {
+      "projecte": 2176,
+      "itemalchemy": 2171,
+      "source": "recipe"
+    },
+    "thermal:rf_coil_augment": {
+      "projecte": 7280,
+      "itemalchemy": 7265,
+      "source": "recipe"
+    },
+    "thermal:rf_coil_creative_augment": {
+      "excluded": "Creative-only augment with no survival recipe."
+    },
+    "thermal:rf_coil_storage_augment": {
+      "projecte": 8824,
+      "itemalchemy": 8804,
+      "source": "recipe"
+    },
+    "thermal:rf_coil_xfer_augment": {
+      "projecte": 5736,
+      "itemalchemy": 5726,
+      "source": "recipe"
+    },
+    "thermal:rf_potato": {
+      "projecte": 468,
+      "itemalchemy": 468,
+      "source": "recipe"
+    },
+    "thermal:rich_slag": {
+      "projecte": 32,
+      "itemalchemy": 32,
+      "source": "explicit"
+    },
+    "thermal:rich_slag_block": {
+      "projecte": 128,
+      "itemalchemy": 128,
+      "source": "recipe"
+    },
+    "thermal:rich_slag_bricks": {
+      "projecte": 128,
+      "itemalchemy": 128,
+      "source": "recipe"
+    },
+    "thermal:rosin": {
+      "excluded": "A chance by-product (of coking, oil sand and refining) that no recipe consumes. Without a value it cannot make the pyrolyzer, centrifuge or refinery gain EMC."
+    },
+    "thermal:rosin_block": {
+      "excluded": "Nine rosin, which has no EMC."
+    },
+    "thermal:rs_control_augment": {
+      "projecte": 176,
+      "itemalchemy": 176,
+      "source": "recipe"
+    },
+    "thermal:rubber": {
+      "projecte": 64,
+      "itemalchemy": 64,
+      "source": "recipe"
+    },
+    "thermal:rubber_block": {
+      "projecte": 256,
+      "itemalchemy": 256,
+      "source": "recipe"
+    },
+    "thermal:rubberwood_boat": {
+      "projecte": 40,
+      "itemalchemy": 40,
+      "source": "recipe"
+    },
+    "thermal:rubberwood_button": {
+      "projecte": 8,
+      "itemalchemy": 8,
+      "source": "recipe"
+    },
+    "thermal:rubberwood_chest_boat": {
+      "projecte": 104,
+      "itemalchemy": 104,
+      "source": "recipe"
+    },
+    "thermal:rubberwood_door": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "recipe"
+    },
+    "thermal:rubberwood_fence": {
+      "projecte": 13,
+      "itemalchemy": 32,
+      "source": "tag #minecraft:fences"
+    },
+    "thermal:rubberwood_fence_gate": {
+      "projecte": 32,
+      "itemalchemy": 32,
+      "source": "recipe"
+    },
+    "thermal:rubberwood_leaves": {
+      "projecte": 1,
+      "itemalchemy": 1,
+      "source": "tag #minecraft:leaves"
+    },
+    "thermal:rubberwood_log": {
+      "projecte": 32,
+      "itemalchemy": 32,
+      "source": "tag #minecraft:logs"
+    },
+    "thermal:rubberwood_planks": {
+      "projecte": 8,
+      "itemalchemy": 8,
+      "source": "tag #minecraft:planks"
+    },
+    "thermal:rubberwood_pressure_plate": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "recipe"
+    },
+    "thermal:rubberwood_sapling": {
+      "projecte": 32,
+      "itemalchemy": 32,
+      "source": "tag #minecraft:saplings"
+    },
+    "thermal:rubberwood_sign": {
+      "projecte": 17,
+      "itemalchemy": 17,
+      "source": "recipe"
+    },
+    "thermal:rubberwood_slab": {
+      "projecte": 4,
+      "itemalchemy": 8,
+      "source": "tag #minecraft:wooden_slabs"
+    },
+    "thermal:rubberwood_stairs": {
+      "projecte": 12,
+      "itemalchemy": 12,
+      "source": "tag #minecraft:wooden_stairs"
+    },
+    "thermal:rubberwood_trapdoor": {
+      "projecte": 24,
+      "itemalchemy": 24,
+      "source": "recipe"
+    },
+    "thermal:rubberwood_wood": {
+      "projecte": 32,
+      "itemalchemy": 32,
+      "source": "tag #minecraft:logs"
+    },
+    "thermal:ruby": {
+      "projecte": 2048,
+      "itemalchemy": 323,
+      "source": "explicit"
+    },
+    "thermal:ruby_block": {
+      "projecte": 18432,
+      "itemalchemy": 2907,
+      "source": "conversion ruby_block"
+    },
+    "thermal:ruby_dust": {
+      "projecte": 2048,
+      "itemalchemy": 323,
+      "source": "conversion ruby_dust_from_gem"
+    },
+    "thermal:ruby_gear": {
+      "projecte": 8192,
+      "itemalchemy": 1292,
+      "source": "conversion ruby_gear_from_gems"
+    },
+    "thermal:ruby_ore": {
+      "excluded": "Drops a Fortune-boosted number of ruby. Only the gems are valued, as ProjectE does for ores."
+    },
+    "thermal:sap_bucket": {
+      "projecte": 768,
+      "itemalchemy": 768,
+      "source": "conversion sap_bucket"
+    },
+    "thermal:sapphire": {
+      "projecte": 2048,
+      "itemalchemy": 1965,
+      "source": "explicit"
+    },
+    "thermal:sapphire_block": {
+      "projecte": 18432,
+      "itemalchemy": 17685,
+      "source": "conversion sapphire_block"
+    },
+    "thermal:sapphire_dust": {
+      "projecte": 2048,
+      "itemalchemy": 1965,
+      "source": "conversion sapphire_dust_from_gem"
+    },
+    "thermal:sapphire_gear": {
+      "projecte": 8192,
+      "itemalchemy": 7860,
+      "source": "conversion sapphire_gear_from_gems"
+    },
+    "thermal:sapphire_ore": {
+      "excluded": "Drops a Fortune-boosted number of sapphire. Only the gems are valued, as ProjectE does for ores."
+    },
+    "thermal:satchel": {
+      "projecte": 461,
+      "itemalchemy": 461,
+      "source": "recipe"
+    },
+    "thermal:saw_blade": {
+      "projecte": 1664,
+      "itemalchemy": 1640,
+      "source": "recipe"
+    },
+    "thermal:sawdust": {
+      "projecte": 64,
+      "itemalchemy": 64,
+      "source": "explicit"
+    },
+    "thermal:sawdust_block": {
+      "projecte": 576,
+      "itemalchemy": 576,
+      "source": "recipe"
+    },
+    "thermal:servo_attachment": {
+      "projecte": 309,
+      "itemalchemy": 305,
+      "source": "recipe"
+    },
+    "thermal:side_config_augment": {
+      "projecte": 2132,
+      "itemalchemy": 2127,
+      "source": "recipe"
+    },
+    "thermal:signalum_block": {
+      "projecte": 2511,
+      "itemalchemy": 2511,
+      "source": "recipe"
+    },
+    "thermal:signalum_coin": {
+      "projecte": 93,
+      "itemalchemy": 93,
+      "source": "conversion signalum_coin_from_nuggets, signalum_coins_from_ingot"
+    },
+    "thermal:signalum_dust": {
+      "projecte": 279,
+      "itemalchemy": 279,
+      "source": "conversion signalum_dust_from_ingot"
+    },
+    "thermal:signalum_gear": {
+      "projecte": 1116,
+      "itemalchemy": 1116,
+      "source": "conversion signalum_gear_from_ingots"
+    },
+    "thermal:signalum_glass": {
+      "projecte": 629,
+      "itemalchemy": 491,
+      "source": "recipe"
+    },
+    "thermal:signalum_ingot": {
+      "projecte": 279,
+      "itemalchemy": 279,
+      "source": "explicit"
+    },
+    "thermal:signalum_nugget": {
+      "projecte": 31,
+      "itemalchemy": 31,
+      "source": "recipe"
+    },
+    "thermal:signalum_plate": {
+      "projecte": 279,
+      "itemalchemy": 279,
+      "source": "conversion signalum_plate_from_ingot"
+    },
+    "thermal:silver_block": {
+      "projecte": 4536,
+      "itemalchemy": 4536,
+      "source": "recipe"
+    },
+    "thermal:silver_coin": {
+      "projecte": 168,
+      "itemalchemy": 168,
+      "source": "conversion silver_coin_from_nuggets, silver_coins_from_ingot"
+    },
+    "thermal:silver_dust": {
+      "projecte": 504,
+      "itemalchemy": 504,
+      "source": "conversion silver_dust_from_ingot"
+    },
+    "thermal:silver_gear": {
+      "projecte": 2016,
+      "itemalchemy": 2016,
+      "source": "conversion silver_gear_from_ingots"
+    },
+    "thermal:silver_ingot": {
+      "projecte": 504,
+      "itemalchemy": 504,
+      "source": "explicit"
+    },
+    "thermal:silver_nugget": {
+      "projecte": 56,
+      "itemalchemy": 56,
+      "source": "recipe"
+    },
+    "thermal:silver_ore": {
+      "projecte": 0,
+      "no_value": {
+        "projecte": "#forge:ores (OresBlacklistMapper)"
+      },
+      "itemalchemy": 512,
+      "source": "tag #c:silver_ores"
+    },
+    "thermal:silver_plate": {
+      "projecte": 504,
+      "itemalchemy": 504,
+      "source": "conversion silver_plate_from_ingot"
+    },
+    "thermal:slag": {
+      "projecte": 4,
+      "itemalchemy": 4,
+      "source": "recipe"
+    },
+    "thermal:slag_block": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "recipe"
+    },
+    "thermal:slag_bricks": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "recipe"
+    },
+    "thermal:slime_grenade": {
+      "projecte": 288,
+      "itemalchemy": 287,
+      "source": "recipe"
+    },
+    "thermal:slime_tnt": {
+      "projecte": 1088,
+      "itemalchemy": 1088,
+      "source": "recipe"
+    },
+    "thermal:slot_seal": {
+      "projecte": 368,
+      "itemalchemy": 364,
+      "source": "recipe"
+    },
+    "thermal:stripped_rubberwood_log": {
+      "projecte": 32,
+      "itemalchemy": 32,
+      "source": "tag #minecraft:logs"
+    },
+    "thermal:stripped_rubberwood_wood": {
+      "projecte": 32,
+      "itemalchemy": 32,
+      "source": "tag #minecraft:logs"
+    },
+    "thermal:sugar_cane_block": {
+      "projecte": 288,
+      "itemalchemy": 288,
+      "source": "recipe"
+    },
+    "thermal:sulfur": {
+      "projecte": 192,
+      "itemalchemy": 192,
+      "source": "explicit"
+    },
+    "thermal:sulfur_block": {
+      "projecte": 1728,
+      "itemalchemy": 1728,
+      "source": "recipe"
+    },
+    "thermal:sulfur_dust": {
+      "projecte": 192,
+      "itemalchemy": 192,
+      "source": "conversion sulfur_dust_from_gem"
+    },
+    "thermal:sulfur_ore": {
+      "excluded": "Drops a Fortune-boosted number of sulfur. Only the gems are valued, as ProjectE does for ores."
+    },
+    "thermal:syrup_bottle": {
+      "projecte": 1,
+      "itemalchemy": 48,
+      "source": "explicit"
+    },
+    "thermal:syrup_bucket": {
+      "projecte": 768,
+      "itemalchemy": 768,
+      "source": "conversion syrup_bucket"
+    },
+    "thermal:tar": {
+      "excluded": "A chance by-product (of coking, oil sand and refining) that no recipe consumes. Without a value it cannot make the pyrolyzer, centrifuge or refinery gain EMC."
+    },
+    "thermal:tar_block": {
+      "excluded": "Nine tar, which has no EMC."
+    },
+    "thermal:tin_block": {
+      "projecte": 1701,
+      "itemalchemy": 1701,
+      "source": "recipe"
+    },
+    "thermal:tin_coin": {
+      "projecte": 63,
+      "itemalchemy": 63,
+      "source": "conversion tin_coin_from_nuggets, tin_coins_from_ingot"
+    },
+    "thermal:tin_dust": {
+      "projecte": 189,
+      "itemalchemy": 189,
+      "source": "conversion tin_dust_from_ingot"
+    },
+    "thermal:tin_gear": {
+      "projecte": 756,
+      "itemalchemy": 756,
+      "source": "conversion tin_gear_from_ingots"
+    },
+    "thermal:tin_ingot": {
+      "projecte": 189,
+      "itemalchemy": 189,
+      "source": "explicit"
+    },
+    "thermal:tin_nugget": {
+      "projecte": 21,
+      "itemalchemy": 21,
+      "source": "recipe"
+    },
+    "thermal:tin_ore": {
+      "projecte": 0,
+      "no_value": {
+        "projecte": "#forge:ores (OresBlacklistMapper)"
+      },
+      "itemalchemy": 192,
+      "source": "tag #c:tin_ores"
+    },
+    "thermal:tin_plate": {
+      "projecte": 189,
+      "itemalchemy": 189,
+      "source": "conversion tin_plate_from_ingot"
+    },
+    "thermal:tinker_bench": {
+      "projecte": 2994,
+      "itemalchemy": 2977,
+      "source": "recipe"
+    },
+    "thermal:tree_oil_bucket": {
+      "projecte": 768,
+      "itemalchemy": 768,
+      "source": "conversion tree_oil_bucket"
+    },
+    "thermal:turbo_servo_attachment": {
+      "projecte": 508,
+      "itemalchemy": 506,
+      "source": "recipe"
+    },
+    "thermal:upgrade_augment_1": {
+      "projecte": 9474,
+      "itemalchemy": 9454,
+      "source": "recipe"
+    },
+    "thermal:upgrade_augment_2": {
+      "projecte": 17294,
+      "itemalchemy": 17274,
+      "source": "recipe"
+    },
+    "thermal:upgrade_augment_3": {
+      "projecte": 43576,
+      "itemalchemy": 31142,
+      "source": "recipe"
+    },
+    "thermal:white_rockwool": {
+      "projecte": 4,
+      "itemalchemy": 4,
+      "source": "recipe"
+    },
+    "thermal:wrench": {
+      "projecte": 1792,
+      "itemalchemy": 1764,
+      "source": "recipe"
+    },
+    "thermal:xp_crystal": {
+      "projecte": 34544,
+      "itemalchemy": 2800,
+      "source": "recipe"
+    },
+    "thermal:xp_storage_augment": {
+      "projecte": 35452,
+      "itemalchemy": 3708,
+      "source": "recipe"
+    },
+    "thermal:yellow_rockwool": {
+      "projecte": 20,
+      "itemalchemy": 20,
+      "source": "recipe"
+    }
+  },
+  "vanilla": {
+    "minecraft:experience_bottle": {
+      "projecte": 48
+    }
+  }
+}

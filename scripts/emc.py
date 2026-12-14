@@ -714,6 +714,10 @@ def validate_policy(policy):
     names = set()
     for entry in policy.get("recipe_processes", []):
         name = entry.get("name") if isinstance(entry, dict) else None
+        if isinstance(entry, dict) and entry.get("format") == "thermal":
+            _validate_thermal_process(entry, name, names)
+            names.add(name)
+            continue
         if (not isinstance(name, str) or not re.fullmatch(r"[a-z0-9_]+", name) or name in names
                 or set(entry) - {"name", "why", "type", "items", "chemicals", "outputs"}
                 or not entry.get("why") or not ITEM_ID.match(str(entry.get("type", "")))
@@ -728,6 +732,50 @@ def validate_policy(policy):
                         or isinstance(price["per"], bool) or not isinstance(price["per"], int) or price["per"] < 1):
                     raise PolicyError(f"recipe_processes {name}: chemicals.{field}.{chemical} needs the item it is "
                                       f"stored as and how many units (per) one item holds")
+
+
+def _validate_thermal_process(entry, name, names):
+    if (not isinstance(name, str) or not re.fullmatch(r"[a-z0-9_]+", name) or name in names
+            or set(entry) - {"name", "why", "type", "format", "fluids", "free"}
+            or not entry.get("why") or not ITEM_ID.match(str(entry.get("type", "")))
+            or not isinstance(entry.get("fluids", {}), dict) or not isinstance(entry.get("free", []), list)
+            or not all(isinstance(tag, str) and ITEM_ID.match(tag) for tag in entry.get("free", []))):
+        raise PolicyError(f"recipe_processes {name!r}: a thermal-format entry needs a unique snake_case name, why and "
+                          f"recipe type, and optional fluids and free (tags of inputs a machine does not consume)")
+    for fluid, price in entry.get("fluids", {}).items():
+        if (not isinstance(price, dict) or set(price) - {"item", "per", "container"} or {"item", "per"} - set(price)
+                or not ITEM_ID.match(str(price["item"])) or not ITEM_ID.match(str(price.get("container", "a:b")))
+                or isinstance(price["per"], bool) or not isinstance(price["per"], int) or price["per"] < 1):
+            raise PolicyError(f"recipe_processes {name}: fluids.{fluid} needs the item that holds it, how many mB "
+                              f"(per) one item holds and optionally the empty container to subtract")
+
+
+def thermal_recipe_parts(recipe):
+    """``(inputs, outputs)`` of a Thermal machine recipe.
+
+    Inputs are ``("item", ingredient, count)`` or ``("fluid", key, mB)``, where a fluid tag's key starts with ``#``;
+    outputs are ``("item", id, expected count)`` (count times chance) or ``("fluid", id, mB)``.
+    """
+    raw = recipe.get("ingredients", recipe.get("ingredient", []))
+    inputs = []
+    for spec in raw if isinstance(raw, list) else [raw]:
+        if isinstance(spec, list):
+            inputs.append(("item", spec, 1))
+        elif "fluid" in spec or "fluid_tag" in spec:
+            key = spec["fluid"] if "fluid" in spec else "#" + spec["fluid_tag"]
+            inputs.append(("fluid", key, int(spec.get("amount", 1000))))
+        else:
+            ingredient = spec.get("value", spec)
+            inputs.append(("item", ingredient, int(spec.get("count", 1))))
+    outputs = []
+    result = recipe.get("result", [])
+    for spec in result if isinstance(result, list) else [result]:
+        if "fluid" in spec:
+            outputs.append(("fluid", spec["fluid"], int(spec.get("amount", 1000))))
+        else:
+            chance = Fraction(str(spec.get("chance", 1)))
+            outputs.append(("item", spec["item"], int(spec.get("count", 1)) * chance))
+    return inputs, outputs
 
 
 # ----------------------------------------------------------------------------- the model
@@ -1285,6 +1333,9 @@ class Port:
                         continue
                     if system == SYSTEMS[0]:
                         found["recipes"] += 1
+                    if entry.get("format") == "thermal":
+                        self._thermal_recipe_gain(entry, system, rid, recipe, tags, values, found, problems)
+                        continue
                     cost, closed = Fraction(0), None
                     for field in entry.get("items", []):
                         spec = recipe.get(field)
@@ -1327,6 +1378,66 @@ class Port:
                                         f"into {float(gain):g} EMC")
             stats[entry["name"]] = found
         return problems, stats
+
+    @staticmethod
+    def _fluid_price(entry, fluid, values):
+        """EMC of one mB of ``fluid``, or None when the policy prices it with an item that has no EMC."""
+        price = entry.get("fluids", {})[fluid]
+        if not values.get(price["item"]):
+            return None
+        container = values.get(price["container"], 0) if "container" in price else 0
+        return Fraction(values[price["item"]] - container, price["per"])
+
+    def _thermal_recipe_gain(self, entry, system, rid, recipe, tags, values, found, problems):
+        """Price a Thermal machine recipe: item and fluid inputs against item and fluid outputs at their chances."""
+        inputs, outputs = thermal_recipe_parts(recipe)
+        free = set().union(*(tags.members(tag) or frozenset() for tag in entry.get("free", [])))
+        named = [key for kind, key, _ in outputs] + [key for kind, key, _ in inputs if kind == "fluid"]
+        for kind, key, _ in inputs:
+            if kind == "item":
+                named += sorted(set(ingredient_items(key, tags) or []) - free)
+        if named and all(str(key).lstrip("#").startswith("minecraft:") for key in named):
+            # Vanilla in, vanilla out (melting stone into lava, dyes from flowers): the vanilla tables' business, as
+            # with any other port's recipe between vanilla items.
+            found.setdefault("vanilla", set()).add(rid)
+            return
+        cost, closed = Fraction(0), None
+        for kind, key, amount in inputs:
+            if kind == "fluid":
+                if key not in entry.get("fluids", {}):
+                    problems.append(f"recipe_processes {entry['name']}: {rid} uses fluid {key}, which has no item "
+                                    f"price")
+                    closed = key
+                    break
+                price = self._fluid_price(entry, key, values)
+                if price is None:
+                    closed = entry["fluids"][key]["item"]
+                    break
+                cost += amount * price
+                continue
+            items = ingredient_items(key, tags) or frozenset()
+            if items and items <= free:
+                continue
+            priced = [values[i] for i in items if values.get(i)]
+            if not priced:
+                closed = ", ".join(sorted(items)) or "an empty ingredient"
+                break
+            cost += amount * min(priced)
+        if closed:
+            found["closed"].setdefault(closed, set()).add(system)
+            return
+        found["checked"] += 1
+        gain = Fraction(0)
+        for kind, key, amount in outputs:
+            if kind == "item":
+                gain += amount * values.get(key, 0)
+            elif key in entry.get("fluids", {}):
+                gain += amount * (self._fluid_price(entry, key, values) or 0)
+            else:
+                problems.append(f"recipe_processes {entry['name']}: {rid} makes fluid {key}, which has no item price")
+        if gain > cost:
+            problems.append(f"{system}: {entry['type']} recipe {rid} turns {float(cost):g} EMC of input "
+                            f"into {float(gain):g} EMC")
 
     def _loaded_recipes(self, system):
         loader = self.policy["loaders"][system]
@@ -1685,6 +1796,8 @@ class Port:
             for entry in self.policy["recipe_processes"]:
                 stats = self.recipe_process_stats.get(entry["name"], {})
                 closed = ", ".join(f"`{item}`" for item in sorted(stats.get("closed", {}))) or "none"
+                if stats.get("vanilla"):
+                    closed += f"; {len(stats['vanilla'])} vanilla-only recipes skipped"
                 lines.append(f"| `{entry['type']}` | {stats.get('recipes', 0)} | {stats.get('checked', 0)} | "
                              f"{closed} | {entry['why']} |")
         return lines

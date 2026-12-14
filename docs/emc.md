@@ -14,6 +14,7 @@ in each mod's shared resources. No port depends on an EMC mod, so nothing change
 | JurassiCraft | Fabric, Forge | 626 | 326 | 55 | [`mods/jurassicraft/emc`](../mods/jurassicraft/emc/README.md) |
 | Mekanism | Fabric, Forge | 779 | 15 | 27 | [`mods/mekanism/emc`](../mods/mekanism/emc/README.md) |
 | Mystcraft | Fabric, Forge | 25 | 1 | 8 | [`mods/mystcraft/emc`](../mods/mystcraft/emc/README.md) |
+| Thermal Series | Fabric | 391 | 31 | 31 | [`mods/thermal/emc`](../mods/thermal/emc/README.md) |
 
 Each port's `emc/README.md` is generated. It lists every explicit value and exclusion with its reason, the
 values ProjectE's own mappers decide, the machine conversions, and the processes checked for EMC gain.
@@ -373,6 +374,7 @@ Villager trades, loot and mob drop rates are not mapped, as in ProjectE.
 | Mekanism | `./scripts/gradle.sh -p mods/mekanism/fabric runGametest -PwithItemAlchemy -PwithProjectE` |
 | Gridwright | `./scripts/gradle.sh -p mods/gridwright/fabric runGametest -PwithItemAlchemy -PwithProjectE` |
 | AgriCraft | `./scripts/gradle.sh -p mods/agricraft/fabric runGametest -PwithItemAlchemy -PwithProjectE` |
+| Thermal Series | `./scripts/gradle.sh -p mods/thermal/fabric runGametest -PwithItemAlchemy -PwithProjectE` |
 
 CI runs every audit in the table against its real EMC mods: each port's matrix entry passes `-PwithItemAlchemy -PwithProjectE`
 to the Fabric GameTest run and `-PwithProjectE` to the Forge one, so there is no separate EMC job, and
@@ -410,6 +412,11 @@ Use this for any new port.
    - `recipe_processes` for machine recipe types that turn items, and chemicals stored in items, into items:
      `type`, the recipe fields holding single item inputs (`items`), each chemical field's chemicals with the item
      that stores them and how many units one holds (`chemicals`), and the output fields (`outputs`).
+     Thermal-style recipes (`ingredient`/`ingredients` lists of items, item tags and fluids, and a `result` list
+     with `chance`) set `"format": "thermal"` instead, with `fluids` (each fluid id, or `#tag`, with the item that
+     holds it, how many mB one holds and optionally the empty `container` to subtract) and `free` (item tags a
+     machine does not consume, such as press dies). A chance counts as an expected count, and a recipe whose items
+     and fluids are all vanilla is skipped.
    - `vanilla` only for vanilla ingredients an EMC mod leaves unvalued (see the exploit rules).
    - `ignored` is only for test-only registrations.
    - `conditions` fixes the outcome of the port's own recipe condition types, such as Extreme Reactors'
