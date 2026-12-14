@@ -27,6 +27,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.BlockHitResult;
 import mekanism.api.fluid.FluidStack;
 import org.jetbrains.annotations.NotNull;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 
 public class BlockFluidTank extends BlockTileModel<TileEntityFluidTank, Machine<TileEntityFluidTank>> implements IColoredBlock {
 
@@ -45,7 +46,7 @@ public class BlockFluidTank extends BlockTileModel<TileEntityFluidTank, Machine<
         if (tile != null) {
             FluidStack fluid = tile.fluidTank.getFluid();
             if (!fluid.isEmpty()) {
-                ambientLight = Math.max(ambientLight, fluid.getFluid().getFluidType().getLightLevel(fluid));
+                ambientLight = Math.max(ambientLight, FluidVariantAttributes.getLuminance(fluid.toVariant()));
             }
         }
         return ambientLight;

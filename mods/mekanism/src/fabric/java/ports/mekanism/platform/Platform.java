@@ -12,7 +12,6 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -24,7 +23,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import ports.mekanism.lib.common.capabilities.Capability;
 import ports.mekanism.lib.common.util.LazyOptional;
-import mekanism.api.fluid.FluidStack;
 import ports.mekanism.lib.network.NetworkDirection;
 
 /**
@@ -69,10 +67,6 @@ public final class Platform {
         void openMenu(ServerPlayer player, MenuProvider provider, Consumer<FriendlyByteBuf> extraDataWriter);
 
         Packet<?> entitySpawnPacket(Entity entity);
-
-        Component fluidName(FluidStack stack);
-
-        String fluidTranslationKey(FluidStack stack);
 
         /**
          * A capability of an object that is not one of the port's own providers: another mod's block entity, item or
@@ -141,14 +135,6 @@ public final class Platform {
 
     public static Packet<?> entitySpawnPacket(Entity entity) {
         return backend().entitySpawnPacket(entity);
-    }
-
-    public static Component fluidName(FluidStack stack) {
-        return backend().fluidName(stack);
-    }
-
-    public static String fluidTranslationKey(FluidStack stack) {
-        return backend().fluidTranslationKey(stack);
     }
 
     @NotNull

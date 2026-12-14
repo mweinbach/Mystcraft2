@@ -63,6 +63,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import mekanism.api.fluid.FluidStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 
 public class MekanismRenderer {
 
@@ -271,7 +272,7 @@ public class MekanismRenderer {
     }
 
     public static int calculateGlowLight(int combinedLight, @NotNull FluidStack fluid) {
-        return fluid.isEmpty() ? combinedLight : calculateGlowLight(combinedLight, fluid.getFluid().getFluidType().getLightLevel(fluid));
+        return fluid.isEmpty() ? combinedLight : calculateGlowLight(combinedLight, FluidVariantAttributes.getLuminance(fluid.toVariant()));
     }
 
     public static int calculateGlowLight(int combinedLight, int glow) {

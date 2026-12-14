@@ -31,11 +31,11 @@ public interface IFluidProvider extends IBaseProvider {
 
     @Override
     default Component getTextComponent() {
-        return getFluid().getFluidType().getDescription(getFluidStack(1));
+        return getFluidStack(1).getDisplayName();
     }
 
     @Override
     default String getTranslationKey() {
-        return getFluid().getFluidType().getDescriptionId();
+        return getFluidStack(1).getTranslationKey();
     }
 }

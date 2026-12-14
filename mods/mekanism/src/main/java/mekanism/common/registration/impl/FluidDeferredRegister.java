@@ -4,18 +4,20 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.BiFunction;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import mekanism.common.Mekanism;
 import mekanism.common.base.IChemicalConstant;
+import mekanism.common.fluid.MekanismFlowingFluid;
+import mekanism.common.fluid.MekanismFlowingFluid.Flowing;
+import mekanism.common.fluid.MekanismFlowingFluid.Source;
 import net.minecraft.Util;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.DispensibleContainerItem;
@@ -30,14 +32,8 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Material;
-import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.minecraftforge.common.SoundActions;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraftforge.eventbus.api.IEventBus;
-import mekanism.api.fluid.FluidStack;
-import net.minecraftforge.fluids.FluidType;
-import net.minecraftforge.fluids.ForgeFlowingFluid;
-import net.minecraftforge.fluids.ForgeFlowingFluid.Flowing;
-import net.minecraftforge.fluids.ForgeFlowingFluid.Source;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
@@ -65,15 +61,14 @@ public class FluidDeferredRegister {
         }
     };
 
-    public static FluidType.Properties getMekBaseBuilder() {
-        return FluidType.Properties.create()
-              .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
-              .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY);
+    public static MekanismFluidType.Properties getMekBaseBuilder() {
+        return MekanismFluidType.Properties.create()
+              .fillSound(SoundEvents.BUCKET_FILL)
+              .emptySound(SoundEvents.BUCKET_EMPTY);
     }
 
     private final List<FluidRegistryObject<? extends MekanismFluidType, ?, ?, ?, ?>> allFluids = new ArrayList<>();
 
-    private final DeferredRegister<FluidType> fluidTypeRegister;
     private final DeferredRegister<Fluid> fluidRegister;
     private final DeferredRegister<Block> blockRegister;
     private final DeferredRegister<Item> itemRegister;
@@ -83,7 +78,6 @@ public class FluidDeferredRegister {
         this.modid = modid;
         blockRegister = DeferredRegister.create(ForgeRegistries.BLOCKS, modid);
         fluidRegister = DeferredRegister.create(ForgeRegistries.FLUIDS, modid);
-        fluidTypeRegister = DeferredRegister.create(ForgeRegistries.Keys.FLUID_TYPES, modid);
         itemRegister = DeferredRegister.create(ForgeRegistries.ITEMS, modid);
     }
 
@@ -102,20 +96,20 @@ public class FluidDeferredRegister {
         return register(name, UnaryOperator.identity(), renderProperties);
     }
 
-    public FluidRegistryObject<MekanismFluidType, Source, Flowing, LiquidBlock, BucketItem> register(String name, UnaryOperator<FluidType.Properties> properties,
+    public FluidRegistryObject<MekanismFluidType, Source, Flowing, LiquidBlock, BucketItem> register(String name, UnaryOperator<MekanismFluidType.Properties> properties,
           UnaryOperator<FluidTypeRenderProperties> renderProperties) {
         return register(name, BucketItem::new, properties, renderProperties);
     }
 
     public <BUCKET extends BucketItem> FluidRegistryObject<MekanismFluidType, Source, Flowing, LiquidBlock, BUCKET> register(String name, BucketCreator<BUCKET> bucketCreator,
-          UnaryOperator<FluidType.Properties> fluidProperties, UnaryOperator<FluidTypeRenderProperties> renderProperties) {
+          UnaryOperator<MekanismFluidType.Properties> fluidProperties, UnaryOperator<FluidTypeRenderProperties> renderProperties) {
         return register(name, fluidProperties.apply(getMekBaseBuilder()), renderProperties.apply(FluidTypeRenderProperties.builder()), bucketCreator,
               MekanismFluidType::new);
     }
 
     public <TYPE extends MekanismFluidType, BUCKET extends BucketItem> FluidRegistryObject<TYPE, Source, Flowing, LiquidBlock, BUCKET> register(String name,
-          FluidType.Properties properties, FluidTypeRenderProperties renderProperties, BucketCreator<BUCKET> bucketCreator,
-          BiFunction<FluidType.Properties, FluidTypeRenderProperties, TYPE> fluidTypeCreator) {
+          MekanismFluidType.Properties properties, FluidTypeRenderProperties renderProperties, BucketCreator<BUCKET> bucketCreator,
+          BiFunction<MekanismFluidType.Properties, FluidTypeRenderProperties, TYPE> fluidTypeCreator) {
         String flowingName = "flowing_" + name;
         String bucketName = name + "_bucket";
         //Set the translation string to the same as the block
@@ -124,16 +118,16 @@ public class FluidDeferredRegister {
         FluidRegistryObject<TYPE, Source, Flowing, LiquidBlock, BUCKET> fluidRegistryObject = new FluidRegistryObject<>();
         //Pass in suppliers that are wrapped instead of direct references to the registry objects, so that when we update the registry object to
         // point to a new object it gets updated properly.
-        ForgeFlowingFluid.Properties fluidProperties = new ForgeFlowingFluid.Properties(fluidRegistryObject::getFluidType, fluidRegistryObject::getStillFluid,
+        MekanismFlowingFluid.Properties fluidProperties = new MekanismFlowingFluid.Properties(fluidRegistryObject::getFluidType, fluidRegistryObject::getStillFluid,
               fluidRegistryObject::getFlowingFluid).bucket(fluidRegistryObject::getBucket).block(fluidRegistryObject::getBlock);
         //Update the references to objects that are retrieved from the deferred registers
-        fluidRegistryObject.updateFluidType(fluidTypeRegister.register(name, () -> fluidTypeCreator.apply(properties, renderProperties)));
+        fluidRegistryObject.updateFluidType(fluidTypeCreator.apply(properties, renderProperties));
         fluidRegistryObject.updateStill(fluidRegister.register(name, () -> new Source(fluidProperties)));
         fluidRegistryObject.updateFlowing(fluidRegister.register(flowingName, () -> new Flowing(fluidProperties)));
-        fluidRegistryObject.updateBucket(itemRegister.register(bucketName, () -> bucketCreator.create(fluidRegistryObject::getStillFluid,
+        fluidRegistryObject.updateBucket(itemRegister.register(bucketName, () -> bucketCreator.create(fluidRegistryObject.getStillFluid(),
               ItemDeferredRegister.getMekBaseProperties().stacksTo(1).craftRemainder(Items.BUCKET))));
         //Note: The block properties used here is a copy of the ones for water
-        fluidRegistryObject.updateBlock(blockRegister.register(name, () -> new LiquidBlock(fluidRegistryObject::getStillFluid,
+        fluidRegistryObject.updateBlock(blockRegister.register(name, () -> new LiquidBlock(fluidRegistryObject.getStillFluid(),
               BlockBehaviour.Properties.of(Material.WATER).noCollission().strength(100.0F).noLootTable())));
         allFluids.add(fluidRegistryObject);
         return fluidRegistryObject;
@@ -142,7 +136,6 @@ public class FluidDeferredRegister {
     public void register(IEventBus bus) {
         blockRegister.register(bus);
         fluidRegister.register(bus);
-        fluidTypeRegister.register(bus);
         itemRegister.register(bus);
     }
 
@@ -159,7 +152,7 @@ public class FluidDeferredRegister {
     @FunctionalInterface
     public interface BucketCreator<BUCKET extends BucketItem> {
 
-        BUCKET create(Supplier<? extends Fluid> supplier, Properties builder);
+        BUCKET create(Fluid fluid, Properties builder);
     }
 
     public static class FluidTypeRenderProperties {
@@ -202,16 +195,59 @@ public class FluidDeferredRegister {
         }
     }
 
-    public static class MekanismFluidType extends FluidType {
+    /**
+     * The properties of one of Mekanism's fluids. Forge kept these in a registered {@code FluidType}; on Fabric they are
+     * Mekanism's own, handed to Fabric's {@link net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes} (name,
+     * sounds, light, temperature, viscosity, lighter than air), to the Fluid Physics library (swimming, drowning, pushing)
+     * and, on the client, to Fabric's fluid render handlers.
+     */
+    public static class MekanismFluidType {
 
+        private final String descriptionId;
+        private final double motionScale;
+        private final boolean canPushEntity;
+        private final boolean canSwim;
+        private final boolean canDrown;
+        private final float fallDistanceModifier;
+        private final boolean canExtinguish;
+        private final boolean canConvertToSource;
+        private final boolean supportsBoating;
+        @Nullable
+        private final BlockPathTypes pathType;
+        @Nullable
+        private final BlockPathTypes adjacentPathType;
+        @Nullable
+        private final SoundEvent fillSound;
+        @Nullable
+        private final SoundEvent emptySound;
+        private final int lightLevel;
+        private final int density;
+        private final int temperature;
+        private final int viscosity;
         private final ResourceLocation stillTexture;
         private final ResourceLocation flowingTexture;
         private final ResourceLocation overlayTexture;
         private final ResourceLocation renderOverlayTexture;
         private final int color;
 
-        public MekanismFluidType(FluidType.Properties properties, FluidTypeRenderProperties renderProperties) {
-            super(properties);
+        public MekanismFluidType(MekanismFluidType.Properties properties, FluidTypeRenderProperties renderProperties) {
+            this.descriptionId = properties.descriptionId;
+            this.motionScale = properties.motionScale;
+            this.canPushEntity = properties.canPushEntity;
+            this.canSwim = properties.canSwim;
+            this.canDrown = properties.canDrown;
+            this.fallDistanceModifier = properties.fallDistanceModifier;
+            this.canExtinguish = properties.canExtinguish;
+            this.canConvertToSource = properties.canConvertToSource;
+            this.supportsBoating = properties.supportsBoating;
+            this.pathType = properties.pathType;
+            this.adjacentPathType = properties.adjacentPathType;
+            this.fillSound = properties.fillSound;
+            this.emptySound = properties.emptySound;
+            this.lightLevel = properties.lightLevel;
+            this.density = properties.density;
+            this.temperature = properties.temperature;
+            this.viscosity = properties.viscosity;
             this.stillTexture = renderProperties.stillTexture;
             this.flowingTexture = renderProperties.flowingTexture;
             this.overlayTexture = renderProperties.overlayTexture;
@@ -219,46 +255,229 @@ public class FluidDeferredRegister {
             this.color = renderProperties.color;
         }
 
+        public String getDescriptionId() {
+            return descriptionId;
+        }
+
+        public Component getDescription() {
+            return Component.translatable(descriptionId);
+        }
+
+        public double getMotionScale() {
+            return motionScale;
+        }
+
+        public boolean canPushEntity() {
+            return canPushEntity;
+        }
+
+        public boolean canSwim() {
+            return canSwim;
+        }
+
+        public boolean canDrown() {
+            return canDrown;
+        }
+
+        public float getFallDistanceModifier() {
+            return fallDistanceModifier;
+        }
+
+        public boolean canExtinguish() {
+            return canExtinguish;
+        }
+
+        public boolean canConvertToSource() {
+            return canConvertToSource;
+        }
+
+        public boolean supportsBoating() {
+            return supportsBoating;
+        }
+
+        @Nullable
+        public BlockPathTypes getPathType() {
+            return pathType;
+        }
+
+        @Nullable
+        public BlockPathTypes getAdjacentPathType() {
+            return adjacentPathType;
+        }
+
+        @Nullable
+        public SoundEvent getFillSound() {
+            return fillSound;
+        }
+
+        @Nullable
+        public SoundEvent getEmptySound() {
+            return emptySound;
+        }
+
+        public int getLightLevel() {
+            return lightLevel;
+        }
+
+        public int getDensity() {
+            return density;
+        }
+
+        public int getTemperature() {
+            return temperature;
+        }
+
+        /**
+         * Viscosity on Forge's scale, where water is 1000.
+         */
+        public int getViscosity() {
+            return viscosity;
+        }
+
+        public boolean isLighterThanAir() {
+            return density <= 0;
+        }
+
         //For use in datagen
         public ResourceLocation getStillTexture() {
             return stillTexture;
         }
 
-        @Override
-        public boolean isVaporizedOnPlacement(Level level, BlockPos pos, FluidStack stack) {
-            //TODO - 1.19: Decide on this for our fluids for now default to not vaporizing
-            return false;
+        public ResourceLocation getFlowingTexture() {
+            return flowingTexture;
         }
 
-        @Override
-        public void initializeClient(Consumer<IClientFluidTypeExtensions> consumer) {
-            consumer.accept(new IClientFluidTypeExtensions() {
-                @Override
-                public ResourceLocation getStillTexture() {
-                    return stillTexture;
-                }
+        public ResourceLocation getOverlayTexture() {
+            return overlayTexture;
+        }
 
-                @Override
-                public ResourceLocation getFlowingTexture() {
-                    return flowingTexture;
-                }
+        public ResourceLocation getRenderOverlayTexture() {
+            return renderOverlayTexture;
+        }
 
-                @Override
-                public ResourceLocation getOverlayTexture() {
-                    return overlayTexture;
-                }
+        public int getTintColor() {
+            return color;
+        }
 
-                @Nullable
-                @Override
-                public ResourceLocation getRenderOverlayTexture(Minecraft mc) {
-                    return renderOverlayTexture;
-                }
+        /**
+         * Builds {@link MekanismFluidType}s. The defaults are those of Forge 1.19.2's {@code FluidType.Properties}, which
+         * upstream Mekanism started from.
+         */
+        public static final class Properties {
 
-                @Override
-                public int getTintColor() {
-                    return color;
-                }
-            });
+            private String descriptionId;
+            private double motionScale = 0.014D;
+            private boolean canPushEntity = true;
+            private boolean canSwim = true;
+            private boolean canDrown = true;
+            private float fallDistanceModifier = 0.5F;
+            private boolean canExtinguish;
+            private boolean canConvertToSource;
+            private boolean supportsBoating;
+            @Nullable
+            private BlockPathTypes pathType = BlockPathTypes.WATER;
+            @Nullable
+            private BlockPathTypes adjacentPathType = BlockPathTypes.WATER_BORDER;
+            @Nullable
+            private SoundEvent fillSound;
+            @Nullable
+            private SoundEvent emptySound;
+            private int lightLevel;
+            private int density = 1000;
+            private int temperature = 300;
+            private int viscosity = 1000;
+
+            private Properties() {
+            }
+
+            public static Properties create() {
+                return new Properties();
+            }
+
+            public Properties descriptionId(String descriptionId) {
+                this.descriptionId = descriptionId;
+                return this;
+            }
+
+            public Properties motionScale(double motionScale) {
+                this.motionScale = motionScale;
+                return this;
+            }
+
+            public Properties canPushEntity(boolean canPushEntity) {
+                this.canPushEntity = canPushEntity;
+                return this;
+            }
+
+            public Properties canSwim(boolean canSwim) {
+                this.canSwim = canSwim;
+                return this;
+            }
+
+            public Properties canDrown(boolean canDrown) {
+                this.canDrown = canDrown;
+                return this;
+            }
+
+            public Properties fallDistanceModifier(float fallDistanceModifier) {
+                this.fallDistanceModifier = fallDistanceModifier;
+                return this;
+            }
+
+            public Properties canExtinguish(boolean canExtinguish) {
+                this.canExtinguish = canExtinguish;
+                return this;
+            }
+
+            public Properties canConvertToSource(boolean canConvertToSource) {
+                this.canConvertToSource = canConvertToSource;
+                return this;
+            }
+
+            public Properties supportsBoating(boolean supportsBoating) {
+                this.supportsBoating = supportsBoating;
+                return this;
+            }
+
+            public Properties pathType(@Nullable BlockPathTypes pathType) {
+                this.pathType = pathType;
+                return this;
+            }
+
+            public Properties adjacentPathType(@Nullable BlockPathTypes adjacentPathType) {
+                this.adjacentPathType = adjacentPathType;
+                return this;
+            }
+
+            public Properties fillSound(@Nullable SoundEvent fillSound) {
+                this.fillSound = fillSound;
+                return this;
+            }
+
+            public Properties emptySound(@Nullable SoundEvent emptySound) {
+                this.emptySound = emptySound;
+                return this;
+            }
+
+            public Properties lightLevel(int lightLevel) {
+                this.lightLevel = lightLevel;
+                return this;
+            }
+
+            public Properties density(int density) {
+                this.density = density;
+                return this;
+            }
+
+            public Properties temperature(int temperature) {
+                this.temperature = temperature;
+                return this;
+            }
+
+            public Properties viscosity(int viscosity) {
+                this.viscosity = viscosity;
+                return this;
+            }
         }
     }
 }

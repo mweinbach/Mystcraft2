@@ -78,7 +78,7 @@ public class TextComponentUtil {
             } else if (component instanceof FluidStack stack) {
                 current = stack.getDisplayName().copy();
             } else if (component instanceof Fluid fluid) {
-                current = translate(fluid.getFluidType().getDescriptionId());
+                current = translate(new FluidStack(fluid, 1).getTranslationKey());
             } else if (component instanceof Direction direction) {
                 current = getTranslatedDirection(direction);
             } else if (component instanceof Boolean bool) {
@@ -197,7 +197,7 @@ public class TextComponentUtil {
             } else if (component instanceof FluidStack stack) {
                 current = stack.getDisplayName().copy();
             } else if (component instanceof Fluid fluid) {
-                current = translate(fluid.getFluidType().getDescriptionId());
+                current = translate(new FluidStack(fluid, 1).getTranslationKey());
             } else if (component instanceof Direction direction) {
                 current = getTranslatedDirection(direction);
             } else if (component instanceof Boolean bool) {

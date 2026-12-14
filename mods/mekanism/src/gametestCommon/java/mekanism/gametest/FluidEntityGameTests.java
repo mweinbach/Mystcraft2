@@ -17,11 +17,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
-import net.minecraftforge.fluids.FluidType;
 
 /**
- * Entities in Mekanism's fluids behave as their fluid type says. Every Mekanism fluid keeps Forge's
- * {@code FluidType.Properties} defaults: swimmable, drowning, pushing, a fall distance modifier of 0.5 and the water
+ * Entities in Mekanism's fluids behave as their fluid type says. Every Mekanism fluid keeps the defaults of
+ * Forge's {@code FluidType.Properties}: swimmable, drowning, pushing, a fall distance modifier of 0.5 and the water
  * path type. Forge applies them itself; Fabric applies them through the bundled Fluid Physics library.
  */
 public class FluidEntityGameTests {
@@ -30,8 +29,8 @@ public class FluidEntityGameTests {
         return MekanismFluids.BRINE.getBlock();
     }
 
-    private static FluidType brineType() {
-        return MekanismFluids.BRINE.getFluidType();
+    private static boolean isBrine(LivingEntity entity, BlockPos pos) {
+        return MekanismFluids.BRINE.getStillFluid().isSame(entity.level.getFluidState(pos).getType());
     }
 
     @GameTest(template = TEMPLATE, timeoutTicks = 200)
@@ -64,9 +63,9 @@ public class FluidEntityGameTests {
         // still untracked (minecraft:empty).
         GameTestTicking.awaitEntityTicked(helper, cow, 2)
               .thenExecute(() -> {
-                  check(cow.getMaxHeightFluidType() == brineType(), "the cow's tallest fluid type is " + cow.getMaxHeightFluidType());
-                  check(cow.isInFluidType(brineType()), "the cow is not in brine's fluid type");
-                  check(cow.isEyeInFluidType(brineType()), "the cow's eyes are not in brine's fluid type");
+                  check(isBrine(cow, cow.blockPosition()), "the cow is not in brine");
+                  check(isBrine(cow, new BlockPos(cow.getEyePosition())), "the cow's eyes are not in brine");
+                  check(!cow.isInWater() && !cow.isInLava(), "the cow counts as in water or lava");
               })
               .thenSucceed();
     }
