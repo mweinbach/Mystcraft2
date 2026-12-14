@@ -9,7 +9,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientLoginConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientLoginNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import ports.mekanism.fabric.FabricGameEvents;
-import ports.mekanism.lib.fml.config.ConfigTracker;
+import mekanism.common.config.MekanismConfigTracker;
 
 /**
  * The server configs a dedicated server sends during login. Mekanism's packet channels, menus and entity spawn data are
@@ -26,11 +26,11 @@ final class FabricClientNetworking {
         ClientLoginNetworking.registerGlobalReceiver(FabricGameEvents.CONFIG_SYNC, (client, handler, buf, listenerAdder) -> {
             String fileName = buf.readUtf();
             byte[] contents = buf.readByteArray();
-            client.execute(() -> ConfigTracker.INSTANCE.receiveSyncedConfig(fileName, contents));
+            client.execute(() -> MekanismConfigTracker.INSTANCE.receiveSyncedConfig(fileName, contents));
             return CompletableFuture.completedFuture(PacketByteBufs.empty());
         });
         // A login that fails after the configs arrived never reaches a world. Leaving a world clears them in
         // MinecraftMixin, once the level and player are gone.
-        ClientLoginConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(ConfigTracker.INSTANCE::clearSyncedConfigs));
+        ClientLoginConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(MekanismConfigTracker.INSTANCE::clearSyncedConfigs));
     }
 }

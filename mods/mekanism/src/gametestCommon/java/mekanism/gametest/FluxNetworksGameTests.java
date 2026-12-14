@@ -24,7 +24,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.fml.ModList;
+import net.fabricmc.loader.api.FabricLoader;
 
 /**
  * Flux Networks on either loader: a Flux Plug takes energy from a Mekanism energy cube and a Flux Point on the same network
@@ -40,7 +40,7 @@ public class FluxNetworksGameTests {
 
     @GameTest(template = TEMPLATE, timeoutTicks = 200)
     public static void fluxPlugAndPointCarryMekanismEnergy(GameTestHelper helper) {
-        boolean loaded = ModList.get().isLoaded(MekanismHooks.FLUX_NETWORKS_MOD_ID);
+        boolean loaded = FabricLoader.getInstance().isModLoaded(MekanismHooks.FLUX_NETWORKS_MOD_ID);
         check(Mekanism.hooks.FluxNetworksLoaded == loaded, "FluxNetworksLoaded is " + Mekanism.hooks.FluxNetworksLoaded + " with Flux Networks "
                                                            + (loaded ? "installed" : "absent"));
         Block plugBlock = fluxBlock("flux_plug");

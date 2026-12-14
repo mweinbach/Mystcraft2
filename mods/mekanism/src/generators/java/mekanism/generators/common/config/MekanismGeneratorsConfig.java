@@ -1,8 +1,7 @@
 package mekanism.generators.common.config;
 
 import mekanism.common.config.MekanismConfigHelper;
-import net.minecraftforge.fml.ModContainer;
-import net.minecraftforge.fml.ModLoadingContext;
+import mekanism.generators.common.MekanismGenerators;
 
 public class MekanismGeneratorsConfig {
 
@@ -13,10 +12,10 @@ public class MekanismGeneratorsConfig {
     public static final GeneratorsGearConfig gear = new GeneratorsGearConfig();
     public static final GeneratorsStorageConfig storageConfig = new GeneratorsStorageConfig();
 
-    public static void registerConfigs(ModLoadingContext modLoadingContext) {
-        ModContainer modContainer = modLoadingContext.getActiveContainer();
-        MekanismConfigHelper.registerConfig(modContainer, generators);
-        MekanismConfigHelper.registerConfig(modContainer, gear);
-        MekanismConfigHelper.registerConfig(modContainer, storageConfig);
+    public static void registerConfigs() {
+        String modId = MekanismGenerators.MODID;
+        MekanismConfigHelper.registerConfig(modId, generators);
+        MekanismConfigHelper.registerConfig(modId, gear);
+        MekanismConfigHelper.registerConfig(modId, storageConfig);
     }
 }

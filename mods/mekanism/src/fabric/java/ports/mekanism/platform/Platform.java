@@ -6,13 +6,11 @@ package ports.mekanism.platform;
 
 import java.nio.file.Path;
 import java.util.Objects;
-import java.util.Optional;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import ports.mekanism.lib.api.distmarker.Dist;
 import ports.mekanism.lib.common.capabilities.Capability;
 import ports.mekanism.lib.common.util.LazyOptional;
 import ports.mekanism.lib.fluids.FluidStack;
@@ -29,13 +27,9 @@ public final class Platform {
 
         String loaderName();
 
-        Dist dist();
-
         boolean isDevelopmentEnvironment();
 
         boolean isModLoaded(String modId);
-
-        Optional<ModMetadata> modMetadata(String modId);
 
         @Nullable
         MinecraftServer currentServer();
@@ -71,10 +65,6 @@ public final class Platform {
 
     public static Backend backend() {
         return Objects.requireNonNull(backend, "The platform backend is not installed yet");
-    }
-
-    public static Dist dist() {
-        return backend().dist();
     }
 
     public static boolean isModLoaded(String modId) {

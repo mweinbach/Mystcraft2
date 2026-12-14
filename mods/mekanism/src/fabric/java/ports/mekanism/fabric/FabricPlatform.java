@@ -6,10 +6,8 @@ package ports.mekanism.fabric;
 
 import java.nio.file.Path;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import net.fabricmc.api.EnvType;
 import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder;
 import net.fabricmc.fabric.api.event.registry.RegistryAttribute;
 import net.fabricmc.loader.api.FabricLoader;
@@ -23,7 +21,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
-import ports.mekanism.lib.api.distmarker.Dist;
 import ports.mekanism.lib.common.capabilities.Capability;
 import ports.mekanism.lib.common.util.LazyOptional;
 import ports.mekanism.lib.fluids.FluidStack;
@@ -31,7 +28,6 @@ import ports.mekanism.lib.fluids.FluidTypes;
 import ports.mekanism.lib.registries.IForgeRegistry;
 import ports.mekanism.lib.registries.RegistryBuilder;
 import ports.mekanism.lib.registries.VanillaForgeRegistry;
-import ports.mekanism.platform.ModMetadata;
 import ports.mekanism.platform.Platform;
 
 /**
@@ -58,11 +54,6 @@ public final class FabricPlatform implements Platform.Backend {
     }
 
     @Override
-    public Dist dist() {
-        return FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT ? Dist.CLIENT : Dist.DEDICATED_SERVER;
-    }
-
-    @Override
     public boolean isDevelopmentEnvironment() {
         return FabricLoader.getInstance().isDevelopmentEnvironment();
     }
@@ -70,12 +61,6 @@ public final class FabricPlatform implements Platform.Backend {
     @Override
     public boolean isModLoaded(String modId) {
         return FabricLoader.getInstance().isModLoaded(modId);
-    }
-
-    @Override
-    public Optional<ModMetadata> modMetadata(String modId) {
-        return FabricLoader.getInstance().getModContainer(modId).map(container -> new ModMetadata(modId, container.getMetadata().getName(),
-              container.getMetadata().getVersion().getFriendlyString(), container.getRootPaths()));
     }
 
     @Nullable

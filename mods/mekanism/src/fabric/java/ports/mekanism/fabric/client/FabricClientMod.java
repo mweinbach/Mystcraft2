@@ -39,7 +39,6 @@ import ports.mekanism.lib.client.model.obj.ObjLoader;
 import ports.mekanism.lib.event.TickEvent;
 import ports.mekanism.lib.eventbus.api.EventPriority;
 import ports.mekanism.lib.fml.LogicalSide;
-import ports.mekanism.lib.fml.ModList;
 
 /**
  * The Fabric client entrypoint: fires Forge's client registration events, then client setup.
@@ -51,8 +50,7 @@ public final class FabricClientMod implements ClientModInitializer {
         FabricClientNetworking.install();
         ClientNetworking.register();
         FabricArmorRendering.register();
-        ModList.get().getModContainerById(Mekanism.MODID).orElseThrow(() -> new IllegalStateException("Mekanism is not loaded"))
-              .getEventBus().addListener(EventPriority.LOWEST, false, AddLayers.class, FabricArmorRendering::dropDuplicateArmorLayer);
+        FabricLifecycle.modBus(Mekanism.MODID).addListener(EventPriority.LOWEST, false, AddLayers.class, FabricArmorRendering::dropDuplicateArmorLayer);
         registerGameEvents();
 
         FabricLifecycle.postToMods(new RegisterKeyMappingsEvent());
@@ -64,9 +62,9 @@ public final class FabricClientMod implements ClientModInitializer {
         FabricLifecycle.postToMods(new RegisterItemDecorationsEvent());
         registerForgeGeometryLoaders();
         FabricLifecycle.forEachMod(container -> {
-            String namespace = container.getNamespace();
-            container.getEventBus().post(new ModelEvent.RegisterGeometryLoaders(namespace));
-            container.getEventBus().post(new RegisterGuiOverlaysEvent(namespace));
+            String namespace = container.namespace();
+            container.eventBus().post(new ModelEvent.RegisterGeometryLoaders(namespace));
+            container.eventBus().post(new RegisterGuiOverlaysEvent(namespace));
         });
         ModelLoadingRegistry.INSTANCE.registerModelProvider((manager, out) -> {
             Set<ResourceLocation> models = new HashSet<>();
@@ -86,7 +84,7 @@ public final class FabricClientMod implements ClientModInitializer {
      * setup once a GL context is current. Called just before the initial resource reload.
      */
     public static void beforeInitialResourceReload() {
-        FabricLifecycle.forEachMod(container -> container.getEventBus().post(new RegisterClientReloadListenersEvent(container.getNamespace())));
+        FabricLifecycle.forEachMod(container -> container.eventBus().post(new RegisterClientReloadListenersEvent(container.namespace())));
         FabricLifecycle.startClient();
     }
 

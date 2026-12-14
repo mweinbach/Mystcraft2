@@ -1,7 +1,8 @@
 package mekanism.common.lib;
 
-import net.minecraftforge.fml.ModContainer;
+import net.fabricmc.loader.api.FabricLoader;
 import org.apache.maven.artifact.versioning.ArtifactVersion;
+import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 
 /**
  * Version v2.0.0. Simple version handling for Mekanism.
@@ -50,8 +51,10 @@ public class Version {
     /**
      * Helper to make it so this is the only class with weird errors in IntelliJ (that don't actually exist), instead of having our main class also have "errors"
      */
-    public Version(ModContainer container) {
-        this(container.getModInfo().getVersion());
+    public Version(String modId) {
+        this(new DefaultArtifactVersion(FabricLoader.getInstance().getModContainer(modId)
+              .orElseThrow(() -> new IllegalStateException("Mod " + modId + " is not loaded"))
+              .getMetadata().getVersion().getFriendlyString()));
     }
 
     /**

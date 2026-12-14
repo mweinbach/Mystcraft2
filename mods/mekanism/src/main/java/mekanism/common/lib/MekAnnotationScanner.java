@@ -19,11 +19,8 @@ import java.util.function.Predicate;
 import mekanism.common.Mekanism;
 import mekanism.common.integration.computer.ComputerMethodMapper;
 import mekanism.common.inventory.container.sync.dynamic.SyncMapper;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.loading.moddiscovery.ModAnnotation;
-import net.minecraftforge.forgespi.language.IModFileInfo;
-import net.minecraftforge.forgespi.language.ModFileScanData;
-import net.minecraftforge.forgespi.language.ModFileScanData.AnnotationData;
+import mekanism.common.lib.ModuleScanData.AnnotationData;
+import mekanism.common.lib.ModuleScanData.EnumHolder;
 import org.jetbrains.annotations.Nullable;
 import org.objectweb.asm.Type;
 
@@ -35,10 +32,10 @@ public class MekAnnotationScanner {
         Map<ElementType, List<ScanData>> elementBasedScanData = new EnumMap<>(ElementType.class);
         addScanningSupport(scanners, elementBasedScanData, SyncMapper.INSTANCE, ComputerMethodMapper.INSTANCE);
         try {
-            for (ModFileScanData scanData : ModList.get().getAllScanData()) {
-                for (AnnotationData data : scanData.getAnnotations()) {
+            for (ModuleScanData scanData : ModuleScanData.get()) {
+                for (AnnotationData data : scanData.annotations()) {
                     //If the annotation is on a field, and is the sync type
-                    gatherScanData(elementBasedScanData, classNameCache, data, scanData.getIModInfoData());
+                    gatherScanData(elementBasedScanData, classNameCache, data, scanData);
                 }
             }
         } catch (Throwable throwable) {
@@ -60,7 +57,7 @@ public class MekAnnotationScanner {
     }
 
     private static void gatherScanData(Map<ElementType, List<ScanData>> elementBasedScanData, Map<String, Class<?>> classNameCache, AnnotationData data,
-          List<IModFileInfo> modFileData) {
+          ModuleScanData modFileData) {
         ElementType targetType = data.targetType();
         List<ScanData> elementScanData = elementBasedScanData.getOrDefault(targetType, Collections.emptyList());
         for (ScanData scannerData : elementScanData) {
@@ -70,7 +67,7 @@ public class MekAnnotationScanner {
                     if (clazz != null) {
                         //If the class was successfully found, add it to the known classes
                         scannerData.knownClasses.computeIfAbsent(clazz, c -> new ArrayList<>()).add(data);
-                        scannerData.modFileData.addAll(modFileData);
+                        scannerData.modFileData.add(modFileData);
                     }
                     //Annotations should be unique so if we found one match the other scanners shouldn't match that same annotation data
                     return;
@@ -115,7 +112,7 @@ public class MekAnnotationScanner {
     private static class ScanData {
 
         private final Map<Class<?>, List<AnnotationData>> knownClasses = new Object2ObjectOpenHashMap<>();
-        private final Set<IModFileInfo> modFileData = new HashSet<>();
+        private final Set<ModuleScanData> modFileData = new HashSet<>();
         private final Map<ElementType, Type[]> supportedTypes;
 
         public ScanData(BaseAnnotationScanner scanner) {
@@ -131,7 +128,7 @@ public class MekAnnotationScanner {
 
         protected abstract Map<ElementType, Type[]> getSupportedTypes();
 
-        protected abstract void collectScanData(Map<String, Class<?>> classNameCache, Map<Class<?>, List<AnnotationData>> knownClasses, Set<IModFileInfo> modFileData);
+        protected abstract void collectScanData(Map<String, Class<?>> classNameCache, Map<Class<?>, List<AnnotationData>> knownClasses, Set<ModuleScanData> modFileData);
 
         /**
          * Gets the value of an annotation or null if it is not present. Used for getting classes
@@ -157,13 +154,13 @@ public class MekAnnotationScanner {
             if (annotationData.containsKey(key)) {
                 Object value = annotationData.get(key);
                 //This should always be an enum holder, but check just in case
-                if (value instanceof ModAnnotation.EnumHolder enumHolder) {
+                if (value instanceof EnumHolder enumHolder) {
                     //Note: We ignore the description on the enumHolder, as we can just grab the enum's class
                     // directly from the default value
                     try {
-                        return Enum.valueOf(defaultValue.getDeclaringClass(), enumHolder.getValue());
+                        return Enum.valueOf(defaultValue.getDeclaringClass(), enumHolder.value());
                     } catch (IllegalArgumentException e) {
-                        Mekanism.logger.error("Could not find enum value of: {}. Defaulting.", enumHolder.getValue());
+                        Mekanism.logger.error("Could not find enum value of: {}. Defaulting.", enumHolder.value());
                     }
                 } else {
                     Mekanism.logger.warn("Unknown property value for enum should have been an enum holder. Defaulting.");
@@ -194,16 +191,16 @@ public class MekAnnotationScanner {
             if (annotationData.containsKey(key)) {
                 Object value = annotationData.get(key);
                 //This should always be an enum holder, but check just in case
-                if (value instanceof ModAnnotation.EnumHolder enumHolder) {
+                if (value instanceof EnumHolder enumHolder) {
                     //Note: We ignore the description on the enumHolder, as we can just grab the enum's class
                     // directly from the default value
                     try {
-                        T returnValue = Enum.valueOf(defaultValue.getDeclaringClass(), enumHolder.getValue());
+                        T returnValue = Enum.valueOf(defaultValue.getDeclaringClass(), enumHolder.value());
                         if (validator.test(returnValue)) {
                             return returnValue;
                         }
                     } catch (IllegalArgumentException e) {
-                        Mekanism.logger.error("Could not find enum value of: {}. Defaulting.", enumHolder.getValue());
+                        Mekanism.logger.error("Could not find enum value of: {}. Defaulting.", enumHolder.value());
                     }
                 } else {
                     Mekanism.logger.warn("Unknown property value for enum should have been an enum holder. Defaulting.");

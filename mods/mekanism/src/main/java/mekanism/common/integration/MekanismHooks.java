@@ -1,14 +1,11 @@
 package mekanism.common.integration;
 
-import java.util.List;
 import mekanism.common.integration.computer.computercraft.CCCapabilityHelper;
 import mekanism.common.integration.curios.CuriosIntegration;
 import mekanism.common.integration.gender.GenderCapabilityHelper;
 import mekanism.common.integration.recipestages.RecipeStagesCompat;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.InterModComms;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent;
+import net.fabricmc.loader.api.FabricLoader;
 
 /**
  * Hooks for Mekanism. Use to grab items or blocks out of different mods.
@@ -46,30 +43,30 @@ public final class MekanismHooks {
     public boolean WildfireGenderModLoaded;
 
     public void hookConstructor(final IEventBus bus) {
-        CraftTweakerLoaded = ModList.get().isLoaded(CRAFTTWEAKER_MOD_ID);
+        CraftTweakerLoaded = FabricLoader.getInstance().isModLoaded(CRAFTTWEAKER_MOD_ID);
         if (CraftTweakerLoaded) {
             registerCrTContent(bus);
         }
         // Curios on Forge, Trinkets on Fabric. One flag: the shared lookups behave the same for either mod.
         // Listeners have to be registered during construction. Client setup can run alongside common setup.
-        CuriosLoaded = ModList.get().isLoaded(CURIOS_MODID) || ModList.get().isLoaded(TRINKETS_MODID);
+        CuriosLoaded = FabricLoader.getInstance().isModLoaded(CURIOS_MODID) || FabricLoader.getInstance().isModLoaded(TRINKETS_MODID);
         if (CuriosLoaded) {
             CuriosIntegration.addListeners(bus);
             CuriosIntegration.installNative();
         }
-        WildfireGenderModLoaded = ModList.get().isLoaded(WILDFIRE_GENDER_MOD_ID);
+        WildfireGenderModLoaded = FabricLoader.getInstance().isModLoaded(WILDFIRE_GENDER_MOD_ID);
     }
 
     public void hookCommonSetup() {
-        ModList modList = ModList.get();
-        CCLoaded = modList.isLoaded(CC_MOD_ID);
-        DMELoaded = modList.isLoaded(DARK_MODE_EVERYWHERE_MODID);
-        IC2Loaded = modList.isLoaded(IC2_MOD_ID);
-        JEILoaded = modList.isLoaded(JEI_MOD_ID);
-        ProjectELoaded = modList.isLoaded(PROJECTE_MOD_ID);
-        RecipeStagesLoaded = modList.isLoaded(RECIPE_STAGES_MOD_ID);
-        TOPLoaded = modList.isLoaded(TOP_MOD_ID);
-        FluxNetworksLoaded = modList.isLoaded(FLUX_NETWORKS_MOD_ID);
+        FabricLoader modList = FabricLoader.getInstance();
+        CCLoaded = modList.isModLoaded(CC_MOD_ID);
+        DMELoaded = modList.isModLoaded(DARK_MODE_EVERYWHERE_MODID);
+        IC2Loaded = modList.isModLoaded(IC2_MOD_ID);
+        JEILoaded = modList.isModLoaded(JEI_MOD_ID);
+        ProjectELoaded = modList.isModLoaded(PROJECTE_MOD_ID);
+        RecipeStagesLoaded = modList.isModLoaded(RECIPE_STAGES_MOD_ID);
+        TOPLoaded = modList.isModLoaded(TOP_MOD_ID);
+        FluxNetworksLoaded = modList.isModLoaded(FLUX_NETWORKS_MOD_ID);
         if (RecipeStagesLoaded) {
             // Recipe Stages has only Forge builds. Its types stay in the Forge source set behind this shared facade.
             RecipeStagesCompat.load();
@@ -112,19 +109,14 @@ public final class MekanismHooks {
         }
     }
 
-    public void sendIMCMessages(InterModEnqueueEvent event) {
-        if (DMELoaded) {
-            //Note: While it is only strings, so it is safe to call and IMC validates the mods are loaded
-            // we add this check here, so we can skip iterating the list of things we want to blacklist when it is not present
-            sendDarkModeEverywhereIMC();
-        }
+    /**
+     * Port note: Forge's inter-mod messages to Dark Mode Everywhere and The One Probe are gone. Fabric has no IMC, and
+     * neither mod reads Mekanism's messages on Fabric, so upstream's {@code sendDarkModeEverywhereIMC} and TOP provider
+     * hand-off were dropped.
+     */
+    public void sendIMCMessages() {
         if (CuriosLoaded) {
             CuriosIntegration.sendIMC();
-        }
-        if (TOPLoaded) {
-            // The provider class is Forge-only. Resolving it by name keeps this shared class free of The One Probe
-            // types, so Fabric still compiles and loads when that mod is absent.
-            InterModComms.sendTo(TOP_MOD_ID, "getTheOneProbe", MekanismHooks::topProbe);
         }
         if (ProjectELoaded) {
             // NSS serializers and the recipe mappers are Forge-only. Resolving the helper by name keeps this shared
@@ -143,31 +135,7 @@ public final class MekanismHooks {
         }
     }
 
-    private static Object topProbe() {
-        try {
-            return Class.forName("mekanism.common.integration.lookingat.theoneprobe.TOPProvider").getDeclaredConstructor().newInstance();
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("The One Probe is loaded but Mekanism's provider failed to load", e);
-        }
-    }
-
     public boolean computerCompatEnabled() {
         return CCLoaded || OC2Loaded;
-    }
-
-    /**
-     * @apiNote DME only uses strings in IMC, so we can safely just include them here without worrying about classloading issues
-     */
-    private void sendDarkModeEverywhereIMC() {
-        List<String> methodBlacklist = List.of(
-              //Used for drawing fluids and chemicals in various GUIs including JEI as well as similar styled things
-              "mekanism.client.gui.GuiUtils:drawTiledSprite",
-              //MekaSuit HUD rendering (already configurable by the user)
-              "mekanism.client.render.HUDRenderer:renderCompass",
-              "mekanism.client.render.HUDRenderer:renderHUDElement"
-        );
-        for (String method : methodBlacklist) {
-            InterModComms.sendTo(DARK_MODE_EVERYWHERE_MODID, "dme-shaderblacklist", () -> method);
-        }
     }
 }

@@ -56,12 +56,11 @@ dragging are JEI features, and the port has not checked them through EMI. REI is
 
 ### IMC
 
-Forge's InterModComms does not exist on Fabric. The Fabric build rewrites `net.minecraftforge.fml.InterModComms` in the
-shared sources onto `ports.mekanism.lib.fml.InterModComms`, so `MekanismIMC` (the MekaSuit and Meka-Tool module
-messages) runs on that mirror. A Fabric addon that sends Mekanism IMC must compile against
-the port's Fabric jar and call `MekanismIMC` or `ports.mekanism.lib.fml.InterModComms.sendTo`. It cannot use Forge's
-class, or a copy of Mekanism's API built for Forge. Messages must be queued before Mekanism posts `InterModProcessEvent`:
-at the end of its main initializer on a dedicated server, and of its client initializer on a client. Fabric does not
-promise an initializer order between mods. On a dedicated server, a message sent from a main initializer that runs
-after Mekanism's is not delivered. `MekanismIMC` records the sender as `minecraft`, because a foreign mod has no active
-Mekanism mod container. The four-argument `sendTo` takes an explicit sender id.
+Forge's InterModComms does not exist on Fabric. `MekanismIMC` (the MekaSuit and Meka-Tool module messages) keeps its own
+queue: its helpers and `MekanismIMC.sendTo(sender, method, supplier)` add to it, and Mekanism reads it once every module's
+`IModLifecycle.enqueueIMC` has run. A Fabric addon that sends Mekanism IMC must compile against the port's Fabric jar and
+call `MekanismIMC`; it cannot use Forge's class, or a copy of Mekanism's API built for Forge. Messages must be queued
+before Mekanism reads them: at the end of its main initializer on a dedicated server, and of its client initializer on a
+client. Fabric does not promise an initializer order between mods. On a dedicated server, a message sent from a main
+initializer that runs after Mekanism's is not delivered. The module helpers record the module's namespace as the sender.
+Mekanism's own messages to Dark Mode Everywhere and The One Probe are gone: neither reads them on Fabric.

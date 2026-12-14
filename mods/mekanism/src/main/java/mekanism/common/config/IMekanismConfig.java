@@ -1,20 +1,20 @@
 package mekanism.common.config;
 
 import mekanism.common.config.value.CachedValue;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.fml.config.ModConfig;
+import mekanism.common.config.MekanismConfigSpec;
+import mekanism.common.config.MekanismModConfig;
 
 public interface IMekanismConfig {
 
     String getFileName();
 
-    ForgeConfigSpec getConfigSpec();
+    MekanismConfigSpec getConfigSpec();
 
     default boolean isLoaded() {
         return getConfigSpec().isLoaded();
     }
 
-    ModConfig.Type getConfigType();
+    MekanismModConfig.Type getConfigType();
 
     default void save() {
         getConfigSpec().save();

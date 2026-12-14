@@ -36,8 +36,8 @@ import org.jetbrains.annotations.Nullable;
 import ports.mekanism.lib.common.crafting.conditions.ICondition;
 import ports.mekanism.lib.common.crafting.conditions.IConditionSerializer;
 import ports.mekanism.lib.common.extensions.IForgeIngredient;
-import ports.mekanism.lib.fml.ModList;
 import ports.mekanism.lib.registries.ForgeRegistries;
+import ports.mekanism.platform.Platform;
 
 /**
  * Forge's data-file conditions and custom ingredient types, read on Fabric by the port's resource and ingredient
@@ -58,7 +58,7 @@ public final class CraftingHelper {
         register(simple("false", json -> new Simple("false", context -> false)));
         register(simple("mod_loaded", json -> {
             String modid = GsonHelper.getAsString(json, "modid");
-            return new Simple("mod_loaded", context -> ModList.get().isLoaded(modid));
+            return new Simple("mod_loaded", context -> Platform.isModLoaded(modid));
         }));
         register(simple("item_exists", json -> {
             ResourceLocation item = new ResourceLocation(GsonHelper.getAsString(json, "item"));
