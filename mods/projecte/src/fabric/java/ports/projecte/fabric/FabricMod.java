@@ -8,6 +8,7 @@ import moze_intel.projecte.PECore;
 import moze_intel.projecte.gameObjs.EnumFuelType;
 import moze_intel.projecte.gameObjs.registries.PEBlocks;
 import moze_intel.projecte.gameObjs.registries.PEItems;
+import moze_intel.projecte.utils.LogicalSides;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.registry.FuelRegistry;
 import ports.projecte.platform.Platform;
@@ -19,6 +20,7 @@ public final class FabricMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        LogicalSides.register();
         Platform.install(FabricPlatform.INSTANCE);
         FabricGameEvents.register();
         FabricLifecycle.addMod(PECore.MODID, PECore::new);

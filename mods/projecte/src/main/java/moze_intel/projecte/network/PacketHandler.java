@@ -25,13 +25,13 @@ import moze_intel.projecte.network.packets.to_server.KeyPressPKT;
 import moze_intel.projecte.network.packets.to_server.LeftClickArchangelPKT;
 import moze_intel.projecte.network.packets.to_server.SearchUpdatePKT;
 import moze_intel.projecte.network.packets.to_server.UpdateGemModePKT;
+import moze_intel.projecte.utils.LogicalSides;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
-import net.minecraftforge.server.ServerLifecycleHooks;
 
 public final class PacketHandler {
 
@@ -101,10 +101,10 @@ public final class PacketHandler {
 	}
 
 	public static void sendFragmentedEmcPacketToAll() {
-		if (ServerLifecycleHooks.getCurrentServer() != null) {
+		if (LogicalSides.currentServer() != null) {
 			SyncEmcPKT pkt = new SyncEmcPKT(serializeEmcData());
 			SyncFuelMapperPKT fuelPkt = FuelMapper.getSyncPacket();
-			for (ServerPlayer player : ServerLifecycleHooks.getCurrentServer().getPlayerList().getPlayers()) {
+			for (ServerPlayer player : LogicalSides.currentServer().getPlayerList().getPlayers()) {
 				sendFragmentedEmcPacket(player, pkt, fuelPkt);
 			}
 		}

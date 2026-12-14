@@ -7,12 +7,12 @@ import moze_intel.projecte.capability.ItemCapability;
 import moze_intel.projecte.capability.ItemCapabilityWrapper;
 import moze_intel.projecte.utils.Constants;
 import moze_intel.projecte.utils.EMCHelper;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
-import net.minecraftforge.fml.ModList;
 import org.jetbrains.annotations.Range;
 
 public class ItemPE extends Item {
@@ -28,7 +28,7 @@ public class ItemPE extends Item {
 	}
 
 	protected void addItemCapability(String modid, Supplier<Supplier<ItemCapability<?>>> capabilitySupplier) {
-		if (ModList.get().isLoaded(modid)) {
+		if (FabricLoader.getInstance().isModLoaded(modid)) {
 			supportedCapabilities.add(capabilitySupplier.get());
 		}
 	}

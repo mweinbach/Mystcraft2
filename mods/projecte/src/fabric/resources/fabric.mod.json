@@ -40,6 +40,30 @@
     ],
     "jade": [
       "moze_intel.projecte.integration.jade.PEJadePlugin"
+    ],
+    "projecte:emc_mapper": [
+      "moze_intel.projecte.emc.mappers.APICustomEMCMapper",
+      "moze_intel.projecte.emc.mappers.BrewingMapper",
+      "moze_intel.projecte.emc.mappers.CustomEMCMapper",
+      "moze_intel.projecte.emc.mappers.customConversions.CustomConversionMapper",
+      "moze_intel.projecte.emc.mappers.OreBlacklistMapper",
+      "moze_intel.projecte.emc.mappers.PackEMCMapper",
+      "moze_intel.projecte.emc.mappers.RawOreBlacklistMapper",
+      "moze_intel.projecte.emc.mappers.TippedArrowMapper",
+      "moze_intel.projecte.emc.mappers.WeatheredCopperMapper",
+      "moze_intel.projecte.emc.mappers.recipe.CraftingMapper",
+      "moze_intel.projecte.integration.crafttweaker.mappers.CrTConversionEMCMapper",
+      "moze_intel.projecte.integration.crafttweaker.mappers.CrTCustomEMCMapper"
+    ],
+    "projecte:recipe_type_mapper": [
+      "moze_intel.projecte.emc.mappers.recipe.FallbackRecipeTypeMapper",
+      "moze_intel.projecte.emc.mappers.recipe.SmithingRecipeMapper",
+      "moze_intel.projecte.emc.mappers.recipe.VanillaRecipeTypeMapper"
+    ],
+    "projecte:nbt_processor": [
+      "moze_intel.projecte.emc.nbt.processor.DamageProcessor",
+      "moze_intel.projecte.emc.nbt.processor.EnchantmentProcessor",
+      "moze_intel.projecte.emc.nbt.processor.StoredEMCProcessor"
     ]
   },
   "suggests": {

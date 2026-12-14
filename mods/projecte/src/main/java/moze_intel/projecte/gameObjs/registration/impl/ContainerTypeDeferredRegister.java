@@ -2,6 +2,7 @@ package moze_intel.projecte.gameObjs.registration.impl;
 
 import moze_intel.projecte.gameObjs.registration.INamedEntry;
 import moze_intel.projecte.gameObjs.registration.WrappedDeferredRegister;
+import moze_intel.projecte.utils.LogicalSides;
 import moze_intel.projecte.utils.WorldHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -10,7 +11,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.IContainerFactory;
 import net.minecraftforge.registries.ForgeRegistries;
 
@@ -37,17 +37,16 @@ public class ContainerTypeDeferredRegister extends WrappedDeferredRegister<MenuT
 		if (buf == null) {
 			throw new IllegalArgumentException("Null packet buffer");
 		}
-		return DistExecutor.unsafeRunForDist(() -> () -> {
-			BlockPos pos = buf.readBlockPos();
-			BE blockEntity = WorldHelper.getBlockEntity(type, Minecraft.getInstance().level, pos);
-			if (blockEntity == null) {
-				throw new IllegalStateException("Client could not locate block entity at " + pos + " for block entity container. "
-												+ "This is likely caused by a mod breaking client side block entity lookup");
-			}
-			return blockEntity;
-		}, () -> () -> {
+		if (!LogicalSides.isPhysicalClient()) {
 			throw new RuntimeException("Shouldn't be called on server!");
-		});
+		}
+		BlockPos pos = buf.readBlockPos();
+		BE blockEntity = WorldHelper.getBlockEntity(type, Minecraft.getInstance().level, pos);
+		if (blockEntity == null) {
+			throw new IllegalStateException("Client could not locate block entity at " + pos + " for block entity container. "
+											+ "This is likely caused by a mod breaking client side block entity lookup");
+		}
+		return blockEntity;
 	}
 
 	@FunctionalInterface

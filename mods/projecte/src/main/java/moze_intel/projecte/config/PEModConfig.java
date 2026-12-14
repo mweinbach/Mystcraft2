@@ -4,11 +4,11 @@ import com.electronwill.nightconfig.core.file.CommentedFileConfig;
 import java.nio.file.Path;
 import java.util.function.Function;
 import moze_intel.projecte.PECore;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.config.ConfigFileTypeHandler;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
-import net.minecraftforge.fml.loading.FMLPaths;
 
 /**
  * Custom {@link ModConfig} implementation that allows for rerouting the server config from being in the worlds folder to being in the normal config folder. This allows
@@ -41,7 +41,7 @@ public class PEModConfig extends ModConfig {
 		private static Path getPath(Path configBasePath) {
 			//Intercept server config path reading for ProjectE configs and reroute it to the normal config directory
 			if (configBasePath.endsWith("serverconfig")) {
-				return FMLPaths.CONFIGDIR.get();
+				return FabricLoader.getInstance().getConfigDir();
 			}
 			return configBasePath;
 		}

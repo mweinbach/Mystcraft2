@@ -23,11 +23,11 @@ import moze_intel.projecte.integration.jei.collectors.CollectorRecipeCategory;
 import moze_intel.projecte.integration.jei.collectors.FuelUpgradeRecipe;
 import moze_intel.projecte.integration.jei.world_transmute.WorldTransmuteRecipeCategory;
 import moze_intel.projecte.utils.EMCHelper;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fml.ModList;
 import org.jetbrains.annotations.NotNull;
 
 @JeiPlugin
@@ -37,7 +37,7 @@ public class PEJeiPlugin implements IModPlugin {
 
 	/** PEEmiPlugin registers the same categories, recipes and workstations when EMI is installed. */
 	private static boolean emiLoaded() {
-		return ModList.get().isLoaded("emi");
+		return FabricLoader.getInstance().isModLoaded("emi");
 	}
 
 	@NotNull

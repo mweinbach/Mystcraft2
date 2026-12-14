@@ -11,7 +11,9 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
+import java.util.function.ToIntFunction;
 import moze_intel.projecte.PECore;
 import moze_intel.projecte.api.mapper.EMCMapper;
 import moze_intel.projecte.api.mapper.IEMCMapper;
@@ -20,88 +22,84 @@ import moze_intel.projecte.api.mapper.recipe.RecipeTypeMapper;
 import moze_intel.projecte.api.nbt.INBTProcessor;
 import moze_intel.projecte.api.nbt.NBTProcessor;
 import moze_intel.projecte.api.nss.NormalizedSimpleStack;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.forgespi.language.ModFileScanData;
-import net.minecraftforge.forgespi.language.ModFileScanData.AnnotationData;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
 import org.jetbrains.annotations.Nullable;
-import org.objectweb.asm.Type;
 
+/**
+ * Finds ProjectE's mappers and NBT processors. Upstream found them through the annotations Forge collects while scanning
+ * mod files; on Fabric each one is declared in its mod's {@code fabric.mod.json} under the entrypoint
+ * {@value #EMC_MAPPER_ENTRYPOINT}, {@value #RECIPE_TYPE_MAPPER_ENTRYPOINT} or {@value #NBT_PROCESSOR_ENTRYPOINT}, and
+ * still carries its annotation for the priority, the required mods and the {@code Instance} field.
+ */
 public class AnnotationHelper {
 
-	private static final Type MAPPER_TYPE = Type.getType(EMCMapper.class);
-	private static final Type RECIPE_TYPE_MAPPER_TYPE = Type.getType(RecipeTypeMapper.class);
-	private static final Type NBT_PROCESSOR_TYPE = Type.getType(NBTProcessor.class);
+	public static final String EMC_MAPPER_ENTRYPOINT = "projecte:emc_mapper";
+	public static final String RECIPE_TYPE_MAPPER_ENTRYPOINT = "projecte:recipe_type_mapper";
+	public static final String NBT_PROCESSOR_ENTRYPOINT = "projecte:nbt_processor";
 
 	public static List<INBTProcessor> getNBTProcessors() {
-		ModList modList = ModList.get();
-		List<INBTProcessor> nbtProcessors = new ArrayList<>();
-		Map<INBTProcessor, Integer> priorities = new HashMap<>();
-		for (ModFileScanData scanData : modList.getAllScanData()) {
-			for (AnnotationData data : scanData.getAnnotations()) {
-				if (NBT_PROCESSOR_TYPE.equals(data.annotationType()) && checkRequiredMods(data)) {
-					//If all the mods were loaded then attempt to get the processor
-					INBTProcessor processor = getNBTProcessor(data.memberName());
-					if (processor != null) {
-						int priority = getPriority(data);
-						nbtProcessors.add(processor);
-						priorities.put(processor, priority);
-						PECore.LOGGER.info("Found and loaded NBT Processor: {}, with priority {}", processor.getName(), priority);
-					}
-				}
-			}
-		}
-		nbtProcessors.sort(Collections.reverseOrder(Comparator.comparing(priorities::get)));
-		return nbtProcessors;
+		return load(NBT_PROCESSOR_ENTRYPOINT, NBTProcessor.class, NBTProcessor::requiredMods, NBTProcessor::priority, AnnotationHelper::getNBTProcessor,
+				(processor, priority) -> PECore.LOGGER.info("Found and loaded NBT Processor: {}, with priority {}", processor.getName(), priority));
 	}
 
 	public static List<IRecipeTypeMapper> getRecipeTypeMappers() {
-		ModList modList = ModList.get();
-		List<IRecipeTypeMapper> recipeTypeMappers = new ArrayList<>();
-		Map<IRecipeTypeMapper, Integer> priorities = new HashMap<>();
-		for (ModFileScanData scanData : modList.getAllScanData()) {
-			for (AnnotationData data : scanData.getAnnotations()) {
-				if (RECIPE_TYPE_MAPPER_TYPE.equals(data.annotationType()) && checkRequiredMods(data)) {
-					//If all the mods were loaded then attempt to get the processor
-					IRecipeTypeMapper mapper = getRecipeTypeMapper(data.memberName());
-					if (mapper != null) {
-						int priority = getPriority(data);
-						recipeTypeMappers.add(mapper);
-						priorities.put(mapper, priority);
-						PECore.LOGGER.info("Found and loaded RecipeType Mapper: {}, with priority {}", mapper.getName(), priority);
-					}
-				}
-			}
-		}
-		recipeTypeMappers.sort(Collections.reverseOrder(Comparator.comparing(priorities::get)));
-		return recipeTypeMappers;
+		return load(RECIPE_TYPE_MAPPER_ENTRYPOINT, RecipeTypeMapper.class, RecipeTypeMapper::requiredMods, RecipeTypeMapper::priority,
+				AnnotationHelper::getRecipeTypeMapper,
+				(mapper, priority) -> PECore.LOGGER.info("Found and loaded RecipeType Mapper: {}, with priority {}", mapper.getName(), priority));
 	}
 
 	//Note: We don't bother caching this value because EMCMappingHandler#loadMappers caches our processed result
 	public static List<IEMCMapper<NormalizedSimpleStack, Long>> getEMCMappers() {
-		ModList modList = ModList.get();
-		List<IEMCMapper<NormalizedSimpleStack, Long>> emcMappers = new ArrayList<>();
-		Map<IEMCMapper<NormalizedSimpleStack, Long>, Integer> priorities = new HashMap<>();
-		for (ModFileScanData scanData : modList.getAllScanData()) {
-			for (AnnotationData data : scanData.getAnnotations()) {
-				if (MAPPER_TYPE.equals(data.annotationType()) && checkRequiredMods(data)) {
-					//If all the mods were loaded then attempt to get the mapper
-					IEMCMapper<?, ?> mapper = getEMCMapper(data.memberName());
-					if (mapper != null) {
-						try {
-							IEMCMapper<NormalizedSimpleStack, Long> emcMapper = (IEMCMapper<NormalizedSimpleStack, Long>) mapper;
-							int priority = getPriority(data);
-							emcMappers.add(emcMapper);
-							priorities.put(emcMapper, priority);
-							PECore.LOGGER.info("Found and loaded EMC mapper: {}, with priority {}", mapper.getName(), priority);
-						} catch (ClassCastException e) {
-							PECore.LOGGER.error("{}: Is not a mapper for {}, to {}", mapper.getClass(), NormalizedSimpleStack.class, Long.class, e);
-						}
-					}
+		return load(EMC_MAPPER_ENTRYPOINT, EMCMapper.class, EMCMapper::requiredMods, EMCMapper::priority, className -> {
+			IEMCMapper<?, ?> mapper = getEMCMapper(className);
+			if (mapper == null) {
+				return null;
+			}
+			try {
+				return (IEMCMapper<NormalizedSimpleStack, Long>) mapper;
+			} catch (ClassCastException e) {
+				PECore.LOGGER.error("{}: Is not a mapper for {}, to {}", mapper.getClass(), NormalizedSimpleStack.class, Long.class, e);
+				return null;
+			}
+		}, (mapper, priority) -> PECore.LOGGER.info("Found and loaded EMC mapper: {}, with priority {}", mapper.getName(), priority));
+	}
+
+	private static <T, A extends Annotation> List<T> load(String entrypoint, Class<A> annotationType, Function<A, String[]> requiredMods,
+			ToIntFunction<A> priority, Function<String, T> create, BiConsumer<T, Integer> loaded) {
+		List<T> instances = new ArrayList<>();
+		Map<T, Integer> priorities = new HashMap<>();
+		for (EntrypointContainer<Object> container : FabricLoader.getInstance().getEntrypointContainers(entrypoint, Object.class)) {
+			String className = container.getDefinition();
+			A annotation = getAnnotation(className, annotationType);
+			if (annotation == null) {
+				PECore.LOGGER.error("{} is declared as a {} entrypoint but is not annotated with @{}", className, entrypoint, annotationType.getSimpleName());
+				continue;
+			}
+			if (checkRequiredMods(className, requiredMods.apply(annotation))) {
+				//If all the mods were loaded then attempt to get the instance
+				T instance = create.apply(className);
+				if (instance != null) {
+					int instancePriority = priority.applyAsInt(annotation);
+					instances.add(instance);
+					priorities.put(instance, instancePriority);
+					loaded.accept(instance, instancePriority);
 				}
 			}
 		}
-		emcMappers.sort(Collections.reverseOrder(Comparator.comparing(priorities::get)));
-		return emcMappers;
+		instances.sort(Collections.reverseOrder(Comparator.comparing(priorities::get)));
+		return instances;
+	}
+
+	@Nullable
+	private static <A extends Annotation> A getAnnotation(String className, Class<A> annotationType) {
+		try {
+			//Don't initialize the class: one whose required mods are missing must not run its static initializer
+			return Class.forName(className, false, AnnotationHelper.class.getClassLoader()).getAnnotation(annotationType);
+		} catch (ClassNotFoundException | LinkageError e) {
+			PECore.LOGGER.error("Failed to load: {}", className, e);
+			return null;
+		}
 	}
 
 	@Nullable
@@ -158,24 +156,12 @@ public class AnnotationHelper {
 		return null;
 	}
 
-	private static boolean checkRequiredMods(AnnotationData data) {
-		Map<String, Object> annotationData = data.annotationData();
-		if (annotationData.containsKey("requiredMods")) {
-			//Check if all the mods the EMCMapper wants to be loaded are loaded
-			List<String> requiredMods = (List<String>) annotationData.get("requiredMods");
-			if (requiredMods.stream().anyMatch(modid -> !ModList.get().isLoaded(modid))) {
-				PECore.debugLog("Skipped checking class {}, as its required mods ({}) are not loaded.", data.memberName(), Arrays.toString(requiredMods.toArray()));
-				return false;
-			}
+	private static boolean checkRequiredMods(String className, String[] requiredMods) {
+		//Check if all the mods the mapper wants to be loaded are loaded; an empty string means no dependency
+		if (Arrays.stream(requiredMods).anyMatch(modid -> !modid.isEmpty() && !FabricLoader.getInstance().isModLoaded(modid))) {
+			PECore.debugLog("Skipped checking class {}, as its required mods ({}) are not loaded.", className, Arrays.toString(requiredMods));
+			return false;
 		}
 		return true;
-	}
-
-	private static int getPriority(AnnotationData data) {
-		Map<String, Object> annotationData = data.annotationData();
-		if (annotationData.containsKey("priority")) {
-			return (int) annotationData.get("priority");
-		}
-		return 0;
 	}
 }

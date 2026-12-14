@@ -5,12 +5,12 @@ import moze_intel.projecte.api.capabilities.item.IItemEmcHolder;
 import moze_intel.projecte.capability.EmcHolderItemCapabilityWrapper;
 import moze_intel.projecte.integration.IntegrationHelper;
 import moze_intel.projecte.utils.EMCHelper;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Range;
 
@@ -53,7 +53,7 @@ public class KleinStar extends ItemPE implements IItemEmcHolder, IBarHelper {
 	@Override
 	public InteractionResultHolder<ItemStack> use(Level level, Player player, @NotNull InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
-		if (!level.isClientSide && !FMLEnvironment.production) {
+		if (!level.isClientSide && FabricLoader.getInstance().isDevelopmentEnvironment()) {
 			setEmc(stack, EMCHelper.getKleinStarMaxEmc(stack));
 			return InteractionResultHolder.success(stack);
 		}

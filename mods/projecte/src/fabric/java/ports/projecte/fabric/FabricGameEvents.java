@@ -55,7 +55,6 @@ import ports.projecte.lib.fml.LogicalSide;
 import ports.projecte.lib.fml.config.ConfigTracker;
 import ports.projecte.lib.fml.config.ModConfig;
 import ports.projecte.lib.fml.loading.FMLPaths;
-import ports.projecte.lib.server.permission.PermissionAPI;
 
 /**
  * Fires the port's Forge game events from Fabric API callbacks. Events without a Fabric callback are fired by the
@@ -123,7 +122,6 @@ public final class FabricGameEvents {
         Path serverConfigs = server.getWorldPath(LevelResource.ROOT).resolve("serverconfig");
         copyDefaultServerConfigs(serverConfigs);
         ConfigTracker.INSTANCE.loadConfigs(ModConfig.Type.SERVER, serverConfigs);
-        PermissionAPI.initializePermissionAPI();
         post(new ServerStartingEvent(server));
     }
 

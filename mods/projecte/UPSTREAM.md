@@ -35,6 +35,15 @@ Shared code stays upstream's. The edits, each listed here:
 | `emc/EMCMappingHandler` | `map` records the mappers' output, takes `PackEMCMapper`'s values separately, and generates through `PackValueFiller` (one upstream mapping, then gap-filling passes with every upstream value pinned) | Pack values must not change any value ProjectE computes or open a loop its graph can see; with no pack values the result is upstream's single pass |
 | `mods.toml` (removed with the Forge build) | Upstream's Gradle tokens filled in (`[43,)`, `[1.19.2]`, `[43.1.3,)`; the version from `port.properties`), `updateJSONURL` removed, and `issueTrackerURL` pointed at this repository | Upstream's `mods.toml` used ProjectE's own Gradle property names (not `port.properties` keys), its update feed would offer upstream's jar, and port bugs belong here |
 
+### Native Fabric rewrite
+
+The port's Forge API mirror (`ports.projecte.lib`) is being removed one subsystem at a time; each step moves the
+shared sources onto Fabric Loader, Fabric API or vanilla directly, and edits upstream files to do it.
+
+| Step | Upstream files changed | Change |
+| --- | --- | --- |
+| Loader basics | `PECore`, `PEPermissions`, `config/ProjectEConfig`, `config/PEModConfig`, `utils/AnnotationHelper`, `utils/PlayerHelper`, `impl/TransmutationProxyImpl`, `impl/TransmutationOffline`, `events/PlayerEvents`, `network/PacketHandler`, `network/commands/ShowBagCMD`, `emc/EMCMappingHandler`, `emc/mappers/PackEMCMapper`, `gameObjs/customRecipes/PhiloStoneSmeltingRecipe`, `gameObjs/items/ItemPE`, `gameObjs/items/KleinStar`, `gameObjs/items/armor/GemFeet`, `gameObjs/registration/impl/ContainerTypeDeferredRegister`, `rendering/LayerYue`, `ClientRegistration`, `integration/jei/PEJeiPlugin`; new `utils/LogicalSides`; `network/ThreadCheckUpdate` removed | `ModList`, `FMLEnvironment` and `FMLPaths` became `FabricLoader`; `ServerLifecycleHooks` and thread-group checks became `LogicalSides` (the server tracked through Fabric API's lifecycle events); `DistExecutor` became an environment check. Permission nodes (`projecte.command.*`, same names and defaults) are checked through fabric-permissions-api. EMC mappers, recipe type mappers and NBT processors are declared as the `projecte:emc_mapper`, `projecte:recipe_type_mapper` and `projecte:nbt_processor` entrypoints instead of found by annotation scanning; the annotations still give priority, required mods and `Instance` fields. The update checker is gone: it could only ever point at upstream's Forge downloads. |
+
 `// region forge-only` ... `// endregion forge-only` blocks are blanked (markers included) in the Fabric copy, so line
 numbers still match the shared source.
 
