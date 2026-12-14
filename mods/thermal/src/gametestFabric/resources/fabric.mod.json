@@ -17,7 +17,8 @@
       "cofh.gametest.RedstoneArsenalGameTests",
       "cofh.gametest.ThermalDynamicsLegacyGameTests",
       "cofh.gametest.ThermalDynamicsGuiGameTests",
-      "cofh.gametest.ThermalDynamicsTransportGameTests"
+      "cofh.gametest.ThermalDynamicsTransportGameTests",
+      "cofh.gametest.ThermalTrinketsGameTests"
     ]
   },
   "depends": {
