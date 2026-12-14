@@ -6,7 +6,7 @@ import mekanism.api.math.FloatingLong;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.fluids.FluidStack;
+import mekanism.api.fluid.FluidStack;
 
 public class HwylaLookingAtHelper implements LookingAtHelper {
 

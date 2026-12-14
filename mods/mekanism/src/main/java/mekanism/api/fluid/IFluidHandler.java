@@ -1,11 +1,11 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - Mekanism's own fluid API on Fabric.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.fluids.capability;
+package mekanism.api.fluid;
 
 import org.jetbrains.annotations.NotNull;
-import ports.mekanism.lib.fluids.FluidStack;
+import mekanism.api.fluid.FluidStack;
 
 /**
  * A fluid inventory measured in millibuckets. On Fabric 1 mB is 81 droplets.

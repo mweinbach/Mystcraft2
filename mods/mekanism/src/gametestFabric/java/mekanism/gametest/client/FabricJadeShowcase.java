@@ -36,7 +36,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.material.Fluids;
-import ports.mekanism.lib.fluids.FluidStack;
+import mekanism.api.fluid.FluidStack;
 
 /**
  * Opens one creative world, looks at a powered electric pump, and writes the frame with Jade's tooltip visible.

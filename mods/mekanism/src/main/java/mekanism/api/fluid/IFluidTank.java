@@ -1,11 +1,11 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - Mekanism's own fluid API on Fabric.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.fluids;
+package mekanism.api.fluid;
 
 import org.jetbrains.annotations.NotNull;
-import ports.mekanism.lib.fluids.capability.IFluidHandler.FluidAction;
+import mekanism.api.fluid.IFluidHandler.FluidAction;
 
 public interface IFluidTank {
 

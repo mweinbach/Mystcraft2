@@ -40,7 +40,7 @@ import org.jetbrains.annotations.Nullable;
 import ports.mekanism.lib.api.distmarker.Dist;
 import ports.mekanism.lib.common.capabilities.Capability;
 import ports.mekanism.lib.common.util.LazyOptional;
-import ports.mekanism.lib.fluids.FluidStack;
+import mekanism.api.fluid.FluidStack;
 import ports.mekanism.lib.fluids.FluidTypes;
 import ports.mekanism.lib.network.NetworkDirection;
 import ports.mekanism.lib.registries.IForgeRegistry;
