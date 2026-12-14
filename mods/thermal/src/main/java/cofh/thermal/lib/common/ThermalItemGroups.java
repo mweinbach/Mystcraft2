@@ -1,6 +1,10 @@
 package cofh.thermal.lib.common;
 
+import net.fabricmc.fabric.api.client.itemgroup.FabricItemGroupBuilder;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 
@@ -23,86 +27,36 @@ public class ThermalItemGroups {
         return modA == null || modB == null ? 0 : modA.compareTo(modB);
     };
 
-    public static final CreativeModeTab THERMAL_BLOCKS = new CreativeModeTab(-1, ID_THERMAL + ".blocks") {
+    public static final CreativeModeTab THERMAL_BLOCKS = sortedTab("blocks", ID_ENDERIUM_BLOCK);
 
-        @Override
-        public void fillItemList(NonNullList<ItemStack> list) {
+    public static final CreativeModeTab THERMAL_DEVICES = sortedTab("devices", ID_TINKER_BENCH);
 
-            super.fillItemList(list);
-            list.sort(MOD_ID_COMPARISON);
-        }
+    public static final CreativeModeTab THERMAL_ITEMS = sortedTab("items", "signalum_gear");
 
-        @Override
-        public ItemStack makeIcon() {
+    public static final CreativeModeTab THERMAL_FOODS = sortedTab("foods", ID_APPLE_BLOCK);
 
-            return new ItemStack(ITEMS.get(ID_ENDERIUM_BLOCK));
-        }
-    };
-
-    public static final CreativeModeTab THERMAL_DEVICES = new CreativeModeTab(-1, ID_THERMAL + ".devices") {
-
-        @Override
-        public void fillItemList(NonNullList<ItemStack> list) {
-
-            super.fillItemList(list);
-            list.sort(MOD_ID_COMPARISON);
-        }
-
-        @Override
-        public ItemStack makeIcon() {
-
-            return new ItemStack(ITEMS.get(ID_TINKER_BENCH));
-        }
-    };
-
-    public static final CreativeModeTab THERMAL_ITEMS = new CreativeModeTab(-1, ID_THERMAL + ".items") {
-
-        @Override
-        public void fillItemList(NonNullList<ItemStack> list) {
-
-            super.fillItemList(list);
-            list.sort(MOD_ID_COMPARISON);
-        }
-
-        @Override
-        public ItemStack makeIcon() {
-
-            return new ItemStack(ITEMS.get("signalum_gear"));
-        }
-    };
-
-    public static final CreativeModeTab THERMAL_FOODS = new CreativeModeTab(-1, ID_THERMAL + ".foods") {
-
-        @Override
-        public void fillItemList(NonNullList<ItemStack> list) {
-
-            super.fillItemList(list);
-            list.sort(MOD_ID_COMPARISON);
-        }
-
-        @Override
-        public ItemStack makeIcon() {
-
-            return new ItemStack(ITEMS.get(ID_APPLE_BLOCK));
-        }
-    };
-
-    public static final CreativeModeTab THERMAL_TOOLS = new CreativeModeTab(-1, ID_THERMAL + ".tools") {
-
-        @Override
-        public void fillItemList(NonNullList<ItemStack> list) {
-
-            super.fillItemList(list);
-            list.sort(MOD_ID_COMPARISON);
-        }
-
-        @Override
-        public ItemStack makeIcon() {
-
-            return new ItemStack(ITEMS.get(ID_WRENCH));
-        }
-    };
+    public static final CreativeModeTab THERMAL_TOOLS = sortedTab("tools", ID_WRENCH);
 
     public static CreativeModeTab THERMAL_MISC; // TODO: Florbs, Morbs
+
+
+    /**
+     * Fabric replacement for Forge's index-less CreativeModeTab constructor: Fabric API grows the tab array,
+     * and the tab lists its items sorted by mod id like upstream's fillItemList override.
+     */
+    private static CreativeModeTab sortedTab(String name, String iconId) {
+
+        return FabricItemGroupBuilder.create(new ResourceLocation(ID_THERMAL, name))
+                .icon(() -> new ItemStack(ITEMS.get(iconId)))
+                .appendItems((stacks, tab) -> {
+                    NonNullList<ItemStack> list = NonNullList.create();
+                    for (Item item : Registry.ITEM) {
+                        item.fillItemCategory(tab, list);
+                    }
+                    list.sort(MOD_ID_COMPARISON);
+                    stacks.addAll(list);
+                })
+                .build();
+    }
 
 }
