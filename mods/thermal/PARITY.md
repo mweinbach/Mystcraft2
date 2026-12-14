@@ -22,7 +22,9 @@ come.
     (Team Reborn Energy) and `thermal:fluid_storage` (Fabric fluid storage). Fabric's Transfer API and Team Reborn
     Energy define no shared entity lookup, so only mods that query these two lookups see the storages; upstream's
     capabilities were Forge's shared ones. TNT minecarts offered no capabilities upstream.
-  - The Flux Drill and Saw no longer answer Forge `ToolAction` queries (other mods asking "can this dig or strip?").
+  - Fabric has no `ToolAction`s. The Flux Drill is tagged `#c:pickaxes` and `#c:shovels` and the Flux Saw `#c:axes`, so
+    other mods' "is this a pickaxe/axe?" tag checks see them; a mod asking about a single action (stripping, scraping)
+    some other way does not.
   - Glimmercap and Fluxtooth mushroom light can no longer be turned off by config: Fabric reads block light from the
     block state, fixed at registration. Fluxtooth's redstone signal option still works.
   - Grass seed drops are added to the grass, tall grass, fern and large fern tables (upstream matched those blocks);

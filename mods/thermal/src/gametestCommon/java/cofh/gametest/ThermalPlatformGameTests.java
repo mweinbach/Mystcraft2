@@ -1,5 +1,6 @@
 package cofh.gametest;
 
+import cofh.lib.api.item.IEnergyContainerItem;
 import cofh.lib.transfer.EntityTransfer;
 import cofh.thermal.locomotion.entity.EnergyMinecart;
 import cofh.thermal.locomotion.entity.FluidMinecart;
@@ -15,9 +16,12 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.entity.vehicle.Minecart;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
@@ -33,6 +37,12 @@ public class ThermalPlatformGameTests implements FabricGameTest {
     private static ResourceLocation id(String path) {
 
         return new ResourceLocation(path);
+    }
+
+    private static Item item(String id) {
+
+        assertTrue(Registry.ITEM.containsKey(id(id)), "Missing item " + id);
+        return Registry.ITEM.get(id(id));
     }
 
     private static BlockState fluidSource(String id) {
@@ -110,6 +120,28 @@ public class ThermalPlatformGameTests implements FabricGameTest {
         assertTrue(EntityTransfer.FLUID.find(energyCart, null) == null, "The energy minecart answered thermal:fluid_storage");
         assertTrue(EntityTransfer.ENERGY.find(vanillaCart, null) == null && EntityTransfer.FLUID.find(vanillaCart, null) == null,
                 "A vanilla minecart answered a Thermal entity lookup");
+        helper.succeed();
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void fluxToolsJoinToolTags(GameTestHelper helper) {
+
+        ItemStack drill = new ItemStack(item("thermal:flux_drill"));
+        ItemStack saw = new ItemStack(item("thermal:flux_saw"));
+        for (String tag : new String[]{"c:pickaxes", "c:shovels", "forge:tools/pickaxes", "forge:tools/shovels", "forge:tools"}) {
+            assertTrue(drill.is(TagKey.create(Registry.ITEM_REGISTRY, id(tag))), "The Flux Drill is not in #" + tag);
+        }
+        for (String tag : new String[]{"c:axes", "forge:tools/axes", "forge:tools"}) {
+            assertTrue(saw.is(TagKey.create(Registry.ITEM_REGISTRY, id(tag))), "The Flux Saw is not in #" + tag);
+        }
+        assertTrue(!drill.is(TagKey.create(Registry.ITEM_REGISTRY, id("c:axes"))), "The Flux Drill is in #c:axes");
+        assertTrue(!saw.is(TagKey.create(Registry.ITEM_REGISTRY, id("c:pickaxes"))), "The Flux Saw is in #c:pickaxes");
+        // The tags change nothing about mining, which the items decide themselves.
+        ((IEnergyContainerItem) drill.getItem()).receiveEnergy(drill, Integer.MAX_VALUE, false);
+        ((IEnergyContainerItem) saw.getItem()).receiveEnergy(saw, Integer.MAX_VALUE, false);
+        assertTrue(drill.isCorrectToolForDrops(Blocks.STONE.defaultBlockState()), "A charged Flux Drill cannot harvest stone");
+        assertTrue(!saw.isCorrectToolForDrops(Blocks.STONE.defaultBlockState()), "A charged Flux Saw harvests stone");
+        assertTrue(saw.getDestroySpeed(Blocks.OAK_LOG.defaultBlockState()) > 1.0F, "A charged Flux Saw cuts logs at hand speed");
         helper.succeed();
     }
 
