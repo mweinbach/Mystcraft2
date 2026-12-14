@@ -7,6 +7,9 @@
   "license": "LicenseRef-CoFH-DBAJ-2",
   "environment": "*",
   "entrypoints": {
+    "client": [
+      "cofh.gametest.client.ThermalDynamicsAutotest"
+    ],
     "fabric-gametest": [
       "cofh.gametest.ThermalGameTests",
       "cofh.gametest.ThermalAddonGameTests",
@@ -17,7 +20,8 @@
       "cofh.gametest.RedstoneArsenalGameTests",
       "cofh.gametest.ThermalDynamicsLegacyGameTests",
       "cofh.gametest.ThermalDynamicsGuiGameTests",
-      "cofh.gametest.ThermalDynamicsTransportGameTests"
+      "cofh.gametest.ThermalDynamicsTransportGameTests",
+      "cofh.gametest.ThermalDynamicsExtraDuctGameTests"
     ]
   },
   "depends": {

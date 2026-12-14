@@ -111,6 +111,16 @@ loom {
     runs {
         client { runDir '../run/fabric-client' }
         server { runDir '../run/fabric-server'; programArg '--nogui' }
+        // Development-only rendering check: builds a scene of every Thermal Dynamics duct, attachment, cover and
+        // menu in a superflat world and screenshots it to build/autotest-client/autotest (opens a game window).
+        autotestClient {
+            client()
+            name 'Thermal Dynamics Autotest Client'
+            source sourceSets.gametest
+            runDir 'build/autotest-client'
+            programArgs '--width', '1280', '--height', '720'
+            vmArg '-Dthermaldynamics.autotest=true'
+        }
         gametest {
             server()
             name 'Thermal Fabric Game Tests'
@@ -121,6 +131,9 @@ loom {
             vmArg "-Demc.values=${file('../emc/values.json')}"
         }
     }
+}
+tasks.named('runAutotestClient') {
+    doFirst { delete layout.buildDirectory.dir('autotest-client/saves'), layout.buildDirectory.dir('autotest-client/autotest') }
 }
 tasks.named('runGametest') {
     // Item Alchemy only reads default_emcs when it has no saved emc_config.json.
