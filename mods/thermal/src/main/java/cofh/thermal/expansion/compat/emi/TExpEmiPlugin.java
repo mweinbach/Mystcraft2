@@ -15,6 +15,7 @@ import cofh.thermal.core.util.managers.machine.FurnaceRecipeManager;
 import cofh.thermal.core.util.recipes.machine.BottlerRecipe;
 import cofh.thermal.expansion.compat.emi.dynamo.*;
 import cofh.thermal.expansion.compat.emi.machine.*;
+import cofh.thermal.lib.compat.emi.EmiIds;
 import cofh.thermal.lib.compat.emi.ThermalCatalystEmiRecipe;
 import cofh.thermal.lib.compat.emi.ThermalEmiCategory;
 import cofh.thermal.lib.compat.emi.ThermalEmiRecipe;
@@ -37,6 +38,7 @@ import net.minecraft.world.level.block.Block;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.BiFunction;
+import java.util.function.Function;
 
 import static cofh.core.fluid.PotionFluid.getPotionAsFluid;
 import static cofh.lib.util.Constants.BOTTLE_VOLUME;
@@ -59,10 +61,11 @@ public class TExpEmiPlugin implements EmiPlugin {
     public void register(EmiRegistry registry) {
 
         RecipeManager recipeManager = registry.getRecipeManager();
+        EmiIds ids = new EmiIds();
 
         EmiRecipeCategory furnace = machine(registry, FURNACE_RECIPE, ID_MACHINE_FURNACE);
         add(registry, recipeManager, FURNACE_RECIPE, furnace, FurnaceEmiRecipe::new);
-        addConverted(registry, FurnaceRecipeManager.instance().getConvertedRecipes(), furnace, FurnaceEmiRecipe::new, "furnace");
+        addConverted(registry, FurnaceRecipeManager.instance().getConvertedRecipes(), furnace, FurnaceEmiRecipe::new, r -> ids.recipe(ID_THERMAL, "furnace", r));
 
         EmiRecipeCategory sawmill = machine(registry, SAWMILL_RECIPE, ID_MACHINE_SAWMILL);
         add(registry, recipeManager, SAWMILL_RECIPE, sawmill, SawmillEmiRecipe::new);
@@ -98,12 +101,12 @@ public class TExpEmiPlugin implements EmiPlugin {
 
         EmiRecipeCategory bottler = machine(registry, BOTTLER_RECIPE, ID_MACHINE_BOTTLER);
         add(registry, recipeManager, BOTTLER_RECIPE, bottler, BottlerEmiRecipe::new);
-        addConverted(registry, BottlerRecipeManager.instance().getConvertedRecipes(), bottler, BottlerEmiRecipe::new, "bottler");
-        addPotionBottling(registry, bottler);
+        addConverted(registry, BottlerRecipeManager.instance().getConvertedRecipes(), bottler, BottlerEmiRecipe::new, r -> ids.recipe(ID_THERMAL, "bottler", r));
+        addPotionBottling(registry, bottler, ids);
 
         EmiRecipeCategory brewer = machine(registry, BREWER_RECIPE, ID_MACHINE_BREWER);
         add(registry, recipeManager, BREWER_RECIPE, brewer, BrewerEmiRecipe::new);
-        addConverted(registry, BrewerRecipeManager.instance().getConvertedRecipes(), brewer, BrewerEmiRecipe::new, "brewer");
+        addConverted(registry, BrewerRecipeManager.instance().getConvertedRecipes(), brewer, BrewerEmiRecipe::new, r -> ids.recipe(ID_THERMAL, "brewer", r));
 
         EmiRecipeCategory crystallizer = machine(registry, CRYSTALLIZER_RECIPE, ID_MACHINE_CRYSTALLIZER);
         add(registry, recipeManager, CRYSTALLIZER_RECIPE, crystallizer, CrystallizerEmiRecipe::new);
@@ -114,7 +117,7 @@ public class TExpEmiPlugin implements EmiPlugin {
 
         EmiRecipeCategory stirling = machine(registry, STIRLING_FUEL, ID_DYNAMO_STIRLING);
         add(registry, recipeManager, STIRLING_FUEL, stirling, StirlingFuelEmiRecipe::new);
-        addConverted(registry, StirlingFuelManager.instance().getConvertedFuels(), stirling, StirlingFuelEmiRecipe::new, "stirling");
+        addConverted(registry, StirlingFuelManager.instance().getConvertedFuels(), stirling, StirlingFuelEmiRecipe::new, r -> ids.fuel(ID_THERMAL, "stirling", r));
 
         EmiRecipeCategory compression = machine(registry, COMPRESSION_FUEL, ID_DYNAMO_COMPRESSION);
         add(registry, recipeManager, COMPRESSION_FUEL, compression, CompressionFuelEmiRecipe::new);
@@ -130,11 +133,11 @@ public class TExpEmiPlugin implements EmiPlugin {
 
         EmiRecipeCategory disenchantment = machine(registry, DISENCHANTMENT_FUEL, ID_DYNAMO_DISENCHANTMENT);
         add(registry, recipeManager, DISENCHANTMENT_FUEL, disenchantment, DisenchantmentFuelEmiRecipe::new);
-        addConverted(registry, DisenchantmentFuelManager.instance().getConvertedFuels(), disenchantment, DisenchantmentFuelEmiRecipe::new, "disenchantment");
+        addConverted(registry, DisenchantmentFuelManager.instance().getConvertedFuels(), disenchantment, DisenchantmentFuelEmiRecipe::new, r -> ids.fuel(ID_THERMAL, "disenchantment", r));
 
         EmiRecipeCategory gourmand = machine(registry, GOURMAND_FUEL, ID_DYNAMO_GOURMAND);
         add(registry, recipeManager, GOURMAND_FUEL, gourmand, GourmandFuelEmiRecipe::new);
-        addConverted(registry, GourmandFuelManager.instance().getConvertedFuels(), gourmand, GourmandFuelEmiRecipe::new, "gourmand");
+        addConverted(registry, GourmandFuelManager.instance().getConvertedFuels(), gourmand, GourmandFuelEmiRecipe::new, r -> ids.fuel(ID_THERMAL, "gourmand", r));
 
         registry.addWorkstation(VanillaEmiRecipeCategories.CRAFTING, EmiStack.of(BLOCKS.get(ID_MACHINE_CRAFTER)));
     }
@@ -154,10 +157,10 @@ public class TExpEmiPlugin implements EmiPlugin {
     }
 
     private static <R> void addConverted(EmiRegistry registry, Collection<? extends R> recipes, EmiRecipeCategory category,
-                                         BiFunction<EmiRecipeCategory, ? super R, ? extends ThermalEmiRecipe<?>> factory, String kind) {
+                                         BiFunction<EmiRecipeCategory, ? super R, ? extends ThermalEmiRecipe<?>> factory, Function<R, ResourceLocation> id) {
 
         for (R recipe : recipes) {
-            registry.addRecipe(factory.apply(category, recipe).synthetic(kind));
+            registry.addRecipe(factory.apply(category, recipe).withId(id.apply(recipe)));
         }
     }
 
@@ -176,7 +179,7 @@ public class TExpEmiPlugin implements EmiPlugin {
     /**
      * Upstream's {@code PotionFluidRecipeManagerPlugin}: filling a glass bottle with 250 mB of each potion fluid.
      */
-    private static void addPotionBottling(EmiRegistry registry, EmiRecipeCategory bottler) {
+    private static void addPotionBottling(EmiRegistry registry, EmiRecipeCategory bottler, EmiIds ids) {
 
         for (Potion potion : Registry.POTION) {
             if (potion == null || potion == Potions.WATER || potion == Potions.EMPTY) {
@@ -196,7 +199,7 @@ public class TExpEmiPlugin implements EmiPlugin {
                     List.of(item),
                     List.of(1.0F),
                     List.of());
-            registry.addRecipe(new BottlerEmiRecipe(bottler, recipe).synthetic("potion"));
+            registry.addRecipe(new BottlerEmiRecipe(bottler, recipe).withId(ids.recipe(ID_THERMAL, "bottler_potion", recipe)));
         }
     }
     // endregion

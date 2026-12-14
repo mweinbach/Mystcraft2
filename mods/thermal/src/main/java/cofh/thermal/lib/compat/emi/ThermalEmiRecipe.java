@@ -69,14 +69,12 @@ public abstract class ThermalEmiRecipe<T extends Recipe<?>> implements EmiRecipe
     }
 
     /**
-     * Marks a recipe that is not in the recipe manager (converted vanilla recipes, potion recipes) with an EMI
-     * synthetic id ({@code namespace:/kind/path}), so it cannot clash with a datapack recipe.
+     * Gives a recipe that is not in the recipe manager (converted vanilla recipes, potion bottling) an EMI synthetic id
+     * from {@link EmiIds}, so it is unique and cannot clash with a datapack recipe.
      */
-    public ThermalEmiRecipe<T> synthetic(String kind) {
+    public ThermalEmiRecipe<T> withId(ResourceLocation id) {
 
-        if (id != null) {
-            id = new ResourceLocation(id.getNamespace(), "/" + kind + "/" + id.getPath());
-        }
+        this.id = id;
         return this;
     }
 
