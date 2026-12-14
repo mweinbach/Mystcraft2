@@ -14,12 +14,12 @@ import mekanism.common.inventory.container.type.MekanismItemContainerType.IMekan
 import mekanism.common.registration.INamedEntry;
 import mekanism.common.registration.WrappedDeferredRegister;
 import mekanism.common.tile.base.TileEntityMekanism;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.network.IContainerFactory;
 import org.jetbrains.annotations.NotNull;
 
 public class ContainerTypeDeferredRegister extends WrappedDeferredRegister<MenuType<?>> {
@@ -82,8 +82,8 @@ public class ContainerTypeDeferredRegister extends WrappedDeferredRegister<MenuT
         return register(name, () -> MekanismItemContainerType.item(itemClass, factory));
     }
 
-    public <CONTAINER extends AbstractContainerMenu> ContainerTypeRegistryObject<CONTAINER> register(String name, IContainerFactory<CONTAINER> factory) {
-        return register(name, () -> new MenuType<>(factory));
+    public <CONTAINER extends AbstractContainerMenu> ContainerTypeRegistryObject<CONTAINER> register(String name, ExtendedScreenHandlerType.ExtendedFactory<CONTAINER> factory) {
+        return register(name, () -> new ExtendedScreenHandlerType<>(factory));
     }
 
     public <CONTAINER extends AbstractContainerMenu> ContainerTypeRegistryObject<CONTAINER> register(INamedEntry nameProvider, Supplier<MenuType<CONTAINER>> supplier) {

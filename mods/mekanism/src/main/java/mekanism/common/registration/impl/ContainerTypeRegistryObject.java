@@ -6,6 +6,7 @@ import mekanism.common.Mekanism;
 import mekanism.common.inventory.container.ContainerProvider;
 import mekanism.common.inventory.container.type.MekanismContainerType;
 import mekanism.common.inventory.container.type.MekanismItemContainerType;
+import mekanism.common.network.MenuOpening;
 import mekanism.common.registration.WrappedRegistryObject;
 import mekanism.common.util.RegistryUtils;
 import net.minecraft.network.chat.Component;
@@ -16,7 +17,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuConstructor;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
 
 public class ContainerTypeRegistryObject<CONTAINER extends AbstractContainerMenu> extends WrappedRegistryObject<MenuType<CONTAINER>> {
@@ -71,7 +71,7 @@ public class ContainerTypeRegistryObject<CONTAINER extends AbstractContainerMenu
         MenuProvider provider = getProvider(stack.getHoverName(), hand, stack);
         if (provider != null) {
             //Validate the provider isn't null, it shouldn't be but just in case
-            NetworkHooks.openScreen(player, provider, buf -> {
+            MenuOpening.openScreen(player, provider, buf -> {
                 buf.writeEnum(hand);
                 buf.writeItem(stack);
             });

@@ -10,6 +10,7 @@ import mekanism.additions.common.registries.AdditionsSounds;
 import mekanism.api.NBTConstants;
 import mekanism.api.text.EnumColor;
 import mekanism.common.network.BasePacketHandler;
+import mekanism.common.network.EntitySpawnPacket;
 import mekanism.common.util.NBTUtils;
 import mekanism.common.util.WorldUtils;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -39,7 +40,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.entity.IEntityAdditionalSpawnData;
-import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -315,7 +315,7 @@ public class EntityBalloon extends Entity implements IEntityAdditionalSpawnData 
     @NotNull
     @Override
     public Packet<?> getAddEntityPacket() {
-        return NetworkHooks.getEntitySpawningPacket(this);
+        return EntitySpawnPacket.create(this);
     }
 
     @Override

@@ -25,7 +25,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import ports.mekanism.fabric.FabricLifecycle;
 import ports.mekanism.lib.eventbus.api.IEventBus;
-import ports.mekanism.lib.items.IItemHandler;
+import mekanism.api.inventory.IItemHandler;
 
 /**
  * Trinkets is the Fabric equivalent of Curios. A slot id is {@code group/name}, which is what the mode packet sends

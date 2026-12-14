@@ -1,13 +1,17 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - Mekanism's own capability API on Fabric.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.common.util;
+package mekanism.api.capabilities;
 
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
+import ports.mekanism.lib.common.util.NonNullConsumer;
+import ports.mekanism.lib.common.util.NonNullFunction;
+import ports.mekanism.lib.common.util.NonNullPredicate;
+import ports.mekanism.lib.common.util.NonNullSupplier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

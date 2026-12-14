@@ -61,7 +61,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import mekanism.api.fluid.FluidStack;
-import net.minecraftforge.fluids.FluidUtil;
+import mekanism.common.fluid.FluidUtil;
 import mekanism.api.fluid.IFluidHandler.FluidAction;
 import mekanism.api.fluid.IFluidHandlerItem;
 import org.jetbrains.annotations.NotNull;

@@ -5,7 +5,6 @@
 package mekanism.gametest;
 
 import com.mojang.authlib.GameProfile;
-import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -39,6 +38,7 @@ import mekanism.common.item.gear.ItemMekaTool;
 import mekanism.common.item.gear.ItemScubaTank;
 import mekanism.common.item.interfaces.IItemHUDProvider;
 import mekanism.common.item.interfaces.IJetpackItem.JetpackMode;
+import mekanism.common.network.PacketContext;
 import mekanism.common.network.to_server.PacketRemoveModule;
 import mekanism.common.network.to_server.PacketUpdateModuleSettings;
 import mekanism.common.registries.MekanismBlocks;
@@ -88,10 +88,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.ForgeMod;
-import net.minecraftforge.fluids.FluidUtil;
+import mekanism.common.fluid.FluidUtil;
 import mekanism.api.fluid.IFluidHandler.FluidAction;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
 
 /**
  * Jetpacks, scuba gear, free runners and the MekaSuit and Meka-Tool modules do the work upstream gives them.
@@ -717,24 +715,8 @@ public class GearGameTests {
         return relative.getDirection(tile.getDirection());
     }
 
-    private static NetworkEvent.Context context(ServerPlayer sender) {
-        Class<?> type = NetworkEvent.Context.class;
-        for (Constructor<?> constructor : type.getDeclaredConstructors()) {
-            Class<?>[] params = constructor.getParameterTypes();
-            try {
-                if (params.length == 2 && params[0] == NetworkDirection.class && params[1] == ServerPlayer.class) {
-                    constructor.setAccessible(true);
-                    return (NetworkEvent.Context) constructor.newInstance(NetworkDirection.PLAY_TO_SERVER, sender);
-                }
-                if (params.length == 3 && params[0] == Connection.class && params[1] == NetworkDirection.class && params[2] == int.class) {
-                    constructor.setAccessible(true);
-                    return (NetworkEvent.Context) constructor.newInstance(sender.connection.connection, NetworkDirection.PLAY_TO_SERVER, 0);
-                }
-            } catch (ReflectiveOperationException | RuntimeException e) {
-                throw new GameTestAssertException("Could not build a packet context: " + e.getMessage());
-            }
-        }
-        throw new GameTestAssertException("No packet context constructor");
+    private static PacketContext context(ServerPlayer sender) {
+        return new PacketContext(sender);
     }
 
     private static ServerPlayer survival(GameTestHelper helper, BlockPos relative, String name) {

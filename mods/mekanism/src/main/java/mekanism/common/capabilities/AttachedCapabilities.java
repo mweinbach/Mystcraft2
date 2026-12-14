@@ -1,8 +1,8 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - Mekanism capabilities attached to vanilla objects on Fabric.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.common.capabilities;
+package mekanism.common.capabilities;
 
 import java.util.List;
 import java.util.Map;
@@ -12,8 +12,12 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import mekanism.api.capabilities.Capability;
+import mekanism.api.capabilities.ICapabilityProvider;
+import mekanism.api.capabilities.LazyOptional;
 import ports.mekanism.lib.common.util.INBTSerializable;
-import ports.mekanism.lib.common.util.LazyOptional;
+import ports.mekanism.lib.common.util.INBTSerializable;
+import mekanism.api.capabilities.LazyOptional;
 
 /**
  * The capabilities attached to one item stack, entity or block entity. Mixins give those classes a lazily created

@@ -1,5 +1,6 @@
 package mekanism.common.tile;
 
+import mekanism.common.capabilities.Capabilities;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -29,8 +30,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.items.IItemHandler;
+import mekanism.api.inventory.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -67,7 +67,7 @@ public class TileEntityChargepad extends TileEntityMekanism {
             } else if (entity instanceof EntityRobit robit) {
                 provideEnergy(robit);
             } else if (entity instanceof Player) {
-                Optional<IItemHandler> itemHandlerCap = entity.getCapability(ForgeCapabilities.ITEM_HANDLER).resolve();
+                Optional<IItemHandler> itemHandlerCap = entity.getCapability(Capabilities.ITEM_HANDLER).resolve();
                 if (!chargeHandler(itemHandlerCap) && Mekanism.hooks.CuriosLoaded) {
                     // Curios only when the player inventory charged nothing, one item per check.
                     chargeHandler(CuriosIntegration.getCuriosInventory(entity));

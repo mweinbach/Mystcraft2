@@ -12,9 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import ports.mekanism.lib.common.capabilities.Capability;
-import ports.mekanism.lib.common.capabilities.CapabilityManager;
-import ports.mekanism.lib.common.capabilities.CapabilityToken;
+import mekanism.api.capabilities.Capability;
 
 /**
  * CC: Restitched has no Forge capability, so computers ask registered providers. The peripheral instance is the one
@@ -22,8 +20,7 @@ import ports.mekanism.lib.common.capabilities.CapabilityToken;
  */
 public final class FabricPeripheralProvider implements IPeripheralProvider {
 
-    private static final Capability<IPeripheral> CAPABILITY = CapabilityManager.get(new CapabilityToken<>() {
-    });
+    private static final Capability<IPeripheral> CAPABILITY = CCCapabilityHelper.CAPABILITY;
 
     private FabricPeripheralProvider() {
     }
