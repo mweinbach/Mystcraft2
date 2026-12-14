@@ -8,8 +8,7 @@ import mekanism.common.Mekanism;
 import net.minecraft.client.renderer.RenderStateShard.ShaderStateShard;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.client.event.RegisterShadersEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback;
 
 public class MekanismShaders {
 
@@ -19,15 +18,16 @@ public class MekanismShaders {
     //Copy of position_color_tex with support for fog
     static final ShaderTracker FLAME = new ShaderTracker();
 
-    @SubscribeEvent
-    public static void shaderRegistry(RegisterShadersEvent event) throws IOException {
+    //Port note: registered on Fabric API's core shader callback (ClientRegistration) instead of Forge's shader event
+    public static void shaderRegistry(CoreShaderRegistrationCallback.RegistrationContext event) throws IOException {
         registerShader(event, Mekanism.rl("rendertype_flame"), DefaultVertexFormat.POSITION_COLOR_TEX, FLAME);
         registerShader(event, Mekanism.rl("rendertype_mekasuit"), DefaultVertexFormat.NEW_ENTITY, MEKASUIT);
         registerShader(event, Mekanism.rl("rendertype_sps"), DefaultVertexFormat.POSITION_COLOR_TEX, SPS);
     }
 
-    private static void registerShader(RegisterShadersEvent event, ResourceLocation shaderLocation, VertexFormat vertexFormat, ShaderTracker tracker) throws IOException {
-        event.registerShader(new ShaderInstance(event.getResourceManager(), shaderLocation, vertexFormat), tracker::setInstance);
+    private static void registerShader(CoreShaderRegistrationCallback.RegistrationContext event, ResourceLocation shaderLocation, VertexFormat vertexFormat,
+          ShaderTracker tracker) throws IOException {
+        event.register(shaderLocation, vertexFormat, tracker::setInstance);
     }
 
     static class ShaderTracker implements Supplier<ShaderInstance> {

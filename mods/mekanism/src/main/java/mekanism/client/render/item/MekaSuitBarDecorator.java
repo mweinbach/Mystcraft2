@@ -17,13 +17,13 @@ import mekanism.common.util.FluidUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.client.IItemDecorator;
 import mekanism.api.capabilities.Capability;
 import mekanism.api.fluid.FluidStack;
 import mekanism.common.fluid.FluidUtil;
 import mekanism.api.fluid.IFluidHandlerItem;
+import ports.mekanism.fabric.client.MekanismItemDecorators;
 
-public class MekaSuitBarDecorator implements IItemDecorator {
+public class MekaSuitBarDecorator implements MekanismItemDecorators.Decorator {
 
     public static final MekaSuitBarDecorator INSTANCE = new MekaSuitBarDecorator();
 

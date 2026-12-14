@@ -16,11 +16,11 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 import mekanism.api.inventory.IItemHandler;
+import ports.mekanism.fabric.client.MekanismHudOverlays;
+import ports.mekanism.fabric.client.MekanismHudOverlays.HudContext;
 
-public class MekanismHUD implements IGuiOverlay {
+public class MekanismHUD implements MekanismHudOverlays.Overlay {
 
     private static final EquipmentSlot[] EQUIPMENT_ORDER = {EquipmentSlot.OFFHAND, EquipmentSlot.MAINHAND, EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
                                                             EquipmentSlot.FEET};
@@ -28,7 +28,7 @@ public class MekanismHUD implements IGuiOverlay {
     private static final HUDRenderer hudRenderer = new HUDRenderer();
 
     @Override
-    public void render(ForgeGui gui, PoseStack poseStack, float partialTicks, int screenWidth, int screenHeight) {
+    public void render(HudContext gui, PoseStack poseStack, float partialTicks, int screenWidth, int screenHeight) {
         Minecraft minecraft = Minecraft.getInstance();
         if (!minecraft.options.hideGui && !minecraft.player.isSpectator() && MekanismConfig.client.enableHUD.get()) {
             int count = 0;

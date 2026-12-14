@@ -38,6 +38,7 @@ import mekanism.common.registries.MekanismModules;
 import mekanism.common.util.ChemicalUtil;
 import mekanism.common.util.MekanismUtils;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.model.ArmorStandModel;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
@@ -52,14 +53,12 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.FogType;
-import net.minecraftforge.client.event.InputEvent.MouseScrollingEvent;
-import net.minecraftforge.client.event.RecipesUpdatedEvent;
-import net.minecraftforge.client.event.RenderLivingEvent;
-import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.event.TickEvent.ClientTickEvent;
 import net.minecraftforge.event.TickEvent.Phase;
-import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import ports.mekanism.fabric.client.MekanismClientEvents;
+import ports.mekanism.fabric.client.MekanismClientEvents.FogColorContext;
+import ports.mekanism.fabric.client.MekanismClientEvents.FogContext;
 
 /**
  * Client-side tick handler for Mekanism. Used mainly for the update check upon startup.
@@ -270,26 +269,38 @@ public class ClientTickHandler {
         return false;
     }
 
-    @SubscribeEvent
-    public void onMouseEvent(MouseScrollingEvent event) {
-        if (MekanismConfig.client.allowModeScroll.get() && minecraft.player != null && minecraft.player.isShiftKeyDown()) {
-            handleModeScroll(event, EquipmentSlot.MAINHAND, event.getScrollDelta());
-        }
+    /**
+     * Port note: upstream subscribed these to Forge's client events; on Fabric they listen to the port's client hooks.
+     */
+    public void registerClientHooks() {
+        MekanismClientEvents.MOUSE_SCROLL.register(this::onMouseEvent);
+        MekanismClientEvents.FOG_COLOR.register(this::onFogLighting);
+        MekanismClientEvents.RENDER_FOG.register(this::onFog);
+        MekanismClientEvents.RECIPES_UPDATED.register(recipes -> recipesUpdated());
+        MekanismClientEvents.RENDER_LIVING_PRE.register(this::renderEntityPre);
+        MekanismClientEvents.RENDER_LIVING_POST.register(this::renderEntityPost);
     }
 
-    private void handleModeScroll(Event event, EquipmentSlot slot, double delta) {
+    private boolean onMouseEvent(double scrollDelta) {
+        if (MekanismConfig.client.allowModeScroll.get() && minecraft.player != null && minecraft.player.isShiftKeyDown()) {
+            return handleModeScroll(EquipmentSlot.MAINHAND, scrollDelta);
+        }
+        return false;
+    }
+
+    private boolean handleModeScroll(EquipmentSlot slot, double delta) {
         if (delta != 0 && IModeItem.isModeItem(minecraft.player, slot)) {
             int shift = scrollIncrementer.scroll(delta);
             if (shift != 0) {
                 RenderTickHandler.modeSwitchTimer = 100;
                 Mekanism.packetHandler().sendToServer(new PacketModeChange(slot, shift));
             }
-            event.setCanceled(true);
+            return true;
         }
+        return false;
     }
 
-    @SubscribeEvent
-    public void onFogLighting(ViewportEvent.ComputeFogColor event) {
+    private void onFogLighting(FogColorContext event) {
         if (visionEnhancement) {
             float oldRatio = 0.1F;
             float newRatio = 1 - oldRatio;
@@ -302,8 +313,7 @@ public class ClientTickHandler {
         }
     }
 
-    @SubscribeEvent
-    public void onFog(ViewportEvent.RenderFog event) {
+    private void onFog(FogContext event) {
         if (visionEnhancement && event.getCamera().getEntity() instanceof Player player) {
             IModule<ModuleVisionEnhancementUnit> module = MekanismAPI.getModuleHelper().load(player.getItemBySlot(EquipmentSlot.HEAD), MekanismModules.VISION_ENHANCEMENT_UNIT);
             //Double-check the module is present before doing any calculations. This should always be true here, but better safe than sorry
@@ -331,8 +341,7 @@ public class ClientTickHandler {
         }
     }
 
-    @SubscribeEvent
-    public void recipesUpdated(RecipesUpdatedEvent event) {
+    private void recipesUpdated() {
         //Note: Dedicated servers first connection the server sends recipes then tags, and on reload sends tags then recipes.
         // We ignore this fact and only clear the cache in the recipes updated event however, as the cache should already be
         // empty on our initial connection, and even if it isn't the client has no way to query the recipes and cause the
@@ -340,21 +349,19 @@ public class ClientTickHandler {
         MekanismRecipeType.clearCache();
     }
 
-    @SubscribeEvent
-    public void renderEntityPre(RenderLivingEvent.Pre<?, ?> evt) {
-        EntityModel<?> model = evt.getRenderer().getModel();
+    private void renderEntityPre(LivingEntity entity, LivingEntityRenderer<?, ?> renderer) {
+        EntityModel<?> model = renderer.getModel();
         if (model instanceof HumanoidModel<?> humanoidModel) {
             //If the entity has a biped model, then see if it is wearing a meka suit, in which case we want to hide various parts of the model
-            setModelVisibility(evt.getEntity(), humanoidModel, false);
+            setModelVisibility(entity, humanoidModel, false);
         }
     }
 
-    @SubscribeEvent
-    public void renderEntityPost(RenderLivingEvent.Post<?, ?> evt) {
-        EntityModel<?> model = evt.getRenderer().getModel();
+    private void renderEntityPost(LivingEntity entity, LivingEntityRenderer<?, ?> renderer) {
+        EntityModel<?> model = renderer.getModel();
         if (model instanceof HumanoidModel<?> humanoidModel) {
             //Undo model visibility changes we made to ensure that other entities of the same type are properly visible
-            setModelVisibility(evt.getEntity(), humanoidModel, true);
+            setModelVisibility(entity, humanoidModel, true);
         }
     }
 

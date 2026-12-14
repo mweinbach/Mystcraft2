@@ -4,6 +4,7 @@
  */
 package ports.mekanism.generators.fabric;
 
+import mekanism.generators.client.GeneratorsClientRegistration;
 import mekanism.generators.client.render.item.RenderWindGeneratorItem;
 import mekanism.generators.common.registries.GeneratorsBlocks;
 import net.fabricmc.api.ClientModInitializer;
@@ -17,6 +18,7 @@ public final class GeneratorsFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        GeneratorsClientRegistration.registerClientHooks();
         BuiltinItemRendererRegistry.INSTANCE.register(GeneratorsBlocks.WIND_GENERATOR.asItem(),
               (stack, mode, matrices, consumers, light, overlay) ->
                     RenderWindGeneratorItem.RENDERER.renderByItem(stack, mode, matrices, consumers, light, overlay));

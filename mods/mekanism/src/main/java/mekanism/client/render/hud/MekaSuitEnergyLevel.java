@@ -14,15 +14,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.client.gui.overlay.IGuiOverlay;
+import ports.mekanism.fabric.client.MekanismHudOverlays;
+import ports.mekanism.fabric.client.MekanismHudOverlays.HudContext;
 
-public class MekaSuitEnergyLevel implements IGuiOverlay {
+public class MekaSuitEnergyLevel implements MekanismHudOverlays.Overlay {
 
     private static final ResourceLocation POWER_BAR = MekanismUtils.getResource(ResourceType.GUI_BAR, "horizontal_power_long.png");
 
     @Override
-    public void render(ForgeGui gui, PoseStack poseStack, float partialTicks, int screenWidth, int screenHeight) {
+    public void render(HudContext gui, PoseStack poseStack, float partialTicks, int screenWidth, int screenHeight) {
         if (!Minecraft.getInstance().options.hideGui && gui.shouldDrawSurvivalElements()) {
             gui.setupOverlayRenderState(true, false);
             FloatingLong capacity = FloatingLong.ZERO, stored = FloatingLong.ZERO;

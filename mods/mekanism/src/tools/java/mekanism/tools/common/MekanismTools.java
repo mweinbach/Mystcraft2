@@ -17,8 +17,6 @@ import mekanism.tools.common.material.BaseMekanismMaterial;
 import mekanism.tools.common.integration.gender.ToolsGenderCapabilityHelper;
 import mekanism.tools.common.registries.ToolsItems;
 import mekanism.tools.common.registries.ToolsRecipeSerializers;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -56,10 +54,6 @@ public class MekanismTools implements IModModule, IModLifecycle {
         ToolsRecipeSerializers.RECIPE_SERIALIZERS.register();
         //Set our version number to match the mods.toml file, which matches the one in our build.gradle
         versionNumber = new Version(MODID);
-        if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
-            //Port: Forge found this client mod bus subscriber by its @Mod.EventBusSubscriber annotation
-            modEventBus.register(ToolsClientRegistration.class);
-        }
     }
 
     public static ResourceLocation rl(String path) {

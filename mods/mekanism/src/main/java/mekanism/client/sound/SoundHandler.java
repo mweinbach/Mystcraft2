@@ -31,11 +31,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.client.ForgeHooksClient;
-import net.minecraftforge.client.event.sound.PlaySoundEvent;
-import net.minecraftforge.client.event.sound.SoundEngineLoadEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import ports.mekanism.fabric.client.MekanismClientEvents;
 
 /**
  * SoundHandler is the central point for sounds on Mek client side. There are roughly three classes of sounds to deal with:
@@ -235,40 +233,40 @@ public class SoundHandler {
         return player.position().distanceToSqr(sound.getX(), sound.getY(), sound.getZ()) < scaledDistance * scaledDistance;
     }
 
-    @SubscribeEvent
-    public static void onSoundEngineSetup(SoundEngineLoadEvent event) {
+    public static void onSoundEngineSetup(SoundEngine engine) {
         //Grab the sound engine, so that we are able to play sounds. We use this event rather than requiring the use of an AT
         if (soundEngine == null) {
             //Note: We include a null check as the constructor for SoundEngine is public and calls this event
             // And we do not want to end up grabbing a modders variant of this
-            soundEngine = event.getEngine();
+            soundEngine = engine;
         }
     }
 
-    public static void onTilePlaySound(PlaySoundEvent event) {
+    //Port note: upstream listened to Forge's play sound event; the port's hook passes the original sound and the current one,
+    // and plays whatever this returns
+    @Nullable
+    public static SoundInstance onTilePlaySound(SoundInstance originalSound, @Nullable SoundInstance resultSound) {
         // Ignore any sound event which is null or is happening in a muffled check
-        SoundInstance resultSound = event.getSound();
         if (resultSound == null || IN_MUFFLED_CHECK) {
-            return;
+            return resultSound;
         }
 
         // Ignore any sound event outside this mod namespace
-        ResourceLocation soundLoc = event.getOriginalSound().getLocation();
+        ResourceLocation soundLoc = originalSound.getLocation();
         //If it is mekanism or one of the submodules let continue
         if (!soundLoc.getNamespace().startsWith(Mekanism.MODID)) {
-            return;
+            return resultSound;
         }
 
         // If this is a Mek player sound, unwrap any muffling that other mods may have attempted. I haven't
         // sorted out a good way to deal with long-lived, non-repeating, dynamic volume sounds -- something
         // to investigate in the future.
-        if (event.getOriginalSound() instanceof PlayerSound sound) {
-            event.setSound(sound);
-            return;
+        if (originalSound instanceof PlayerSound sound) {
+            return sound;
         }
 
         //Ignore any non-tile Mek sounds
-        if (event.getName().startsWith("tile.")) {
+        if (soundLoc.getPath().startsWith("tile.")) {
             //At this point, we've got a known block Mekanism sound.
             // Update our soundMap so that we can actually have a shot at stopping this sound; note that we also
             // need to "unoffset" the sound position so that we build the correct key for the sound map
@@ -276,6 +274,7 @@ public class SoundHandler {
             BlockPos pos = new BlockPos(resultSound.getX() - 0.5, resultSound.getY() - 0.5, resultSound.getZ() - 0.5);
             soundMap.put(pos.asLong(), resultSound);
         }
+        return resultSound;
     }
 
     private static class TileTickableSound extends AbstractTickableSoundInstance {
@@ -317,7 +316,7 @@ public class SoundHandler {
                 //Make sure we set our volume back to what it actually would be for purposes of letting other mods know
                 // what volume to use
                 volume = originalVolume;
-                SoundInstance s = ForgeHooksClient.playSound(soundEngine, this);
+                SoundInstance s = MekanismClientEvents.PLAY_SOUND.invoker().onPlaySound(this, this);
                 IN_MUFFLED_CHECK = false;
 
                 if (s == this) {

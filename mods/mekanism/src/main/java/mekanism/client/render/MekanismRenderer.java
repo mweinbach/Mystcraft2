@@ -57,10 +57,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.client.event.TextureStitchEvent;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import mekanism.api.fluid.FluidStack;
+import net.fabricmc.fabric.api.event.client.ClientSpriteRegistryCallback;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
@@ -318,31 +317,28 @@ public class MekanismRenderer {
         }
     }
 
-    @SubscribeEvent
-    public static void onStitch(TextureStitchEvent.Pre event) {
-        if (!event.getAtlas().location().equals(TextureAtlas.LOCATION_BLOCKS)) {
-            return;
-        }
+    //Port note: Fabric API's sprite callback is registered for the block atlas only (ClientRegistration)
+    public static void onStitch(ClientSpriteRegistryCallback.Registry event) {
         for (TransmissionType type : EnumUtils.TRANSMISSION_TYPES) {
-            event.addSprite(Mekanism.rl("block/overlay/" + type.getTransmission() + "_overlay"));
+            event.register(Mekanism.rl("block/overlay/" + type.getTransmission() + "_overlay"));
         }
 
-        event.addSprite(Mekanism.rl("block/overlay/overlay_white"));
-        event.addSprite(Mekanism.rl("liquid/energy"));
-        event.addSprite(Mekanism.rl("liquid/heat"));
-        event.addSprite(Mekanism.rl("icon/redstone_control_pulse"));
-        event.addSprite(Mekanism.rl("block/teleporter_portal"));
+        event.register(Mekanism.rl("block/overlay/overlay_white"));
+        event.register(Mekanism.rl("liquid/energy"));
+        event.register(Mekanism.rl("liquid/heat"));
+        event.register(Mekanism.rl("icon/redstone_control_pulse"));
+        event.register(Mekanism.rl("block/teleporter_portal"));
 
         //MekaSuit
-        event.addSprite(Mekanism.rl("entity/armor/blank"));
-        event.addSprite(Mekanism.rl("entity/armor/mekasuit_player"));
-        event.addSprite(Mekanism.rl("entity/armor/mekasuit_armor_body"));
-        event.addSprite(Mekanism.rl("entity/armor/mekasuit_armor_helmet"));
-        event.addSprite(Mekanism.rl("entity/armor/mekasuit_armor_exoskeleton"));
-        event.addSprite(Mekanism.rl("entity/armor/mekasuit_gravitational_modulator"));
-        event.addSprite(Mekanism.rl("entity/armor/mekasuit_elytra"));
-        event.addSprite(Mekanism.rl("entity/armor/mekasuit_armor_modules"));
-        event.addSprite(Mekanism.rl("entity/armor/mekatool"));
+        event.register(Mekanism.rl("entity/armor/blank"));
+        event.register(Mekanism.rl("entity/armor/mekasuit_player"));
+        event.register(Mekanism.rl("entity/armor/mekasuit_armor_body"));
+        event.register(Mekanism.rl("entity/armor/mekasuit_armor_helmet"));
+        event.register(Mekanism.rl("entity/armor/mekasuit_armor_exoskeleton"));
+        event.register(Mekanism.rl("entity/armor/mekasuit_gravitational_modulator"));
+        event.register(Mekanism.rl("entity/armor/mekasuit_elytra"));
+        event.register(Mekanism.rl("entity/armor/mekasuit_armor_modules"));
+        event.register(Mekanism.rl("entity/armor/mekatool"));
 
         DigitalMinerBakedModel.preStitch(event);
 
@@ -363,15 +359,13 @@ public class MekanismRenderer {
         }
     }
 
-    private static <CHEMICAL extends Chemical<CHEMICAL>> void addChemicalSprites(TextureStitchEvent.Pre event, Registry<CHEMICAL> chemicalRegistry) {
+    private static <CHEMICAL extends Chemical<CHEMICAL>> void addChemicalSprites(ClientSpriteRegistryCallback.Registry event, Registry<CHEMICAL> chemicalRegistry) {
         for (Chemical<?> chemical : chemicalRegistry) {
-            event.addSprite(chemical.getIcon());
+            event.register(chemical.getIcon());
         }
     }
 
-    @SubscribeEvent
-    public static void onStitch(TextureStitchEvent.Post event) {
-        TextureAtlas map = event.getAtlas();
+    public static void onStitch(TextureAtlas map) {
         if (!map.location().equals(TextureAtlas.LOCATION_BLOCKS)) {
             return;
         }
@@ -386,7 +380,7 @@ public class MekanismRenderer {
         redstonePulse = map.getSprite(Mekanism.rl("icon/redstone_control_pulse"));
         teleporterPortal = map.getSprite(Mekanism.rl("block/teleporter_portal"));
 
-        DigitalMinerBakedModel.onStitch(event);
+        DigitalMinerBakedModel.onStitch(map);
 
         //Note: These are called in post rather than pre to make sure the icons have properly been stitched/attached
         RenderLogisticalTransporter.onStitch(map);

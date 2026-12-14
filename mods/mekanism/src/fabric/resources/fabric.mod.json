@@ -145,9 +145,6 @@
       "net/minecraft/class_437": [
         "ports/mekanism/lib/client/extensions/IForgeScreen"
       ],
-      "net/minecraft/class_465": [
-        "ports/mekanism/lib/client/extensions/IForgeAbstractContainerScreen"
-      ],
       "net/minecraft/class_339": [
         "ports/mekanism/lib/client/extensions/IForgeAbstractWidget"
       ],
@@ -180,9 +177,6 @@
       ],
       "net/minecraft/class_793": [
         "ports/mekanism/lib/client/extensions/IForgeBlockModel"
-      ],
-      "net/minecraft/class_304": [
-        "ports/mekanism/lib/client/extensions/IForgeKeyMapping"
       ],
       "net/minecraft/class_1755": [
         "ports/mekanism/lib/common/extensions/IForgeBucketItem"

@@ -16,9 +16,6 @@ import mekanism.api.MekanismIMC;
 import mekanism.api.providers.IItemProvider;
 import mekanism.common.advancements.MekanismCriteriaTriggers;
 import mekanism.client.ClientRegistration;
-import mekanism.client.render.MekanismRenderer;
-import mekanism.client.render.MekanismShaders;
-import mekanism.client.sound.SoundHandler;
 import mekanism.common.base.IModLifecycle;
 import mekanism.common.base.IModModule;
 import mekanism.common.base.KeySync;
@@ -221,11 +218,9 @@ public class Mekanism implements IModLifecycle {
         //Super early hooks, only reliable thing is for checking dependencies that we declare we are after
         hooks.hookConstructor(modEventBus);
         if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
-            //Port: Forge found these client mod bus subscribers by their @Mod.EventBusSubscriber annotation
+            //Port: Forge found this client mod bus subscriber by its @Mod.EventBusSubscriber annotation. Sounds, shaders and
+            // texture stitching are registered from the Fabric client entrypoint instead (ClientRegistration.registerClientHooks)
             modEventBus.register(ClientRegistration.class);
-            modEventBus.register(SoundHandler.class);
-            modEventBus.register(MekanismShaders.class);
-            modEventBus.register(MekanismRenderer.class);
         }
     }
 

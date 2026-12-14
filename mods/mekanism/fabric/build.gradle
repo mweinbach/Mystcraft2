@@ -206,14 +206,8 @@ java {
 def patched = 'ports.mekanism.lib.patched.'
 def forgeOnlyVanillaMembers = [
     [~/\bnet\.minecraftforge\./, 'ports.mekanism.lib.'],
-    [~/\bextends AbstractContainerScreen</, "extends ${patched}ForgeAbstractContainerScreen<"],
-    [~/\bItemProperties\.register\(/, "${patched}ForgeItemProperties.register("],
     [~/\bclass (\w+) extends StairBlock\b/, "class \$1 extends ${patched}ForgeStairBlock"],
-    [~/\bextends KeyMapping\b/, 'extends ports.mekanism.lib.client.settings.ForgeKeyMapping'],
     [~/\bItemPredicate\.register\(/, "${patched}ForgeItemPredicates.register("],
-    [~/\bInventoryScreen\.renderEntityInInventoryRaw\(/, "${patched}ForgeInventoryScreen.renderEntityInInventoryRaw("],
-    [~/\bItemBlockRenderTypes\.setRenderLayer\(/, "${patched}ForgeRenderLayers.setRenderLayer("],
-    [~/\bnew ShaderInstance\(/, "${patched}ForgeShaders.create("],
     [~/\.restoringBlockSnapshots = (true|false)\b/, '.setRestoringBlockSnapshots($1)'],
     [~/\.customData\b/, '.getCustomData()'],
 ]

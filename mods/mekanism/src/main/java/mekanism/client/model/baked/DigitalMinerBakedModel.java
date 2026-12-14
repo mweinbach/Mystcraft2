@@ -9,7 +9,7 @@ import mekanism.common.config.MekanismConfig;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraftforge.client.event.TextureStitchEvent;
+import net.fabricmc.fabric.api.event.client.ClientSpriteRegistryCallback;
 import net.minecraftforge.client.model.data.ModelData;
 import org.jetbrains.annotations.Nullable;
 
@@ -19,14 +19,13 @@ public class DigitalMinerBakedModel extends ExtensionBakedModel<Void> {
     @Nullable
     private static TextureAtlasSprite AFD_SAD, AFD_TEXT, MAY_4TH;
 
-    public static void preStitch(TextureStitchEvent.Pre event) {
-        event.addSprite(Mekanism.rl("block/models/digital_miner_screen_afd_sad"));
-        event.addSprite(Mekanism.rl("block/models/digital_miner_screen_afd_text"));
-        event.addSprite(Mekanism.rl("block/models/digital_miner_screen_may4th"));
+    public static void preStitch(ClientSpriteRegistryCallback.Registry event) {
+        event.register(Mekanism.rl("block/models/digital_miner_screen_afd_sad"));
+        event.register(Mekanism.rl("block/models/digital_miner_screen_afd_text"));
+        event.register(Mekanism.rl("block/models/digital_miner_screen_may4th"));
     }
 
-    public static void onStitch(TextureStitchEvent.Post event) {
-        TextureAtlas atlas = event.getAtlas();
+    public static void onStitch(TextureAtlas atlas) {
         AFD_SAD = atlas.getSprite(Mekanism.rl("block/models/digital_miner_screen_afd_sad"));
         AFD_TEXT = atlas.getSprite(Mekanism.rl("block/models/digital_miner_screen_afd_text"));
         MAY_4TH = atlas.getSprite(Mekanism.rl("block/models/digital_miner_screen_may4th"));

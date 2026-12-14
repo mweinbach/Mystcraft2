@@ -13,6 +13,7 @@ import mekanism.common.Mekanism;
 import mekanism.common.item.ItemRobit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.item.ItemColors;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -30,6 +31,8 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.jetbrains.annotations.Nullable;
+import ports.mekanism.fabric.client.MekanismItemDecorators;
 import ports.mekanism.lib.client.extensions.IForgeVertexConsumer;
 import ports.mekanism.lib.client.extensions.common.IClientItemExtensions;
 
@@ -117,5 +120,17 @@ public abstract class ItemRendererMixin {
             ((IForgeVertexConsumer) consumer).mekanism$putBulkData(pose, quad, red, green, blue, 1.0F, light, overlay, true);
         }
         ci.cancel();
+    }
+
+    @Shadow
+    public float blitOffset;
+
+    /**
+     * Mekanism's item decorators (the MekaSuit helmet and chestplate's extra bars) draw after vanilla's count and
+     * durability bar, where Forge drew its decorators.
+     */
+    @Inject(method = "renderGuiItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V", at = @At("TAIL"))
+    private void mekanism$itemDecorations(Font font, ItemStack stack, int x, int y, @Nullable String text, CallbackInfo ci) {
+        MekanismItemDecorators.render(font, stack, x, y, blitOffset);
     }
 }

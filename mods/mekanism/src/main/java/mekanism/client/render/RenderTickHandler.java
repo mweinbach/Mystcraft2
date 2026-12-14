@@ -85,13 +85,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.client.ForgeHooksClient;
-import net.minecraftforge.client.event.RenderArmEvent;
-import net.minecraftforge.client.event.RenderGuiOverlayEvent;
-import net.minecraftforge.client.event.RenderHighlightEvent;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.client.model.data.ModelData;
 import net.minecraftforge.common.util.Lazy;
 import net.minecraftforge.event.TickEvent.Phase;
@@ -99,6 +93,11 @@ import net.minecraftforge.event.TickEvent.RenderTickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.phys.HitResult;
+import ports.mekanism.fabric.client.MekanismClientEvents;
 
 public class RenderTickHandler {
 
@@ -133,9 +132,35 @@ public class RenderTickHandler {
         transparentRenderers.computeIfAbsent(renderType, r -> new ArrayList<>()).add(render);
     }
 
-    @SubscribeEvent
-    public void renderWorld(RenderLevelStageEvent event) {
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+    /**
+     * Port note: upstream subscribed these to Forge's client events. On Fabric they listen to Fabric API's world render
+     * events and the port's client hooks.
+     */
+    public void registerClientHooks() {
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> renderWorld(new LevelStage(Stage.AFTER_TRANSLUCENT_BLOCKS, context.camera(),
+              context.matrixStack(), context.worldRenderer().ticks, context.tickDelta())));
+        MekanismClientEvents.AFTER_PARTICLES.register((poseStack, camera, renderTick, partialTick) ->
+              renderWorld(new LevelStage(Stage.AFTER_PARTICLES, camera, poseStack, renderTick, partialTick)));
+        MekanismClientEvents.HIDE_CROSSHAIR.register(this::renderCrosshair);
+        MekanismClientEvents.RENDER_ARM.register((poseStack, buffers, packedLight, player, arm) -> {
+            RenderArm event = new RenderArm(poseStack, buffers, packedLight, player, arm);
+            renderArm(event);
+            return event.canceled;
+        });
+        WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register(this::beforeBlockOutline);
+    }
+
+    private boolean beforeBlockOutline(WorldRenderContext context, @Nullable HitResult hit) {
+        if (!(hit instanceof BlockHitResult blockHit) || hit.getType() != Type.BLOCK || context.matrixStack() == null || context.consumers() == null) {
+            return true;
+        }
+        BlockHighlight event = new BlockHighlight(context, blockHit);
+        onBlockHover(event);
+        return !event.canceled;
+    }
+
+    private void renderWorld(LevelStage event) {
+        if (event.getStage() == Stage.AFTER_TRANSLUCENT_BLOCKS) {
             //Only do matrix transforms and mess with buffers if we actually have any renders to render
             renderStage(event, !transparentRenderers.isEmpty(), (camera, renderer, poseStack, renderTick, partialTick) -> {
                 ProfilerFiller profiler = minecraft.getProfiler();
@@ -188,7 +213,7 @@ public class RenderTickHandler {
                 transparentRenderers.clear();
                 profiler.pop();
             });
-        } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES && boltRenderer.hasBoltsToRender()) {
+        } else if (event.getStage() == Stage.AFTER_PARTICLES && boltRenderer.hasBoltsToRender()) {
             //Only do matrix transforms and mess with buffers if we actually have any bolts to render
             renderStage(event, boltRenderer.hasBoltsToRender(), (camera, renderer, poseStack, renderTick, partialTick) -> {
                 boltRenderer.render(partialTick, poseStack, renderer);
@@ -197,7 +222,7 @@ public class RenderTickHandler {
         }
     }
 
-    private void renderStage(RenderLevelStageEvent event, boolean shouldRender, StageRenderer renderer) {
+    private void renderStage(LevelStage event, boolean shouldRender, StageRenderer renderer) {
         if (shouldRender) {
             Camera camera = event.getCamera();
             PoseStack matrix = event.getPoseStack();
@@ -210,16 +235,12 @@ public class RenderTickHandler {
         }
     }
 
-    @SubscribeEvent
-    public void renderCrosshair(RenderGuiOverlayEvent.Pre event) {
-        if (event.getOverlay() == VanillaGuiOverlay.CROSSHAIR.type() && minecraft.screen instanceof GuiRadialSelector screen && screen.shouldHideCrosshair()) {
-            //Hide the crosshair if we have a radial menu open and are drawing the back button
-            event.setCanceled(true);
-        }
+    private boolean renderCrosshair() {
+        //Hide the crosshair if we have a radial menu open and are drawing the back button
+        return minecraft.screen instanceof GuiRadialSelector screen && screen.shouldHideCrosshair();
     }
 
-    @SubscribeEvent
-    public void renderArm(RenderArmEvent event) {
+    private void renderArm(RenderArm event) {
         AbstractClientPlayer player = event.getPlayer();
         ItemStack chestStack = player.getItemBySlot(EquipmentSlot.CHEST);
         if (chestStack.getItem() instanceof ItemMekaSuitArmor armorItem) {
@@ -364,9 +385,8 @@ public class RenderTickHandler {
         }
     }
 
-    @SubscribeEvent
     @SuppressWarnings("UnstableApiUsage")
-    public void onBlockHover(RenderHighlightEvent.Block event) {
+    private void onBlockHover(BlockHighlight event) {
         Player player = minecraft.player;
         if (player == null) {
             return;
@@ -394,7 +414,9 @@ public class RenderTickHandler {
                         Lazy<VertexConsumer> lineConsumer = Lazy.of(() -> renderer.getBuffer(RenderType.lines()));
                         for (Entry<BlockPos, BlockState> block : blocks.entrySet()) {
                             BlockPos blastingTarget = block.getKey();
-                            if (!pos.equals(blastingTarget) && !ForgeHooksClient.onDrawHighlight(levelRenderer, info, rayTraceResult, event.getPartialTick(), matrix, renderer)) {
+                            //Port note: upstream re-posted Forge's highlight event here so other mods could veto each extra outline;
+                            // Fabric's outline event has no such re-entry, so every blasted block is outlined
+                            if (!pos.equals(blastingTarget)) {
                                 levelRenderer.renderHitOutline(matrix, lineConsumer.get(), player, renderView.x, renderView.y, renderView.z, blastingTarget, block.getValue());
                             }
                         }
@@ -596,5 +618,117 @@ public class RenderTickHandler {
     private interface WireFrameRenderer {
 
         void render(VertexConsumer buffer, PoseStack matrix, BlockState state, int red, int green, int blue, int alpha);
+    }
+
+    //Port note: the parts of Forge's render events these handlers read, filled from Fabric API's world render context and
+    // the port's client hooks
+    private enum Stage {
+        AFTER_TRANSLUCENT_BLOCKS,
+        AFTER_PARTICLES
+    }
+
+    private record LevelStage(Stage stage, Camera camera, PoseStack poseStack, int renderTick, float partialTick) {
+
+        Stage getStage() {
+            return stage;
+        }
+
+        Camera getCamera() {
+            return camera;
+        }
+
+        PoseStack getPoseStack() {
+            return poseStack;
+        }
+
+        int getRenderTick() {
+            return renderTick;
+        }
+
+        float getPartialTick() {
+            return partialTick;
+        }
+    }
+
+    private static final class RenderArm {
+
+        private final PoseStack poseStack;
+        private final MultiBufferSource buffers;
+        private final int packedLight;
+        private final AbstractClientPlayer player;
+        private final HumanoidArm arm;
+        private boolean canceled;
+
+        private RenderArm(PoseStack poseStack, MultiBufferSource buffers, int packedLight, AbstractClientPlayer player, HumanoidArm arm) {
+            this.poseStack = poseStack;
+            this.buffers = buffers;
+            this.packedLight = packedLight;
+            this.player = player;
+            this.arm = arm;
+        }
+
+        PoseStack getPoseStack() {
+            return poseStack;
+        }
+
+        MultiBufferSource getMultiBufferSource() {
+            return buffers;
+        }
+
+        int getPackedLight() {
+            return packedLight;
+        }
+
+        AbstractClientPlayer getPlayer() {
+            return player;
+        }
+
+        HumanoidArm getArm() {
+            return arm;
+        }
+
+        void setCanceled(boolean canceled) {
+            this.canceled = canceled;
+        }
+    }
+
+    private static final class BlockHighlight {
+
+        private final WorldRenderContext context;
+        private final BlockHitResult target;
+        private boolean canceled;
+
+        private BlockHighlight(WorldRenderContext context, BlockHitResult target) {
+            this.context = context;
+            this.target = target;
+        }
+
+        BlockHitResult getTarget() {
+            return target;
+        }
+
+        MultiBufferSource getMultiBufferSource() {
+            return context.consumers();
+        }
+
+        Camera getCamera() {
+            return context.camera();
+        }
+
+        PoseStack getPoseStack() {
+            return context.matrixStack();
+        }
+
+        LevelRenderer getLevelRenderer() {
+            return context.worldRenderer();
+        }
+
+        float getPartialTick() {
+            return context.tickDelta();
+        }
+
+        void setCanceled(boolean canceled) {
+            this.canceled = canceled;
+        }
     }
 }
