@@ -3,12 +3,12 @@ package mekanism.generators.common.config;
 import mekanism.api.math.FloatingLong;
 import mekanism.common.config.BaseMekanismConfig;
 import mekanism.common.config.value.CachedFloatingLongValue;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.fml.config.ModConfig.Type;
+import mekanism.common.config.MekanismConfigSpec;
+import mekanism.common.config.MekanismModConfig.Type;
 
 public class GeneratorsStorageConfig extends BaseMekanismConfig {
 
-    private final ForgeConfigSpec configSpec;
+    private final MekanismConfigSpec configSpec;
 
     public final CachedFloatingLongValue heatGenerator;
     public final CachedFloatingLongValue bioGenerator;
@@ -17,7 +17,7 @@ public class GeneratorsStorageConfig extends BaseMekanismConfig {
     public final CachedFloatingLongValue windGenerator;
 
     GeneratorsStorageConfig() {
-        ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
+        MekanismConfigSpec.Builder builder = new MekanismConfigSpec.Builder();
         builder.comment("Generator Energy Storage Config. This config is synced from server to client.").push("storage");
 
         heatGenerator = CachedFloatingLongValue.define(this, builder, "Base energy storage (Joules).", "heatGenerator",
@@ -41,7 +41,7 @@ public class GeneratorsStorageConfig extends BaseMekanismConfig {
     }
 
     @Override
-    public ForgeConfigSpec getConfigSpec() {
+    public MekanismConfigSpec getConfigSpec() {
         return configSpec;
     }
 

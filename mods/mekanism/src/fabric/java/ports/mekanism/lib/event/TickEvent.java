@@ -5,7 +5,6 @@
 package ports.mekanism.lib.event;
 
 import ports.mekanism.lib.eventbus.api.Event;
-import ports.mekanism.lib.fml.LogicalSide;
 
 /**
  * The client and render ticks still posted on the port's event bus. Server, level and player ticks are Fabric API callbacks and
@@ -27,19 +26,17 @@ public class TickEvent extends Event {
     }
 
     public final Type type;
-    public final LogicalSide side;
     public final Phase phase;
 
-    public TickEvent(Type type, LogicalSide side, Phase phase) {
+    public TickEvent(Type type, Phase phase) {
         this.type = type;
-        this.side = side;
         this.phase = phase;
     }
 
     public static class ClientTickEvent extends TickEvent {
 
         public ClientTickEvent(Phase phase) {
-            super(Type.CLIENT, LogicalSide.CLIENT, phase);
+            super(Type.CLIENT, phase);
         }
     }
 
@@ -48,7 +45,7 @@ public class TickEvent extends Event {
         public final float renderTickTime;
 
         public RenderTickEvent(Phase phase, float renderTickTime) {
-            super(Type.RENDER, LogicalSide.CLIENT, phase);
+            super(Type.RENDER, phase);
             this.renderTickTime = renderTickTime;
         }
     }

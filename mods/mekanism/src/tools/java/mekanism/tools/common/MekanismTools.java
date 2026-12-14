@@ -6,8 +6,9 @@ import java.util.ArrayList;
 import java.util.Collection;
 import mekanism.api.providers.IItemProvider;
 import mekanism.common.Mekanism;
+import mekanism.tools.client.ToolsClientRegistration;
+import mekanism.common.base.IModLifecycle;
 import mekanism.common.base.IModModule;
-import mekanism.common.config.MekanismModConfig;
 import mekanism.common.event.MekanismCommonEvents;
 import mekanism.common.lib.Version;
 import mekanism.tools.common.config.MekanismToolsConfig;
@@ -16,6 +17,8 @@ import mekanism.tools.common.material.BaseMekanismMaterial;
 import mekanism.tools.common.integration.gender.ToolsGenderCapabilityHelper;
 import mekanism.tools.common.registries.ToolsItems;
 import mekanism.tools.common.registries.ToolsRecipeSerializers;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -31,15 +34,8 @@ import net.minecraft.world.item.Tiers;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraftforge.common.TierSortingRegistry;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
-@Mod(MekanismTools.MODID)
-public class MekanismTools implements IModModule {
+public class MekanismTools implements IModModule, IModLifecycle {
 
     public static final String MODID = "mekanismtools";
 
@@ -50,40 +46,35 @@ public class MekanismTools implements IModModule {
      */
     public final Version versionNumber;
 
-    public MekanismTools() {
+    public MekanismTools(IEventBus modEventBus) {
         Mekanism.addModule(instance = this);
-        MekanismToolsConfig.registerConfigs(ModLoadingContext.get());
+        MekanismToolsConfig.registerConfigs();
         //Register the listener for special mob spawning (mobs with Mekanism armor/tools)
         MekanismCommonEvents.MOB_SPAWN.register(this::onLivingSpecialSpawn);
 
-        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
-        modEventBus.addListener(this::commonSetup);
-        modEventBus.addListener(this::onConfigLoad);
         ToolsItems.ITEMS.register(modEventBus);
         ToolsRecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
         //Set our version number to match the mods.toml file, which matches the one in our build.gradle
-        versionNumber = new Version(ModLoadingContext.get().getActiveContainer());
+        versionNumber = new Version(MODID);
+        if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
+            //Port: Forge found this client mod bus subscriber by its @Mod.EventBusSubscriber annotation
+            modEventBus.register(ToolsClientRegistration.class);
+        }
     }
 
     public static ResourceLocation rl(String path) {
         return new ResourceLocation(MekanismTools.MODID, path);
     }
 
-    private void onConfigLoad(ModConfigEvent configEvent) {
-        //Note: We listen to both the initial load and the reload, to make sure that we fix any accidentally
-        // cached values from calls before the initial loading
-        ModConfig config = configEvent.getConfig();
-        //Make sure it is for the same modid as us
-        if (config.getModId().equals(MODID) && config instanceof MekanismModConfig mekConfig) {
-            mekConfig.clearCache();
-        }
+    @Override
+    public void clientSetup() {
+        ToolsClientRegistration.init();
     }
 
-    private void commonSetup(FMLCommonSetupEvent event) {
-        event.enqueueWork(() -> {
-            //Ensure our tags are all initialized
-            ToolsTags.init();
-        });
+    @Override
+    public void commonSetup() {
+        //Ensure our tags are all initialized
+        ToolsTags.init();
         registerTiers(MekanismToolsConfig.tools.bronze, MekanismToolsConfig.tools.lapisLazuli, MekanismToolsConfig.tools.osmium, MekanismToolsConfig.tools.steel,
               MekanismToolsConfig.tools.refinedGlowstone, MekanismToolsConfig.tools.refinedObsidian);
         if (Mekanism.hooks.WildfireGenderModLoaded) {

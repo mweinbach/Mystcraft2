@@ -14,13 +14,16 @@ import mekanism.additions.common.registries.AdditionsSounds;
 import mekanism.additions.common.registries.AdditionsStructureModifierSerializers;
 import mekanism.additions.common.voice.VoiceServerManager;
 import mekanism.common.Mekanism;
+import mekanism.additions.client.AdditionsClientRegistration;
+import mekanism.common.base.IModLifecycle;
 import mekanism.common.base.IModModule;
-import mekanism.common.config.MekanismModConfig;
 import mekanism.common.lib.Version;
 import mekanism.common.registration.impl.EntityTypeRegistryObject;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.MinecraftServer;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
@@ -35,16 +38,9 @@ import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.jetbrains.annotations.NotNull;
 
-@Mod(MekanismAdditions.MODID)
-public class MekanismAdditions implements IModModule {
+public class MekanismAdditions implements IModModule, IModLifecycle {
 
     public static final String MODID = "mekanismadditions";
 
@@ -62,17 +58,14 @@ public class MekanismAdditions implements IModModule {
 
     private final AdditionsPacketHandler packetHandler;
 
-    public MekanismAdditions() {
+    public MekanismAdditions(IEventBus modEventBus) {
         Mekanism.addModule(instance = this);
-        MekanismAdditionsConfig.registerConfigs(ModLoadingContext.get());
+        MekanismAdditionsConfig.registerConfigs();
         ServerLifecycleEvents.SERVER_STARTING.register(this::serverStarting);
         ServerLifecycleEvents.SERVER_STOPPING.register(this::serverStopping);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> playerLoggedIn(handler.getPlayer()));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> playerLoggedOut(handler.getPlayer()));
 
-        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
-        modEventBus.addListener(this::commonSetup);
-        modEventBus.addListener(this::onConfigLoad);
         AdditionsItems.ITEMS.register(modEventBus);
         AdditionsBlocks.BLOCKS.register(modEventBus);
         AdditionsEntityTypes.ENTITY_TYPES.register(modEventBus);
@@ -81,8 +74,12 @@ public class MekanismAdditions implements IModModule {
         AdditionsStructureModifierSerializers.STRUCTURE_MODIFIER_SERIALIZERS.register(modEventBus);
 
         //Set our version number to match the mods.toml file, which matches the one in our build.gradle
-        versionNumber = new Version(ModLoadingContext.get().getActiveContainer());
+        versionNumber = new Version(MODID);
         packetHandler = new AdditionsPacketHandler();
+        if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
+            //Port: Forge found this client mod bus subscriber by its @Mod.EventBusSubscriber annotation
+            modEventBus.register(AdditionsClientRegistration.class);
+        }
     }
 
     public static AdditionsPacketHandler packetHandler() {
@@ -113,38 +110,42 @@ public class MekanismAdditions implements IModModule {
         AdditionsClient.launch();
     }
 
-    private void commonSetup(FMLCommonSetupEvent event) {
+    @Override
+    public void clientSetup() {
+        AdditionsClientRegistration.init();
+    }
+
+    @Override
+    public void commonSetup() {
         packetHandler.initialize();
-        event.enqueueWork(() -> {
-            //Ensure our tags are all initialized
-            AdditionsTags.init();
-            //Register spawn controls for the baby entities based on the vanilla spawn controls
-            registerSpawnControls(AdditionsEntityTypes.BABY_CREEPER, AdditionsEntityTypes.BABY_ENDERMAN, AdditionsEntityTypes.BABY_SKELETON,
-                  AdditionsEntityTypes.BABY_WITHER_SKELETON);
-            //Slightly different restrictions for the baby stray, as strays have a slightly different spawn restriction
-            SpawnPlacements.register(AdditionsEntityTypes.BABY_STRAY.get(), SpawnPlacements.Type.ON_GROUND,
-                  Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EntityBabyStray::spawnRestrictions);
-            //Add parrot sound imitations for baby mobs
-            //Note: There is no imitation sound for endermen
-            Parrot.MOB_SOUND_MAP.put(AdditionsEntityTypes.BABY_CREEPER.get(), SoundEvents.PARROT_IMITATE_CREEPER);
-            Parrot.MOB_SOUND_MAP.put(AdditionsEntityTypes.BABY_SKELETON.get(), SoundEvents.PARROT_IMITATE_SKELETON);
-            Parrot.MOB_SOUND_MAP.put(AdditionsEntityTypes.BABY_STRAY.get(), SoundEvents.PARROT_IMITATE_STRAY);
-            Parrot.MOB_SOUND_MAP.put(AdditionsEntityTypes.BABY_WITHER_SKELETON.get(), SoundEvents.PARROT_IMITATE_WITHER_SKELETON);
-            //Dispenser behavior for the obsidian TNT block. The primed entity is part of the block.
-            DispenserBlock.registerBehavior(AdditionsBlocks.OBSIDIAN_TNT, new DefaultDispenseItemBehavior() {
-                @NotNull
-                @Override
-                protected ItemStack execute(@NotNull BlockSource source, @NotNull ItemStack stack) {
-                    BlockPos blockpos = source.getPos().relative(source.getBlockState().getValue(DispenserBlock.FACING));
-                    if (BlockObsidianTNT.createAndAddEntity(source.getLevel(), blockpos, null)) {
-                        source.getLevel().gameEvent(null, GameEvent.ENTITY_PLACE, blockpos);
-                        stack.shrink(1);
-                        return stack;
-                    }
-                    //Otherwise, if something went very wrong, eject it as a normal item
-                    return super.execute(source, stack);
+        //Ensure our tags are all initialized
+        AdditionsTags.init();
+        //Register spawn controls for the baby entities based on the vanilla spawn controls
+        registerSpawnControls(AdditionsEntityTypes.BABY_CREEPER, AdditionsEntityTypes.BABY_ENDERMAN, AdditionsEntityTypes.BABY_SKELETON,
+              AdditionsEntityTypes.BABY_WITHER_SKELETON);
+        //Slightly different restrictions for the baby stray, as strays have a slightly different spawn restriction
+        SpawnPlacements.register(AdditionsEntityTypes.BABY_STRAY.get(), SpawnPlacements.Type.ON_GROUND,
+              Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EntityBabyStray::spawnRestrictions);
+        //Add parrot sound imitations for baby mobs
+        //Note: There is no imitation sound for endermen
+        Parrot.MOB_SOUND_MAP.put(AdditionsEntityTypes.BABY_CREEPER.get(), SoundEvents.PARROT_IMITATE_CREEPER);
+        Parrot.MOB_SOUND_MAP.put(AdditionsEntityTypes.BABY_SKELETON.get(), SoundEvents.PARROT_IMITATE_SKELETON);
+        Parrot.MOB_SOUND_MAP.put(AdditionsEntityTypes.BABY_STRAY.get(), SoundEvents.PARROT_IMITATE_STRAY);
+        Parrot.MOB_SOUND_MAP.put(AdditionsEntityTypes.BABY_WITHER_SKELETON.get(), SoundEvents.PARROT_IMITATE_WITHER_SKELETON);
+        //Dispenser behavior for the obsidian TNT block. The primed entity is part of the block.
+        DispenserBlock.registerBehavior(AdditionsBlocks.OBSIDIAN_TNT, new DefaultDispenseItemBehavior() {
+            @NotNull
+            @Override
+            protected ItemStack execute(@NotNull BlockSource source, @NotNull ItemStack stack) {
+                BlockPos blockpos = source.getPos().relative(source.getBlockState().getValue(DispenserBlock.FACING));
+                if (BlockObsidianTNT.createAndAddEntity(source.getLevel(), blockpos, null)) {
+                    source.getLevel().gameEvent(null, GameEvent.ENTITY_PLACE, blockpos);
+                    stack.shrink(1);
+                    return stack;
                 }
-            });
+                //Otherwise, if something went very wrong, eject it as a normal item
+                return super.execute(source, stack);
+            }
         });
         Mekanism.logger.info("Loaded 'Mekanism: Additions' module.");
     }
@@ -182,16 +183,6 @@ public class MekanismAdditions implements IModModule {
         if (voiceManager != null) {
             voiceManager.stop();
             voiceManager = null;
-        }
-    }
-
-    private void onConfigLoad(ModConfigEvent configEvent) {
-        //Note: We listen to both the initial load and the reload, to make sure that we fix any accidentally
-        // cached values from calls before the initial loading
-        ModConfig config = configEvent.getConfig();
-        //Make sure it is for the same modid as us
-        if (config.getModId().equals(MODID) && config instanceof MekanismModConfig mekConfig) {
-            mekConfig.clearCache();
         }
     }
 }

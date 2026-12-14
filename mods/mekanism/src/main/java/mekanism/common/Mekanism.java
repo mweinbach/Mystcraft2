@@ -15,6 +15,11 @@ import mekanism.api.MekanismAPI;
 import mekanism.api.MekanismIMC;
 import mekanism.api.providers.IItemProvider;
 import mekanism.common.advancements.MekanismCriteriaTriggers;
+import mekanism.client.ClientRegistration;
+import mekanism.client.render.MekanismRenderer;
+import mekanism.client.render.MekanismShaders;
+import mekanism.client.sound.SoundHandler;
+import mekanism.common.base.IModLifecycle;
 import mekanism.common.base.IModModule;
 import mekanism.common.base.KeySync;
 import mekanism.common.base.MekFakePlayer;
@@ -28,7 +33,6 @@ import mekanism.common.command.builders.Builders.MatrixBuilder;
 import mekanism.common.command.builders.Builders.SPSBuilder;
 import mekanism.common.command.builders.Builders.TankBuilder;
 import mekanism.common.config.MekanismConfig;
-import mekanism.common.config.MekanismModConfig;
 import mekanism.common.content.boiler.BoilerMultiblockData;
 import mekanism.common.content.boiler.BoilerValidator;
 import mekanism.common.content.evaporation.EvaporationMultiblockData;
@@ -100,6 +104,8 @@ import mekanism.common.lib.transmitter.DynamicBufferedNetwork.TransferEvent;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.cauldron.CauldronInteraction;
@@ -115,22 +121,11 @@ import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.common.world.ForgeChunkManager;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.ModContainer;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent;
-import net.minecraftforge.fml.event.lifecycle.InterModProcessEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegisterEvent;
 import org.slf4j.Logger;
 
-@Mod(Mekanism.MODID)
-public class Mekanism {
+public class Mekanism implements IModLifecycle {
 
     public static final String MODID = MekanismAPI.MEKANISM_MODID;
     public static final String MOD_NAME = "Mekanism";
@@ -182,9 +177,9 @@ public class Mekanism {
 
     private ReloadListener recipeCacheManager;
 
-    public Mekanism() {
+    public Mekanism(IEventBus modEventBus) {
         instance = this;
-        MekanismConfig.registerConfigs(ModLoadingContext.get());
+        MekanismConfig.registerConfigs();
 
         MekanismCommonEvents.NETWORK_TRANSFER.register(this::onNetworkTransfer);
         MekanismCommonEvents.LEVEL_LOAD.register(this::onWorldLoad);
@@ -194,11 +189,6 @@ public class Mekanism {
         MekanismCommonEvents.ADD_RELOAD_LISTENERS.register(MekanismCommonEvents.LATE_PHASE, this::addReloadListenersLowest);
         MekanismCommonEvents.ITEM_CRAFTED.register(BinInsertRecipe::onCrafting);
         CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> onTagsReload());
-        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
-        modEventBus.addListener(this::commonSetup);
-        modEventBus.addListener(this::onConfigLoad);
-        modEventBus.addListener(this::imcQueue);
-        modEventBus.addListener(this::imcHandle);
         MekanismItems.ITEMS.register(modEventBus);
         MekanismBlocks.BLOCKS.register(modEventBus);
         MekanismFluids.FLUIDS.register(modEventBus);
@@ -225,10 +215,17 @@ public class Mekanism {
         MekanismModules.MODULES.createAndRegister(modEventBus);
         modEventBus.addListener(this::registerEventListener);
         //Set our version number to match the mods.toml file, which matches the one in our build.gradle
-        versionNumber = new Version(ModLoadingContext.get().getActiveContainer());
+        versionNumber = new Version(MODID);
         packetHandler = new PacketHandler();
         //Super early hooks, only reliable thing is for checking dependencies that we declare we are after
         hooks.hookConstructor(modEventBus);
+        if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
+            //Port: Forge found these client mod bus subscribers by their @Mod.EventBusSubscriber annotation
+            modEventBus.register(ClientRegistration.class);
+            modEventBus.register(SoundHandler.class);
+            modEventBus.register(MekanismShaders.class);
+            modEventBus.register(MekanismRenderer.class);
+        }
     }
 
     public static synchronized void addModule(IModModule modModule) {
@@ -304,9 +301,10 @@ public class Mekanism {
         TransmitterNetworkRegistry.reset();
     }
 
-    private void imcQueue(InterModEnqueueEvent event) {
+    @Override
+    public void enqueueIMC() {
         //IMC messages we send to other mods
-        hooks.sendIMCMessages(event);
+        hooks.sendIMCMessages();
         //IMC messages that we are sending to ourselves
         MekanismIMC.addModulesToAll(MekanismModules.ENERGY_UNIT);
         MekanismIMC.addMekaSuitModules(MekanismModules.COLOR_MODULATION_UNIT, MekanismModules.LASER_DISSIPATION_UNIT, MekanismModules.RADIATION_SHIELDING_UNIT);
@@ -321,36 +319,41 @@ public class Mekanism {
         MekanismIMC.addMekaSuitBootsModules(MekanismModules.HYDRAULIC_PROPULSION_UNIT, MekanismModules.MAGNETIC_ATTRACTION_UNIT, MekanismModules.FROST_WALKER_UNIT);
     }
 
-    private void imcHandle(InterModProcessEvent event) {
-        ModuleHelper.INSTANCE.processIMC(event);
+    @Override
+    public void processIMC() {
+        ModuleHelper.INSTANCE.processIMC();
     }
 
-    private void commonSetup(FMLCommonSetupEvent event) {
+    @Override
+    public void clientSetup() {
+        ClientRegistration.init();
+    }
+
+    @Override
+    public void commonSetup() {
         //Initialization notification
         logger.info("Version {} initializing...", versionNumber);
         hooks.hookCommonSetup();
         setRecipeCacheManager(new ReloadListener());
 
-        event.enqueueWork(() -> {
-            //Ensure our tags are all initialized
-            MekanismTags.init();
-            //Collect annotation scan data
-            MekAnnotationScanner.collectScanData();
-            //Register advancement criteria
-            MekanismCriteriaTriggers.init();
-            //Add chunk loading callbacks
-            ForgeChunkManager.setForcedChunkLoadingCallback(Mekanism.MODID, ChunkValidationCallback.INSTANCE);
-            //Register dispenser behaviors
-            MekanismFluids.FLUIDS.registerBucketDispenserBehavior();
-            registerFluidTankBehaviors(MekanismBlocks.BASIC_FLUID_TANK, MekanismBlocks.ADVANCED_FLUID_TANK, MekanismBlocks.ELITE_FLUID_TANK,
-                  MekanismBlocks.ULTIMATE_FLUID_TANK, MekanismBlocks.CREATIVE_FLUID_TANK);
-            registerDispenseBehavior(new ModuleDispenseBehavior(), MekanismItems.MEKA_TOOL);
-            registerDispenseBehavior(new MekaSuitDispenseBehavior(), MekanismItems.MEKASUIT_HELMET, MekanismItems.MEKASUIT_BODYARMOR, MekanismItems.MEKASUIT_PANTS,
-                  MekanismItems.MEKASUIT_BOOTS);
-            //Register custom item predicates
-            ItemPredicate.register(FullCanteenItemPredicate.ID, json -> FullCanteenItemPredicate.INSTANCE);
-            ItemPredicate.register(MaxedModuleContainerItemPredicate.ID, MaxedModuleContainerItemPredicate::fromJson);
-        });
+        //Ensure our tags are all initialized
+        MekanismTags.init();
+        //Collect annotation scan data
+        MekAnnotationScanner.collectScanData();
+        //Register advancement criteria
+        MekanismCriteriaTriggers.init();
+        //Add chunk loading callbacks
+        ForgeChunkManager.setForcedChunkLoadingCallback(Mekanism.MODID, ChunkValidationCallback.INSTANCE);
+        //Register dispenser behaviors
+        MekanismFluids.FLUIDS.registerBucketDispenserBehavior();
+        registerFluidTankBehaviors(MekanismBlocks.BASIC_FLUID_TANK, MekanismBlocks.ADVANCED_FLUID_TANK, MekanismBlocks.ELITE_FLUID_TANK,
+              MekanismBlocks.ULTIMATE_FLUID_TANK, MekanismBlocks.CREATIVE_FLUID_TANK);
+        registerDispenseBehavior(new ModuleDispenseBehavior(), MekanismItems.MEKA_TOOL);
+        registerDispenseBehavior(new MekaSuitDispenseBehavior(), MekanismItems.MEKASUIT_HELMET, MekanismItems.MEKASUIT_BODYARMOR, MekanismItems.MEKASUIT_PANTS,
+              MekanismItems.MEKASUIT_BOOTS);
+        //Register custom item predicates
+        ItemPredicate.register(FullCanteenItemPredicate.ID, json -> FullCanteenItemPredicate.INSTANCE);
+        ItemPredicate.register(MaxedModuleContainerItemPredicate.ID, MaxedModuleContainerItemPredicate::fromJson);
 
         //Register player tracker
         new CommonPlayerTracker();
@@ -393,16 +396,6 @@ public class Mekanism {
             packetHandler.sendToReceivers(new PacketTransmitterUpdate(event.network, event.transferType), event.network);
         } else if (transfer instanceof FluidTransferEvent event) {
             packetHandler.sendToReceivers(new PacketTransmitterUpdate(event.network, event.fluidType), event.network);
-        }
-    }
-
-    private void onConfigLoad(ModConfigEvent configEvent) {
-        //Note: We listen to both the initial load and the reload, to make sure that we fix any accidentally
-        // cached values from calls before the initial loading
-        ModConfig config = configEvent.getConfig();
-        //Make sure it is for the same modid as us
-        if (config.getModId().equals(MODID) && config instanceof MekanismModConfig mekConfig) {
-            mekConfig.clearCache();
         }
     }
 

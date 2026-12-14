@@ -13,9 +13,9 @@ import java.util.Set;
 import mekanism.additions.common.MekanismAdditions;
 import mekanism.additions.common.entity.baby.BabyType;
 import mekanism.additions.common.world.modifier.BabyEntitySpawnBiomeModifier;
-import ports.mekanism.lib.fml.config.ConfigTracker;
-import ports.mekanism.lib.fml.config.ModConfig;
-import ports.mekanism.lib.fml.loading.FMLPaths;
+import mekanism.common.config.MekanismConfigTracker;
+import mekanism.common.config.MekanismModConfig;
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.biome.v1.BiomeModificationContext;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
@@ -44,8 +44,8 @@ public final class FabricAdditionsSpawns {
      * The additions server config is opened here so the baby-mob weights match the world's file.
      */
     public static void prepareServerConfig(Path serverConfigs) {
-        Path defaults = FMLPaths.GAMEDIR.get().resolve("defaultconfigs");
-        for (ModConfig config : ConfigTracker.INSTANCE.configs(ModConfig.Type.SERVER)) {
+        Path defaults = FabricLoader.getInstance().getGameDir().resolve("defaultconfigs");
+        for (MekanismModConfig config : MekanismConfigTracker.INSTANCE.configs(MekanismModConfig.Type.SERVER)) {
             if (!MekanismAdditions.MODID.equals(config.getModId())) {
                 continue;
             }
@@ -59,7 +59,7 @@ public final class FabricAdditionsSpawns {
                     throw new UncheckedIOException("Failed to copy the default config " + source, e);
                 }
             }
-            ConfigTracker.INSTANCE.loadConfig(config, serverConfigs);
+            MekanismConfigTracker.INSTANCE.loadConfig(config, serverConfigs);
         }
     }
 
