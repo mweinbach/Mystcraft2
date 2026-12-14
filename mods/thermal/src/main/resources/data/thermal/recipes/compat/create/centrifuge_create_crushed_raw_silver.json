@@ -1,0 +1,23 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermal:flag",
+      "flag": "mod_create"
+    }
+  ],
+  "type": "thermal:centrifuge",
+  "ingredient": {
+    "item": "create:crushed_raw_silver"
+  },
+  "result": [
+    {
+      "item": "thermal:silver_nugget",
+      "count": 9
+    },
+    {
+      "item": "thermal:lead_nugget",
+      "chance": 0.25
+    }
+  ],
+  "energy": 1600
+}

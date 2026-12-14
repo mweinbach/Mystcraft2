@@ -1,0 +1,20 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermal:flag",
+      "flag": "mod_create"
+    }
+  ],
+  "type": "thermal:chiller",
+  "ingredients": [
+    {
+      "fluid": "create:chocolate",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "item": "create:bar_of_chocolate"
+    }
+  ]
+}

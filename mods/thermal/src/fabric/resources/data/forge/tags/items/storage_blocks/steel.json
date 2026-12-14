@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:steel_block",
+    {
+      "id": "#c:steel_blocks",
+      "required": false
+    }
+  ]
+}

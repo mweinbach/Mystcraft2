@@ -26,7 +26,7 @@ import org.slf4j.Logger;
 
 /**
  * Loader-neutral EMC audit (see docs/emc.md).
- * Thermal ships values for the thermal and cofh_core namespaces, so every registered item in any of them must have a decision in
+ * Thermal ships values for the thermal, cofh_core and add-on namespaces, so every registered item in any of them must have a decision in
  * emc/values.json and both shipped data files must load for each namespace. Entries listed as ignored in values.json
  * (test fixtures) are skipped.
  * When ProjectE (Forge, {@code -PwithProjectE}) or Item Alchemy (Fabric, {@code -PwithItemAlchemy}) is installed,
@@ -35,8 +35,8 @@ import org.slf4j.Logger;
  * The registry and live values are also written to the run directory for scripts/emc.py.
  */
 public final class EmcAudit {
-    /** CoFH Core and the Thermal modules, which share one policy and one set of values. */
-    public static final List<String> NAMESPACES = List.of("thermal", "cofh_core");
+    /** CoFH Core, the Thermal modules and the CoFH add-ons, which share one policy and one set of values. */
+    public static final List<String> NAMESPACES = List.of("thermal", "cofh_core", "tools_complement", "archers_paradox", "redstone_arsenal");
     private static final Logger LOGGER = LogUtils.getLogger();
 
     private EmcAudit() {}

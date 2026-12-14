@@ -1,6 +1,7 @@
 package cofh.core.init;
 
 import cofh.core.enchantment.HoldingEnchantment;
+import cofh.lib.enchantment.CustomEnchantmentCategory;
 import cofh.lib.enchantment.EnchantmentCoFH;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.enchantment.EnchantmentCategory;
@@ -16,6 +17,25 @@ public class CoreEnchantments {
     }
 
     public static void register() {
+
+        Types.register();
+    }
+
+    /**
+     * Port: Forge's {@code EnchantmentCategory.create} categories, as {@link CustomEnchantmentCategory} (Fabric cannot
+     * extend the vanilla enum). The vanilla base category only decides which creative tab lists the enchanted books.
+     */
+    public static class Types {
+
+        public static void register() {
+
+        }
+
+        public static final CustomEnchantmentCategory ENCHANTABLE = new CustomEnchantmentCategory("ENCHANTABLE", EnchantmentCategory.BREAKABLE, item -> item.getEnchantmentValue() > 0);
+        public static final CustomEnchantmentCategory HOE = new CustomEnchantmentCategory("HOE", EnchantmentCategory.DIGGER, item -> item instanceof HoeItem);
+        public static final CustomEnchantmentCategory PICKAXE_OR_SHOVEL = new CustomEnchantmentCategory("PICKAXE_OR_SHOVEL", EnchantmentCategory.DIGGER, item -> item instanceof PickaxeItem || item instanceof ShovelItem);
+        public static final CustomEnchantmentCategory SWORD_OR_AXE = new CustomEnchantmentCategory("SWORD_OR_AXE", EnchantmentCategory.WEAPON, item -> item instanceof SwordItem || item instanceof AxeItem);
+        public static final CustomEnchantmentCategory SWORD_OR_AXE_OR_CROSSBOW = new CustomEnchantmentCategory("SWORD_OR_AXE_OR_CROSSBOW", EnchantmentCategory.WEAPON, item -> item instanceof SwordItem || item instanceof AxeItem || item instanceof CrossbowItem);
 
     }
 

@@ -3,8 +3,231 @@
   "generator": "scripts/emc.py from emc/policy.json and emc/registry.txt",
   "ignored": [],
   "items": {
+    "archers_paradox:blaze_arrow": {
+      "projecte": 206,
+      "itemalchemy": 110,
+      "source": "recipe"
+    },
+    "archers_paradox:challenge_arrow": {
+      "projecte": 8653,
+      "itemalchemy": 717,
+      "source": "recipe"
+    },
+    "archers_paradox:diamond_arrow": {
+      "projecte": 2061,
+      "itemalchemy": 525,
+      "source": "recipe"
+    },
+    "archers_paradox:ender_arrow": {
+      "projecte": 270,
+      "itemalchemy": 270,
+      "source": "recipe"
+    },
+    "archers_paradox:explosive_arrow": {
+      "projecte": 255,
+      "itemalchemy": 255,
+      "source": "recipe"
+    },
+    "archers_paradox:frost_arrow": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "recipe"
+    },
+    "archers_paradox:lightning_arrow": {
+      "projecte": 110,
+      "itemalchemy": 110,
+      "source": "recipe"
+    },
+    "archers_paradox:phantasmal_arrow": {
+      "projecte": 1038,
+      "itemalchemy": 1038,
+      "source": "recipe"
+    },
+    "archers_paradox:prismarine_arrow": {
+      "projecte": 77,
+      "itemalchemy": 77,
+      "source": "recipe"
+    },
+    "archers_paradox:quartz_arrow": {
+      "projecte": 77,
+      "itemalchemy": 77,
+      "source": "recipe"
+    },
+    "archers_paradox:shulker_arrow": {
+      "projecte": 558,
+      "itemalchemy": 558,
+      "source": "recipe"
+    },
+    "archers_paradox:slime_arrow": {
+      "projecte": 22,
+      "itemalchemy": 22,
+      "source": "recipe"
+    },
+    "archers_paradox:spore_arrow": {
+      "projecte": 54,
+      "itemalchemy": 54,
+      "source": "recipe"
+    },
+    "archers_paradox:training_arrow": {
+      "projecte": 17,
+      "itemalchemy": 17,
+      "source": "recipe"
+    },
+    "archers_paradox:verdant_arrow": {
+      "projecte": 46,
+      "itemalchemy": 46,
+      "source": "recipe"
+    },
     "cofh_core:dev_stick": {
       "excluded": "A developer debugging item with no recipe."
+    },
+    "redstone_arsenal:flux_axe": {
+      "projecte": 42301,
+      "itemalchemy": 16930,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_boots": {
+      "projecte": 53240,
+      "itemalchemy": 28208,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_bow": {
+      "projecte": 22370,
+      "itemalchemy": 9680,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_chestplate": {
+      "projecte": 87544,
+      "itemalchemy": 37552,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_controller": {
+      "projecte": 4735,
+      "itemalchemy": 4718,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_crossbow": {
+      "projecte": 42325,
+      "itemalchemy": 16954,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_dust": {
+      "projecte": 2368,
+      "itemalchemy": 2363,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_elytra": {
+      "excluded": "Crafted around a vanilla elytra, which ProjectE leaves unvalued; an elytra is a one-per-End-ship trophy, so neither system prices the flux version."
+    },
+    "redstone_arsenal:flux_excavator": {
+      "projecte": 61237,
+      "itemalchemy": 35794,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_fishing_rod": {
+      "projecte": 37591,
+      "itemalchemy": 12238,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_gear": {
+      "projecte": 9468,
+      "itemalchemy": 9432,
+      "source": "conversion flux_gear_from_ingots"
+    },
+    "redstone_arsenal:flux_gem": {
+      "projecte": 8352,
+      "itemalchemy": 2208,
+      "source": "explicit"
+    },
+    "redstone_arsenal:flux_gem_block": {
+      "projecte": 75168,
+      "itemalchemy": 19872,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_hammer": {
+      "projecte": 65971,
+      "itemalchemy": 40510,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_helmet": {
+      "projecte": 52124,
+      "itemalchemy": 20984,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_ingot": {
+      "projecte": 2367,
+      "itemalchemy": 2358,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_leggings": {
+      "projecte": 79192,
+      "itemalchemy": 35344,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_metal_block": {
+      "projecte": 21303,
+      "itemalchemy": 21222,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_nugget": {
+      "projecte": 263,
+      "itemalchemy": 262,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_obsidian_rod": {
+      "projecte": 17600,
+      "itemalchemy": 4928,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_pickaxe": {
+      "projecte": 42301,
+      "itemalchemy": 16930,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_plating": {
+      "projecte": 8910,
+      "itemalchemy": 5820,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_quiver": {
+      "projecte": 50885,
+      "itemalchemy": 25862,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_shield": {
+      "projecte": 48506,
+      "itemalchemy": 23492,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_shovel": {
+      "projecte": 37567,
+      "itemalchemy": 12214,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_sickle": {
+      "projecte": 24701,
+      "itemalchemy": 12002,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_sword": {
+      "projecte": 22334,
+      "itemalchemy": 9644,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_trident": {
+      "projecte": 41099,
+      "itemalchemy": 28465,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_wrench": {
+      "projecte": 31802,
+      "itemalchemy": 19076,
+      "source": "recipe"
+    },
+    "redstone_arsenal:obsidian_rod": {
+      "projecte": 896,
+      "itemalchemy": 512,
+      "source": "recipe"
     },
     "thermal:amaranth": {
       "projecte": 24,
@@ -1948,6 +2171,41 @@
       "itemalchemy": 128,
       "source": "recipe"
     },
+    "thermal:rose_gold_block": {
+      "projecte": 9720,
+      "itemalchemy": 9720,
+      "source": "recipe"
+    },
+    "thermal:rose_gold_coin": {
+      "projecte": 360,
+      "itemalchemy": 360,
+      "source": "conversion rose_gold_coin_from_nuggets, rose_gold_coins_from_ingot"
+    },
+    "thermal:rose_gold_dust": {
+      "projecte": 1080,
+      "itemalchemy": 1080,
+      "source": "conversion rose_gold_dust_from_ingot"
+    },
+    "thermal:rose_gold_gear": {
+      "projecte": 4320,
+      "itemalchemy": 4320,
+      "source": "conversion rose_gold_gear_from_ingots"
+    },
+    "thermal:rose_gold_ingot": {
+      "projecte": 1080,
+      "itemalchemy": 1080,
+      "source": "explicit"
+    },
+    "thermal:rose_gold_nugget": {
+      "projecte": 120,
+      "itemalchemy": 120,
+      "source": "recipe"
+    },
+    "thermal:rose_gold_plate": {
+      "projecte": 1080,
+      "itemalchemy": 1080,
+      "source": "conversion rose_gold_plate_from_ingot"
+    },
     "thermal:rosin": {
       "excluded": "A chance by-product (of coking, oil sand and refining) that no recipe consumes. Without a value it cannot make the pyrolyzer, centrifuge or refinery gain EMC."
     },
@@ -2293,6 +2551,41 @@
       "itemalchemy": 278,
       "source": "recipe"
     },
+    "thermal:steel_block": {
+      "projecte": 2349,
+      "itemalchemy": 2268,
+      "source": "recipe"
+    },
+    "thermal:steel_coin": {
+      "projecte": 87,
+      "itemalchemy": 84,
+      "source": "conversion steel_coin_from_nuggets, steel_coins_from_ingot"
+    },
+    "thermal:steel_dust": {
+      "projecte": 261,
+      "itemalchemy": 252,
+      "source": "conversion steel_dust_from_ingot"
+    },
+    "thermal:steel_gear": {
+      "projecte": 1044,
+      "itemalchemy": 1008,
+      "source": "conversion steel_gear_from_ingots"
+    },
+    "thermal:steel_ingot": {
+      "projecte": 261,
+      "itemalchemy": 252,
+      "source": "explicit"
+    },
+    "thermal:steel_nugget": {
+      "projecte": 29,
+      "itemalchemy": 28,
+      "source": "recipe"
+    },
+    "thermal:steel_plate": {
+      "projecte": 261,
+      "itemalchemy": 252,
+      "source": "conversion steel_plate_from_ingot"
+    },
     "thermal:strawberry": {
       "projecte": 16,
       "itemalchemy": 16,
@@ -2518,6 +2811,671 @@
     "thermal:yellow_rockwool": {
       "projecte": 20,
       "itemalchemy": 20,
+      "source": "recipe"
+    },
+    "tools_complement:bronze_axe": {
+      "projecte": 305,
+      "itemalchemy": 305,
+      "source": "recipe"
+    },
+    "tools_complement:bronze_boots": {
+      "projecte": 396,
+      "itemalchemy": 396,
+      "source": "recipe"
+    },
+    "tools_complement:bronze_chestplate": {
+      "projecte": 792,
+      "itemalchemy": 792,
+      "source": "recipe"
+    },
+    "tools_complement:bronze_excavator": {
+      "projecte": 1097,
+      "itemalchemy": 1097,
+      "source": "recipe"
+    },
+    "tools_complement:bronze_hammer": {
+      "projecte": 1295,
+      "itemalchemy": 1295,
+      "source": "recipe"
+    },
+    "tools_complement:bronze_helmet": {
+      "projecte": 495,
+      "itemalchemy": 495,
+      "source": "recipe"
+    },
+    "tools_complement:bronze_hoe": {
+      "projecte": 206,
+      "itemalchemy": 206,
+      "source": "recipe"
+    },
+    "tools_complement:bronze_knife": {
+      "projecte": 103,
+      "itemalchemy": 103,
+      "source": "recipe"
+    },
+    "tools_complement:bronze_leggings": {
+      "projecte": 693,
+      "itemalchemy": 693,
+      "source": "recipe"
+    },
+    "tools_complement:bronze_pickaxe": {
+      "projecte": 305,
+      "itemalchemy": 305,
+      "source": "recipe"
+    },
+    "tools_complement:bronze_shovel": {
+      "projecte": 107,
+      "itemalchemy": 107,
+      "source": "recipe"
+    },
+    "tools_complement:bronze_sickle": {
+      "projecte": 301,
+      "itemalchemy": 301,
+      "source": "recipe"
+    },
+    "tools_complement:bronze_sword": {
+      "projecte": 202,
+      "itemalchemy": 202,
+      "source": "recipe"
+    },
+    "tools_complement:constantan_axe": {
+      "projecte": 764,
+      "itemalchemy": 764,
+      "source": "recipe"
+    },
+    "tools_complement:constantan_boots": {
+      "projecte": 1008,
+      "itemalchemy": 1008,
+      "source": "recipe"
+    },
+    "tools_complement:constantan_chestplate": {
+      "projecte": 2016,
+      "itemalchemy": 2016,
+      "source": "recipe"
+    },
+    "tools_complement:constantan_excavator": {
+      "projecte": 2780,
+      "itemalchemy": 2780,
+      "source": "recipe"
+    },
+    "tools_complement:constantan_hammer": {
+      "projecte": 3284,
+      "itemalchemy": 3284,
+      "source": "recipe"
+    },
+    "tools_complement:constantan_helmet": {
+      "projecte": 1260,
+      "itemalchemy": 1260,
+      "source": "recipe"
+    },
+    "tools_complement:constantan_hoe": {
+      "projecte": 512,
+      "itemalchemy": 512,
+      "source": "recipe"
+    },
+    "tools_complement:constantan_knife": {
+      "projecte": 256,
+      "itemalchemy": 256,
+      "source": "recipe"
+    },
+    "tools_complement:constantan_leggings": {
+      "projecte": 1764,
+      "itemalchemy": 1764,
+      "source": "recipe"
+    },
+    "tools_complement:constantan_pickaxe": {
+      "projecte": 764,
+      "itemalchemy": 764,
+      "source": "recipe"
+    },
+    "tools_complement:constantan_shovel": {
+      "projecte": 260,
+      "itemalchemy": 260,
+      "source": "recipe"
+    },
+    "tools_complement:constantan_sickle": {
+      "projecte": 760,
+      "itemalchemy": 760,
+      "source": "recipe"
+    },
+    "tools_complement:constantan_sword": {
+      "projecte": 508,
+      "itemalchemy": 508,
+      "source": "recipe"
+    },
+    "tools_complement:copper_axe": {
+      "projecte": 392,
+      "itemalchemy": 392,
+      "source": "recipe"
+    },
+    "tools_complement:copper_boots": {
+      "projecte": 512,
+      "itemalchemy": 512,
+      "source": "recipe"
+    },
+    "tools_complement:copper_chestplate": {
+      "projecte": 1024,
+      "itemalchemy": 1024,
+      "source": "recipe"
+    },
+    "tools_complement:copper_excavator": {
+      "projecte": 1416,
+      "itemalchemy": 1416,
+      "source": "recipe"
+    },
+    "tools_complement:copper_hammer": {
+      "projecte": 1672,
+      "itemalchemy": 1672,
+      "source": "recipe"
+    },
+    "tools_complement:copper_helmet": {
+      "projecte": 640,
+      "itemalchemy": 640,
+      "source": "recipe"
+    },
+    "tools_complement:copper_hoe": {
+      "projecte": 264,
+      "itemalchemy": 264,
+      "source": "recipe"
+    },
+    "tools_complement:copper_knife": {
+      "projecte": 132,
+      "itemalchemy": 132,
+      "source": "recipe"
+    },
+    "tools_complement:copper_leggings": {
+      "projecte": 896,
+      "itemalchemy": 896,
+      "source": "recipe"
+    },
+    "tools_complement:copper_pickaxe": {
+      "projecte": 392,
+      "itemalchemy": 392,
+      "source": "recipe"
+    },
+    "tools_complement:copper_shovel": {
+      "projecte": 136,
+      "itemalchemy": 136,
+      "source": "recipe"
+    },
+    "tools_complement:copper_sickle": {
+      "projecte": 388,
+      "itemalchemy": 388,
+      "source": "recipe"
+    },
+    "tools_complement:copper_sword": {
+      "projecte": 260,
+      "itemalchemy": 260,
+      "source": "recipe"
+    },
+    "tools_complement:diamond_excavator": {
+      "projecte": 90120,
+      "itemalchemy": 22536,
+      "source": "recipe"
+    },
+    "tools_complement:diamond_hammer": {
+      "projecte": 106504,
+      "itemalchemy": 26632,
+      "source": "recipe"
+    },
+    "tools_complement:diamond_knife": {
+      "projecte": 8196,
+      "itemalchemy": 2052,
+      "source": "recipe"
+    },
+    "tools_complement:diamond_sickle": {
+      "projecte": 24580,
+      "itemalchemy": 6148,
+      "source": "recipe"
+    },
+    "tools_complement:electrum_axe": {
+      "projecte": 3815,
+      "itemalchemy": 3815,
+      "source": "recipe"
+    },
+    "tools_complement:electrum_boots": {
+      "projecte": 5076,
+      "itemalchemy": 5076,
+      "source": "recipe"
+    },
+    "tools_complement:electrum_chestplate": {
+      "projecte": 10152,
+      "itemalchemy": 10152,
+      "source": "recipe"
+    },
+    "tools_complement:electrum_excavator": {
+      "projecte": 13967,
+      "itemalchemy": 13967,
+      "source": "recipe"
+    },
+    "tools_complement:electrum_hammer": {
+      "projecte": 16505,
+      "itemalchemy": 16505,
+      "source": "recipe"
+    },
+    "tools_complement:electrum_helmet": {
+      "projecte": 6345,
+      "itemalchemy": 6345,
+      "source": "recipe"
+    },
+    "tools_complement:electrum_hoe": {
+      "projecte": 2546,
+      "itemalchemy": 2546,
+      "source": "recipe"
+    },
+    "tools_complement:electrum_knife": {
+      "projecte": 1273,
+      "itemalchemy": 1273,
+      "source": "recipe"
+    },
+    "tools_complement:electrum_leggings": {
+      "projecte": 8883,
+      "itemalchemy": 8883,
+      "source": "recipe"
+    },
+    "tools_complement:electrum_pickaxe": {
+      "projecte": 3815,
+      "itemalchemy": 3815,
+      "source": "recipe"
+    },
+    "tools_complement:electrum_shovel": {
+      "projecte": 1277,
+      "itemalchemy": 1277,
+      "source": "recipe"
+    },
+    "tools_complement:electrum_sickle": {
+      "projecte": 3811,
+      "itemalchemy": 3811,
+      "source": "recipe"
+    },
+    "tools_complement:electrum_sword": {
+      "projecte": 2542,
+      "itemalchemy": 2542,
+      "source": "recipe"
+    },
+    "tools_complement:gold_excavator": {
+      "projecte": 22536,
+      "itemalchemy": 22526,
+      "source": "recipe"
+    },
+    "tools_complement:gold_hammer": {
+      "projecte": 26632,
+      "itemalchemy": 26612,
+      "source": "recipe"
+    },
+    "tools_complement:gold_knife": {
+      "projecte": 2052,
+      "itemalchemy": 2047,
+      "source": "recipe"
+    },
+    "tools_complement:gold_sickle": {
+      "projecte": 6148,
+      "itemalchemy": 6133,
+      "source": "recipe"
+    },
+    "tools_complement:invar_axe": {
+      "projecte": 872,
+      "itemalchemy": 872,
+      "source": "recipe"
+    },
+    "tools_complement:invar_boots": {
+      "projecte": 1152,
+      "itemalchemy": 1152,
+      "source": "recipe"
+    },
+    "tools_complement:invar_chestplate": {
+      "projecte": 2304,
+      "itemalchemy": 2304,
+      "source": "recipe"
+    },
+    "tools_complement:invar_excavator": {
+      "projecte": 3176,
+      "itemalchemy": 3176,
+      "source": "recipe"
+    },
+    "tools_complement:invar_hammer": {
+      "projecte": 3752,
+      "itemalchemy": 3752,
+      "source": "recipe"
+    },
+    "tools_complement:invar_helmet": {
+      "projecte": 1440,
+      "itemalchemy": 1440,
+      "source": "recipe"
+    },
+    "tools_complement:invar_hoe": {
+      "projecte": 584,
+      "itemalchemy": 584,
+      "source": "recipe"
+    },
+    "tools_complement:invar_knife": {
+      "projecte": 292,
+      "itemalchemy": 292,
+      "source": "recipe"
+    },
+    "tools_complement:invar_leggings": {
+      "projecte": 2016,
+      "itemalchemy": 2016,
+      "source": "recipe"
+    },
+    "tools_complement:invar_pickaxe": {
+      "projecte": 872,
+      "itemalchemy": 872,
+      "source": "recipe"
+    },
+    "tools_complement:invar_shovel": {
+      "projecte": 296,
+      "itemalchemy": 296,
+      "source": "recipe"
+    },
+    "tools_complement:invar_sickle": {
+      "projecte": 868,
+      "itemalchemy": 868,
+      "source": "recipe"
+    },
+    "tools_complement:invar_sword": {
+      "projecte": 580,
+      "itemalchemy": 580,
+      "source": "recipe"
+    },
+    "tools_complement:iron_excavator": {
+      "projecte": 2824,
+      "itemalchemy": 2780,
+      "source": "recipe"
+    },
+    "tools_complement:iron_hammer": {
+      "projecte": 3336,
+      "itemalchemy": 3284,
+      "source": "recipe"
+    },
+    "tools_complement:iron_knife": {
+      "projecte": 260,
+      "itemalchemy": 256,
+      "source": "recipe"
+    },
+    "tools_complement:iron_sickle": {
+      "projecte": 772,
+      "itemalchemy": 760,
+      "source": "recipe"
+    },
+    "tools_complement:lead_axe": {
+      "projecte": 764,
+      "itemalchemy": 764,
+      "source": "recipe"
+    },
+    "tools_complement:lead_boots": {
+      "projecte": 1008,
+      "itemalchemy": 1008,
+      "source": "recipe"
+    },
+    "tools_complement:lead_chestplate": {
+      "projecte": 2016,
+      "itemalchemy": 2016,
+      "source": "recipe"
+    },
+    "tools_complement:lead_excavator": {
+      "projecte": 2780,
+      "itemalchemy": 2780,
+      "source": "recipe"
+    },
+    "tools_complement:lead_hammer": {
+      "projecte": 3284,
+      "itemalchemy": 3284,
+      "source": "recipe"
+    },
+    "tools_complement:lead_helmet": {
+      "projecte": 1260,
+      "itemalchemy": 1260,
+      "source": "recipe"
+    },
+    "tools_complement:lead_hoe": {
+      "projecte": 512,
+      "itemalchemy": 512,
+      "source": "recipe"
+    },
+    "tools_complement:lead_knife": {
+      "projecte": 256,
+      "itemalchemy": 256,
+      "source": "recipe"
+    },
+    "tools_complement:lead_leggings": {
+      "projecte": 1764,
+      "itemalchemy": 1764,
+      "source": "recipe"
+    },
+    "tools_complement:lead_pickaxe": {
+      "projecte": 764,
+      "itemalchemy": 764,
+      "source": "recipe"
+    },
+    "tools_complement:lead_shovel": {
+      "projecte": 260,
+      "itemalchemy": 260,
+      "source": "recipe"
+    },
+    "tools_complement:lead_sickle": {
+      "projecte": 760,
+      "itemalchemy": 760,
+      "source": "recipe"
+    },
+    "tools_complement:lead_sword": {
+      "projecte": 508,
+      "itemalchemy": 508,
+      "source": "recipe"
+    },
+    "tools_complement:netherite_excavator": {
+      "projecte": 147464,
+      "itemalchemy": 79880,
+      "source": "recipe"
+    },
+    "tools_complement:netherite_hammer": {
+      "projecte": 163848,
+      "itemalchemy": 83976,
+      "source": "recipe"
+    },
+    "tools_complement:netherite_knife": {
+      "projecte": 65540,
+      "itemalchemy": 59396,
+      "source": "recipe"
+    },
+    "tools_complement:netherite_sickle": {
+      "projecte": 81924,
+      "itemalchemy": 63492,
+      "source": "recipe"
+    },
+    "tools_complement:nickel_axe": {
+      "projecte": 1142,
+      "itemalchemy": 1142,
+      "source": "recipe"
+    },
+    "tools_complement:nickel_boots": {
+      "projecte": 1512,
+      "itemalchemy": 1512,
+      "source": "recipe"
+    },
+    "tools_complement:nickel_chestplate": {
+      "projecte": 3024,
+      "itemalchemy": 3024,
+      "source": "recipe"
+    },
+    "tools_complement:nickel_excavator": {
+      "projecte": 4166,
+      "itemalchemy": 4166,
+      "source": "recipe"
+    },
+    "tools_complement:nickel_hammer": {
+      "projecte": 4922,
+      "itemalchemy": 4922,
+      "source": "recipe"
+    },
+    "tools_complement:nickel_helmet": {
+      "projecte": 1890,
+      "itemalchemy": 1890,
+      "source": "recipe"
+    },
+    "tools_complement:nickel_hoe": {
+      "projecte": 764,
+      "itemalchemy": 764,
+      "source": "recipe"
+    },
+    "tools_complement:nickel_knife": {
+      "projecte": 382,
+      "itemalchemy": 382,
+      "source": "recipe"
+    },
+    "tools_complement:nickel_leggings": {
+      "projecte": 2646,
+      "itemalchemy": 2646,
+      "source": "recipe"
+    },
+    "tools_complement:nickel_pickaxe": {
+      "projecte": 1142,
+      "itemalchemy": 1142,
+      "source": "recipe"
+    },
+    "tools_complement:nickel_shovel": {
+      "projecte": 386,
+      "itemalchemy": 386,
+      "source": "recipe"
+    },
+    "tools_complement:nickel_sickle": {
+      "projecte": 1138,
+      "itemalchemy": 1138,
+      "source": "recipe"
+    },
+    "tools_complement:nickel_sword": {
+      "projecte": 760,
+      "itemalchemy": 760,
+      "source": "recipe"
+    },
+    "tools_complement:silver_axe": {
+      "projecte": 1520,
+      "itemalchemy": 1520,
+      "source": "recipe"
+    },
+    "tools_complement:silver_boots": {
+      "projecte": 2016,
+      "itemalchemy": 2016,
+      "source": "recipe"
+    },
+    "tools_complement:silver_chestplate": {
+      "projecte": 4032,
+      "itemalchemy": 4032,
+      "source": "recipe"
+    },
+    "tools_complement:silver_excavator": {
+      "projecte": 5552,
+      "itemalchemy": 5552,
+      "source": "recipe"
+    },
+    "tools_complement:silver_hammer": {
+      "projecte": 6560,
+      "itemalchemy": 6560,
+      "source": "recipe"
+    },
+    "tools_complement:silver_helmet": {
+      "projecte": 2520,
+      "itemalchemy": 2520,
+      "source": "recipe"
+    },
+    "tools_complement:silver_hoe": {
+      "projecte": 1016,
+      "itemalchemy": 1016,
+      "source": "recipe"
+    },
+    "tools_complement:silver_knife": {
+      "projecte": 508,
+      "itemalchemy": 508,
+      "source": "recipe"
+    },
+    "tools_complement:silver_leggings": {
+      "projecte": 3528,
+      "itemalchemy": 3528,
+      "source": "recipe"
+    },
+    "tools_complement:silver_pickaxe": {
+      "projecte": 1520,
+      "itemalchemy": 1520,
+      "source": "recipe"
+    },
+    "tools_complement:silver_shovel": {
+      "projecte": 512,
+      "itemalchemy": 512,
+      "source": "recipe"
+    },
+    "tools_complement:silver_sickle": {
+      "projecte": 1516,
+      "itemalchemy": 1516,
+      "source": "recipe"
+    },
+    "tools_complement:silver_sword": {
+      "projecte": 1012,
+      "itemalchemy": 1012,
+      "source": "recipe"
+    },
+    "tools_complement:tin_axe": {
+      "projecte": 575,
+      "itemalchemy": 575,
+      "source": "recipe"
+    },
+    "tools_complement:tin_boots": {
+      "projecte": 756,
+      "itemalchemy": 756,
+      "source": "recipe"
+    },
+    "tools_complement:tin_chestplate": {
+      "projecte": 1512,
+      "itemalchemy": 1512,
+      "source": "recipe"
+    },
+    "tools_complement:tin_excavator": {
+      "projecte": 2087,
+      "itemalchemy": 2087,
+      "source": "recipe"
+    },
+    "tools_complement:tin_hammer": {
+      "projecte": 2465,
+      "itemalchemy": 2465,
+      "source": "recipe"
+    },
+    "tools_complement:tin_helmet": {
+      "projecte": 945,
+      "itemalchemy": 945,
+      "source": "recipe"
+    },
+    "tools_complement:tin_hoe": {
+      "projecte": 386,
+      "itemalchemy": 386,
+      "source": "recipe"
+    },
+    "tools_complement:tin_knife": {
+      "projecte": 193,
+      "itemalchemy": 193,
+      "source": "recipe"
+    },
+    "tools_complement:tin_leggings": {
+      "projecte": 1323,
+      "itemalchemy": 1323,
+      "source": "recipe"
+    },
+    "tools_complement:tin_pickaxe": {
+      "projecte": 575,
+      "itemalchemy": 575,
+      "source": "recipe"
+    },
+    "tools_complement:tin_shovel": {
+      "projecte": 197,
+      "itemalchemy": 197,
+      "source": "recipe"
+    },
+    "tools_complement:tin_sickle": {
+      "projecte": 571,
+      "itemalchemy": 571,
+      "source": "recipe"
+    },
+    "tools_complement:tin_sword": {
+      "projecte": 382,
+      "itemalchemy": 382,
       "source": "recipe"
     }
   },

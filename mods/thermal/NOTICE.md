@@ -33,6 +33,26 @@ Per the license, this port's source stays public in this repository, Team CoFH k
 and this port claims no ownership of either. Only the Fabric adaptation work (the changes listed in `UPSTREAM.md`)
 was written for this repository.
 
+## CoFH add-ons
+
+The jar also carries five Team CoFH add-on mods, from their public repositories, branch `1.19.x`, under the same
+"Don't Be a Jerk" License v2 (upstream's `mods.toml` names it "CoFH - Don't Be A Jerk (Learn, Don't Steal)"):
+
+| Mod | Repository | Revision | Mod id provided |
+| --- | --- | --- | --- |
+| Ensorcellation | https://github.com/CoFH/Ensorcellation | `f5ebfc1c8913` | `ensorcellation` |
+| Archer's Paradox | https://github.com/CoFH/ArchersParadox | `9b3c9ec47760` | `archers_paradox` |
+| Tools Complement | https://github.com/CoFH/ToolsComplement | `d71448177a89` | `tools_complement` |
+| Redstone Arsenal | https://github.com/CoFH/RedstoneArsenal | `d9a4cd73d7bc` | `redstone_arsenal` |
+| Thermal Integration | https://github.com/CoFH/ThermalIntegration | `22a975d5c94a` | `thermal_integration` |
+
+These add-ons were added at the repository owner's request, under the same permission arrangement with Team CoFH as
+the Thermal Series above. The permission recorded above was asked for and reported for the Thermal Series; Team CoFH
+has not been recorded as approving these five add-ons specifically. **The repository owner should confirm with Team
+CoFH that the permission covers them before they are distributed.** The same terms apply: the source stays public,
+Team CoFH keeps every right to its code and art, and only the Fabric adaptation work (listed in `UPSTREAM.md`) was
+written for this repository. Only Team CoFH's official repositories were used.
+
 ## Thermal Dynamics 1.12 (classic ducts)
 
 The `thermaldynamics` content (package `cofh.thermaldynamics`, assets and data under the `thermaldynamics` namespace)

@@ -1,0 +1,22 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermal:flag",
+      "flag": "mod_create"
+    }
+  ],
+  "type": "thermal:pulverizer_recycle",
+  "ingredient": {
+    "tag": "create:stone_types/veridium"
+  },
+  "result": [
+    {
+      "item": "create:crushed_raw_copper",
+      "chance": 0.8
+    },
+    {
+      "item": "create:copper_nugget",
+      "chance": 0.8
+    }
+  ]
+}

@@ -182,4 +182,32 @@ public abstract class LivingEntityMixin {
         }
     }
 
+
+    // region SHIELDS
+    /**
+     * Port: upstream CoFH Core's shield capability check; CoFH shields implement {@link cofh.lib.api.item.IShieldItem}.
+     */
+    @Inject (method = "isDamageSourceBlocked", at = @At ("HEAD"), cancellable = true)
+    private void cofh$shieldCanBlock(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
+
+        ItemStack shield = this.getUseItem();
+        if (shield.getItem() instanceof cofh.lib.api.item.IShieldItem item) {
+            cir.setReturnValue(item.canBlock(shield, (LivingEntity) (Object) this, source));
+        }
+    }
+
+    /**
+     * Port: where Forge fired {@code ShieldBlockEvent} (CoFH Core's {@code ShieldEvents}): the shield's block callback.
+     * Vanilla always blocks the whole hit, so a partial block returned by {@code onBlock} is not applied.
+     */
+    @Inject (method = "hurt", at = @At (value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;hurtCurrentlyUsedShield(F)V"))
+    private void cofh$shieldBlock(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+
+        ItemStack shield = this.getUseItem();
+        if (shield.getItem() instanceof cofh.lib.api.item.IShieldItem item) {
+            item.onBlock(shield, (LivingEntity) (Object) this, source, amount);
+        }
+    }
+    // endregion
+
 }

@@ -48,7 +48,7 @@ public interface IItemHooks extends FabricItem {
 
     default boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
 
-        return enchantment.category.canEnchant(stack.getItem());
+        return IEnchantmentHooks.categoryCanEnchant(enchantment, stack.getItem());
     }
 
     default boolean doesSneakBypassUse(ItemStack stack, LevelReader level, BlockPos pos, Player player) {
@@ -80,6 +80,15 @@ public interface IItemHooks extends FabricItem {
     default boolean onEntitySwing(ItemStack stack, LivingEntity entity) {
 
         return false;
+    }
+
+    /**
+     * Whether this item, held by {@code attacker}, disables {@code entity}'s raised shield (Forge:
+     * IForgeItem#canDisableShield), read by {@code cofh.core.mixin.PlayerMixin}. Vanilla axes always do.
+     */
+    default boolean canDisableShield(ItemStack stack, ItemStack shield, LivingEntity entity, LivingEntity attacker) {
+
+        return this instanceof net.minecraft.world.item.AxeItem;
     }
 
     default int getEnchantmentValue(ItemStack stack) {
@@ -145,7 +154,8 @@ public interface IItemHooks extends FabricItem {
 
     static boolean stackCanApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
 
-        if (enchantment instanceof IEnchantmentHooks hooks) {
+        IEnchantmentHooks hooks = IEnchantmentHooks.of(enchantment);
+        if (hooks != null) {
             return hooks.canApplyAtEnchantingTable(stack);
         }
         return itemCanApplyAtEnchantingTable(stack, enchantment);
@@ -156,7 +166,7 @@ public interface IItemHooks extends FabricItem {
         if (stack.getItem() instanceof IItemHooks hooks) {
             return hooks.canApplyAtEnchantingTable(stack, enchantment);
         }
-        return enchantment.category.canEnchant(stack.getItem());
+        return IEnchantmentHooks.categoryCanEnchant(enchantment, stack.getItem());
     }
     // endregion
 }

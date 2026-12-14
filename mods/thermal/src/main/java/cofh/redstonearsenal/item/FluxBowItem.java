@@ -1,0 +1,261 @@
+package cofh.redstonearsenal.item;
+
+import cofh.core.config.CoreClientConfig;
+import cofh.core.item.BowItemCoFH;
+import cofh.core.util.ProxyUtils;
+import cofh.core.util.helpers.ArcheryHelper;
+import cofh.lib.api.item.IArcheryAmmoItem;
+import cofh.lib.api.item.IArcheryBowItem;
+import cofh.lib.energy.EnergyContainerItemWrapper;
+import cofh.lib.util.Utils;
+import cofh.lib.util.helpers.MathHelper;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.util.List;
+
+import static cofh.core.util.references.EnsorcIDs.ID_TRUESHOT;
+import static cofh.core.util.references.EnsorcIDs.ID_VOLLEY;
+import static cofh.lib.util.Utils.getEnchantment;
+import static cofh.lib.util.Utils.getItemEnchantmentLevel;
+import static cofh.lib.util.constants.ModIds.ID_ENSORCELLATION;
+import static cofh.lib.util.helpers.StringHelper.getTextComponent;
+import static net.minecraft.world.item.enchantment.Enchantments.*;
+
+public class FluxBowItem extends BowItemCoFH implements IMultiModeFluxItem {
+
+    protected final int maxEnergy;
+    protected final int extract;
+    protected final int receive;
+
+    public FluxBowItem(int enchantability, float accuracyModifier, float damageModifier, float velocityModifier, Item.Properties builder, int energy, int xfer) {
+
+        super(builder);
+
+        this.maxEnergy = energy;
+        this.extract = xfer;
+        this.receive = xfer;
+        setParams(enchantability, accuracyModifier, damageModifier, velocityModifier);
+
+        ProxyUtils.registerItemModelProperty(this, new ResourceLocation("pull"), this::getPullModelProperty);
+        ProxyUtils.registerItemModelProperty(this, new ResourceLocation("charged"), this::getChargedModelProperty);
+        ProxyUtils.registerItemModelProperty(this, new ResourceLocation("empowered"), this::getEmpoweredModelProperty);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, TooltipFlag flagIn) {
+
+        if (Screen.hasShiftDown() || CoreClientConfig.alwaysShowDetails.get()) {
+            tooltipDelegate(stack, worldIn, tooltip, flagIn);
+        } else if (CoreClientConfig.holdShiftForDetails.get()) {
+            tooltip.add(getTextComponent("info.cofh.hold_shift_for_details").withStyle(ChatFormatting.GRAY));
+        }
+    }
+
+    @Override
+    public boolean isEnchantable(ItemStack stack) {
+
+        return getEnchantmentValue(stack) > 0;
+    }
+
+    public float getPullModelProperty(ItemStack stack, Level world, LivingEntity entity, int seed) {
+
+        if (entity == null || !entity.getUseItem().equals(stack)) {
+            return 0.0F;
+        }
+        return MathHelper.clamp((float) (entity.getTicksUsingItem()) / 20F, 0.0F, 1.0F);
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand) {
+
+        ItemStack stack = player.getItemInHand(hand);
+        if (hasEnergy(stack, isEmpowered(stack))) {
+            return super.use(world, player, hand);
+        }
+        return InteractionResultHolder.fail(stack);
+    }
+
+    // region DURABILITY BAR
+    @Override
+    public boolean isBarVisible(ItemStack stack) {
+
+        return IMultiModeFluxItem.super.isBarVisible(stack);
+    }
+
+    @Override
+    public int getBarColor(ItemStack stack) {
+
+        return IMultiModeFluxItem.super.getBarColor(stack);
+    }
+
+    @Override
+    public int getBarWidth(ItemStack stack) {
+
+        return IMultiModeFluxItem.super.getBarWidth(stack);
+    }
+    // endregion
+
+    // region IEnergyContainerItem
+    @Override
+    public int getExtract(ItemStack container) {
+
+        return extract;
+    }
+
+    @Override
+    public int getReceive(ItemStack container) {
+
+        return receive;
+    }
+
+    @Override
+    public int getMaxEnergyStored(ItemStack container) {
+
+        return getMaxStored(container, maxEnergy);
+    }
+    // endregion
+
+    // region IArcheryBowItem
+    // Port: upstream's FluxBowItemWrapper capability; the item is the IArcheryBowItem (accuracy, damage and velocity
+    // modifiers come from BowItemCoFH).
+    protected final int simulateTicks = 100;
+
+    @Override
+    public void onArrowLoosed(ItemStack bowItem, Player shooter) {
+
+        useEnergy(bowItem, isEmpowered(bowItem), shooter.getAbilities().instabuild);
+    }
+
+    @Override
+    public boolean fireArrow(ItemStack bowItem, ItemStack arrow, Player shooter, int charge, Level world) {
+
+        if (isEmpowered(bowItem) && hasEnergy(bowItem, true)) {
+            return fireInstantArrow(bowItem, arrow, shooter, charge, world);
+        }
+        return ArcheryHelper.fireArrow(bowItem, arrow, shooter, charge, world);
+    }
+
+    public boolean fireInstantArrow(ItemStack bow, ItemStack ammo, Player shooter, int charge, Level world) {
+
+        // Port: upstream's bow and ammo capabilities; Forge's ArrowItem#isInfinite is vanilla's rule.
+        IArcheryBowItem bowCap = this;
+        IArcheryAmmoItem ammoCap = ammo.getItem() instanceof IArcheryAmmoItem item ? item : null;
+
+        boolean infinite = shooter.getAbilities().instabuild
+                || ammoCap != null && ammoCap.isInfinite(ammo, bow, shooter)
+                || (ammo.is(Items.ARROW) && getItemEnchantmentLevel(INFINITY_ARROWS, bow) > 0)
+                || ammo.isEmpty() && getItemEnchantmentLevel(INFINITY_ARROWS, bow) > 0;
+
+        if (!ammo.isEmpty() || infinite) {
+            if (ammo.isEmpty()) {
+                ammo = new ItemStack(Items.ARROW);
+            }
+            float arrowVelocity = BowItem.getPowerForTime(charge);
+
+            float accuracyMod = bowCap.getAccuracyModifier(bow, shooter);
+            float damageMod = bowCap.getDamageModifier(bow, shooter);
+            float velocityMod = bowCap.getVelocityModifier(bow, shooter);
+
+            if (arrowVelocity >= 0.1F) {
+                if (Utils.isServerWorld(world)) {
+                    int encVolley = getItemEnchantmentLevel(getEnchantment(ID_ENSORCELLATION, ID_VOLLEY), bow);
+                    int encTrueshot = getItemEnchantmentLevel(getEnchantment(ID_ENSORCELLATION, ID_TRUESHOT), bow);
+                    int encPunch = getItemEnchantmentLevel(PUNCH_ARROWS, bow);
+                    int encPower = getItemEnchantmentLevel(POWER_ARROWS, bow);
+                    int encFlame = getItemEnchantmentLevel(FLAMING_ARROWS, bow);
+
+                    if (encTrueshot > 0) {
+                        accuracyMod *= (1.5F / (1 + encTrueshot));
+                        damageMod *= (1.0F + 0.25F * encTrueshot);
+                        arrowVelocity = MathHelper.clamp(0.1F, arrowVelocity + 0.05F * encTrueshot, 1.75F);
+                    }
+                    int numArrows = encVolley > 0 ? 3 : 1;
+                    // Each additional arrow fired at a higher arc - arrows will not be fired beyond vertically. Maximum of 5 degrees between arrows.
+                    float volleyPitch = encVolley > 0 ? MathHelper.clamp(90.0F + shooter.xRot / encVolley, 0.0F, 5.0F) : 0;
+
+                    for (int shot = 0; shot < numArrows; ++shot) {
+                        AbstractArrow arrow = ArcheryHelper.createArrow(world, ammo, shooter);
+                        arrow.shootFromRotation(shooter, shooter.xRot - volleyPitch * shot, shooter.yRot, 0.0F, arrowVelocity * 3.0F * velocityMod, accuracyMod);// * (1 + shot * 2));
+                        arrow.setBaseDamage(arrow.getBaseDamage() * damageMod);
+
+                        if (arrowVelocity >= 1.0F) {
+                            arrow.setCritArrow(true);
+                        }
+                        if (encTrueshot > 0) {
+                            arrow.setPierceLevel((byte) encTrueshot);
+                        }
+                        if (encPower > 0 && arrow.getBaseDamage() > 0) {
+                            arrow.setBaseDamage(arrow.getBaseDamage() + (double) encPower * 0.5D + 0.5D);
+                        }
+                        if (encPunch > 0) {
+                            arrow.setKnockback(encPunch);
+                        }
+                        if (encFlame > 0) {
+                            arrow.setSecondsOnFire(100);
+                        }
+                        if (infinite || shot > 0) {
+                            arrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
+                        }
+                        simulateArrow(arrow, world, simulateTicks);
+                        if (arrow.isAlive()) {
+                            world.addFreshEntity(arrow);
+                        }
+                    }
+                    bowCap.onArrowLoosed(bow, shooter);
+                }
+                world.playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(), SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 1.0F, 1.0F / (world.random.nextFloat() * 0.4F + 1.2F) + arrowVelocity * 0.5F);
+
+                if (!infinite && !shooter.getAbilities().instabuild) {
+                    if (ammoCap != null) {
+                        ammoCap.onArrowLoosed(ammo, shooter);
+                    } else {
+                        ammo.shrink(1);
+                    }
+                    if (ammo.isEmpty()) {
+                        shooter.getInventory().removeItem(ammo);
+                    }
+                }
+                shooter.awardStat(Stats.ITEM_USED.get(bow.getItem()));
+            }
+            return true;
+        }
+        return false;
+    }
+
+    public void simulateArrow(AbstractArrow arrow, Level world, int maxTicks) {
+
+        for (int i = 0; i < maxTicks && arrow.isAlive() && !arrow.isOnGround() && arrow.life <= 1; ++i) {
+            arrow.tick();
+            Vec3 velocity = arrow.getDeltaMovement();
+            if (!world.isClientSide()) {
+                Vec3 prevPos = velocity.scale(-0.5F).add(arrow.position());
+                ((ServerLevel) world).sendParticles(DustParticleOptions.REDSTONE, prevPos.x(), prevPos.y(), prevPos.z(), 1, 0, 0, 0, 0);
+                ((ServerLevel) world).sendParticles(DustParticleOptions.REDSTONE, arrow.getX(), arrow.getY(), arrow.getZ(), 1, 0, 0, 0, 0);
+            }
+            if (velocity.lengthSqr() < 0.02F) {
+                break;
+            }
+        }
+    }
+    // endregion
+}

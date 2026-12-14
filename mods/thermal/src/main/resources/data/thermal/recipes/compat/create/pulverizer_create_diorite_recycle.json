@@ -1,0 +1,18 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermal:flag",
+      "flag": "mod_create"
+    }
+  ],
+  "type": "thermal:pulverizer_recycle",
+  "ingredient": {
+    "tag": "create:stone_types/diorite"
+  },
+  "result": [
+    {
+      "item": "minecraft:quartz",
+      "chance": 0.25
+    }
+  ]
+}

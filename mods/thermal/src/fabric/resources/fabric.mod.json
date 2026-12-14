@@ -30,7 +30,9 @@
   },
   "mixins": [
     "cofh_core.mixins.json",
-    "thermal.mixins.json"
+    "thermal.mixins.json",
+    "ensorcellation.mixins.json",
+    "redstone_arsenal.mixins.json"
   ],
   "accessWidener": "thermal.accesswidener",
   "provides": [
@@ -41,6 +43,11 @@
     "thermal_innovation",
     "thermal_cultivation",
     "thermal_locomotion",
+    "tools_complement",
+    "thermal_integration",
+    "archers_paradox",
+    "ensorcellation",
+    "redstone_arsenal",
     "thermaldynamics"
   ],
   "depends": {

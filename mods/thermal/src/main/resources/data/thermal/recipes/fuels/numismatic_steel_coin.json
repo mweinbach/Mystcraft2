@@ -1,0 +1,13 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermal:flag",
+      "flag": "steel"
+    }
+  ],
+  "type": "thermal:numismatic_fuel",
+  "ingredient": {
+    "tag": "forge:coins/steel"
+  },
+  "energy": 48000
+}

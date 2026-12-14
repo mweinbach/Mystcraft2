@@ -1,0 +1,23 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermal:flag",
+      "flag": "mod_create"
+    }
+  ],
+  "type": "thermal:centrifuge",
+  "ingredient": {
+    "item": "create:crushed_raw_zinc"
+  },
+  "result": [
+    {
+      "item": "create:zinc_nugget",
+      "count": 9
+    },
+    {
+      "item": "minecraft:gunpowder",
+      "chance": 0.25
+    }
+  ],
+  "energy": 1600
+}

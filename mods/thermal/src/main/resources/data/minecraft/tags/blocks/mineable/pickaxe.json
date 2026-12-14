@@ -90,6 +90,10 @@
     "thermal:machine_crafter",
     "thermal:energy_duct",
     "thermal:fluid_duct",
-    "thermal:fluid_duct_windowed"
+    "thermal:fluid_duct_windowed",
+    "thermal:rose_gold_block",
+    "thermal:steel_block",
+    "redstone_arsenal:flux_metal_block",
+    "redstone_arsenal:flux_gem_block"
   ]
 }

@@ -12,6 +12,8 @@
     "thermal:deepslate_tin_ore",
     "thermal:raw_tin_block",
     "thermal:tin_block",
-    "thermal:bronze_block"
+    "thermal:bronze_block",
+    "thermal:rose_gold_block",
+    "thermal:steel_block"
   ]
 }

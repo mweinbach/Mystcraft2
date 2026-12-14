@@ -20,6 +20,9 @@ One jar carries eight upstream projects and provides their mod ids:
 | Thermal Locomotion | `thermal_locomotion` | `cofh.thermal.locomotion` |
 | Thermal Dynamics 1.12 (classic ducts) | content namespace `thermaldynamics` | `cofh.thermaldynamics` |
 
+The jar also carries five Team CoFH add-ons (see [CoFH add-ons](#cofh-add-ons)): Ensorcellation, Archer's Paradox,
+Tools Complement, Redstone Arsenal and Thermal Integration.
+
 Read [`NOTICE.md`](NOTICE.md) first. The code and art are Team CoFH's under the "Don't Be A Jerk"
 license ([`LICENSE`](LICENSE)), ported with Team CoFH's permission as recorded there.
 
@@ -32,6 +35,40 @@ license ([`LICENSE`](LICENSE)), ported with Team CoFH's permission as recorded t
 
 The classic 1.12 Thermal Dynamics ducts (Fluxducts, Fluiducts, Itemducts, attachments, Viaducts) are being ported
 alongside; their status, design and gaps are in [`PARITY.md`](PARITY.md#thermal-dynamics-112-classic-ducts).
+
+## CoFH add-ons
+
+Merged like the eight modules above, with upstream packages and namespaces; provenance and the permission note are in
+[`NOTICE.md`](NOTICE.md), changes in [`UPSTREAM.md`](UPSTREAM.md#cofh-add-ons), gaps in
+[`PARITY.md`](PARITY.md#cofh-add-ons). None has been played through; GameTests cover what is listed below.
+
+| Upstream | Mod id provided | Package | Config |
+| --- | --- | --- | --- |
+| Ensorcellation | `ensorcellation` | `cofh.ensorcellation` | `config/ensorcellation-server.toml` |
+| Archer's Paradox | `archers_paradox` | `cofh.archersparadox` | `config/archers_paradox-server.toml` |
+| Tools Complement | `tools_complement` | `cofh.toolscomplement` | none (disabled upstream) |
+| Redstone Arsenal | `redstone_arsenal` | `cofh.redstonearsenal` | `config/redstone_arsenal-server.toml` |
+| Thermal Integration | `thermal_integration` | `cofh.thermal.integration` | `config/thermal_integration-common.toml` |
+
+- **Ensorcellation**: 30 enchantments (Magic Protection, Displacement, Flaming and Chilling Rebuke, Air Affinity,
+  Insight, Gourmand, Reach, Vitality, Ender Disruption, Vigilante, Outlaw, Cavalier, Frost Aspect, Instigating, Leech,
+  Magic Edge, Vorpal, Excavating, Hunter's Bounty, Quick Draw, Trueshot, Volley, Angler's Bounty, Pilfering, Bulwark,
+  Phalanx, Soulbound and the Curses of Foolishness and Mercy) and makeovers of eleven vanilla enchantments. Vanilla
+  enchantments are not replaced in the registry; they take on the overrides' rules through mixins.
+  `EnsorcellationGameTests` cover registration, config gating, the overrides and nine in-world effects.
+- **Archer's Paradox**: 15 special arrows with renderers, training/challenge effects and recipes. They are vanilla
+  `ArrowItem`s, so bows, crossbows and dispensers fire them. `ArchersParadoxGameTests` cover registration, spawn
+  packets, recipes, bow/crossbow/dispenser firing and the Explosive and Frost Arrows.
+- **Tools Complement**: excavators, hammers, sickles and knives in iron, gold, diamond, netherite and the nine Thermal
+  metals, plus full Thermal-metal tool and armor sets (133 items). `ToolsComplementGameTests` cover registration,
+  recipes, crafting through the tag bridges and hammer and sickle area mining.
+- **Redstone Arsenal**: flux metal and gems and Redstone Flux-powered weapons, tools, armor (with flux shielding) and the
+  Flux Elytra. Every flux item is a Team Reborn Energy item storage, so the charge bench and other mods' chargers fill
+  it. `RedstoneArsenalGameTests` cover registration, recipes, charging (Team Reborn Energy and the charge bench), energy
+  use when mining and hitting, area mining and flux shielding.
+- **Thermal Integration**: steel and rose gold material sets and compatibility recipes for Create, Farmer's Delight,
+  Mekanism and Redstone Arsenal (the integrations for Forge-only mods are not shipped). `ThermalIntegrationGameTests`
+  cover registration, tags, recipes, compat gating and the config file.
 
 ## Layout
 

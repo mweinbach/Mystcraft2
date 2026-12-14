@@ -14,6 +14,8 @@
     "#forge:coins/bronze",
     "#forge:coins/constantan",
     "#forge:coins/electrum",
-    "#forge:coins/invar"
+    "#forge:coins/invar",
+    "#forge:coins/rose_gold",
+    "#forge:coins/steel"
   ]
 }

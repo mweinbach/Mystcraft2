@@ -5,6 +5,10 @@
     "minecraft:golden_hoe",
     "minecraft:golden_pickaxe",
     "minecraft:golden_shovel",
-    "minecraft:golden_sword"
+    "minecraft:golden_sword",
+    "tools_complement:gold_excavator",
+    "tools_complement:gold_hammer",
+    "tools_complement:gold_sickle",
+    "tools_complement:gold_knife"
   ]
 }

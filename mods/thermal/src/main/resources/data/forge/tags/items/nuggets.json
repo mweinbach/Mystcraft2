@@ -12,6 +12,8 @@
     "#forge:nuggets/bronze",
     "#forge:nuggets/constantan",
     "#forge:nuggets/electrum",
-    "#forge:nuggets/invar"
+    "#forge:nuggets/invar",
+    "#forge:nuggets/rose_gold",
+    "#forge:nuggets/steel"
   ]
 }

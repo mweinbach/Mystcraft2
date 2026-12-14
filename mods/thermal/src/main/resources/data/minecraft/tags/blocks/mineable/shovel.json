@@ -7,6 +7,7 @@
     "thermal:oil_sand",
     "thermal:oil_red_sand",
     "thermal:phytosoil",
-    "thermal:phytosoil_tilled"
+    "thermal:phytosoil_tilled",
+    "redstone_arsenal:flux_path"
   ]
 }

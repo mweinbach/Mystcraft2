@@ -10,6 +10,11 @@
     "fabric-gametest": [
       "cofh.gametest.ThermalGameTests",
       "cofh.gametest.ThermalAddonGameTests",
+      "cofh.gametest.ToolsComplementGameTests",
+      "cofh.gametest.ThermalIntegrationGameTests",
+      "cofh.gametest.ArchersParadoxGameTests",
+      "cofh.gametest.EnsorcellationGameTests",
+      "cofh.gametest.RedstoneArsenalGameTests",
       "cofh.gametest.ThermalDynamicsLegacyGameTests"
     ]
   },

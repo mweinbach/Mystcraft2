@@ -6,6 +6,10 @@
     "minecraft:iron_pickaxe",
     "minecraft:iron_shovel",
     "minecraft:iron_sword",
-    "minecraft:shears"
+    "minecraft:shears",
+    "tools_complement:iron_excavator",
+    "tools_complement:iron_hammer",
+    "tools_complement:iron_sickle",
+    "tools_complement:iron_knife"
   ]
 }

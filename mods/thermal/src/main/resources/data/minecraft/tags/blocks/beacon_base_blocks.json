@@ -12,6 +12,8 @@
     "thermal:electrum_block",
     "thermal:invar_block",
     "thermal:ruby_block",
-    "thermal:sapphire_block"
+    "thermal:sapphire_block",
+    "thermal:rose_gold_block",
+    "thermal:steel_block"
   ]
 }

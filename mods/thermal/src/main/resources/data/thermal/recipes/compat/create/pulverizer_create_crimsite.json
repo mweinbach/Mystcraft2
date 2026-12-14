@@ -1,0 +1,22 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermal:flag",
+      "flag": "mod_create"
+    }
+  ],
+  "type": "thermal:pulverizer",
+  "ingredient": {
+    "item": "create:crimsite"
+  },
+  "result": [
+    {
+      "item": "create:crushed_raw_iron",
+      "chance": 0.4
+    },
+    {
+      "item": "minecraft:iron_nugget",
+      "chance": 0.4
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermal:flag",
+      "flag": "mod_create"
+    }
+  ],
+  "type": "thermal:pulverizer",
+  "ingredient": {
+    "item": "create:asurine"
+  },
+  "result": [
+    {
+      "item": "create:crushed_raw_zinc",
+      "chance": 0.3
+    },
+    {
+      "item": "create:zinc_nugget",
+      "chance": 0.3
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 package cofh;
 
+import cofh.archersparadox.ArchersParadox;
 import cofh.core.CoFHCore;
+import cofh.ensorcellation.Ensorcellation;
 import cofh.lib.fluid.FluidCoFH;
 import cofh.lib.transfer.FabricTransfer;
 import cofh.lib.util.DeferredRegisterCoFH;
@@ -11,7 +13,10 @@ import cofh.thermal.expansion.ThermalExpansion;
 import cofh.thermal.cultivation.ThermalCultivation;
 import cofh.thermal.foundation.ThermalFoundation;
 import cofh.thermal.innovation.ThermalInnovation;
+import cofh.thermal.integration.ThermalIntegration;
 import cofh.thermal.locomotion.ThermalLocomotion;
+import cofh.redstonearsenal.RedstoneArsenal;
+import cofh.toolscomplement.ToolsComplement;
 import net.fabricmc.api.ModInitializer;
 
 /**
@@ -30,6 +35,11 @@ public class ThermalSuite implements ModInitializer {
     static ThermalInnovation innovationModule;
     static ThermalCultivation cultivationModule;
     static ThermalLocomotion locomotionModule;
+    static ToolsComplement toolsComplementModule;
+    static ThermalIntegration integrationModule;
+    static ArchersParadox archersParadoxModule;
+    static Ensorcellation ensorcellationModule;
+    static RedstoneArsenal redstoneArsenalModule;
     static cofh.thermaldynamics.ThermalDynamics legacyDynamicsModule;
 
     @Override
@@ -45,10 +55,16 @@ public class ThermalSuite implements ModInitializer {
         innovationModule = new ThermalInnovation();
         cultivationModule = new ThermalCultivation();
         locomotionModule = new ThermalLocomotion();
+        toolsComplementModule = new ToolsComplement();
+        integrationModule = new ThermalIntegration();
+        archersParadoxModule = new ArchersParadox();
+        ensorcellationModule = new Ensorcellation();
+        redstoneArsenalModule = new RedstoneArsenal();
         legacyDynamicsModule = new cofh.thermaldynamics.ThermalDynamics();
 
         CoFHCore.CONFIG_MANAGER.setupCommon();
         ThermalCore.CONFIG_MANAGER.setupCommon();
+        integrationModule.registrySetup();
         CoFHCore.CONFIG_MANAGER.setupClient();
         ThermalCore.CONFIG_MANAGER.setupClient();
 
@@ -56,9 +72,13 @@ public class ThermalSuite implements ModInitializer {
         FluidCoFH.bindAll();
         FabricTransfer.register();
         FabricTransfer.registerItems();
+        ensorcellationModule.registerOverrides();
 
         CoFHCore.CONFIG_MANAGER.setupServer();
         ThermalCore.CONFIG_MANAGER.setupServer();
+        ArchersParadox.CONFIG_MANAGER.setupServer();
+        Ensorcellation.CONFIG_MANAGER.setupServer();
+        RedstoneArsenal.CONFIG_MANAGER.setupServer();
 
         coreModule.commonSetup();
         thermalModule.commonSetup();
@@ -68,6 +88,11 @@ public class ThermalSuite implements ModInitializer {
         innovationModule.commonSetup();
         cultivationModule.commonSetup();
         locomotionModule.commonSetup();
+        toolsComplementModule.commonSetup();
+        integrationModule.commonSetup();
+        archersParadoxModule.commonSetup();
+        ensorcellationModule.commonSetup();
+        redstoneArsenalModule.commonSetup();
         legacyDynamicsModule.commonSetup();
     }
 

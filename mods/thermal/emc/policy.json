@@ -2,7 +2,10 @@
   "namespace": "thermal",
   "namespaces": [
     "thermal",
-    "cofh_core"
+    "cofh_core",
+    "tools_complement",
+    "archers_paradox",
+    "redstone_arsenal"
   ],
   "loaders": {
     "projecte": "fabric",
@@ -21,7 +24,10 @@
   "output": "src/main/resources",
   "outputs": {
     "thermal": "src/main/resources",
-    "cofh_core": "src/main/resources"
+    "cofh_core": "src/main/resources",
+    "tools_complement": "src/main/resources",
+    "archers_paradox": "src/main/resources",
+    "redstone_arsenal": "src/main/resources"
   },
   "conditions": {
     "thermal:flag": {
@@ -29,13 +35,20 @@
       "default": true,
       "holds": {
         "rockwool": false,
-        "mod_quark": false
+        "mod_quark": false,
+        "mod_create": false,
+        "mod_farmersdelight": false,
+        "mod_mekanism": false
       },
-      "why": "CoFH Core and the Thermal modules turn their feature flags on at startup with setFlag, and a flag nothing sets stays off. This port also turns on the armor, explosives, potion augment, charge bench, hive extractor and soil infuser flags that upstream's Innovation, Cultivation and Locomotion modules set. Nothing sets rockwool (four centrifuge recipes), and mod_quark needs Quark (two insolator recipes)."
+      "why": "CoFH Core and the Thermal modules turn their feature flags on at startup with setFlag, and a flag nothing sets stays off. This port also turns on the armor, explosives, potion augment, charge bench, hive extractor and soil infuser flags that upstream's Innovation, Cultivation and Locomotion modules set. Nothing sets rockwool (four centrifuge recipes), and mod_quark needs Quark (two insolator recipes). Thermal Integration's mod_<id> flags need their mod: Create, Farmer's Delight and Mekanism are not part of this jar, so their compatibility recipes are counted as not loaded."
     },
     "cofh_core:tag_exists": {
       "holds": true,
       "why": "Only the smelter and pulverizer recycling recipes use it, keyed on forge:tools/* and forge:armor/* tags that the shipped tag bridges define; counting them as loaded keeps them in the gain checks."
+    },
+    "tools_complement:flag": {
+      "holds": true,
+      "why": "Tools Complement turns every tool and armor flag on in its constructor, as upstream does (its config is disabled upstream)."
     }
   },
   "remainders": {
@@ -308,6 +321,20 @@
     "thermal:phytosoil_tilled": {
       "emc": 313,
       "why": "Phytosoil (313, from its recipe) tilled with a hoe; it drops itself only with Silk Touch."
+    },
+    "thermal:steel_ingot": {
+      "projecte": 261,
+      "itemalchemy": 252,
+      "why": "The Mekanism port fixes #forge:ingots/steel at 261 in ProjectE and 252 in Item Alchemy, and both mods' ingots share the tag and every recipe that takes it. The smelter makes one steel from an iron ingot and coal coke (384 in ProjectE), so neither value gains."
+    },
+    "thermal:rose_gold_ingot": {
+      "emc": 1080,
+      "why": "The smelter alloys one gold and one copper ingot (or dust) into two rose gold: 1,088 each in ProjectE and 1,085 in Item Alchemy. 1,080 is the largest multiple of nine below both."
+    },
+    "redstone_arsenal:flux_gem": {
+      "projecte": 8352,
+      "itemalchemy": 2208,
+      "why": "Thermal Integration's bottler infuses a diamond with 250 mB of destabilized redstone (160) into a flux gem, cheaper than the crafting recipe's diamond and five redstone; the gem takes the bottler's price so the bottler never gains."
     }
   },
   "exclude": {
@@ -343,7 +370,8 @@
     "thermal:nuke_tnt": "Upstream registers it but ships no recipe, so it cannot be obtained in survival.",
     "thermal:copper_nugget": "A copper ingot is 128 in both systems, which nine nuggets cannot split evenly; any nugget value lets one of the two crafting recipes gain EMC or devalue the vanilla ingot.",
     "thermal:nuke_tnt_minecart": "Crafted from a nuke TNT, which has no survival recipe.",
-    "thermal:potion_cake": "Crafted with potions, whose NBT neither ProjectE nor Item Alchemy can price."
+    "thermal:potion_cake": "Crafted with potions, whose NBT neither ProjectE nor Item Alchemy can price.",
+    "redstone_arsenal:flux_elytra": "Crafted around a vanilla elytra, which ProjectE leaves unvalued; an elytra is a one-per-End-ship trophy, so neither system prices the flux version."
   },
   "conversions": [
     {
@@ -1203,6 +1231,96 @@
       "output": "thermal:sapphire_block",
       "ingredients": {
         "thermal:sapphire": 9
+      }
+    },
+    {
+      "name": "steel_dust_from_ingot",
+      "why": "The pulverizer grinds one ingot into one dust.",
+      "output": "thermal:steel_dust",
+      "ingredients": {
+        "thermal:steel_ingot": 1
+      }
+    },
+    {
+      "name": "steel_plate_from_ingot",
+      "why": "The press flattens one ingot into one plate.",
+      "output": "thermal:steel_plate",
+      "ingredients": {
+        "thermal:steel_ingot": 1
+      }
+    },
+    {
+      "name": "steel_coins_from_ingot",
+      "why": "The press stamps one ingot into three coins.",
+      "output": "thermal:steel_coin",
+      "count": 3,
+      "ingredients": {
+        "thermal:steel_ingot": 1
+      }
+    },
+    {
+      "name": "steel_gear_from_ingots",
+      "why": "The press makes a gear from four ingots, without the crafting recipe's iron nugget.",
+      "output": "thermal:steel_gear",
+      "ingredients": {
+        "thermal:steel_ingot": 4
+      }
+    },
+    {
+      "name": "steel_coin_from_nuggets",
+      "why": "The press stamps three nuggets into one coin.",
+      "output": "thermal:steel_coin",
+      "ingredients": {
+        "thermal:steel_nugget": 3
+      }
+    },
+    {
+      "name": "rose_gold_dust_from_ingot",
+      "why": "The pulverizer grinds one ingot into one dust.",
+      "output": "thermal:rose_gold_dust",
+      "ingredients": {
+        "thermal:rose_gold_ingot": 1
+      }
+    },
+    {
+      "name": "rose_gold_plate_from_ingot",
+      "why": "The press flattens one ingot into one plate.",
+      "output": "thermal:rose_gold_plate",
+      "ingredients": {
+        "thermal:rose_gold_ingot": 1
+      }
+    },
+    {
+      "name": "rose_gold_coins_from_ingot",
+      "why": "The press stamps one ingot into three coins.",
+      "output": "thermal:rose_gold_coin",
+      "count": 3,
+      "ingredients": {
+        "thermal:rose_gold_ingot": 1
+      }
+    },
+    {
+      "name": "rose_gold_gear_from_ingots",
+      "why": "The press makes a gear from four ingots, without the crafting recipe's iron nugget.",
+      "output": "thermal:rose_gold_gear",
+      "ingredients": {
+        "thermal:rose_gold_ingot": 4
+      }
+    },
+    {
+      "name": "rose_gold_coin_from_nuggets",
+      "why": "The press stamps three nuggets into one coin.",
+      "output": "thermal:rose_gold_coin",
+      "ingredients": {
+        "thermal:rose_gold_nugget": 3
+      }
+    },
+    {
+      "name": "flux_gear_from_ingots",
+      "why": "The press makes a flux gear from four flux ingots, without the crafting recipe's extra materials.",
+      "output": "redstone_arsenal:flux_gear",
+      "ingredients": {
+        "redstone_arsenal:flux_ingot": 4
       }
     }
   ],

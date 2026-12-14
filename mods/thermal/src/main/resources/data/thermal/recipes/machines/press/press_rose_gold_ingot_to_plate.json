@@ -1,0 +1,17 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermal:flag",
+      "flag": "rose_gold"
+    }
+  ],
+  "type": "thermal:press",
+  "ingredient": {
+    "tag": "forge:ingots/rose_gold"
+  },
+  "result": [
+    {
+      "item": "thermal:rose_gold_plate"
+    }
+  ]
+}

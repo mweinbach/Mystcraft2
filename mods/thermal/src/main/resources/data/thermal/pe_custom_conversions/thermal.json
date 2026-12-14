@@ -1174,6 +1174,118 @@
           }
         }
       ]
+    },
+    "thermal_steel_dust_from_ingot": {
+      "comment": "The pulverizer grinds one ingot into one dust.",
+      "conversions": [
+        {
+          "output": "thermal:steel_dust",
+          "ingredients": {
+            "thermal:steel_ingot": 1
+          }
+        }
+      ]
+    },
+    "thermal_steel_plate_from_ingot": {
+      "comment": "The press flattens one ingot into one plate.",
+      "conversions": [
+        {
+          "output": "thermal:steel_plate",
+          "ingredients": {
+            "thermal:steel_ingot": 1
+          }
+        }
+      ]
+    },
+    "thermal_steel_coins_from_ingot": {
+      "comment": "The press stamps one ingot into three coins.",
+      "conversions": [
+        {
+          "output": "thermal:steel_coin",
+          "count": 3,
+          "ingredients": {
+            "thermal:steel_ingot": 1
+          }
+        }
+      ]
+    },
+    "thermal_steel_gear_from_ingots": {
+      "comment": "The press makes a gear from four ingots, without the crafting recipe's iron nugget.",
+      "conversions": [
+        {
+          "output": "thermal:steel_gear",
+          "ingredients": {
+            "thermal:steel_ingot": 4
+          }
+        }
+      ]
+    },
+    "thermal_steel_coin_from_nuggets": {
+      "comment": "The press stamps three nuggets into one coin.",
+      "conversions": [
+        {
+          "output": "thermal:steel_coin",
+          "ingredients": {
+            "thermal:steel_nugget": 3
+          }
+        }
+      ]
+    },
+    "thermal_rose_gold_dust_from_ingot": {
+      "comment": "The pulverizer grinds one ingot into one dust.",
+      "conversions": [
+        {
+          "output": "thermal:rose_gold_dust",
+          "ingredients": {
+            "thermal:rose_gold_ingot": 1
+          }
+        }
+      ]
+    },
+    "thermal_rose_gold_plate_from_ingot": {
+      "comment": "The press flattens one ingot into one plate.",
+      "conversions": [
+        {
+          "output": "thermal:rose_gold_plate",
+          "ingredients": {
+            "thermal:rose_gold_ingot": 1
+          }
+        }
+      ]
+    },
+    "thermal_rose_gold_coins_from_ingot": {
+      "comment": "The press stamps one ingot into three coins.",
+      "conversions": [
+        {
+          "output": "thermal:rose_gold_coin",
+          "count": 3,
+          "ingredients": {
+            "thermal:rose_gold_ingot": 1
+          }
+        }
+      ]
+    },
+    "thermal_rose_gold_gear_from_ingots": {
+      "comment": "The press makes a gear from four ingots, without the crafting recipe's iron nugget.",
+      "conversions": [
+        {
+          "output": "thermal:rose_gold_gear",
+          "ingredients": {
+            "thermal:rose_gold_ingot": 4
+          }
+        }
+      ]
+    },
+    "thermal_rose_gold_coin_from_nuggets": {
+      "comment": "The press stamps three nuggets into one coin.",
+      "conversions": [
+        {
+          "output": "thermal:rose_gold_coin",
+          "ingredients": {
+            "thermal:rose_gold_nugget": 3
+          }
+        }
+      ]
     }
   },
   "values": {
@@ -1228,6 +1340,7 @@
       "thermal:rice": 24,
       "thermal:rice_seeds": 16,
       "thermal:rich_slag": 32,
+      "thermal:rose_gold_ingot": 1080,
       "thermal:rubber": 53,
       "thermal:ruby": 2048,
       "thermal:sadiroot": 64,
@@ -1238,6 +1351,7 @@
       "thermal:silver_ingot": 504,
       "thermal:spinach": 64,
       "thermal:spinach_seeds": 16,
+      "thermal:steel_ingot": 261,
       "thermal:strawberry": 16,
       "thermal:strawberry_seeds": 16,
       "thermal:sulfur": 192,

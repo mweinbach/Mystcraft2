@@ -20,4 +20,14 @@ public abstract class FishingHookMixin {
         CoreCommonEvents.onItemFished((FishingHook) (Object) this);
     }
 
+    /**
+     * Port: Forge kept a hook alive for any item that can cast ({@code ToolActions.FISHING_ROD_CAST}); vanilla only for
+     * the vanilla rod. CoFH rods ({@link cofh.lib.item.FishingRodItemCoFH}) keep their hooks too.
+     */
+    @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation (method = "shouldStopFishing", at = @At (value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/world/item/Item;)Z"))
+    private boolean cofh$holdingRod(ItemStack stack, net.minecraft.world.item.Item item, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Boolean> original) {
+
+        return original.call(stack, item) || stack.getItem() instanceof cofh.lib.item.FishingRodItemCoFH;
+    }
+
 }
