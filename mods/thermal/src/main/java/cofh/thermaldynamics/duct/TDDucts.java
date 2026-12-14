@@ -5,6 +5,7 @@ import cofh.thermaldynamics.duct.Duct.Type;
 import cofh.thermaldynamics.duct.tiles.TileDuctEnergy;
 import cofh.thermaldynamics.duct.tiles.TileDuctEnergySuper;
 import cofh.thermaldynamics.duct.tiles.TileDuctFluid;
+import cofh.thermaldynamics.duct.tiles.TileDuctItem;
 import cofh.thermaldynamics.duct.tiles.TileStructuralDuct;
 
 import java.util.ArrayList;
@@ -55,6 +56,19 @@ public class TDDucts {
 
     public static Duct fluidEnergy;
     public static Duct fluidEnergyOpaque;
+
+    /* ITEM */
+    public static DuctItem itemBasic;
+    public static DuctItem itemBasicOpaque;
+
+    public static DuctItem itemFast;
+    public static DuctItem itemFastOpaque;
+
+    public static DuctItem itemEnergy;
+    public static DuctItem itemEnergyOpaque;
+
+    public static DuctItem itemEnergyFast;
+    public static DuctItem itemEnergyFastOpaque;
 
     /* STRUCTURE */
     public static Duct structure;
@@ -137,6 +151,7 @@ public class TDDucts {
         }
         addEnergyDucts();
         addFluidDucts();
+        addItemDucts();
         addSupportDucts();
     }
 
@@ -189,6 +204,30 @@ public class TDDucts {
 
         fluidSuper.setRarity(2);
         fluidSuperOpaque.setRarity(2);
+    }
+
+    static void addItemDucts() {
+
+        itemBasic = addDuctItem(OFFSET_ITEM, "item_duct_basic", false, 1, 0, "itemBasic", Type.ITEM, TileDuctItem::basic, "tin", "tin", null, 0, null, null, 0);
+        itemBasicOpaque = addDuctItem(OFFSET_ITEM + 1, "item_duct_basic_opaque", true, 1, 0, "itemBasic", Type.ITEM, TileDuctItem::basic, "tin", "tin", null, 0, null, null, 0);
+
+        itemFast = addDuctItem(OFFSET_ITEM + 2, "item_duct_fast", false, 1, 1, "itemFast", Type.ITEM, TileDuctItem::basic, "tin", "tin", GLOWSTONE_STILL, 80, null, null, 0);
+        itemFastOpaque = addDuctItem(OFFSET_ITEM + 3, "item_duct_fast_opaque", true, 1, 1, "itemFast", Type.ITEM, TileDuctItem::basic, "tin_alt", "tin", null, 0, null, null, 0);
+
+        itemEnergy = addDuctItem(OFFSET_ITEM + 4, "item_duct_energy", false, 1, 2, "itemEnergy", Type.ITEM, TileDuctItem::energy, "tin_signalum", "tin", null, 0, null, null, 0);
+        itemEnergyOpaque = addDuctItem(OFFSET_ITEM + 5, "item_duct_energy_opaque", true, 1, 2, "itemEnergy", Type.ITEM, TileDuctItem::energy, "tin_signalum", "tin", null, 0, null, null, 0);
+
+        itemEnergyFast = addDuctItem(OFFSET_ITEM + 6, "item_duct_energy_fast", false, 1, 3, "itemEnergyFast", Type.ITEM, TileDuctItem::energy, "tin_signalum", "tin", GLOWSTONE_STILL, 80, null, null, 0);
+        itemEnergyFastOpaque = addDuctItem(OFFSET_ITEM + 7, "item_duct_energy_fast_opaque", true, 1, 3, "itemEnergyFast", Type.ITEM, TileDuctItem::energy, "tin_alt_signalum", "tin", null, 0, null, null, 0);
+
+        itemFast.setRarity(1);
+        itemFastOpaque.setRarity(1);
+
+        itemEnergy.setRarity(1);
+        itemEnergyOpaque.setRarity(1);
+
+        itemEnergyFast.setRarity(1);
+        itemEnergyFastOpaque.setRarity(1);
     }
 
     static void addSupportDucts() {

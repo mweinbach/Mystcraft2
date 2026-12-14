@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "iGi",
+    "IRI"
+  ],
+  "key": {
+    "i": {
+      "tag": "forge:nuggets/iron"
+    },
+    "G": {
+      "tag": "forge:glass"
+    },
+    "I": {
+      "tag": "forge:ingots/enderium"
+    },
+    "R": {
+      "item": "minecraft:ender_eye"
+    }
+  },
+  "result": {
+    "item": "thermaldynamics:retriever_resonant",
+    "count": 2
+  }
+}

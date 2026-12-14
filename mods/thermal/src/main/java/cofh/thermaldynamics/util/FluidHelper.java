@@ -2,8 +2,14 @@ package cofh.thermaldynamics.util;
 
 import cofh.lib.fluid.FluidAttributes;
 import cofh.lib.fluid.FluidStack;
+import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
 
@@ -72,6 +78,25 @@ public final class FluidHelper {
     public static void writeFluid(FriendlyByteBuf buf, @Nullable FluidStack stack) {
 
         emptyIfNull(stack).writeToPacket(buf);
+    }
+
+    /** The fluid in a filled container item (bucket, cell, tank item), through Fabric's item fluid lookup. */
+    @Nullable
+    public static FluidStack getFluidForFilledItem(ItemStack stack) {
+
+        if (stack.isEmpty()) {
+            return null;
+        }
+        Storage<FluidVariant> storage = ContainerItemContext.withConstant(stack).find(FluidStorage.ITEM);
+        if (storage == null) {
+            return null;
+        }
+        for (StorageView<FluidVariant> view : storage) {
+            if (!view.isResourceBlank() && view.getAmount() > 0) {
+                return new FluidStack(view.getResource(), Math.max(1, FluidStack.fromDroplets(view.getAmount())));
+            }
+        }
+        return null;
     }
 
     @Nullable

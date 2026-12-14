@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:servo_basic"
+    },
+    {
+      "tag": "forge:ingots/signalum"
+    }
+  ],
+  "result": {
+    "item": "thermaldynamics:servo_signalum"
+  }
+}

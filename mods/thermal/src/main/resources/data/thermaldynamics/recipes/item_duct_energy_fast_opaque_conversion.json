@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:item_duct_energy_fast"
+    },
+    {
+      "item": "thermaldynamics:item_duct_energy_fast"
+    },
+    {
+      "item": "thermaldynamics:item_duct_energy_fast"
+    },
+    {
+      "item": "thermaldynamics:item_duct_energy_fast"
+    },
+    {
+      "item": "thermaldynamics:item_duct_energy_fast"
+    },
+    {
+      "item": "thermaldynamics:item_duct_energy_fast"
+    },
+    {
+      "tag": "forge:ingots/lead"
+    }
+  ],
+  "result": {
+    "item": "thermaldynamics:item_duct_energy_fast_opaque",
+    "count": 6
+  }
+}

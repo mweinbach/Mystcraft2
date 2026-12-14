@@ -133,10 +133,10 @@ dedicated server and cannot see models, and no client run has been inspected.
 | Empty Fluxduct crafting stages | `energy_duct_reinforced_empty`, `_signalum_empty`, `_resonant_empty`, `_super_empty` | Done (structural block entity) |
 | Structuralduct | `structure_duct` | Done (grid) |
 | Fluiduct, Hardened, Signalum-Plated (with Hardened-tier energy), Super-Laminar; windowed and opaque | `fluid_duct_basic`, `_hardened`, `_energy`, `_super` and `_opaque` variants | Done: tiers join one grid (Super-Laminar its own), transfer through the Fabric Transfer API, saved contents, basic duct bursts from hot fluids. Fill rendering (block entity renderer) unverified |
-| Itemducts (basic, impulse, signalum-plated, both; windowed and opaque; dense/vacuum) | `item_duct_*` | Phase 4 |
-| Servos, filters, retrievers (five tiers), GUIs | `servo_<tier>`, `filter_<tier>`, `retriever_<tier>` | Phase 4 |
-| Redstone Relay | `relay` | Logic ported; item and GUI phase 5 |
-| Covers | `cover` | Data ported; item, recipe and rendering phase 5 |
+| Itemducts (basic, impulse, signalum-plated, both; windowed and opaque; dense/vacuum) | `item_duct_basic`, `_fast`, `_energy`, `_energy_fast` and `_opaque` variants; dense/vacuum keep 1.12's `DenseType` tag | Done: one grid across kinds, impulse ducts faster, routing to inventories, Fabric item insertion, travelling items and dense weight saved. Travelling-item and center-line rendering (block entity renderer) unverified |
+| Servos, filters, retrievers (five tiers), GUIs | `servo_<tier>`, `filter_<tier>`, `retriever_<tier>` (`basic`, `hardened`, `reinforced`, `signalum`, `resonant`) | Done: item servo chest to chest, whitelist filter, item retriever, fluid servo, placing by using the item, saved with their settings; connection menu (filter slots, data slots, shift-click) tested server-side. Screens and attachment models unverified |
+| Redstone Relay | `relay` | Item, recipe and GUI menu ported (menu tested server-side); signal behaviour not yet tested |
+| Covers | `cover` (covers creative tab) | Done: cover crafting recipe (Structuralduct + block, invalid cover to stone), placing, saving, drops. Cover rendering (model clipped to a slab with a hole) unverified |
 | Viaducts (basic, long range, linking, untreated frame), player transport | `transport_duct_*` | Phase 5 |
 | Luxduct, Warp and Ender itemducts | | Not ported: upstream 1.12 never registered them |
 
@@ -147,6 +147,10 @@ dedicated server and cannot see models, and no client run has been inspected.
 | Fluid Transposer: empty Redstone Energy / Signalum / Resonant Fluxduct + 200 mB Destabilized Redstone, 800 RF | Fluid Encapsulator (`thermal:bottler`) with 200 mB `thermal:redstone`, 800 RF |
 | Fluid Transposer: empty Cryo-Stabilized Fluxduct + 500 mB Gelid Cryotheum | Crafting: empty duct + 2 Blizz Powder + Snowball + Redstone (1.19 Thermal has no cryotheum fluid; 500 mB was two cryotheum dust) |
 | `blockGlassHardened` | `#thermal:glass/hardened` |
+| Fluid Transposer: Itemduct / Signalum-Plated Itemduct + 200 mB Energized Glowstone, 800 RF | Fluid Encapsulator with 200 mB `thermal:glowstone`, 800 RF |
+| Dense / Vacuum itemducts (shapeless with NBT result) | Same ingredients; results carry `DenseType` through the port's `thermaldynamics:crafting_shapeless_nbt` serializer (vanilla 1.19 recipes cannot set NBT) |
+| `RecipeCover` (dynamic recipe) | `thermaldynamics:cover` special recipe |
+| `cover_blacklist.json` config (1.12 block ids with metadata) | Block tag `thermaldynamics:cover_blacklist` with the 1.19 equivalents of 1.12's default list; blocks with block entities or without an item stay invalid |
 
 ### Known gaps
 
@@ -157,5 +161,14 @@ dedicated server and cannot see models, and no client run has been inspected.
 - **Fluid properties** (viscosity for flow rate, temperature for basic Fluiducts, luminance, gas) come from Fabric's
   fluid variant attributes; Fabric's viscosity scale (water 5) is converted to Forge's (water 1,000).
 - **Fluid input sides.** As in 1.12, a Fluiduct accepts fluid only on sides facing a block it outputs to or a servo.
+- **Fabric insertion into itemducts and servos.** Fabric Transfer API insertions are simulated in the transaction and
+  executed after it commits, when no transaction may be opened. Routing simulates insertion into the destination
+  inventories, so the commit reuses the route found by the simulation in the same tick (`PendingRoute`). As in 1.12,
+  an itemduct works out its routes over the ticks after the first insertion attempt and refuses items until then.
+- **Ore dictionary filtering** uses item tags.
+- **Retriever (fluid)** pulls through the side it is checking; 1.12 looked up the handler and attachment of the
+  retriever's own side for every node, which only worked for unsided tanks.
+- **Covers** use the covering block's default state (1.12 metadata variants are separate blocks on 1.19), and their
+  creative tab lists every valid block.
 - **Large ducts' hit boxes** are large on servers too (1.12 sized them from client-only sprite registration, so
   dedicated servers used small boxes).

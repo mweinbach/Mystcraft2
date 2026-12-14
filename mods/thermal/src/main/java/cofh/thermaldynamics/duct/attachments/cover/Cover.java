@@ -158,9 +158,6 @@ public class Cover extends Attachment {
 
         super.readFromNBT(tag);
         state = tag.contains("state") ? NbtUtils.readBlockState(tag.getCompound("state")) : Blocks.AIR.defaultBlockState();
-        if (state.isAir()) {
-            state = null;
-        }
     }
 
 }

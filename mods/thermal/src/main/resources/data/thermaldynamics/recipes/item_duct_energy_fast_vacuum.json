@@ -1,0 +1,21 @@
+{
+  "type": "thermaldynamics:crafting_shapeless_nbt",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:item_duct_energy_fast"
+    },
+    {
+      "tag": "forge:nuggets/silver"
+    },
+    {
+      "tag": "forge:nuggets/silver"
+    },
+    {
+      "tag": "forge:nuggets/silver"
+    }
+  ],
+  "result": {
+    "item": "thermaldynamics:item_duct_energy_fast",
+    "nbt": "{DenseType:2b}"
+  }
+}

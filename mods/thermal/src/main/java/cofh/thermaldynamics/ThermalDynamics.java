@@ -1,10 +1,20 @@
 package cofh.thermaldynamics;
 
+import cofh.thermaldynamics.crafting.RecipeCover;
+import cofh.thermaldynamics.crafting.ShapelessNBTRecipeSerializer;
+import net.minecraft.core.Registry;
+import cofh.thermaldynamics.duct.attachments.filter.FilterFluid;
+import cofh.thermaldynamics.duct.attachments.filter.FilterItem;
+import cofh.thermaldynamics.duct.attachments.retriever.RetrieverFluid;
+import cofh.thermaldynamics.duct.attachments.retriever.RetrieverItem;
+import cofh.thermaldynamics.duct.attachments.servo.ServoFluid;
+import cofh.thermaldynamics.duct.attachments.servo.ServoItem;
 import cofh.lib.network.PacketHandler;
 import cofh.thermaldynamics.duct.AttachmentRegistry;
 import cofh.thermaldynamics.duct.TDDucts;
 import cofh.thermaldynamics.duct.attachments.cover.Cover;
 import cofh.thermaldynamics.duct.attachments.relay.Relay;
+import cofh.thermaldynamics.gui.TDContainers;
 import cofh.thermaldynamics.duct.fluid.PacketFluid;
 import cofh.thermaldynamics.init.TDBlocks;
 import cofh.thermaldynamics.init.TDItems;
@@ -32,8 +42,11 @@ public class ThermalDynamics {
         TDBlocks.register();
         TDItems.register();
 
+        Registry.register(Registry.RECIPE_SERIALIZER, new ResourceLocation(MOD_ID, "crafting_shapeless_nbt"), ShapelessNBTRecipeSerializer.INSTANCE);
+        Registry.register(Registry.RECIPE_SERIALIZER, new ResourceLocation(MOD_ID, "cover"), RecipeCover.SERIALIZER);
         registerAttachments();
         registerPackets();
+        TDContainers.register();
 
         TickHandler.register();
     }
@@ -42,6 +55,12 @@ public class ThermalDynamics {
 
         AttachmentRegistry.registerAttachment(AttachmentRegistry.FACADE, Cover::new);
         AttachmentRegistry.registerAttachment(AttachmentRegistry.RELAY, Relay::new);
+        AttachmentRegistry.registerAttachment(AttachmentRegistry.SERVO_ITEM, ServoItem::new);
+        AttachmentRegistry.registerAttachment(AttachmentRegistry.SERVO_FLUID, ServoFluid::new);
+        AttachmentRegistry.registerAttachment(AttachmentRegistry.FILTER_ITEM, FilterItem::new);
+        AttachmentRegistry.registerAttachment(AttachmentRegistry.FILTER_FLUID, FilterFluid::new);
+        AttachmentRegistry.registerAttachment(AttachmentRegistry.RETRIEVER_ITEM, RetrieverItem::new);
+        AttachmentRegistry.registerAttachment(AttachmentRegistry.RETRIEVER_FLUID, RetrieverFluid::new);
     }
 
     private void registerPackets() {

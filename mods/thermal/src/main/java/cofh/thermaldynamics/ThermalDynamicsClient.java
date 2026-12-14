@@ -1,9 +1,12 @@
 package cofh.thermaldynamics;
 
+import cofh.thermaldynamics.client.gui.TDScreens;
 import cofh.thermaldynamics.duct.Duct;
 import cofh.thermaldynamics.duct.TDDucts;
 import cofh.thermaldynamics.render.DuctUnbakedModel;
 import cofh.thermaldynamics.render.RenderDuctFluids;
+import cofh.thermaldynamics.render.RenderDuctItems;
+import cofh.thermaldynamics.util.TickHandlerClient;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -36,6 +39,8 @@ public final class ThermalDynamicsClient {
                 BlockRenderLayerMap.INSTANCE.putBlock(duct.block, RenderType.cutout());
                 if (duct.ductType == Duct.Type.FLUID && !duct.opaque) {
                     BlockEntityRendererRegistry.register(duct.tileType, RenderDuctFluids::new);
+                } else if (duct.ductType == Duct.Type.ITEM && !duct.opaque) {
+                    BlockEntityRendererRegistry.register(duct.tileType, RenderDuctItems::new);
                 }
             }
         }
@@ -44,6 +49,8 @@ public final class ThermalDynamicsClient {
             Duct duct = ducts.get(new ResourceLocation(modelId.getNamespace(), modelId.getPath()));
             return duct == null ? null : new DuctUnbakedModel(duct);
         });
+        TickHandlerClient.register();
+        TDScreens.register();
     }
 
 

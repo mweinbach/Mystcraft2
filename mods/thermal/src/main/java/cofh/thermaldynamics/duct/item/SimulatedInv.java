@@ -1,0 +1,116 @@
+package cofh.thermaldynamics.duct.item;
+
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.NonNullList;
+import cofh.lib.transfer.IItemHandler;
+import cofh.thermaldynamics.util.InventoryHelper;
+
+import javax.annotation.Nonnull;
+
+public class SimulatedInv implements IItemHandler {
+
+    public static final int REBUILD_THRESHOLD = 128;
+    public static SimulatedInv INSTANCE = new SimulatedInv();
+    IItemHandler originalLogic;
+    IItemHandler slotHandler;
+    NonNullList<ItemStack> items;
+    int size;
+
+    public SimulatedInv() {
+
+    }
+
+    public static SimulatedInv wrapHandler(IItemHandler handler) {
+
+        return INSTANCE.setTarget(handler);
+    }
+
+    public SimulatedInv setTarget(IItemHandler target) {
+
+        originalLogic = target;
+        size = target.getSlots();
+
+        if (items == null || items.size() < size || (size < REBUILD_THRESHOLD && items.size() >= REBUILD_THRESHOLD)) {
+            items = NonNullList.withSize(target.getSlots(), ItemStack.EMPTY);
+            this.slotHandler = new InventoryHelper.StackHandler(items);
+        }
+        ItemStack stackInSlot;
+        for (int i = 0; i < size; i++) {
+            stackInSlot = target.getStackInSlot(i);
+            items.set(i, !stackInSlot.isEmpty() ? stackInSlot.copy() : ItemStack.EMPTY);
+        }
+        return this;
+    }
+
+    @Override
+    public int getSlots() {
+
+        return size;
+    }
+
+    @Override
+    public ItemStack getStackInSlot(int i) {
+
+        return items.get(i);
+    }
+
+    @Override
+    public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+
+        if (stack.isEmpty() || stack.getCount() == 0) {
+            return ItemStack.EMPTY;
+        }
+        if (originalLogic == null) {
+            return stack;
+        }
+        int originalStackSize = stack.getCount();
+        ItemStack copy = stack.copy();
+        int maxStackSize = copy.getMaxStackSize();
+        copy.setCount(maxStackSize);
+        ItemStack insertItem = originalLogic.insertItem(slot, copy, true);
+
+        // rejected
+        if (insertItem == copy) {
+            return stack;
+        }
+        int insertable = Math.min(originalLogic.getSlotLimit(slot) - slotHandler.getStackInSlot(slot).getCount(), maxStackSize - (!insertItem.isEmpty() ? insertItem.getCount() : 0));
+
+        if (insertable == 0) {
+            return stack; // rejected
+        }
+        if (insertable >= originalStackSize) { // whole stack would have been accepted
+            return slotHandler.insertItem(slot, stack, simulate);
+        }
+
+        // only partial stack would have been accepted
+        copy.setCount(insertable);
+        int remainderStackSize = originalStackSize - insertable;
+        ItemStack simInsertStack = slotHandler.insertItem(slot, copy, simulate);
+
+        if (simInsertStack.isEmpty() || simInsertStack.getCount() == 0) {
+            copy.setCount(remainderStackSize);
+        } else {
+            copy.setCount(remainderStackSize + simInsertStack.getCount());
+        }
+        return copy;
+    }
+
+    @Override
+    public ItemStack extractItem(int slot, int amount, boolean simulate) {
+
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public int getSlotLimit(int slot) {
+
+        return originalLogic.getSlotLimit(slot);
+    }
+
+    @Override
+    public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
+
+        return originalLogic.isItemValid(slot, stack);
+    }
+
+}

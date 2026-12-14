@@ -247,9 +247,26 @@ design table in [`PARITY.md`](PARITY.md#thermal-dynamics-112-classic-ducts) list
   attributes. Burst basic Fluiducts place the fluid's flowing block through vanilla's `FlowingFluid`. 1.12's
   `sendOpaqueTempPacket` never remembered the last temperature it sent and resent every update; the port sends on
   change. `PacketFluid` uses the Thermal Dynamics channel; fluid fill rendering is a block entity renderer.
+- **Items.** `DuctUnitItem` caches neighbours' CoFH `IItemHandler`s (other mods' through Fabric's item lookup).
+  Trove's `TObjectIntHashMap` in `StackMap` is fastutil's `Object2IntOpenHashMap`; Forge's `ItemStackHandler`,
+  `EmptyHandler` and `ItemHandlerHelper` are `InventoryHelper` helpers. Handler equivalence (`Cache#areEquivalentHandlers`)
+  compares the wrapped Fabric storage, since each lookup makes a new wrapper (`FabricTransfer.StorageItemHandler#storage()`
+  was added for this). Inserting into a Fabric storage offers the whole stack once instead of slot by slot.
+  Itemduct and servo faces remember the route found by a simulated insertion and reuse it when the Fabric transaction
+  commits (`PendingRoute`), because routing opens transactions and commit callbacks may not. Crash reports use vanilla
+  `CrashReport` instead of CoFH's `CrashHelper`. Client travelling-item ticking (`TickHandlerClient`) runs on Fabric's
+  client tick and clears on disconnect instead of on reaching the main menu.
+- **Attachments.** Servo, filter and retriever metadata tiers are separate items (`servo_basic` ... `servo_resonant`);
+  `ItemAttachment` picks the side from the looked-at sub-hit, or the clicked face when there is no player ray. Filters
+  match item tags where 1.12 matched ore dictionary names; `ISpecialFilter` (no 1.19 users) was dropped.
+  `RetrieverFluid` checks each node's side `i` where 1.12 used the retriever's own side. GUIs are `ContainerCoFH`
+  menus and `ContainerScreenCoFH` screens (`gui`, `client.gui`); the redstone tab is CoFH Core 1.19's control panel.
+- **Covers.** Cover items name the block (`Block`), without 1.12's `Meta`. `RecipeCover` is a vanilla special recipe.
+  `CoverRenderer` clips the covering block's baked quads to the cover slab (four slabs around a hole where the duct or
+  an attachment passes) and re-interpolates UVs, in place of 1.12's `CoverRenderer`/`CoverHoleRender`/`CoverBlockAccess`.
 - **Network.** Tile info packets keep 1.12's byte layout on a Fabric channel; description packets ride in the update
   tag.
-- **Covers** store a block state (`NbtUtils`) instead of a block id and metadata.
+- **Placed covers** store a block state (`NbtUtils`) instead of a block id and metadata.
 - **Rendering.** `RenderDuct` and `ModelHelper` keep 1.12's geometry; CCL's `CCModel`, `Vector3`, `Cuboid6`,
   `Rotation`, `Scale`, `Translation` and `BlockFace` texture mapping are small port-owned classes. The baked model
   reads a snapshot of the block entity (`DuctRenderData`) through Fabric's render attachment. Attachment rendering

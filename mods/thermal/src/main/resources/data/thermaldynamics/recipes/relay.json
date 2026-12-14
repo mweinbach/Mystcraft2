@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "iGi",
+    "IRI"
+  ],
+  "key": {
+    "i": {
+      "tag": "forge:nuggets/signalum"
+    },
+    "G": {
+      "tag": "forge:gems/quartz"
+    },
+    "I": {
+      "tag": "forge:ingots/lead"
+    },
+    "R": {
+      "tag": "forge:dusts/redstone"
+    }
+  },
+  "result": {
+    "item": "thermaldynamics:relay",
+    "count": 2
+  }
+}

@@ -759,6 +759,12 @@ public final class FabricTransfer {
             this.storage = storage;
         }
 
+        /** The wrapped Fabric storage, so callers can tell whether two handlers reach the same inventory. */
+        public Storage<ItemVariant> storage() {
+
+            return storage;
+        }
+
         private List<StorageView<ItemVariant>> views() {
 
             List<StorageView<ItemVariant>> views = new ArrayList<>();

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:filter_reinforced"
+    },
+    {
+      "tag": "forge:ingots/enderium"
+    }
+  ],
+  "result": {
+    "item": "thermaldynamics:filter_resonant"
+  }
+}

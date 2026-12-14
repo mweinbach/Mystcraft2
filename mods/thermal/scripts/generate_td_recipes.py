@@ -106,11 +106,59 @@ def fluid():
     conversions([('fluid_duct_basic', 'fluid_duct_basic_opaque')], GLASS)
 
 
+def shapeless_nbt(name, result, *ingredients):
+    RECIPES[name] = {'type': 'thermaldynamics:crafting_shapeless_nbt', 'ingredients': list(ingredients), 'result': result}
+
+
+ITEM_DUCTS = ['item_duct_basic', 'item_duct_basic_opaque', 'item_duct_fast', 'item_duct_fast_opaque', 'item_duct_energy',
+              'item_duct_energy_opaque', 'item_duct_energy_fast', 'item_duct_energy_fast_opaque']
+
+
+def items():
+    shaped('item_duct_basic', stack('item_duct_basic', 6), ['IGI'], {'I': tag('ingots/tin'), 'G': GLASS_HARDENED})
+    shaped('item_duct_basic_opaque', stack('item_duct_basic_opaque', 6), ['IGI'],
+           {'I': tag('ingots/tin'), 'G': tag('ingots/lead')})
+    for base, plated in (('item_duct_basic', 'item_duct_energy'), ('item_duct_fast', 'item_duct_energy_fast')):
+        for suffix in ('', '_opaque'):
+            b, p = base + suffix, plated + suffix
+            shapeless(p, stack(p), item(b), *[tag('nuggets/signalum')] * 3, *[tag('nuggets/electrum')] * 3)
+            shapeless(p + '_3', stack(p, 3), *[item(b)] * 3, tag('ingots/signalum'), tag('ingots/electrum'))
+    # Impulse: 1.12 filled with 200 mB of energized glowstone in the Fluid Transposer.
+    for base, fast in (('item_duct_basic', 'item_duct_fast'), ('item_duct_energy', 'item_duct_energy_fast')):
+        for suffix in ('', '_opaque'):
+            bottler(fast + suffix, item(base + suffix), 'thermal:glowstone', 200, stack(fast + suffix), 800)
+    conversions([('item_duct_basic', 'item_duct_basic_opaque'), ('item_duct_fast', 'item_duct_fast_opaque'),
+                 ('item_duct_energy', 'item_duct_energy_opaque'), ('item_duct_energy_fast', 'item_duct_energy_fast_opaque')],
+                GLASS_HARDENED)
+    # Dense (lead) and vacuum (silver) itemducts keep 1.12's DenseType tag on the item.
+    for duct in ITEM_DUCTS:
+        shapeless_nbt(duct + '_dense', stack(duct, nbt='{DenseType:1b}'), item(duct), *[tag('nuggets/lead')] * 3)
+        shapeless_nbt(duct + '_vacuum', stack(duct, nbt='{DenseType:2b}'), item(duct), *[tag('nuggets/silver')] * 3)
+
+
+TIERS = [('basic', 'iron'), ('hardened', 'invar'), ('reinforced', 'electrum'), ('signalum', 'signalum'),
+         ('resonant', 'enderium')]
+
+
+def attachments():
+    cores = {'servo': REDSTONE, 'filter': item('minecraft:paper'), 'retriever': item('minecraft:ender_eye')}
+    for kind, core in cores.items():
+        for i, (tier, metal) in enumerate(TIERS):
+            name = f'{kind}_{tier}'
+            shaped(name, stack(name, 2), ['iGi', 'IRI'],
+                   {'i': tag('nuggets/iron'), 'G': GLASS, 'I': tag('ingots/' + metal), 'R': core})
+            for j in range(i):
+                shapeless(f'{name}_from_{TIERS[j][0]}', stack(name), item(f'{kind}_{TIERS[j][0]}'), tag('ingots/' + metal))
+    shaped('relay', stack('relay', 2), ['iGi', 'IRI'],
+           {'i': tag('nuggets/signalum'), 'G': tag('gems/quartz'), 'I': tag('ingots/lead'), 'R': REDSTONE})
+
+
 def structure():
+    RECIPES['cover'] = {'type': 'thermaldynamics:cover'}
     shaped('structure_duct', stack('structure_duct', 6), ['iIi'], {'i': tag('nuggets/iron'), 'I': tag('ingots/lead')})
 
 
-GROUPS = [energy, fluid, structure]
+GROUPS = [energy, fluid, items, attachments, structure]
 
 
 def main():

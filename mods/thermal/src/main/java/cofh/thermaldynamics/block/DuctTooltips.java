@@ -1,6 +1,7 @@
 package cofh.thermaldynamics.block;
 
 import cofh.thermaldynamics.duct.Duct;
+import cofh.thermaldynamics.duct.DuctItem;
 import cofh.thermaldynamics.duct.TDDucts;
 import cofh.thermaldynamics.duct.energy.GridEnergy;
 import net.minecraft.ChatFormatting;
@@ -48,6 +49,23 @@ final class DuctTooltips {
                 tooltip.add(ItemBlockDuct.info(info));
                 if (duct.type != 3) {
                     tooltip.add(notice("info.thermaldynamics.transferFluid"));
+                }
+            }
+            case ITEM -> {
+                if (duct.type >= 2) {
+                    tooltip.add(plain("info.thermaldynamics.duct.itemEnergy"));
+                    tooltip.add(transfer(GridEnergy.XFER[1], ChatFormatting.YELLOW));
+                } else {
+                    tooltip.add(plain("info.thermaldynamics.duct.item"));
+                }
+                if (duct.type == 1 || duct.type == 3) {
+                    tooltip.add(ItemBlockDuct.info("block.thermaldynamics.item_duct_fast.info"));
+                }
+                byte pathWeight = DuctItem.getPathWeightType(stack);
+                if (pathWeight == DuctItem.PATHWEIGHT_DENSE) {
+                    tooltip.add(ItemBlockDuct.info("info.thermaldynamics.duct.dense"));
+                } else if (pathWeight == DuctItem.PATHWEIGHT_VACUUM) {
+                    tooltip.add(ItemBlockDuct.info("info.thermaldynamics.duct.vacuum"));
                 }
             }
             case STRUCTURAL -> {

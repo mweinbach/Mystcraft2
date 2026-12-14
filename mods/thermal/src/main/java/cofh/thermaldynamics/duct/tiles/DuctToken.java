@@ -6,6 +6,8 @@ import cofh.thermaldynamics.duct.energy.DuctUnitEnergy;
 import cofh.thermaldynamics.duct.energy.GridEnergy;
 import cofh.thermaldynamics.duct.fluid.DuctUnitFluid;
 import cofh.thermaldynamics.duct.fluid.GridFluid;
+import cofh.thermaldynamics.duct.item.DuctUnitItem;
+import cofh.thermaldynamics.duct.item.GridItem;
 import cofh.thermaldynamics.multiblock.MultiBlockGrid;
 
 import javax.annotation.Nonnull;
@@ -17,6 +19,9 @@ public class DuctToken<T extends DuctUnit<T, G, C>, G extends MultiBlockGrid<T>,
 
     // Energy grid, for any energy transfer
     public static final DuctToken<DuctUnitEnergy, GridEnergy, DuctUnitEnergy.Cache> ENERGY = new DuctToken<>("Energy", 1);
+
+    // Item grid
+    public static final DuctToken<DuctUnitItem, GridItem, DuctUnitItem.Cache> ITEMS = new DuctToken<>("Items", 2);
 
     // Fluid grid
     public static final DuctToken<DuctUnitFluid, GridFluid, DuctUnitFluid.Cache> FLUID = new DuctToken<>("Fluid", 3);
@@ -30,6 +35,7 @@ public class DuctToken<T extends DuctUnit<T, G, C>, G extends MultiBlockGrid<T>,
     static {
         TOKENS[0] = STRUCTURAL;
         TOKENS[1] = ENERGY;
+        TOKENS[2] = ITEMS;
         TOKENS[3] = FLUID;
     }
 

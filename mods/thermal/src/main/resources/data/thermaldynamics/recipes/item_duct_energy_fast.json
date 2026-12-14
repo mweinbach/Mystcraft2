@@ -1,0 +1,18 @@
+{
+  "type": "thermal:bottler",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:item_duct_energy"
+    },
+    {
+      "fluid": "thermal:glowstone",
+      "amount": 200
+    }
+  ],
+  "result": [
+    {
+      "item": "thermaldynamics:item_duct_energy_fast"
+    }
+  ],
+  "energy": 800
+}

@@ -15,7 +15,8 @@
       "cofh.gametest.ArchersParadoxGameTests",
       "cofh.gametest.EnsorcellationGameTests",
       "cofh.gametest.RedstoneArsenalGameTests",
-      "cofh.gametest.ThermalDynamicsLegacyGameTests"
+      "cofh.gametest.ThermalDynamicsLegacyGameTests",
+      "cofh.gametest.ThermalDynamicsGuiGameTests"
     ]
   },
   "depends": {

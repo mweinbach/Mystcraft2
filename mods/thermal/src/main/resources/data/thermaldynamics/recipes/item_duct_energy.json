@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:item_duct_basic"
+    },
+    {
+      "tag": "forge:nuggets/signalum"
+    },
+    {
+      "tag": "forge:nuggets/signalum"
+    },
+    {
+      "tag": "forge:nuggets/signalum"
+    },
+    {
+      "tag": "forge:nuggets/electrum"
+    },
+    {
+      "tag": "forge:nuggets/electrum"
+    },
+    {
+      "tag": "forge:nuggets/electrum"
+    }
+  ],
+  "result": {
+    "item": "thermaldynamics:item_duct_energy"
+  }
+}

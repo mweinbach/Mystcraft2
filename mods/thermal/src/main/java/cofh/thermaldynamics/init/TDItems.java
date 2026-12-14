@@ -5,6 +5,15 @@ import cofh.thermaldynamics.duct.Duct;
 import cofh.thermaldynamics.duct.DuctItem;
 import cofh.thermaldynamics.duct.TDDucts;
 import net.fabricmc.fabric.api.client.itemgroup.FabricItemGroupBuilder;
+import cofh.thermaldynamics.duct.attachments.cover.CoverHelper;
+import cofh.thermaldynamics.item.ItemAttachment;
+import cofh.thermaldynamics.item.ItemCover;
+import net.minecraft.world.level.block.Blocks;
+import cofh.thermaldynamics.item.ItemFilter;
+import cofh.thermaldynamics.item.ItemRelay;
+import cofh.thermaldynamics.item.ItemRetriever;
+import cofh.thermaldynamics.item.ItemServo;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -38,6 +47,15 @@ public class TDItems {
             })
             .build();
 
+    /** 1.12's covers tab: a cover of every valid block. */
+    public static final CreativeModeTab tabCovers = FabricItemGroupBuilder.create(new ResourceLocation(ThermalDynamics.MOD_ID, "covers"))
+            .icon(() -> CoverHelper.getCoverStack(Blocks.STONE))
+            .appendItems(stacks -> stacks.addAll(CoverHelper.getCoverList()))
+            .build();
+
+    public static Item[] itemServo;
+    public static Item[] itemFilter;
+    public static Item[] itemRetriever;
     public static Item itemRelay;
     public static Item itemCover;
 
@@ -47,6 +65,33 @@ public class TDItems {
 
     public static void register() {
 
+        int tiers = ItemAttachment.TIER_NAMES.length;
+        itemServo = new Item[tiers];
+        itemFilter = new Item[tiers];
+        itemRetriever = new Item[tiers];
+        for (int i = 0; i < tiers; i++) {
+            itemServo[i] = register("servo_" + ItemAttachment.TIER_NAMES[i], new ItemServo(props(), i));
+        }
+        for (int i = 0; i < tiers; i++) {
+            itemFilter[i] = register("filter_" + ItemAttachment.TIER_NAMES[i], new ItemFilter(props(), i));
+        }
+        for (int i = 0; i < tiers; i++) {
+            itemRetriever[i] = register("retriever_" + ItemAttachment.TIER_NAMES[i], new ItemRetriever(props(), i));
+        }
+        itemRelay = register("relay", new ItemRelay(props()));
+        itemCover = Registry.register(Registry.ITEM, new ResourceLocation(ThermalDynamics.MOD_ID, "cover"), new ItemCover(new Item.Properties().tab(tabCovers)));
+    }
+
+    static Item.Properties props() {
+
+        return new Item.Properties().tab(tabCommon);
+    }
+
+    static Item register(String name, Item item) {
+
+        Registry.register(Registry.ITEM, new ResourceLocation(ThermalDynamics.MOD_ID, name), item);
+        TAB_ITEMS.add(item);
+        return item;
     }
 
 }

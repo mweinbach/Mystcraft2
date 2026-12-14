@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:item_duct_fast_opaque"
+    },
+    {
+      "item": "thermaldynamics:item_duct_fast_opaque"
+    },
+    {
+      "item": "thermaldynamics:item_duct_fast_opaque"
+    },
+    {
+      "tag": "forge:ingots/signalum"
+    },
+    {
+      "tag": "forge:ingots/electrum"
+    }
+  ],
+  "result": {
+    "item": "thermaldynamics:item_duct_energy_fast_opaque",
+    "count": 3
+  }
+}

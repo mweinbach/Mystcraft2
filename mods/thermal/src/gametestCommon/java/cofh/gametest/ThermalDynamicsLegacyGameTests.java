@@ -31,6 +31,23 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import cofh.thermaldynamics.duct.Attachment;
+import cofh.thermaldynamics.duct.DuctItem;
+import cofh.thermaldynamics.duct.attachments.ConnectionBase;
+import cofh.thermaldynamics.duct.attachments.ControlMode;
+import cofh.thermaldynamics.duct.attachments.filter.FilterItem;
+import cofh.thermaldynamics.duct.attachments.retriever.RetrieverItem;
+import cofh.thermaldynamics.duct.attachments.servo.ServoFluid;
+import cofh.thermaldynamics.duct.attachments.servo.ServoItem;
+import cofh.thermaldynamics.duct.item.DuctUnitItem;
+import cofh.thermaldynamics.init.TDItems;
+import cofh.thermaldynamics.item.ItemAttachment;
 import team.reborn.energy.api.EnergyStorage;
 
 import java.util.List;
@@ -94,9 +111,15 @@ public class ThermalDynamicsLegacyGameTests implements FabricGameTest {
         var recipes = helper.getLevel().getRecipeManager();
         for (String recipe : List.of("energy_duct_leadstone", "energy_duct_hardened_3", "energy_duct_reinforced",
                 "energy_duct_super", "energy_duct_super_empty", "structure_duct", "fluid_duct_basic", "fluid_duct_super_opaque",
-                "fluid_duct_energy_3", "fluid_duct_hardened_conversion")) {
+                "fluid_duct_energy_3", "fluid_duct_hardened_conversion", "item_duct_basic", "item_duct_fast", "item_duct_energy_fast_opaque_3",
+                "item_duct_fast_opaque_conversion", "item_duct_basic_vacuum", "servo_resonant", "servo_resonant_from_basic", "filter_signalum",
+                "retriever_hardened_from_basic", "relay")) {
             assertTrue(recipes.byKey(id(recipe)).isPresent(), "thermaldynamics:" + recipe + " did not load");
         }
+        ItemStack dense = recipes.byKey(id("item_duct_energy_dense")).orElseThrow().getResultItem();
+        assertTrue(DuctItem.getPathWeightType(dense) == DuctItem.PATHWEIGHT_DENSE, "The dense itemduct recipe makes " + dense + " " + dense.getTag());
+        long count = recipes.getRecipeIds().filter(key -> key.getNamespace().equals(ThermalDynamics.MOD_ID)).count();
+        assertTrue(count >= 116, "Only " + count + " Thermal Dynamics recipes loaded");
         helper.succeed();
     }
 
@@ -285,10 +308,19 @@ public class ThermalDynamicsLegacyGameTests implements FabricGameTest {
     /** A Fluid Cell that takes and gives fluid on every side, as a player would configure it. */
     private static void placeOpenFluidCell(GameTestHelper helper, BlockPos pos) {
 
+        placeFluidCell(helper, pos, cofh.lib.api.control.IReconfigurable.SideConfig.SIDE_BOTH);
+    }
+
+    /**
+     * A Fluid Cell with every side set to {@code config}. Input-only cells do not push their fluid back out into
+     * the duct.
+     */
+    private static void placeFluidCell(GameTestHelper helper, BlockPos pos, cofh.lib.api.control.IReconfigurable.SideConfig config) {
+
         helper.setBlock(pos, Registry.BLOCK.get(new ResourceLocation("thermal", "fluid_cell")));
         if (helper.getBlockEntity(pos) instanceof cofh.core.util.control.IReconfigurableTile cell) {
             for (Direction dir : Direction.values()) {
-                cell.reconfigControl().setSideConfig(dir, cofh.lib.api.control.IReconfigurable.SideConfig.SIDE_BOTH);
+                cell.reconfigControl().setSideConfig(dir, config);
             }
         }
     }
@@ -299,7 +331,7 @@ public class ThermalDynamicsLegacyGameTests implements FabricGameTest {
         BlockPos target = new BlockPos(0, 2, 1);
         BlockPos source = new BlockPos(4, 2, 1);
         BlockPos[] ducts = {new BlockPos(1, 2, 1), new BlockPos(2, 2, 1), new BlockPos(3, 2, 1)};
-        placeOpenFluidCell(helper, target);
+        placeFluidCell(helper, target, cofh.lib.api.control.IReconfigurable.SideConfig.SIDE_INPUT);
         placeOpenFluidCell(helper, source);
         for (BlockPos pos : ducts) {
             helper.setBlock(pos, block("fluid_duct_hardened"));
@@ -320,7 +352,7 @@ public class ThermalDynamicsLegacyGameTests implements FabricGameTest {
         helper.succeedWhen(() -> {
             Storage<FluidVariant> cell = FluidStorage.SIDED.find(helper.getLevel(), helper.absolutePos(target), Direction.EAST);
             assertTrue(cell != null, "The fluid cell exposes no fluid storage");
-            assertTrue(stored(cell, water) > 0, "No water reached the fluid cell");
+            assertTrue(stored(cell, water) >= FluidConstants.BUCKET / 2, "Only " + stored(cell, water) + " droplets of water reached the fluid cell");
         });
     }
 
@@ -358,5 +390,282 @@ public class ThermalDynamicsLegacyGameTests implements FabricGameTest {
         });
         helper.succeedWhen(() -> assertTrue(!(helper.getBlockEntity(pos) instanceof TileGrid), "The basic Fluiduct holding lava did not burst"));
     }
+
+
+    // region ITEMDUCTS
+    private static ChestBlockEntity chest(GameTestHelper helper, BlockPos pos) {
+
+        helper.setBlock(pos, Blocks.CHEST);
+        return (ChestBlockEntity) helper.getBlockEntity(pos);
+    }
+
+    private static int count(Container container, Item item) {
+
+        int count = 0;
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            ItemStack stack = container.getItem(i);
+            if (stack.is(item)) {
+                count += stack.getCount();
+            }
+        }
+        return count;
+    }
+
+    /** Attaches what {@code item} places on the duct at {@code pos}, on side {@code side}, as a player would. */
+    private static Attachment attach(GameTestHelper helper, BlockPos pos, Direction side, Item item) {
+
+        TileGrid tile = tile(helper, pos);
+        Attachment attachment = ((ItemAttachment) item).getAttachment(side.getOpposite(), new ItemStack(item), tile);
+        assertTrue(attachment != null, item + " made no attachment for " + pos);
+        assertTrue(attachment.addToTile(), item + " could not be attached to " + pos);
+        if (attachment instanceof ConnectionBase connection) {
+            // Servos and retrievers need a redstone signal by default; as a player would, switch that off.
+            connection.setControl(ControlMode.DISABLED);
+            connection.checkSignal();
+        }
+        return attachment;
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void itemductsOfEveryKindShareAGrid(GameTestHelper helper) {
+
+        String[] names = {"item_duct_basic", "item_duct_basic_opaque", "item_duct_fast", "item_duct_fast_opaque", "item_duct_energy", "item_duct_energy_opaque", "item_duct_energy_fast", "item_duct_energy_fast_opaque"};
+        BlockPos[] positions = new BlockPos[names.length];
+        for (int i = 0; i < names.length; i++) {
+            positions[i] = new BlockPos(i % 4, 2 + i / 4, 1);
+            helper.setBlock(positions[i], block(names[i]));
+        }
+        helper.succeedWhen(() -> {
+            MultiBlockGrid<?> first = grid(helper, positions[0], DuctToken.ITEMS);
+            assertTrue(first != null, "The Itemduct formed no grid");
+            for (int i = 1; i < names.length; i++) {
+                assertTrue(grid(helper, positions[i], DuctToken.ITEMS) == first, names[i] + " did not join the item grid");
+            }
+            assertTrue(grid(helper, positions[4], DuctToken.ENERGY) != null, "The Signalum-Plated Itemduct has no energy grid");
+            assertTrue(tile(helper, positions[2]).getDuct(DuctToken.ITEMS).getDuctLength() < tile(helper, positions[0]).getDuct(DuctToken.ITEMS).getDuctLength(),
+                    "The Impulse Itemduct is not faster");
+        });
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE, timeoutTicks = 400)
+    public void servoMovesItemsBetweenChestsThroughItemducts(GameTestHelper helper) {
+
+        BlockPos source = new BlockPos(0, 2, 1);
+        BlockPos target = new BlockPos(4, 2, 1);
+        ChestBlockEntity sourceChest = chest(helper, source);
+        ChestBlockEntity targetChest = chest(helper, target);
+        sourceChest.setItem(0, new ItemStack(Items.COBBLESTONE, 16));
+        for (int x = 1; x <= 3; x++) {
+            helper.setBlock(new BlockPos(x, 2, 1), block("item_duct_basic"));
+        }
+        helper.runAfterDelay(3, () -> assertTrue(attach(helper, new BlockPos(1, 2, 1), Direction.WEST, TDItems.itemServo[4]) instanceof ServoItem, "The servo is not an item servo"));
+        helper.succeedWhen(() -> {
+            assertTrue(count(targetChest, Items.COBBLESTONE) == 16, "The target chest holds " + count(targetChest, Items.COBBLESTONE) + " cobblestone");
+            assertTrue(count(sourceChest, Items.COBBLESTONE) == 0, "Cobblestone is left in the source chest");
+        });
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE, timeoutTicks = 400)
+    public void filterOnlyLetsListedItemsIntoItsInventory(GameTestHelper helper) {
+
+        BlockPos source = new BlockPos(0, 2, 1);
+        BlockPos target = new BlockPos(4, 2, 1);
+        ChestBlockEntity sourceChest = chest(helper, source);
+        ChestBlockEntity targetChest = chest(helper, target);
+        sourceChest.setItem(0, new ItemStack(Items.COBBLESTONE, 8));
+        sourceChest.setItem(1, new ItemStack(Items.DIRT, 8));
+        for (int x = 1; x <= 3; x++) {
+            helper.setBlock(new BlockPos(x, 2, 1), block("item_duct_basic"));
+        }
+        helper.runAfterDelay(3, () -> {
+            FilterItem filter = (FilterItem) attach(helper, new BlockPos(3, 2, 1), Direction.EAST, TDItems.itemFilter[0]);
+            filter.filter.getFilterStacks()[0] = new ItemStack(Items.COBBLESTONE);
+            filter.filter.setFlag(0, false); // whitelist
+            filter.filter.onChange();
+            attach(helper, new BlockPos(1, 2, 1), Direction.WEST, TDItems.itemServo[4]);
+        });
+        helper.runAfterDelay(200, () -> {
+            assertTrue(count(targetChest, Items.COBBLESTONE) == 8, "The target chest holds " + count(targetChest, Items.COBBLESTONE) + " cobblestone");
+            assertTrue(count(targetChest, Items.DIRT) == 0, "Dirt passed the whitelist filter");
+            assertTrue(count(sourceChest, Items.DIRT) == 8, "Dirt left the source chest with nowhere to go");
+            helper.succeed();
+        });
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE, timeoutTicks = 400)
+    public void retrieverPullsItemsFromTheNetwork(GameTestHelper helper) {
+
+        BlockPos home = new BlockPos(0, 2, 1);
+        BlockPos remote = new BlockPos(4, 2, 1);
+        ChestBlockEntity homeChest = chest(helper, home);
+        ChestBlockEntity remoteChest = chest(helper, remote);
+        remoteChest.setItem(0, new ItemStack(Items.IRON_INGOT, 12));
+        for (int x = 1; x <= 3; x++) {
+            helper.setBlock(new BlockPos(x, 2, 1), block("item_duct_fast"));
+        }
+        helper.runAfterDelay(3, () -> assertTrue(attach(helper, new BlockPos(1, 2, 1), Direction.WEST, TDItems.itemRetriever[4]) instanceof RetrieverItem, "The retriever is not an item retriever"));
+        helper.succeedWhen(() -> assertTrue(count(homeChest, Items.IRON_INGOT) == 12, "The retriever's chest holds " + count(homeChest, Items.IRON_INGOT) + " iron"));
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE, timeoutTicks = 400)
+    public void itemductAcceptsFabricInsertionAndTravellingItemsSurviveSaving(GameTestHelper helper) {
+
+        BlockPos side = new BlockPos(0, 2, 1);
+        BlockPos target = new BlockPos(6, 2, 1);
+        chest(helper, side);
+        ChestBlockEntity targetChest = chest(helper, target);
+        for (int x = 1; x <= 5; x++) {
+            helper.setBlock(new BlockPos(x, 2, 1), block("item_duct_basic"));
+        }
+        boolean[] checked = {false};
+        long[] inserted = {0};
+        // As in 1.12, an Itemduct works out its routes over the ticks after the first insertion attempt; until then
+        // it refuses items.
+        Runnable insertGold = () -> {
+            if (inserted[0] >= 8 || helper.getTick() < 3) {
+                return;
+            }
+            Storage<ItemVariant> storage = ItemStorage.SIDED.find(helper.getLevel(), helper.absolutePos(new BlockPos(1, 2, 1)), Direction.WEST);
+            assertTrue(storage != null, "The Itemduct exposes no item storage towards the chest");
+            try (Transaction tx = Transaction.openOuter()) {
+                inserted[0] += storage.insert(ItemVariant.of(Items.GOLD_INGOT), 8 - inserted[0], tx);
+                tx.commit();
+            }
+        };
+        helper.onEachTick(() -> {
+            insertGold.run();
+            if (checked[0]) {
+                return;
+            }
+            for (int x = 1; x <= 5; x++) {
+                BlockEntity be = helper.getBlockEntity(new BlockPos(x, 2, 1));
+                if (be instanceof TileGrid tile && tile.getDuct(DuctToken.ITEMS) != null && !tile.getDuct(DuctToken.ITEMS).myItems.isEmpty()) {
+                    int travelling = tile.getDuct(DuctToken.ITEMS).myItems.size();
+                    TileGrid copy = (TileGrid) BlockEntity.loadStatic(tile.getBlockPos(), tile.getBlockState(), tile.saveWithFullMetadata());
+                    assertTrue(copy != null && copy.getDuct(DuctToken.ITEMS).myItems.size() == travelling, "Travelling items were lost on saving");
+                    checked[0] = true;
+                    return;
+                }
+            }
+        });
+        helper.succeedWhen(() -> {
+            assertTrue(checked[0], "No travelling item was seen");
+            assertTrue(count(targetChest, Items.GOLD_INGOT) == 8, "The target chest holds " + count(targetChest, Items.GOLD_INGOT) + " gold");
+        });
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void attachmentsAndDenseWeightSurviveSaving(GameTestHelper helper) {
+
+        BlockPos pos = new BlockPos(1, 2, 1);
+        helper.setBlock(pos, block("item_duct_basic"));
+        helper.setBlock(pos.west(), Blocks.CHEST);
+        helper.runAfterDelay(3, () -> {
+            attach(helper, pos, Direction.WEST, TDItems.itemServo[2]);
+            TileGrid tile = tile(helper, pos);
+            tile.getDuct(DuctToken.ITEMS).pathWeightType = DuctItem.PATHWEIGHT_DENSE;
+            TileGrid copy = (TileGrid) BlockEntity.loadStatic(tile.getBlockPos(), tile.getBlockState(), tile.saveWithFullMetadata());
+            assertTrue(copy != null, "The duct did not load");
+            Attachment loaded = copy.getAttachment(Direction.WEST.ordinal());
+            assertTrue(loaded instanceof ServoItem servo && servo.type == 2 && servo.rsMode == ControlMode.DISABLED, "The servo was not restored: " + loaded);
+            assertTrue(copy.getDuct(DuctToken.ITEMS).pathWeightType == DuctItem.PATHWEIGHT_DENSE, "The dense weight was not restored");
+            assertTrue(DuctItem.getPathWeightType(tile.getDrop()) == DuctItem.PATHWEIGHT_DENSE, "The dropped duct is not dense");
+            assertTrue(loaded.getDrops().stream().anyMatch(stack -> stack.is(TDItems.itemServo[2])), "The servo does not drop itself");
+            helper.succeed();
+        });
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE, timeoutTicks = 300)
+    public void fluidServoPumpsFromAFluidCell(GameTestHelper helper) {
+
+        BlockPos source = new BlockPos(0, 2, 1);
+        BlockPos target = new BlockPos(4, 2, 1);
+        placeOpenFluidCell(helper, source);
+        placeFluidCell(helper, target, cofh.lib.api.control.IReconfigurable.SideConfig.SIDE_INPUT);
+        for (int x = 1; x <= 3; x++) {
+            helper.setBlock(new BlockPos(x, 2, 1), block("fluid_duct_hardened"));
+        }
+        FluidVariant water = FluidVariant.of(Fluids.WATER);
+        helper.runAfterDelay(3, () -> {
+            Storage<FluidVariant> cell = FluidStorage.SIDED.find(helper.getLevel(), helper.absolutePos(source), Direction.EAST);
+            assertTrue(cell != null, "The source cell exposes no fluid storage");
+            try (Transaction tx = Transaction.openOuter()) {
+                long ins = cell.insert(water, FluidConstants.BUCKET, tx);
+                assertTrue(ins == FluidConstants.BUCKET, "The source cell took " + ins + " of a bucket of water");
+                tx.commit();
+            }
+            assertTrue(attach(helper, new BlockPos(1, 2, 1), Direction.WEST, TDItems.itemServo[1]) instanceof ServoFluid, "The servo is not a fluid servo");
+        });
+        helper.succeedWhen(() -> {
+            Storage<FluidVariant> cell = FluidStorage.SIDED.find(helper.getLevel(), helper.absolutePos(target), Direction.WEST);
+            assertTrue(cell != null && stored(cell, water) >= FluidConstants.BUCKET / 2, "The fluid servo moved " + (cell == null ? 0 : stored(cell, water)) + " of a bucket of water");
+        });
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void usingAServoOnAChestAttachesItToTheDuctBeside(GameTestHelper helper) {
+
+        BlockPos chestPos = new BlockPos(1, 2, 1);
+        BlockPos ductPos = new BlockPos(2, 2, 1);
+        helper.setBlock(chestPos, Blocks.CHEST);
+        helper.setBlock(ductPos, block("item_duct_basic"));
+        helper.runAfterDelay(3, () -> {
+            net.minecraft.world.entity.player.Player player = helper.makeMockPlayer();
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(TDItems.itemServo[0]));
+            BlockPos abs = helper.absolutePos(chestPos);
+            net.minecraft.world.phys.BlockHitResult hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(abs).add(0.5, 0, 0), Direction.EAST, abs, false);
+            var result = player.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND, hit));
+            assertTrue(result.consumesAction(), "Using the servo did nothing: " + result);
+            Attachment attachment = tile(helper, ductPos).getAttachment(Direction.WEST.ordinal());
+            assertTrue(attachment instanceof ServoItem servo && servo.type == 0, "No basic servo on the duct's chest side: " + attachment);
+            helper.succeed();
+        });
+    }
+    // endregion
+
+    // region COVERS
+    @GameTest (template = EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void coversAreCraftedPlacedAndSaved(GameTestHelper helper) {
+
+        net.minecraft.world.inventory.CraftingContainer grid = new net.minecraft.world.inventory.CraftingContainer(new net.minecraft.world.inventory.AbstractContainerMenu(null, -1) {
+
+            @Override
+            public ItemStack quickMoveStack(net.minecraft.world.entity.player.Player player, int index) {
+
+                return ItemStack.EMPTY;
+            }
+
+            @Override
+            public boolean stillValid(net.minecraft.world.entity.player.Player player) {
+
+                return true;
+            }
+        }, 3, 3);
+        grid.setItem(0, TDDucts.structure.getItemStack());
+        grid.setItem(1, new ItemStack(Items.OAK_PLANKS));
+        var recipe = helper.getLevel().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, grid, helper.getLevel());
+        assertTrue(recipe.isPresent(), "A Structuralduct and planks make no covers");
+        ItemStack covers = recipe.get().assemble(grid);
+        assertTrue(covers.is(TDItems.itemCover) && covers.getCount() == 6, "The cover recipe made " + covers);
+        assertTrue(cofh.thermaldynamics.duct.attachments.cover.CoverHelper.getCoverState(covers).is(Blocks.OAK_PLANKS), "The covers are not oak planks");
+        grid.setItem(1, new ItemStack(Items.CHEST));
+        assertTrue(helper.getLevel().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, grid, helper.getLevel()).isEmpty(), "A chest (block entity) made covers");
+        grid.setItem(1, new ItemStack(Items.TORCH));
+        assertTrue(helper.getLevel().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, grid, helper.getLevel()).isEmpty(), "A blacklisted torch made covers");
+
+        BlockPos pos = new BlockPos(1, 2, 1);
+        helper.setBlock(pos, block("item_duct_basic"));
+        helper.runAfterDelay(3, () -> {
+            TileGrid tile = tile(helper, pos);
+            Attachment cover = ((ItemAttachment) TDItems.itemCover).getAttachment(Direction.DOWN, covers, tile);
+            assertTrue(cover != null && cover.addToTile(), "The cover did not attach");
+            assertTrue(tile.getCover(Direction.UP.ordinal()) != null, "No cover on the top side");
+            TileGrid copy = (TileGrid) BlockEntity.loadStatic(tile.getBlockPos(), tile.getBlockState(), tile.saveWithFullMetadata());
+            assertTrue(copy != null && copy.getCover(Direction.UP.ordinal()) != null && copy.getCover(Direction.UP.ordinal()).state.is(Blocks.OAK_PLANKS), "The cover was not saved");
+            assertTrue(copy.getCover(Direction.UP.ordinal()).getDrops().get(0).is(TDItems.itemCover), "The cover does not drop itself");
+            helper.succeed();
+        });
+    }
+    // endregion
 
 }

@@ -1,0 +1,21 @@
+{
+  "type": "thermaldynamics:crafting_shapeless_nbt",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:item_duct_fast_opaque"
+    },
+    {
+      "tag": "forge:nuggets/lead"
+    },
+    {
+      "tag": "forge:nuggets/lead"
+    },
+    {
+      "tag": "forge:nuggets/lead"
+    }
+  ],
+  "result": {
+    "item": "thermaldynamics:item_duct_fast_opaque",
+    "nbt": "{DenseType:1b}"
+  }
+}

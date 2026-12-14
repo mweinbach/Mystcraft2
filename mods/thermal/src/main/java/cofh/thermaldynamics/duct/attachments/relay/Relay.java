@@ -9,6 +9,7 @@ import cofh.thermaldynamics.duct.GridStructural;
 import cofh.thermaldynamics.duct.TDDucts;
 import cofh.thermaldynamics.duct.tiles.DuctToken;
 import cofh.thermaldynamics.duct.tiles.TileGrid;
+import cofh.thermaldynamics.gui.TDMenus;
 import cofh.thermaldynamics.init.TDItems;
 import cofh.thermaldynamics.network.PacketTileInfo;
 import cofh.thermaldynamics.util.vec.Cuboid6;
@@ -36,7 +37,7 @@ import java.util.List;
 
 /**
  * Redstone Relay: carries redstone signals through a duct network on sixteen colour channels. Ported from Thermal
- * Dynamics 1.12; the menu is opened through {@link RelayMenus}.
+ * Dynamics 1.12; the menu is opened through {@link TDMenus}.
  */
 public class Relay extends Attachment {
 
@@ -311,10 +312,9 @@ public class Relay extends Attachment {
         if (Utils.isClientWorld(baseTile.getLevel())) {
             return true;
         }
-        if (player instanceof ServerPlayer serverPlayer && RelayMenus.opener != null) {
+        if (player instanceof ServerPlayer serverPlayer) {
             getPacket().sendToPlayer(serverPlayer);
-            RelayMenus.opener.open(serverPlayer, this);
-            return true;
+            return TDMenus.open(serverPlayer, this);
         }
         return false;
     }
