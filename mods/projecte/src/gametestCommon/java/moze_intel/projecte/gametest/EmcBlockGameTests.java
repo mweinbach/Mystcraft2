@@ -23,8 +23,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
+import ports.projecte.inventory.IItemHandler;
+import ports.projecte.inventory.ItemHandlerHelper;
 
 /** Energy collectors, antimatter relays, energy condensers and the alchemical chest. */
 public class EmcBlockGameTests {

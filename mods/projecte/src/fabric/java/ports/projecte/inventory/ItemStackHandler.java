@@ -1,8 +1,8 @@
 /*
- * ProjectE 1.19.2 port - Fabric implementation of the Forge API shapes ProjectE uses.
+ * ProjectE 1.19.2 port - slot-indexed inventories for ProjectE menus and block entities, bridged to the Fabric Transfer API by FabricTransfer.
  * Copyright (c) 2026 ProjectE 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.projecte.lib.items;
+package ports.projecte.inventory;
 
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -13,7 +13,7 @@ import org.jetbrains.annotations.NotNull;
 import ports.projecte.lib.common.util.INBTSerializable;
 
 /**
- * A fixed-size item handler backed by a list of stacks, with the NBT layout Forge uses ({@code Items} entries holding a
+ * A fixed-size item handler backed by a list of stacks, with the NBT layout upstream ProjectE saves ({@code Items} entries holding a
  * {@code Slot} index, and {@code Size}), so saved block entities and items read the same on both loaders.
  */
 public class ItemStackHandler implements IItemHandler, IItemHandlerModifiable, INBTSerializable<CompoundTag> {

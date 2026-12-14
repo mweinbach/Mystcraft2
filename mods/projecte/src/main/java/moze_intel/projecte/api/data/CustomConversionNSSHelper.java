@@ -11,7 +11,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraftforge.fluids.FluidStack;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 
 /**
  * Helper interface to hold some helper wrapper methods to make it cleaner to interact with various built in types of {@link NormalizedSimpleStack}s.
@@ -27,7 +27,8 @@ interface CustomConversionNSSHelper<BUILDER extends ConversionBuilder<BUILDER>> 
 	/**
 	 * Creates a {@link BUILDER} that outputs the given amount of the given {@link NormalizedSimpleStack}.
 	 *
-	 * @param output Stack produced by the conversion.
+	 * @param output Fluid produced by the conversion.
+	 * @param amount Amount of the fluid, in millibuckets.
 	 * @param amount Amount the conversion outputs.
 	 */
 	BUILDER conversion(NormalizedSimpleStack output, int amount);
@@ -35,7 +36,8 @@ interface CustomConversionNSSHelper<BUILDER extends ConversionBuilder<BUILDER>> 
 	/**
 	 * Creates a {@link BUILDER} that outputs one of the given {@link NormalizedSimpleStack}.
 	 *
-	 * @param output Stack produced by the conversion.
+	 * @param output Fluid produced by the conversion.
+	 * @param amount Amount of the fluid, in millibuckets.
 	 */
 	default BUILDER conversion(NormalizedSimpleStack output) {
 		return conversion(output, 1);
@@ -44,7 +46,8 @@ interface CustomConversionNSSHelper<BUILDER extends ConversionBuilder<BUILDER>> 
 	/**
 	 * Helper method to wrap an {@link ItemStack} into a {@link NormalizedSimpleStack} and output amount, and then creates a {@link BUILDER} representing it.
 	 *
-	 * @param output Stack produced by the conversion.
+	 * @param output Fluid produced by the conversion.
+	 * @param amount Amount of the fluid, in millibuckets.
 	 *
 	 * @apiNote Either this method or {@link #conversion(NormalizedSimpleStack, int)} using {@link NSSItem#createItem(ItemLike, net.minecraft.nbt.CompoundTag)}
 	 * should be used if NBT specifics are needed.
@@ -92,15 +95,16 @@ interface CustomConversionNSSHelper<BUILDER extends ConversionBuilder<BUILDER>> 
 	}
 
 	/**
-	 * Helper method to wrap a {@link FluidStack} into a {@link NormalizedSimpleStack} and output amount, and then creates a {@link BUILDER} representing it.
+	 * Helper method to wrap a {@link FluidVariant} into a {@link NormalizedSimpleStack} and output amount, and then creates a {@link BUILDER} representing it.
 	 *
-	 * @param output Stack produced by the conversion.
+	 * @param output Fluid produced by the conversion.
+	 * @param amount Amount of the fluid, in millibuckets.
 	 *
 	 * @apiNote Either this method or {@link #conversion(NormalizedSimpleStack, int)} using {@link NSSFluid#createFluid(Fluid, net.minecraft.nbt.CompoundTag)} should be
 	 * used if NBT specifics are needed.
 	 */
-	default BUILDER conversion(FluidStack output) {
-		return conversion(NSSFluid.createFluid(output), output.getAmount());
+	default BUILDER conversion(FluidVariant output, int amount) {
+		return conversion(NSSFluid.createFluid(output), amount);
 	}
 
 	/**

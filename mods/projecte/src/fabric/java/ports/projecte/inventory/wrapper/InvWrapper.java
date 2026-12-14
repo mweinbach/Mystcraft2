@@ -1,14 +1,14 @@
 /*
- * ProjectE 1.19.2 port - Fabric implementation of the Forge API shapes ProjectE uses.
+ * ProjectE 1.19.2 port - slot-indexed inventories for ProjectE menus and block entities, bridged to the Fabric Transfer API by FabricTransfer.
  * Copyright (c) 2026 ProjectE 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.projecte.lib.items.wrapper;
+package ports.projecte.inventory.wrapper;
 
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
-import ports.projecte.lib.items.IItemHandlerModifiable;
-import ports.projecte.lib.items.ItemHandlerHelper;
+import ports.projecte.inventory.IItemHandlerModifiable;
+import ports.projecte.inventory.ItemHandlerHelper;
 
 /**
  * Exposes a vanilla {@link Container} as an item handler. Stack limits are the container's and the item's, and only

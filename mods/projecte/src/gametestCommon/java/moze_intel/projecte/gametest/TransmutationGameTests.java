@@ -22,7 +22,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.items.IItemHandlerModifiable;
+import ports.projecte.inventory.IItemHandlerModifiable;
 
 /**
  * The transmutation table's server side, driven through its menu as a player's clicks would: burning items teaches

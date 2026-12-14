@@ -12,7 +12,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraftforge.fluids.FluidStack;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 
 /**
  * @apiNote From Mekanism
@@ -50,10 +51,10 @@ public class TextComponentUtil {
 				current = translate(item.getDescriptionId());
 			} else if (component instanceof ItemStack stack) {
 				current = stack.getHoverName().copy();
-			} else if (component instanceof FluidStack stack) {
-				current = stack.getDisplayName().copy();
+			} else if (component instanceof FluidVariant variant) {
+				current = FluidVariantAttributes.getName(variant).copy();
 			} else if (component instanceof Fluid fluid) {
-				current = translate(fluid.getFluidType().getDescriptionId());
+				current = FluidVariantAttributes.getName(FluidVariant.of(fluid)).copy();
 			} else {
 				//Fallback to a generic replacement
 				current = getString(component.toString());
@@ -115,10 +116,10 @@ public class TextComponentUtil {
 				current = translate(item.getDescriptionId());
 			} else if (component instanceof ItemStack stack) {
 				current = stack.getHoverName().copy();
-			} else if (component instanceof FluidStack stack) {
-				current = stack.getDisplayName().copy();
+			} else if (component instanceof FluidVariant variant) {
+				current = FluidVariantAttributes.getName(variant).copy();
 			} else if (component instanceof Fluid fluid) {
-				current = translate(fluid.getFluidType().getDescriptionId());
+				current = FluidVariantAttributes.getName(FluidVariant.of(fluid)).copy();
 			}
 			//Formatting
 			else if (component instanceof ChatFormatting formatting && !hasStyleType(cachedStyle, formatting)) {

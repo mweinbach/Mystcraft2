@@ -18,7 +18,6 @@ import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -28,8 +27,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jetbrains.annotations.Nullable;
 import ports.projecte.lib.api.distmarker.Dist;
-import ports.projecte.lib.fluids.FluidStack;
-import ports.projecte.lib.fluids.FluidTypes;
 import ports.projecte.lib.registries.IForgeRegistry;
 import ports.projecte.lib.registries.RegistryBuilder;
 import ports.projecte.lib.registries.VanillaForgeRegistry;
@@ -116,16 +113,6 @@ public final class FabricPlatform implements Platform.Backend {
 
 
 
-
-    @Override
-    public Component fluidName(FluidStack stack) {
-        return FluidTypes.of(stack.getFluid()).getDescription(stack);
-    }
-
-    @Override
-    public String fluidTranslationKey(FluidStack stack) {
-        return FluidTypes.of(stack.getFluid()).getDescriptionId(stack);
-    }
 
     /**
      * Forge registries a mod creates are real vanilla registries on Fabric, so datapack tags load into them.

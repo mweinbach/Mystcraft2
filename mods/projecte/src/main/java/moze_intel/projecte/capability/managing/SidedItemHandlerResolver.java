@@ -1,7 +1,7 @@
 package moze_intel.projecte.capability.managing;
 
 import net.minecraft.core.Direction;
-import net.minecraftforge.items.IItemHandler;
+import ports.projecte.inventory.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 public abstract class SidedItemHandlerResolver implements ICapabilityResolver<IItemHandler> {

@@ -22,8 +22,8 @@ import moze_intel.projecte.utils.WorldTransmutations;
 import moze_intel.projecte.utils.text.PELang;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.FluidType;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import org.jetbrains.annotations.NotNull;
 
 public class WorldTransmuteRecipeCategory implements IRecipeCategory<WorldTransmuteEntry> {
@@ -74,17 +74,17 @@ public class WorldTransmuteRecipeCategory implements IRecipeCategory<WorldTransm
 				recipeInput.ifLeft(input -> builder.addSlot(RecipeIngredientRole.INPUT, 16, 16)
 						.addItemStack(input)
 				).ifRight(input -> builder.addSlot(RecipeIngredientRole.INPUT, 16, 16)
-						.addFluidStack(input.getFluid(), input.getAmount(), input.getTag())
-						.setFluidRenderer(FluidType.BUCKET_VOLUME, false, 16, 16)
+						.addFluidStack(input.getFluid(), FluidConstants.BUCKET, input.copyNbt())
+						.setFluidRenderer(FluidConstants.BUCKET, false, 16, 16)
 				)
 		);
 		int xPos = 96;
-		for (Either<ItemStack, FluidStack> output : recipe.getOutput()) {
+		for (Either<ItemStack, FluidVariant> output : recipe.getOutput()) {
 			IRecipeSlotBuilder slot = builder.addSlot(RecipeIngredientRole.OUTPUT, xPos, 16);
 			output.ifLeft(slot::addItemStack)
 					.ifRight(input -> slot
-							.addFluidStack(input.getFluid(), input.getAmount(), input.getTag())
-							.setFluidRenderer(FluidType.BUCKET_VOLUME, false, 16, 16)
+							.addFluidStack(input.getFluid(), FluidConstants.BUCKET, input.copyNbt())
+							.setFluidRenderer(FluidConstants.BUCKET, false, 16, 16)
 					);
 			xPos += 16;
 		}
@@ -108,12 +108,12 @@ public class WorldTransmuteRecipeCategory implements IRecipeCategory<WorldTransm
 			WorldTransmuteEntry e = new WorldTransmuteEntry(entry);
 			if (e.isRenderable()) {
 				boolean alreadyHas;
-				FluidStack inputFluid = e.getInputFluid();
-				if (inputFluid.isEmpty()) {
+				FluidVariant inputFluid = e.getInputFluid();
+				if (inputFluid.isBlank()) {
 					ItemStack inputItem = e.getInputItem();
 					alreadyHas = visible.stream().map(WorldTransmuteEntry::getInputItem).anyMatch(otherInputItem -> !otherInputItem.isEmpty() && inputItem.sameItem(otherInputItem));
 				} else {
-					alreadyHas = visible.stream().map(WorldTransmuteEntry::getInputFluid).anyMatch(otherInputFluid -> !otherInputFluid.isEmpty() && inputFluid.isFluidEqual(otherInputFluid));
+					alreadyHas = visible.stream().map(WorldTransmuteEntry::getInputFluid).anyMatch(otherInputFluid -> !otherInputFluid.isBlank() && inputFluid.equals(otherInputFluid));
 				}
 				if (!alreadyHas) {
 					//Only add items that we haven't already had.

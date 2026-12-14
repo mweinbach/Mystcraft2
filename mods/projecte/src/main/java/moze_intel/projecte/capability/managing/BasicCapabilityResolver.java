@@ -2,7 +2,7 @@ package moze_intel.projecte.capability.managing;
 
 import java.util.function.Supplier;
 import net.minecraft.core.Direction;
-import net.minecraftforge.items.IItemHandler;
+import ports.projecte.inventory.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 /**

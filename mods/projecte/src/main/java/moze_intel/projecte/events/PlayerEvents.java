@@ -30,8 +30,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
+import ports.projecte.inventory.IItemHandler;
+import ports.projecte.inventory.ItemHandlerHelper;
 
 public class PlayerEvents {
 

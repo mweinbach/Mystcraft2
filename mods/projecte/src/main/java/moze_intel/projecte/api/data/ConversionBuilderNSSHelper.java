@@ -11,7 +11,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraftforge.fluids.FluidStack;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 
 /**
  * Helper interface to hold some helper wrapper methods to make it cleaner to interact with various built in types of {@link NormalizedSimpleStack}s.
@@ -42,7 +42,8 @@ interface ConversionBuilderNSSHelper<BUILDER extends ConversionBuilder<BUILDER>>
 	/**
 	 * Helper method to wrap an {@link ItemStack} into a {@link NormalizedSimpleStack} and amount and add it as an input ingredient.
 	 *
-	 * @param input Stack used in the conversion.
+	 * @param input  Fluid used in the conversion.
+	 * @param amount Amount of the fluid, in millibuckets.
 	 *
 	 * @apiNote Either this method or {@link #ingredient(NormalizedSimpleStack, int)} using {@link NSSItem#createItem(ItemLike, net.minecraft.nbt.CompoundTag)}
 	 * should be used if NBT specifics are needed.
@@ -90,15 +91,16 @@ interface ConversionBuilderNSSHelper<BUILDER extends ConversionBuilder<BUILDER>>
 	}
 
 	/**
-	 * Helper method to wrap a {@link FluidStack} into a {@link NormalizedSimpleStack} and amount and add it as an input ingredient.
+	 * Helper method to wrap a {@link FluidVariant} into a {@link NormalizedSimpleStack} and amount and add it as an input ingredient.
 	 *
-	 * @param input Stack used in the conversion.
+	 * @param input  Fluid used in the conversion.
+	 * @param amount Amount of the fluid, in millibuckets.
 	 *
 	 * @apiNote Either this method or {@link #ingredient(NormalizedSimpleStack, int)} using {@link NSSFluid#createFluid(Fluid, net.minecraft.nbt.CompoundTag)} should be
 	 * used if NBT specifics are needed.
 	 */
-	default BUILDER ingredient(FluidStack input) {
-		return ingredient(NSSFluid.createFluid(input), input.getAmount());
+	default BUILDER ingredient(FluidVariant input, int amount) {
+		return ingredient(NSSFluid.createFluid(input), amount);
 	}
 
 	/**

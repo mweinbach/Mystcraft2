@@ -5,32 +5,30 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import moze_intel.projecte.api.imc.WorldTransmutationEntry;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.FluidType;
-import net.minecraftforge.fluids.IFluidBlock;
 import org.jetbrains.annotations.Nullable;
 
 public class WorldTransmuteEntry {
 
-	private record StateInfo(ItemStack item, FluidStack fluid) {
+	private record StateInfo(ItemStack item, FluidVariant fluid) {
 
 		public boolean isEmpty() {
-			return item.isEmpty() && fluid.isEmpty();
+			return item.isEmpty() && fluid.isBlank();
 		}
 
-		public Either<ItemStack, FluidStack> toEither() {
-			if (fluid.isEmpty()) {
+		public Either<ItemStack, FluidVariant> toEither() {
+			if (fluid.isBlank()) {
 				return Either.left(item);
 			}
 			return Either.right(fluid);
 		}
 	}
 
-	private static final StateInfo EMPTY = new StateInfo(ItemStack.EMPTY, FluidStack.EMPTY);
+	private static final StateInfo EMPTY = new StateInfo(ItemStack.EMPTY, FluidVariant.blank());
 
 	private final StateInfo input;
 	private final StateInfo leftOutput;
@@ -52,20 +50,18 @@ public class WorldTransmuteEntry {
 		if (output == null) {
 			return EMPTY;
 		}
-		FluidStack outputFluid = fluidFromBlock(output.getBlock());
-		if (outputFluid.isEmpty()) {
+		FluidVariant outputFluid = fluidFromBlock(output.getBlock());
+		if (outputFluid.isBlank()) {
 			return new StateInfo(itemFromBlock(output.getBlock(), output), outputFluid);
 		}
 		return new StateInfo(ItemStack.EMPTY, outputFluid);
 	}
 
-	private FluidStack fluidFromBlock(Block block) {
+	private FluidVariant fluidFromBlock(Block block) {
 		if (block instanceof LiquidBlock liquidBlock) {
-			return new FluidStack(liquidBlock.getFluid(), FluidType.BUCKET_VOLUME);
-		} else if (block instanceof IFluidBlock fluidBlock) {
-			return new FluidStack(fluidBlock.getFluid(), FluidType.BUCKET_VOLUME);
+			return FluidVariant.of(liquidBlock.getFluid());
 		}
-		return FluidStack.EMPTY;
+		return FluidVariant.blank();
 	}
 
 	private ItemStack itemFromBlock(Block block, BlockState state) {
@@ -82,15 +78,15 @@ public class WorldTransmuteEntry {
 		return !input.isEmpty() && (!leftOutput.isEmpty() || !rightOutput.isEmpty());
 	}
 
-	public Optional<Either<ItemStack, FluidStack>> getInput() {
+	public Optional<Either<ItemStack, FluidVariant>> getInput() {
 		if (input.isEmpty()) {
 			return Optional.empty();
 		}
 		return Optional.of(input.toEither());
 	}
 
-	public Iterable<Either<ItemStack, FluidStack>> getOutput() {
-		List<Either<ItemStack, FluidStack>> outputs = new ArrayList<>();
+	public Iterable<Either<ItemStack, FluidVariant>> getOutput() {
+		List<Either<ItemStack, FluidVariant>> outputs = new ArrayList<>();
 		if (!leftOutput.isEmpty()) {
 			outputs.add(leftOutput.toEither());
 		}
@@ -104,7 +100,7 @@ public class WorldTransmuteEntry {
 		return input.item();
 	}
 
-	public FluidStack getInputFluid() {
+	public FluidVariant getInputFluid() {
 		return input.fluid();
 	}
 }

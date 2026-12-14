@@ -7,6 +7,7 @@
  */
 package moze_intel.projecte.integration.emi;
 
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import com.mojang.datafixers.util.Either;
 import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
@@ -30,7 +31,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fluids.FluidStack;
 
 /**
  * Registered through the {@code emi} entrypoint on Fabric and {@link EmiEntrypoint} on Forge.
@@ -87,12 +87,12 @@ public class PEEmiPlugin implements EmiPlugin {
 				return;
 			}
 			boolean alreadyHas;
-			FluidStack inputFluid = entry.getInputFluid();
-			if (inputFluid.isEmpty()) {
+			FluidVariant inputFluid = entry.getInputFluid();
+			if (inputFluid.isBlank()) {
 				ItemStack inputItem = entry.getInputItem();
 				alreadyHas = visible.stream().map(WorldTransmuteEntry::getInputItem).anyMatch(other -> !other.isEmpty() && inputItem.sameItem(other));
 			} else {
-				alreadyHas = visible.stream().map(WorldTransmuteEntry::getInputFluid).anyMatch(other -> !other.isEmpty() && inputFluid.isFluidEqual(other));
+				alreadyHas = visible.stream().map(WorldTransmuteEntry::getInputFluid).anyMatch(other -> !other.isBlank() && inputFluid.equals(other));
 			}
 			if (!alreadyHas) {
 				visible.add(entry);
@@ -101,7 +101,7 @@ public class PEEmiPlugin implements EmiPlugin {
 		return visible;
 	}
 
-	private static EmiStack stack(Either<ItemStack, FluidStack> either) {
+	private static EmiStack stack(Either<ItemStack, FluidVariant> either) {
 		return either.map(EmiStack::of, fluid -> EmiStack.of(fluid.getFluid()));
 	}
 

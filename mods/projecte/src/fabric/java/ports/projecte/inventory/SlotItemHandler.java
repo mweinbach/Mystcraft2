@@ -1,8 +1,8 @@
 /*
- * ProjectE 1.19.2 port, adapted from the Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * ProjectE 1.19.2 port, adapted from the Mekanism 1.19.2 port - slot-indexed inventories for ProjectE menus and block entities, bridged to the Fabric Transfer API by FabricTransfer.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.projecte.lib.items;
+package ports.projecte.inventory;
 
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;

@@ -13,12 +13,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import ports.projecte.platform.Platform;
 
 /**
  * A fluid, an amount in millibuckets and an optional tag. The NBT and packet layouts are the ones Forge uses, so
@@ -191,11 +189,11 @@ public class FluidStack {
     }
 
     public Component getDisplayName() {
-        return Platform.fluidName(this);
+        return FluidTypes.of(getFluid()).getDescription(this);
     }
 
     public String getTranslationKey() {
-        return Platform.fluidTranslationKey(this);
+        return FluidTypes.of(getFluid()).getDescriptionId(this);
     }
 
     public FluidStack copy() {
@@ -220,10 +218,6 @@ public class FluidStack {
 
     public boolean isFluidStackIdentical(FluidStack other) {
         return isFluidEqual(other) && amount == other.amount;
-    }
-
-    public boolean isFluidEqual(@NotNull ItemStack other) {
-        return FluidUtil.getFluidContained(other).map(this::isFluidEqual).orElse(false);
     }
 
     @Override

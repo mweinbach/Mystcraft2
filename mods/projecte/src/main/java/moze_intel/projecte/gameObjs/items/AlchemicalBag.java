@@ -21,8 +21,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.IItemHandlerModifiable;
+import ports.projecte.inventory.IItemHandler;
+import ports.projecte.inventory.IItemHandlerModifiable;
 import org.jetbrains.annotations.NotNull;
 
 public class AlchemicalBag extends ItemPE {
