@@ -29,7 +29,8 @@ public abstract class EnchantmentHelperMixin {
     @WrapOperation (method = "getAvailableEnchantmentResults", at = @At (value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/Enchantment;isDiscoverable()Z"))
     private static boolean cofh$allowedOnBooks(Enchantment enchantment, Operation<Boolean> original, @Local (argsOnly = true) ItemStack stack) {
 
-        return original.call(enchantment) && !(stack.is(Items.BOOK) && enchantment instanceof IEnchantmentHooks hooks && !hooks.isAllowedOnBooks());
+        IEnchantmentHooks hooks = IEnchantmentHooks.of(enchantment);
+        return original.call(enchantment) && !(stack.is(Items.BOOK) && hooks != null && !hooks.isAllowedOnBooks());
     }
 
     @WrapOperation (method = {"getEnchantmentCost", "selectEnchantment"}, at = @At (value = "INVOKE", target = "Lnet/minecraft/world/item/Item;getEnchantmentValue()I"))

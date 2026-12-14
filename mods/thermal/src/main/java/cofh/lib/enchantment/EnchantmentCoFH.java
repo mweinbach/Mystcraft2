@@ -1,6 +1,7 @@
 package cofh.lib.enchantment;
 
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentCategory;
@@ -16,9 +17,35 @@ public abstract class EnchantmentCoFH extends Enchantment implements cofh.lib.ap
 
     protected int maxLevel = 1;
 
+    /**
+     * Port: replaces a Forge-created {@link EnchantmentCategory}; null for enchantments using a vanilla category.
+     */
+    protected final CustomEnchantmentCategory customCategory;
+
     protected EnchantmentCoFH(Rarity rarityIn, EnchantmentCategory typeIn, EquipmentSlot[] slots) {
 
         super(rarityIn, typeIn, slots);
+        this.customCategory = null;
+    }
+
+    protected EnchantmentCoFH(Rarity rarityIn, CustomEnchantmentCategory typeIn, EquipmentSlot[] slots) {
+
+        super(rarityIn, typeIn.base(), slots);
+        this.customCategory = typeIn;
+    }
+
+    /**
+     * The category test Forge ran for this enchantment ({@code category.canEnchant(item)}).
+     */
+    public boolean categoryCanEnchant(Item item) {
+
+        return customCategory != null ? customCategory.canEnchant(item) : category.canEnchant(item);
+    }
+
+    @Override
+    public boolean canEnchant(ItemStack stack) {
+
+        return customCategory != null ? customCategory.canEnchant(stack.getItem()) : super.canEnchant(stack);
     }
 
     public EnchantmentCoFH setEnable(boolean enable) {

@@ -48,7 +48,7 @@ public interface IItemHooks extends FabricItem {
 
     default boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
 
-        return enchantment.category.canEnchant(stack.getItem());
+        return IEnchantmentHooks.categoryCanEnchant(enchantment, stack.getItem());
     }
 
     default boolean doesSneakBypassUse(ItemStack stack, LevelReader level, BlockPos pos, Player player) {
@@ -154,7 +154,8 @@ public interface IItemHooks extends FabricItem {
 
     static boolean stackCanApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
 
-        if (enchantment instanceof IEnchantmentHooks hooks) {
+        IEnchantmentHooks hooks = IEnchantmentHooks.of(enchantment);
+        if (hooks != null) {
             return hooks.canApplyAtEnchantingTable(stack);
         }
         return itemCanApplyAtEnchantingTable(stack, enchantment);
@@ -165,7 +166,7 @@ public interface IItemHooks extends FabricItem {
         if (stack.getItem() instanceof IItemHooks hooks) {
             return hooks.canApplyAtEnchantingTable(stack, enchantment);
         }
-        return enchantment.category.canEnchant(stack.getItem());
+        return IEnchantmentHooks.categoryCanEnchant(enchantment, stack.getItem());
     }
     // endregion
 }

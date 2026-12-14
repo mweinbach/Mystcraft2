@@ -113,3 +113,8 @@ accessible field net/minecraft/world/entity/projectile/AbstractArrow lastState L
 accessible field net/minecraft/world/entity/projectile/AbstractArrow life I
 accessible method net/minecraft/world/entity/projectile/AbstractArrow shouldFall ()Z
 accessible method net/minecraft/world/entity/projectile/AbstractArrow startFalling ()V
+# Ensorcellation
+accessible field net/minecraft/world/item/enchantment/Enchantment descriptionId Ljava/lang/String;
+accessible method net/minecraft/world/damagesource/DamageSource bypassArmor ()Lnet/minecraft/world/damagesource/DamageSource;
+accessible method net/minecraft/world/damagesource/DamageSource setMagic ()Lnet/minecraft/world/damagesource/DamageSource;
+accessible field net/minecraft/world/entity/projectile/FishingHook luck I

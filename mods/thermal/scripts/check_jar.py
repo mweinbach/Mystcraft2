@@ -15,12 +15,14 @@ fabric = MOD / 'fabric/build/libs' / f'thermal-fabric-1.19.2-{version}.jar'
 
 NESTED = checks.included_libraries(MOD / 'fabric')
 NOTICE = 'META-INF/Thermal-NOTICE.md'
-MIXINS = {'cofh_core.mixins.json': 'cofh.core.mixin', 'thermal.mixins.json': 'cofh.thermal.core.mixin'}
+MIXINS = {'cofh_core.mixins.json': 'cofh.core.mixin', 'thermal.mixins.json': 'cofh.thermal.core.mixin',
+          'ensorcellation.mixins.json': 'cofh.ensorcellation.mixin'}
 PROVIDES = {'cofh_core', 'thermal_foundation', 'thermal_expansion', 'thermal_dynamics', 'thermal_innovation',
             'thermal_cultivation', 'thermal_locomotion'}
 PROVIDES |= {'tools_complement'}
 PROVIDES |= {'thermal_integration'}
 PROVIDES |= {'archers_paradox'}
+PROVIDES |= {'ensorcellation'}
 
 GAMETEST_SOURCES = [MOD / 'src' / name / 'java' for name in ('gametestCommon', 'gametestFabric')]
 
