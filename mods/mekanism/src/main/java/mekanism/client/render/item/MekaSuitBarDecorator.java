@@ -17,9 +17,9 @@ import mekanism.common.util.FluidUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.Capability;
+import mekanism.api.capabilities.Capability;
 import mekanism.api.fluid.FluidStack;
-import net.minecraftforge.fluids.FluidUtil;
+import mekanism.common.fluid.FluidUtil;
 import mekanism.api.fluid.IFluidHandlerItem;
 import ports.mekanism.fabric.client.MekanismItemDecorators;
 

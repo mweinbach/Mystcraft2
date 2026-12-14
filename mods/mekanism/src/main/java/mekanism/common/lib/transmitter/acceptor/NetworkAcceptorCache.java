@@ -11,7 +11,7 @@ import mekanism.common.content.network.transmitter.Transmitter;
 import mekanism.common.lib.transmitter.TransmitterNetworkRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraftforge.common.util.LazyOptional;
+import mekanism.api.capabilities.LazyOptional;
 
 public class NetworkAcceptorCache<ACCEPTOR> {
 

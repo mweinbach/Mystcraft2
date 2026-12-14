@@ -16,7 +16,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.IItemHandler;
+import mekanism.api.inventory.IItemHandler;
 import ports.mekanism.fabric.client.MekanismHudOverlays;
 import ports.mekanism.fabric.client.MekanismHudOverlays.HudContext;
 

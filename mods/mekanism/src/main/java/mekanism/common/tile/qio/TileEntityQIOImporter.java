@@ -1,5 +1,6 @@
 package mekanism.common.tile.qio;
 
+import mekanism.common.capabilities.Capabilities;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -26,9 +27,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.IItemHandler;
+import mekanism.api.capabilities.LazyOptional;
+import mekanism.api.inventory.IItemHandler;
 
 public class TileEntityQIOImporter extends TileEntityQIOFilterHandler {
 
@@ -60,7 +60,7 @@ public class TileEntityQIOImporter extends TileEntityQIOFilterHandler {
         }
         Direction direction = getDirection();
         BlockEntity back = WorldUtils.getTileEntity(getLevel(), worldPosition.relative(direction.getOpposite()));
-        LazyOptional<IItemHandler> lazyCapability = CapabilityUtils.getCapability(back, ForgeCapabilities.ITEM_HANDLER, direction);
+        LazyOptional<IItemHandler> lazyCapability = CapabilityUtils.getCapability(back, Capabilities.ITEM_HANDLER, direction);
         if (!lazyCapability.isPresent()) {//Not an IItemHandler
             return;
         }

@@ -123,7 +123,7 @@ public class FabricMekanismGameTests {
     private static Object radiationCapability(Entity entity) {
         try {
             Object capabilities = mekanismCapabilities(entity);
-            Class<?> capabilityClass = Class.forName("ports.mekanism.lib.common.capabilities.Capability");
+            Class<?> capabilityClass = Class.forName("mekanism.api.capabilities.Capability");
             Object radiationEntity = Class.forName("mekanism.common.capabilities.Capabilities").getField("RADIATION_ENTITY").get(null);
             Object lazy = capabilities.getClass().getMethod("getCapability", capabilityClass, Direction.class).invoke(capabilities, radiationEntity, null);
             Optional<?> resolved = (Optional<?>) lazy.getClass().getMethod("resolve").invoke(lazy);

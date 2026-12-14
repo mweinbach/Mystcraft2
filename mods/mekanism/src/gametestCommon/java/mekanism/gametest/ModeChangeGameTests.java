@@ -6,7 +6,6 @@ package mekanism.gametest;
 
 import com.mojang.authlib.GameProfile;
 import io.netty.buffer.Unpooled;
-import java.lang.reflect.Constructor;
 import java.util.UUID;
 import mekanism.api.MekanismAPI;
 import mekanism.api.gear.IModule;
@@ -16,6 +15,7 @@ import mekanism.common.item.ItemConfigurator;
 import mekanism.common.item.ItemConfigurator.ConfiguratorMode;
 import mekanism.common.item.gear.ItemAtomicDisassembler;
 import mekanism.common.item.gear.ItemAtomicDisassembler.DisassemblerMode;
+import mekanism.common.network.PacketContext;
 import mekanism.common.network.to_server.PacketModeChange;
 import mekanism.common.registries.MekanismItems;
 import mekanism.common.registries.MekanismModules;
@@ -31,8 +31,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
 
 /**
  * Shift-scroll sends {@link PacketModeChange}. The server applies that shift to the stack in the named hand.
@@ -119,25 +117,8 @@ public class ModeChangeGameTests {
         new PacketModeChange(EquipmentSlot.MAINHAND, 1).handle(context(null));
     }
 
-    private static NetworkEvent.Context context(ServerPlayer sender) {
-        Class<?> type = NetworkEvent.Context.class;
-        for (Constructor<?> constructor : type.getDeclaredConstructors()) {
-            Class<?>[] params = constructor.getParameterTypes();
-            try {
-                if (params.length == 2 && params[0] == NetworkDirection.class && params[1] == ServerPlayer.class) {
-                    constructor.setAccessible(true);
-                    return (NetworkEvent.Context) constructor.newInstance(NetworkDirection.PLAY_TO_SERVER, sender);
-                }
-                if (params.length == 3 && params[0] == Connection.class && params[1] == NetworkDirection.class && params[2] == int.class) {
-                    constructor.setAccessible(true);
-                    Connection connection = sender == null ? new Connection(PacketFlow.SERVERBOUND) : sender.connection.connection;
-                    return (NetworkEvent.Context) constructor.newInstance(connection, NetworkDirection.PLAY_TO_SERVER, 0);
-                }
-            } catch (ReflectiveOperationException | RuntimeException e) {
-                throw new GameTestAssertException("Could not build a mode-packet context: " + e.getMessage());
-            }
-        }
-        throw new GameTestAssertException("No mode-packet context constructor");
+    private static PacketContext context(ServerPlayer sender) {
+        return new PacketContext(sender);
     }
 
     private static ConfiguratorMode configuratorMode(ServerPlayer player) {

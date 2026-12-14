@@ -19,10 +19,10 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import ports.mekanism.lib.common.ToolAction;
-import ports.mekanism.lib.common.capabilities.AttachedCapabilities;
-import ports.mekanism.lib.common.capabilities.Capability;
-import ports.mekanism.lib.common.capabilities.ICapabilitySerializable;
-import ports.mekanism.lib.common.util.LazyOptional;
+import mekanism.common.capabilities.AttachedCapabilities;
+import mekanism.api.capabilities.Capability;
+import mekanism.api.capabilities.ICapabilitySerializable;
+import mekanism.api.capabilities.LazyOptional;
 import ports.mekanism.platform.Platform;
 
 /**

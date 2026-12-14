@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import ports.mekanism.lib.common.ForgeMod;
 import ports.mekanism.lib.common.MinecraftForge;
-import ports.mekanism.lib.common.capabilities.AttachedCapabilities;
+import mekanism.common.capabilities.AttachedCapabilities;
 import ports.mekanism.lib.common.extensions.IForgeEntity;
 import ports.mekanism.lib.event.AttachCapabilitiesEvent;
 

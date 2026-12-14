@@ -5,25 +5,13 @@
 package ports.mekanism.platform;
 
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.Consumer;
-import java.util.function.Function;
 import net.minecraft.core.Direction;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.MenuProvider;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.chunk.LevelChunk;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import ports.mekanism.lib.common.capabilities.Capability;
-import ports.mekanism.lib.common.util.LazyOptional;
-import ports.mekanism.lib.network.NetworkDirection;
+import mekanism.api.capabilities.Capability;
+import mekanism.api.capabilities.LazyOptional;
 import ports.mekanism.lib.registries.IForgeRegistry;
 import ports.mekanism.lib.registries.RegistryBuilder;
 
@@ -32,12 +20,6 @@ import ports.mekanism.lib.registries.RegistryBuilder;
  * Mekanism class is initialized.
  */
 public final class Platform {
-
-    @FunctionalInterface
-    public interface PacketReceiver {
-
-        void receive(FriendlyByteBuf buffer, NetworkDirection direction, @Nullable ServerPlayer sender);
-    }
 
     public interface Backend {
 
@@ -53,22 +35,6 @@ public final class Platform {
         Path gameDirectory();
 
         Path configDirectory();
-
-        CompletableFuture<Void> executeOnGameThread(boolean server, Runnable runnable);
-
-        List<ServerPlayer> trackingPlayers(Entity entity, boolean includeSelf);
-
-        List<ServerPlayer> trackingPlayers(LevelChunk chunk);
-
-        void registerChannel(ResourceLocation name, PacketReceiver receiver);
-
-        void sendToServer(ResourceLocation channel, FriendlyByteBuf payload);
-
-        void sendToPlayer(ResourceLocation channel, ServerPlayer player, FriendlyByteBuf payload);
-
-        void openMenu(ServerPlayer player, MenuProvider provider, Consumer<FriendlyByteBuf> extraDataWriter);
-
-        Packet<?> entitySpawnPacket(Entity entity);
 
         <V> IForgeRegistry<V> createRegistry(RegistryBuilder<V> builder);
 
@@ -102,43 +68,6 @@ public final class Platform {
     @Nullable
     public static MinecraftServer currentServer() {
         return backend().currentServer();
-    }
-
-    public static CompletableFuture<Void> executeOnGameThread(boolean server, Runnable runnable) {
-        return backend().executeOnGameThread(server, runnable);
-    }
-
-    public static Iterable<ServerPlayer> players(Function<MinecraftServer, Iterable<ServerPlayer>> selector) {
-        MinecraftServer server = currentServer();
-        return server == null ? List.of() : selector.apply(server);
-    }
-
-    public static List<ServerPlayer> trackingPlayers(Entity entity, boolean includeSelf) {
-        return backend().trackingPlayers(entity, includeSelf);
-    }
-
-    public static List<ServerPlayer> trackingPlayers(LevelChunk chunk) {
-        return backend().trackingPlayers(chunk);
-    }
-
-    public static void registerChannel(ResourceLocation name, PacketReceiver receiver) {
-        backend().registerChannel(name, receiver);
-    }
-
-    public static void sendToServer(ResourceLocation channel, FriendlyByteBuf payload) {
-        backend().sendToServer(channel, payload);
-    }
-
-    public static void sendToPlayer(ResourceLocation channel, ServerPlayer player, FriendlyByteBuf payload) {
-        backend().sendToPlayer(channel, player, payload);
-    }
-
-    public static void openMenu(ServerPlayer player, MenuProvider provider, Consumer<FriendlyByteBuf> extraDataWriter) {
-        backend().openMenu(player, provider, extraDataWriter);
-    }
-
-    public static Packet<?> entitySpawnPacket(Entity entity) {
-        return backend().entitySpawnPacket(entity);
     }
 
     @NotNull

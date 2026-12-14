@@ -5,13 +5,13 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import mekanism.api.energy.IStrictEnergyHandler;
-import mekanism.common.integration.energy.forgeenergy.ForgeEnergyCompat;
+import mekanism.common.integration.energy.teamreborn.TREnergyCompat;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ICapabilityProvider;
-import net.minecraftforge.common.util.LazyOptional;
+import mekanism.api.capabilities.Capability;
+import mekanism.api.capabilities.ICapabilityProvider;
+import mekanism.api.capabilities.LazyOptional;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -26,7 +26,8 @@ public class EnergyCompatUtils {
           //Note: We check the Flux Networks capability above Forge's so that we allow it to use the higher throughput amount supported by Flux Networks
           // The Flux Networks compat is in the Forge source set; the Fabric JAR does not contain it, so it is loaded by name.
           optionalCompat("mekanism.common.integration.energy.fluxnetworks.FNEnergyCompat"),
-          new ForgeEnergyCompat()
+          //Fabric: Team Reborn Energy in place of Forge Energy
+          new TREnergyCompat()
     ).filter(Objects::nonNull).toList();
 
     @Nullable

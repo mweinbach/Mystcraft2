@@ -6,7 +6,6 @@ package mekanism.gametest;
 
 import com.mojang.authlib.GameProfile;
 import io.netty.buffer.Unpooled;
-import java.lang.reflect.Constructor;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -24,6 +23,7 @@ import mekanism.common.item.gear.ItemFlamethrower;
 import mekanism.common.item.gear.ItemFlamethrower.FlamethrowerMode;
 import mekanism.common.item.gear.ItemMekaTool;
 import mekanism.common.lib.transmitter.TransmissionType;
+import mekanism.common.network.PacketContext;
 import mekanism.common.network.to_server.PacketDropperUse;
 import mekanism.common.network.to_server.PacketDropperUse.DropperAction;
 import mekanism.common.network.to_server.PacketDropperUse.TankType;
@@ -67,10 +67,8 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.ToolActions;
 import net.minecraftforge.event.TickEvent;
 import mekanism.api.fluid.FluidStack;
-import net.minecraftforge.fluids.FluidUtil;
+import mekanism.common.fluid.FluidUtil;
 import mekanism.api.fluid.IFluidHandler.FluidAction;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
 
 /**
  * Hand tools do the work upstream gives them. Gear modules are covered by {@link GearGameTests}. A bare Meka-Tool still mines.
@@ -273,24 +271,8 @@ public class HandToolGameTests {
         decoded.handle(context(player));
     }
 
-    private static NetworkEvent.Context context(ServerPlayer sender) {
-        Class<?> type = NetworkEvent.Context.class;
-        for (Constructor<?> constructor : type.getDeclaredConstructors()) {
-            Class<?>[] params = constructor.getParameterTypes();
-            try {
-                if (params.length == 2 && params[0] == NetworkDirection.class && params[1] == ServerPlayer.class) {
-                    constructor.setAccessible(true);
-                    return (NetworkEvent.Context) constructor.newInstance(NetworkDirection.PLAY_TO_SERVER, sender);
-                }
-                if (params.length == 3 && params[0] == Connection.class && params[1] == NetworkDirection.class && params[2] == int.class) {
-                    constructor.setAccessible(true);
-                    return (NetworkEvent.Context) constructor.newInstance(sender.connection.connection, NetworkDirection.PLAY_TO_SERVER, 0);
-                }
-            } catch (ReflectiveOperationException | RuntimeException e) {
-                throw new GameTestAssertException("Could not build a dropper-packet context: " + e.getMessage());
-            }
-        }
-        throw new GameTestAssertException("No dropper-packet context constructor");
+    private static PacketContext context(ServerPlayer sender) {
+        return new PacketContext(sender);
     }
 
     private static int fluid(ItemStack stack) {
