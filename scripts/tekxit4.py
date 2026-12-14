@@ -12,6 +12,7 @@ the operator sets MINECRAFT_EULA=true; nothing here accepts it on their behalf.
 """
 import argparse
 import hashlib
+import importlib.util
 import io
 import itertools
 import json
@@ -477,6 +478,42 @@ def git_commit():
 RELEASE_JAR_NAMES = {"bigreactors": "extremereactors", "icbm_port": "icbm"}
 
 
+def intermediary_minecraft():
+    """Loom's intermediary Minecraft 1.19.2 jar from the Gradle home scripts/gradle.sh uses; a port build makes it."""
+    home = Path(os.environ.get("MYSTCRAFT2_GRADLE_HOME") or ROOT / ".local/gradle")
+    found = sorted(home.glob("caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-intermediary/"
+                             "1.19.2-*/minecraft-merged-intermediary-1.19.2-*.jar"))
+    if not found:
+        raise SystemExit(f"No intermediary Minecraft 1.19.2 jar under {home}. Build a port first.")
+    return found[0]
+
+
+def release_clashes(jars, minecraft):
+    """Methods two release jars both add to vanilla classes, or that one adds to a vanilla superclass of the other's own
+    classes: in one game they fail with "Conflicting default methods" or replace each other (scripts/fabric_clashes.py)."""
+    spec = importlib.util.spec_from_file_location("fabric_clashes", Path(__file__).with_name("fabric_clashes.py"))
+    clashes = importlib.util.module_from_spec(spec)
+    sys.modules.setdefault(spec.name, clashes)
+    spec.loader.exec_module(clashes)
+    ancestors = clashes.read_ancestors([minecraft])
+    sides = []
+    for jar in jars:
+        side = clashes.Side(jar.name)
+        side.load_jar(jar.read_bytes(), jar.name)
+        sides.append((jar.name, side, side.additions(), side.patches()))
+    found = []
+    for (name, side, added, patches), (other, other_side, other_added, other_patches) in itertools.combinations(sides, 2):
+        for c in clashes.method_clashes(added, other_added, ancestors):
+            found.append(f"{name} and {other} both add {c['name']}{c['desc']} to {c['ours'][0]} / {c['theirs'][0]}")
+        for c in clashes.patch_clashes(patches, other_patches):
+            found.append(f"{name} and {other} both patch {c['target']}.{c['method']} ({c['ours'][0]}, {c['theirs'][0]})")
+        for owner, mine, theirs in ((name, side, other_added), (other, other_side, added)):
+            for c in clashes.subclass_clashes(mine, theirs, ancestors):
+                found.append(f"{owner}: {c['class']}.{c['name']}{c['desc']}, a {c['ours'][1]}, clashes with the "
+                             f"{c['theirs'][1]} added to {c['theirs'][0]}")
+    return found
+
+
 def release_names(jars):
     """The short <mod>.jar file name each jar gets in a release zip, in the order of jars."""
     names = []
@@ -629,6 +666,14 @@ def command_release(args):
         if metal_unmet:
             raise SystemExit("MetalRender has unmet dependencies against the pack; fix it or bundle the dependency.")
         from_pack = from_pack or supplied
+    # Players install the MetalRender zip beside the main one, so it is checked with the ports.
+    found = release_clashes(jars + metalrender, intermediary_minecraft())
+    print(f"Method and patch clashes between the release jars: {len(found)}")
+    for clash in found:
+        print(f"  {clash}")
+    if found:
+        raise SystemExit("Two release jars clash in one game; declare the method on the class or rename it "
+                         "(mods/mekanism/parity/20-porting-lib.md).")
     label = args.label or git_commit()
     out = Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)

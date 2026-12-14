@@ -228,6 +228,26 @@ class Tekxit4Tests(unittest.TestCase):
         self.assertIn("port: port-1.0.jar, metalrender-0.2.0.jar", str(raised.exception))
         self.assertFalse(out.exists())
 
+    def test_release_clashes_find_a_mods_item_default_beside_another_mods_item_default(self):
+        """Thermal's ItemCoFH got IItemHooks.hasCraftingRemainingItem while the Mekanism port added IMekItem's to Item."""
+        spec = importlib.util.spec_from_file_location("test_fabric_clashes", ROOT / "scripts/tests/test_fabric_clashes.py")
+        helpers = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(helpers)
+        cases = helpers.SubclassClashTests
+        minecraft = self.tmp / "minecraft.jar"
+        minecraft.write_bytes(helpers.jar("minecraft", {cases.ITEM: {}}))
+        thermal, mekanism = self.tmp / "thermal.jar", self.tmp / "mekanism.jar"
+        thermal.write_bytes(helpers.jar("thermal", {
+            "cofh/IItemHooks": dict(access=helpers.PUBLIC | helpers.INTERFACE | helpers.ABSTRACT, methods=[cases.HOOK]),
+            "cofh/ItemCoFH": dict(superclass=cases.ITEM, interfaces=["cofh/IItemHooks"])}))
+        mekanism.write_bytes(helpers.jar("mekanism", {
+            "mek/IMekItem": dict(access=helpers.PUBLIC | helpers.INTERFACE | helpers.ABSTRACT, methods=[cases.HOOK]),
+            "mekanism/mixin/ItemMixin": helpers.mixin(cases.ITEM, interfaces=["mek/IMekItem"])}, mixins=["ItemMixin"]))
+        found = tekxit4.release_clashes([mekanism, thermal], minecraft)
+        self.assertEqual(len(found), 1)
+        self.assertIn("thermal.jar: cofh/ItemCoFH.hasCraftingRemainingItem", found[0])
+        self.assertEqual(tekxit4.release_clashes([thermal], minecraft), [])
+
     def test_release_fails_on_metalrender_unmet_dependency(self):
         port = self.jar("port-1.0.jar", {"id": "port", "version": "1.0"})
         metal = self.jar("metalrender-0.2.0.jar", {"id": "metalrender", "version": "0.2.0",

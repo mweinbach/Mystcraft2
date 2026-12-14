@@ -2,6 +2,15 @@ package cofh.core.item;
 
 import cofh.core.util.ProxyUtils;
 import cofh.lib.api.item.ICoFHItem;
+import com.google.common.collect.Multimap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.level.LevelReader;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.HumanoidModel;
@@ -126,5 +135,82 @@ public class ArmorItemCoFH extends ArmorItem implements ICoFHItem {
             onArmorTick(stack, level, player);
         }
     }
+
+    // region FABRIC
+    // IItemHooks' defaults, declared on the class. A method a class declares wins over every interface default, so other
+    // mods that add Forge's item methods to Item (the Mekanism port's IMekItem and ItemMixin) neither make these calls
+    // fail ("Conflicting default methods") nor replace them, and their callers reach CoFH's answers. See UPSTREAM.md.
+    @Override
+    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+
+        return ICoFHItem.super.shouldCauseReequipAnimation(oldStack, newStack, slotChanged);
+    }
+
+    @Override
+    public boolean shouldCauseBlockBreakReset(ItemStack oldStack, ItemStack newStack) {
+
+        return ICoFHItem.super.shouldCauseBlockBreakReset(oldStack, newStack);
+    }
+
+    @Override
+    public boolean hasCraftingRemainingItem(ItemStack stack) {
+
+        return ICoFHItem.super.hasCraftingRemainingItem(stack);
+    }
+
+    @Override
+    public ItemStack getCraftingRemainingItem(ItemStack stack) {
+
+        return ICoFHItem.super.getCraftingRemainingItem(stack);
+    }
+
+    @Override
+    public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
+
+        return ICoFHItem.super.canApplyAtEnchantingTable(stack, enchantment);
+    }
+
+    @Override
+    public boolean doesSneakBypassUse(ItemStack stack, LevelReader level, BlockPos pos, Player player) {
+
+        return ICoFHItem.super.doesSneakBypassUse(stack, level, pos, player);
+    }
+
+    @Override
+    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
+
+        return ICoFHItem.super.onItemUseFirst(stack, context);
+    }
+
+    @Override
+    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
+
+        return ICoFHItem.super.getAttributeModifiers(slot, stack);
+    }
+
+    @Override
+    public boolean allowNbtUpdateAnimation(Player player, InteractionHand hand, ItemStack oldStack, ItemStack newStack) {
+
+        return ICoFHItem.super.allowNbtUpdateAnimation(player, hand, oldStack, newStack);
+    }
+
+    @Override
+    public boolean allowContinuingBlockBreaking(Player player, ItemStack oldStack, ItemStack newStack) {
+
+        return ICoFHItem.super.allowContinuingBlockBreaking(player, oldStack, newStack);
+    }
+
+    @Override
+    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(ItemStack stack, EquipmentSlot slot) {
+
+        return ICoFHItem.super.getAttributeModifiers(stack, slot);
+    }
+
+    @Override
+    public ItemStack getRecipeRemainder(ItemStack stack) {
+
+        return ICoFHItem.super.getRecipeRemainder(stack);
+    }
+    // endregion
 
 }

@@ -7,6 +7,9 @@ Forge-shaped methods to vanilla classes and patch vanilla code with mixins. Two 
 * both add a method with the same name and descriptor to related classes (a class and one of its supertypes, or two
   supertypes of one class). Two interface defaults make the JVM refuse the call ("Conflicting default methods"); a method
   a mixin merges into the class replaces the other layer's, so each layer's hooks run the other's code;
+* one adds a default method to a vanilla class and the other's own subclass of it gets a default method with the same
+  name and descriptor from the other's own interface (Thermal's items implement IItemHooks, the Mekanism port adds
+  IMekItem to Item): the JVM refuses the call on that subclass;
 * both ``@Redirect`` the same call in the same method, which Mixin allows only once, or one ``@Overwrite``s a method the
   other injects into.
 
@@ -316,6 +319,54 @@ def method_clashes(ours: dict, theirs: dict, ancestors: dict) -> list:
     return clashes
 
 
+def subclass_clashes(side: Side, theirs: dict, ancestors: dict) -> list:
+    """Defaults a side's own classes get from its own interfaces that the other side also adds to their vanilla supertypes.
+
+    A mod's item class implementing the mod's IItemHooks gets IItemHooks' defaults; when another mod adds a default with
+    the same name and descriptor to Item, the JVM refuses the call on that class ("Conflicting default methods"), and a
+    method merged into Item replaces the mod's default. A method the class (or one of the side's classes between it and
+    the vanilla class) declares itself wins over both, so it does not clash.
+    """
+    by_target = defaultdict(dict)
+    for target, methods in theirs.items():
+        for key, how in methods.items():
+            by_target[key][target] = how
+
+    def clashes(name):
+        """{(name, desc): clash} for one class, or {} when it does not extend a vanilla class through the side's own."""
+        info = side.classes[name]
+        defaults, concrete, cls, seen, vanilla = {}, set(), info, set(), None
+        while cls is not None and cls.name not in seen:
+            seen.add(cls.name)
+            for m in cls.methods:
+                if not m.access & (ACC_STATIC | ACC_ABSTRACT) and not m.name.startswith('<'):
+                    concrete.add((m.name, m.desc))
+            for interface in cls.interfaces:
+                for key, owner in side.interface_methods(interface).items():
+                    defaults.setdefault(key, owner)
+            vanilla = cls.superclass
+            cls = side.classes.get(cls.superclass)
+        if vanilla not in ancestors:
+            return {}  # not a subclass of a vanilla class, or one reached through another mod's class
+        result = {}
+        for key, owner in defaults.items():
+            for target, how in by_target.get(key, {}).items():
+                if key not in concrete and target in ancestors[vanilla]:
+                    result[key] = {'name': key[0], 'desc': key[1], 'class': name,
+                                   'ours': (vanilla, f'default method of {owner}'), 'theirs': (target, how)}
+        return result
+
+    found = []
+    for name in sorted(side.classes):
+        info = side.classes[name]
+        if info.access & ACC_INTERFACE or MIXIN in info.annotations:
+            continue
+        inherited = clashes(info.superclass) if info.superclass in side.classes else {}
+        # Report each clash at the class that brings it in, not again at every subclass.
+        found += [clash for key, clash in clashes(name).items() if key not in inherited]
+    return found
+
+
 def patch_clashes(ours: list, theirs: list) -> list:
     """Redirects of the same call in the same method, and overwrites of methods the other side patches.
 
@@ -375,6 +426,8 @@ def main(argv=None) -> int:
             theirs.load_jar(f.read(), jar)
         methods = method_clashes(ours.additions(), theirs.additions(), ancestors)
         patches = patch_clashes(ours.patches(), theirs.patches())
+        subclasses = [dict(c, side='ours') for c in subclass_clashes(ours, theirs.additions(), ancestors)]
+        subclasses += [dict(c, side='theirs') for c in subclass_clashes(theirs, ours.additions(), ancestors)]
         print('checked against: ' + ', '.join(f'{k} {v}' for k, v in sorted(theirs.mods.items(), key=lambda kv: str(kv[0]))))
         for c in methods:
             print(f"method {show(c['ours'][0])}.{c['name']}{c['desc']}\n"
@@ -383,6 +436,12 @@ def main(argv=None) -> int:
             call = f" call {c['call']}" if c['call'] else ''
             print(f"patch {show(c['target'])}.{c['method']}{call}\n"
                   f"    ours:   {c['ours'][0]} in {c['ours'][1]}\n    theirs: {c['theirs'][0]} in {c['theirs'][1]}")
+        for c in subclasses:
+            other = 'theirs' if c['side'] == 'ours' else 'ours'
+            print(f"method {show(c['class'])}.{c['name']}{c['desc']} ({c['side']} class extending {show(c['ours'][0])})\n"
+                  f"    {c['side']}:{' ' * (7 - len(c['side']))}{c['ours'][1]}\n"
+                  f"    {other}:{' ' * (7 - len(other))}{show(c['theirs'][0])}: {c['theirs'][1]}")
+        methods += subclasses
         print(f'{len(methods)} method clashes, {len(patches)} patch clashes')
         total += len(methods) + len(patches)
     return 1 if total else 0

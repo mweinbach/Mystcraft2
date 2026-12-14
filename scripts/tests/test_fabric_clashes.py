@@ -179,6 +179,54 @@ class MethodClashTests(unittest.TestCase):
         self.assertIn(('onLoad', '()V'), theirs.additions()[BLOCK_ENTITY])
 
 
+class SubclassClashTests(unittest.TestCase):
+    """A mod's own class gets a default from the mod's own interface; the other mod adds the same method to its vanilla
+    superclass (Thermal's ItemCoFH implementing IItemHooks, the Mekanism port adding IMekItem to Item)."""
+    ITEM, SWORD = 'net/minecraft/class_1792', 'net/minecraft/class_1829'
+    ANCESTORS = {ITEM: {ITEM, 'java/lang/Object'}, SWORD: {SWORD, ITEM, 'java/lang/Object'}}
+    HOOK = (PUBLIC, 'hasCraftingRemainingItem', '(Lnet/minecraft/class_1799;)Z', [])
+
+    def mod(self, extra=None):
+        classes = {
+            'cofh/IItemHooks': dict(access=PUBLIC | INTERFACE | ABSTRACT, methods=[self.HOOK]),
+            'cofh/ICoFHItem': dict(access=PUBLIC | INTERFACE | ABSTRACT, interfaces=['cofh/IItemHooks']),
+            'cofh/ItemCoFH': dict(superclass=self.ITEM, interfaces=['cofh/ICoFHItem']),
+            'cofh/WrenchItem': dict(superclass='cofh/ItemCoFH', methods=[self.HOOK]),
+            'cofh/SwordItemCoFH': dict(superclass=self.SWORD, interfaces=['cofh/ICoFHItem']),
+        }
+        classes.update(extra or {})
+        return side('thermal', jar('thermal', classes))
+
+    def layer(self):
+        return side('mekanism', jar('mekanism', {
+            'mek/IMekItem': dict(access=PUBLIC | INTERFACE | ABSTRACT, methods=[self.HOOK]),
+            'mekanism/mixin/ItemMixin': mixin(self.ITEM, interfaces=['mek/IMekItem']),
+        }, mixins=['ItemMixin']))
+
+    def test_default_from_the_mods_interface_clashes_with_a_default_added_to_the_vanilla_superclass(self):
+        clashes = fc.subclass_clashes(self.mod(), self.layer().additions(), self.ANCESTORS)
+        self.assertEqual(sorted((c['class'], c['ours'][0], c['theirs'][0]) for c in clashes),
+                         [('cofh/ItemCoFH', self.ITEM, self.ITEM), ('cofh/SwordItemCoFH', self.SWORD, self.ITEM)])
+        self.assertEqual({c['name'] for c in clashes}, {'hasCraftingRemainingItem'})
+
+    def test_method_declared_on_the_class_does_not_clash_and_subclasses_are_not_repeated(self):
+        declared = dict(superclass=self.ITEM, interfaces=['cofh/ICoFHItem'], methods=[self.HOOK])
+        clashes = fc.subclass_clashes(self.mod({'cofh/ItemCoFH': declared}), self.layer().additions(), self.ANCESTORS)
+        self.assertEqual([c['class'] for c in clashes], ['cofh/SwordItemCoFH'])
+
+    def test_other_names_and_classes_outside_vanilla_do_not_clash(self):
+        renamed = (PUBLIC, 'mekanism$hasCraftingRemainingItem', self.HOOK[2], [])
+        layer = side('mekanism', jar('mekanism', {
+            'mek/IMekItem': dict(access=PUBLIC | INTERFACE | ABSTRACT, methods=[renamed]),
+            'mekanism/mixin/ItemMixin': mixin(self.ITEM, interfaces=['mek/IMekItem']),
+        }, mixins=['ItemMixin']))
+        self.assertEqual(fc.subclass_clashes(self.mod(), layer.additions(), self.ANCESTORS), [])
+        plain = side('thermal', jar('thermal', {'cofh/IItemHooks': dict(access=PUBLIC | INTERFACE | ABSTRACT,
+                                                                       methods=[self.HOOK]),
+                                                'cofh/Helper': dict(interfaces=['cofh/IItemHooks'])}))
+        self.assertEqual(fc.subclass_clashes(plain, self.layer().additions(), self.ANCESTORS), [])
+
+
 class PatchClashTests(unittest.TestCase):
     CALL = 'Lnet/minecraft/class_3726;method_16195(Lnet/minecraft/class_1297;)Lnet/minecraft/class_3726;'
 
