@@ -39,7 +39,7 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
-import net.minecraftforge.items.IItemHandler;
+import mekanism.api.inventory.IItemHandler;
 
 /**
  * Accessory lookups run without Curios or Trinkets installed. A stand-in inventory is what those mods would return.

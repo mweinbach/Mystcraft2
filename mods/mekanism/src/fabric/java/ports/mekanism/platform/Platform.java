@@ -10,8 +10,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import ports.mekanism.lib.common.capabilities.Capability;
-import ports.mekanism.lib.common.util.LazyOptional;
+import mekanism.api.capabilities.Capability;
+import mekanism.api.capabilities.LazyOptional;
 import ports.mekanism.lib.registries.IForgeRegistry;
 import ports.mekanism.lib.registries.RegistryBuilder;
 

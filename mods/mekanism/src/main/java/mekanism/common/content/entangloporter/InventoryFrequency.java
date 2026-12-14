@@ -1,5 +1,6 @@
 package mekanism.common.content.entangloporter;
 
+import mekanism.common.capabilities.Capabilities;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -62,8 +63,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import mekanism.api.capabilities.Capability;
 import mekanism.api.fluid.FluidStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -320,7 +320,7 @@ public class InventoryFrequency extends Frequency implements IMekanismInventory,
         if (!fluidToSend.isEmpty()) {
             FluidHandlerTarget target = new FluidHandlerTarget(fluidToSend, expected);
             typesToEject.put(TransmissionType.FLUID, (tile, side) ->
-                  CapabilityUtils.getCapability(tile, ForgeCapabilities.FLUID_HANDLER, side.getOpposite()).ifPresent(handler -> {
+                  CapabilityUtils.getCapability(tile, Capabilities.FLUID_HANDLER, side.getOpposite()).ifPresent(handler -> {
                       if (FluidUtils.canFill(handler, fluidToSend)) {
                           target.addHandler(handler);
                       }

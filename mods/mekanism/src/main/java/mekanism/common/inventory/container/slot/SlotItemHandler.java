@@ -1,9 +1,11 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - Mekanism's own item handler API on Fabric.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.items;
+package mekanism.common.inventory.container.slot;
 
+import mekanism.api.inventory.IItemHandlerModifiable;
+import mekanism.api.inventory.IItemHandler;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;

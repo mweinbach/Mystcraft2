@@ -10,7 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
-import ports.mekanism.lib.common.capabilities.ICapabilityProvider;
+import mekanism.api.capabilities.ICapabilityProvider;
 import ports.mekanism.lib.eventbus.api.GenericEvent;
 
 /**

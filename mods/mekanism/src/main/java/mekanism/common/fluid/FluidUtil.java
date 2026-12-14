@@ -1,9 +1,10 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - Mekanism-owned replacement for the Forge fluid helper of the same name.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.fluids;
+package mekanism.common.fluid;
 
+import mekanism.common.capabilities.Capabilities;
 import mekanism.api.fluid.IFluidHandler;
 
 import mekanism.api.fluid.FluidStack;
@@ -11,11 +12,10 @@ import mekanism.api.fluid.FluidStack;
 import java.util.Optional;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
-import ports.mekanism.lib.common.capabilities.ForgeCapabilities;
-import ports.mekanism.lib.common.util.LazyOptional;
+import mekanism.api.capabilities.LazyOptional;
 import mekanism.api.fluid.IFluidHandler.FluidAction;
 import mekanism.api.fluid.IFluidHandlerItem;
-import ports.mekanism.lib.items.ItemHandlerHelper;
+import mekanism.api.inventory.ItemHandlerHelper;
 
 public final class FluidUtil {
 
@@ -26,7 +26,7 @@ public final class FluidUtil {
      * The fluid handler of an item stack: Mekanism's own, or a view of the item's Fabric transfer API storage.
      */
     public static LazyOptional<IFluidHandlerItem> getFluidHandler(ItemStack itemStack) {
-        return itemStack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM);
+        return itemStack.getCapability(Capabilities.FLUID_HANDLER_ITEM);
     }
 
     public static Optional<FluidStack> getFluidContained(@NotNull ItemStack container) {

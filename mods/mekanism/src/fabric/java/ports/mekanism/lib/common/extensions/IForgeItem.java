@@ -52,7 +52,7 @@ import org.jetbrains.annotations.Nullable;
 import ports.mekanism.lib.client.extensions.common.IClientItemExtensions;
 import ports.mekanism.lib.common.ToolAction;
 import ports.mekanism.lib.common.ToolActions;
-import ports.mekanism.lib.common.capabilities.ICapabilityProvider;
+import mekanism.api.capabilities.ICapabilityProvider;
 
 /**
  * Methods Forge adds to {@link Item}, injected into it on Fabric. The port's mixins call them where Forge's patches

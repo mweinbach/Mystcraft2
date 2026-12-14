@@ -4,8 +4,8 @@ import mekanism.api.Action;
 import mekanism.api.annotations.NothingNullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.IItemHandlerModifiable;
+import mekanism.api.inventory.IItemHandler;
+import mekanism.api.inventory.IItemHandlerModifiable;
 import org.jetbrains.annotations.Nullable;
 
 /**
