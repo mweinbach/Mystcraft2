@@ -11,9 +11,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Port: Forge's drop capture and {@code LivingDropsEvent} in {@code LivingEntity#dropAllDeathLoot}
- * ({@link LivingDropsEvents}). Priority 900: the event must fire before Porting Lib (priority 1000) spawns its capture.
+ * ({@link LivingDropsEvents}); does nothing when Porting Lib's drop event carries CoFH's.
  */
-@Mixin (value = LivingEntity.class, priority = 900)
+@Mixin (LivingEntity.class)
 public abstract class LivingDropsMixin {
 
     @Shadow
