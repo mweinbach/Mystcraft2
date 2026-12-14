@@ -26,7 +26,6 @@ import moze_intel.projecte.emc.arithmetic.HiddenBigFractionArithmetic;
 import moze_intel.projecte.emc.collector.DumpToFileCollector;
 import moze_intel.projecte.emc.collector.LongToBigFractionCollector;
 import moze_intel.projecte.emc.collector.RecordingCollector;
-import moze_intel.projecte.emc.generator.BigFractionToLongGenerator;
 import moze_intel.projecte.emc.mappers.PackEMCMapper;
 import moze_intel.projecte.emc.mappers.TagMapper;
 import moze_intel.projecte.emc.pregenerated.PregeneratedEMC;
@@ -140,7 +139,7 @@ public final class EMCMappingHandler {
 
 			PackValueFiller.Result<NormalizedSimpleStack> filled = PackValueFiller.generate(recorder, () -> {
 				SimpleGraphMapper<NormalizedSimpleStack, BigFraction, IValueArithmetic<BigFraction>> graph = new SimpleGraphMapper<>(new HiddenBigFractionArithmetic());
-				return new PackValueFiller.Graph<>(new LongToBigFractionCollector<>(graph), new BigFractionToLongGenerator<>(graph));
+				return new PackValueFiller.Graph<>(new LongToBigFractionCollector<>(graph), graph);
 			}, packValues, PackEMCMapper.unit(), logFoundExploits);
 			graphMapperValues = filled.values();
 			if (!packValues.isEmpty()) {

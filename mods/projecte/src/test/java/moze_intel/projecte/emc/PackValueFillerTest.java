@@ -8,7 +8,6 @@ import moze_intel.projecte.api.mapper.arithmetic.IValueArithmetic;
 import moze_intel.projecte.emc.arithmetic.HiddenBigFractionArithmetic;
 import moze_intel.projecte.emc.collector.LongToBigFractionCollector;
 import moze_intel.projecte.emc.collector.RecordingCollector;
-import moze_intel.projecte.emc.generator.BigFractionToLongGenerator;
 import org.apache.commons.math3.fraction.BigFraction;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,7 +31,7 @@ class PackValueFillerTest {
 
 	private static PackValueFiller.Graph<String, IValueArithmetic<BigFraction>> newGraph() {
 		SimpleGraphMapper<String, BigFraction, IValueArithmetic<BigFraction>> graph = new SimpleGraphMapper<>(new HiddenBigFractionArithmetic());
-		return new PackValueFiller.Graph<>(new LongToBigFractionCollector<>(graph), new BigFractionToLongGenerator<>(graph));
+		return new PackValueFiller.Graph<>(new LongToBigFractionCollector<>(graph), graph);
 	}
 
 	private static Map<String, Integer> ingredients(Object... pairs) {
@@ -174,5 +173,16 @@ class PackValueFillerTest {
 		Assertions.assertEquals(Set.of("powder"), result.offered());
 		Assertions.assertEquals(Set.of("powder"), result.dropped());
 		Assertions.assertEquals(100L, result.values().get("concrete"));
+	}
+
+	@Test
+	@DisplayName("Ingredients worth less than one EMC still count when looking for loops")
+	void dropsLoopThroughSubOneIngredient() {
+		recorder.setValueBefore("cobble", 1L);
+		recorder.addConversion(2, "slab", ingredients("cobble", 1));
+		recorder.setValueBefore("machine", 100L);
+		recorder.addConversion(1, "machine", ingredients("slab", 2, "circuit", 1));
+		PackValueFiller.Result<String> result = fill(Map.of("circuit", 10L));
+		Assertions.assertEquals(Set.of("circuit"), result.dropped());
 	}
 }

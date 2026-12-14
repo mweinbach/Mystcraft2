@@ -17,6 +17,7 @@ import moze_intel.projecte.api.mapper.generator.IValueGenerator;
 import moze_intel.projecte.emc.collector.RecordingCollector;
 import moze_intel.projecte.emc.collector.RecordingCollector.RecordedConversion;
 import moze_intel.projecte.emc.mappers.PackEMCMapper;
+import org.apache.commons.math3.fraction.BigFraction;
 import org.slf4j.Logger;
 
 /**
@@ -37,7 +38,31 @@ public final class PackValueFiller {
 	//Not PECore.LOGGER: this class also runs in JUnit, where PECore cannot initialise
 	private static final Logger LOGGER = LogUtils.getLogger();
 
-	public record Graph<T, A extends IValueArithmetic<?>>(IExtendedMappingCollector<T, Long, A> collector, IValueGenerator<T, Long> generator) {
+	/**
+	 * @param generator The fractional generator, such as the {@link SimpleGraphMapper} itself: values below one EMC still
+	 *                  matter when checking what a conversion costs.
+	 */
+	public record Graph<T, A extends IValueArithmetic<?>>(IExtendedMappingCollector<T, Long, A> collector, IValueGenerator<T, BigFraction> generator) {
+	}
+
+	/**
+	 * Values truncated as {@code BigFractionToLongGenerator} does, and the items worth more than zero but less than one EMC.
+	 */
+	private record Generated<T>(Map<T, Long> values, Set<T> belowOne) {
+
+		static <T> Generated<T> of(IValueGenerator<T, BigFraction> generator) {
+			Map<T, Long> values = new HashMap<>();
+			Set<T> belowOne = new HashSet<>();
+			generator.generateValues().forEach((item, value) -> {
+				long whole = value.longValue();
+				if (whole > 0) {
+					values.put(item, whole);
+				} else if (value.compareTo(BigFraction.ZERO) > 0) {
+					belowOne.add(item);
+				}
+			});
+			return new Generated<>(values, belowOne);
+		}
 	}
 
 	public record Result<T>(Map<T, Long> values, Set<T> offered, Set<T> used, Set<T> dropped, int passes) {
@@ -65,7 +90,7 @@ public final class PackValueFiller {
 		Graph<T, A> base = newGraph.get();
 		recorded.replay(base.collector());
 		base.collector().finishCollection();
-		Map<T, Long> own = base.generator().generateValues();
+		Map<T, Long> own = Generated.of(base.generator()).values();
 		SimpleGraphMapper.setLogFoundExploits(false);
 		//The generated values leave free items out, so they look unpriced; keep them apart as zero-cost ingredients
 		Set<T> free = freeItems(recorded, own);
@@ -93,8 +118,11 @@ public final class PackValueFiller {
 			});
 			PackEMCMapper.addValues(graph.collector(), unit, candidates);
 			graph.collector().finishCollection();
-			Map<T, Long> values = graph.generator().generateValues();
-			Set<T> culprits = findLoopSources(recorded.getConversions(), own, values, candidates.keySet(), free);
+			Generated<T> generated = Generated.of(graph.generator());
+			Map<T, Long> values = generated.values();
+			Set<T> usable = new HashSet<>(free);
+			usable.addAll(generated.belowOne());
+			Set<T> culprits = findLoopSources(recorded.getConversions(), own, values, candidates.keySet(), usable);
 			if (culprits.isEmpty()) {
 				Set<T> used = new HashSet<>();
 				for (T item : candidates.keySet()) {
@@ -119,7 +147,11 @@ public final class PackValueFiller {
 	 * Pack values behind any conversion through newly valued items that returns more than it costs: an item ProjectE valued on
 	 * its own made for less than that value, or returned containers worth more than the ingredients.
 	 */
-	static <T> Set<T> findLoopSources(List<RecordedConversion<T>> conversions, Map<T, Long> own, Map<T, Long> values, Set<T> pack, Set<T> free) {
+	/**
+	 * @param costless Items usable at (almost) no cost: free items, and items worth less than one EMC, which the long values
+	 *                 leave out
+	 */
+	static <T> Set<T> findLoopSources(List<RecordedConversion<T>> conversions, Map<T, Long> own, Map<T, Long> values, Set<T> pack, Set<T> costless) {
 		Map<T, List<RecordedConversion<T>>> producers = new HashMap<>();
 		for (RecordedConversion<T> conversion : conversions) {
 			producers.computeIfAbsent(conversion.output(), k -> new ArrayList<>()).add(conversion);
@@ -135,8 +167,8 @@ public final class PackValueFiller {
 			for (Map.Entry<T, Integer> ingredient : conversion.ingredients().entrySet()) {
 				long value = values.getOrDefault(ingredient.getKey(), 0L);
 				int amount = ingredient.getValue();
-				if (value <= 0 && free.contains(ingredient.getKey())) {
-					//Free ingredients cost nothing and refund nothing
+				if (value <= 0 && costless.contains(ingredient.getKey())) {
+					//Free ingredients cost nothing, and ones below one EMC next to nothing; neither refunds anything
 					continue;
 				}
 				if (amount > 0 && value <= 0) {
