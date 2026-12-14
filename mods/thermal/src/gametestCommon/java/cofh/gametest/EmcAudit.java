@@ -36,7 +36,7 @@ import org.slf4j.Logger;
  */
 public final class EmcAudit {
     /** CoFH Core, the Thermal modules and the CoFH add-ons, which share one policy and one set of values. */
-    public static final List<String> NAMESPACES = List.of("thermal", "cofh_core", "tools_complement");
+    public static final List<String> NAMESPACES = List.of("thermal", "cofh_core", "tools_complement", "archers_paradox");
     private static final Logger LOGGER = LogUtils.getLogger();
 
     private EmcAudit() {}

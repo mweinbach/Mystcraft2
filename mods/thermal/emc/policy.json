@@ -3,7 +3,8 @@
   "namespaces": [
     "thermal",
     "cofh_core",
-    "tools_complement"
+    "tools_complement",
+    "archers_paradox"
   ],
   "loaders": {
     "projecte": "fabric",
@@ -23,7 +24,8 @@
   "outputs": {
     "thermal": "src/main/resources",
     "cofh_core": "src/main/resources",
-    "tools_complement": "src/main/resources"
+    "tools_complement": "src/main/resources",
+    "archers_paradox": "src/main/resources"
   },
   "conditions": {
     "thermal:flag": {

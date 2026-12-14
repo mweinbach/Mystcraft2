@@ -3,6 +3,81 @@
   "generator": "scripts/emc.py from emc/policy.json and emc/registry.txt",
   "ignored": [],
   "items": {
+    "archers_paradox:blaze_arrow": {
+      "projecte": 206,
+      "itemalchemy": 110,
+      "source": "recipe"
+    },
+    "archers_paradox:challenge_arrow": {
+      "projecte": 8653,
+      "itemalchemy": 717,
+      "source": "recipe"
+    },
+    "archers_paradox:diamond_arrow": {
+      "projecte": 2061,
+      "itemalchemy": 525,
+      "source": "recipe"
+    },
+    "archers_paradox:ender_arrow": {
+      "projecte": 270,
+      "itemalchemy": 270,
+      "source": "recipe"
+    },
+    "archers_paradox:explosive_arrow": {
+      "projecte": 255,
+      "itemalchemy": 255,
+      "source": "recipe"
+    },
+    "archers_paradox:frost_arrow": {
+      "projecte": 16,
+      "itemalchemy": 16,
+      "source": "recipe"
+    },
+    "archers_paradox:lightning_arrow": {
+      "projecte": 110,
+      "itemalchemy": 110,
+      "source": "recipe"
+    },
+    "archers_paradox:phantasmal_arrow": {
+      "projecte": 1038,
+      "itemalchemy": 1038,
+      "source": "recipe"
+    },
+    "archers_paradox:prismarine_arrow": {
+      "projecte": 77,
+      "itemalchemy": 77,
+      "source": "recipe"
+    },
+    "archers_paradox:quartz_arrow": {
+      "projecte": 77,
+      "itemalchemy": 77,
+      "source": "recipe"
+    },
+    "archers_paradox:shulker_arrow": {
+      "projecte": 558,
+      "itemalchemy": 558,
+      "source": "recipe"
+    },
+    "archers_paradox:slime_arrow": {
+      "projecte": 22,
+      "itemalchemy": 22,
+      "source": "recipe"
+    },
+    "archers_paradox:spore_arrow": {
+      "projecte": 54,
+      "itemalchemy": 54,
+      "source": "recipe"
+    },
+    "archers_paradox:training_arrow": {
+      "projecte": 17,
+      "itemalchemy": 17,
+      "source": "recipe"
+    },
+    "archers_paradox:verdant_arrow": {
+      "projecte": 46,
+      "itemalchemy": 46,
+      "source": "recipe"
+    },
     "cofh_core:dev_stick": {
       "excluded": "A developer debugging item with no recipe."
     },
