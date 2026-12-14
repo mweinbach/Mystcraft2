@@ -1,5 +1,6 @@
 package mekanism.common.registration.impl;
 
+import net.minecraft.core.Registry;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -10,14 +11,13 @@ import mekanism.common.recipe.MekanismRecipeType;
 import mekanism.common.recipe.lookup.cache.IInputRecipeCache;
 import mekanism.common.registration.WrappedDeferredRegister;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraftforge.registries.ForgeRegistries;
 
 public class RecipeTypeDeferredRegister extends WrappedDeferredRegister<RecipeType<?>> {
 
     private final List<IMekanismRecipeTypeProvider<?, ?>> recipeTypes = new ArrayList<>();
 
     public RecipeTypeDeferredRegister(String modid) {
-        super(modid, ForgeRegistries.RECIPE_TYPES);
+        super(modid, Registry.RECIPE_TYPE);
     }
 
     public <RECIPE extends MekanismRecipe, INPUT_CACHE extends IInputRecipeCache> RecipeTypeRegistryObject<RECIPE, INPUT_CACHE> register(String name,

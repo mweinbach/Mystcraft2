@@ -1,14 +1,12 @@
 package mekanism.additions.common;
 
 import mekanism.common.tags.TagUtils;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.registries.ForgeRegistries;
 
 public class AdditionsTags {
 
@@ -54,11 +52,11 @@ public class AdditionsTags {
         public static final TagKey<Item> PLASTIC_BLOCKS_TRANSPARENT = tag("plastic_blocks/transparent");
 
         private static TagKey<Item> forgeTag(String name) {
-            return ItemTags.create(new ResourceLocation("forge", name));
+            return TagKey.create(Registry.ITEM_REGISTRY, new ResourceLocation("forge", name));
         }
 
         private static TagKey<Item> tag(String name) {
-            return ItemTags.create(MekanismAdditions.rl(name));
+            return TagKey.create(Registry.ITEM_REGISTRY, MekanismAdditions.rl(name));
         }
     }
 
@@ -90,11 +88,11 @@ public class AdditionsTags {
         public static final TagKey<Block> PLASTIC_BLOCKS_TRANSPARENT = tag("plastic_blocks/transparent");
 
         private static TagKey<Block> forgeTag(String name) {
-            return BlockTags.create(new ResourceLocation("forge", name));
+            return TagKey.create(Registry.BLOCK_REGISTRY, new ResourceLocation("forge", name));
         }
 
         private static TagKey<Block> tag(String name) {
-            return BlockTags.create(MekanismAdditions.rl(name));
+            return TagKey.create(Registry.BLOCK_REGISTRY, MekanismAdditions.rl(name));
         }
     }
 
@@ -110,7 +108,7 @@ public class AdditionsTags {
         public static final TagKey<EntityType<?>> ENDERMEN = forgeTag("endermen");
 
         private static TagKey<EntityType<?>> forgeTag(String name) {
-            return TagUtils.createKey(ForgeRegistries.ENTITY_TYPES, new ResourceLocation("forge", name));
+            return TagUtils.createKey(Registry.ENTITY_TYPE, new ResourceLocation("forge", name));
         }
     }
 }

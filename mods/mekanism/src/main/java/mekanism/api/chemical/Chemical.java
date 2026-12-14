@@ -10,11 +10,11 @@ import mekanism.api.chemical.attribute.ChemicalAttribute;
 import mekanism.api.chemical.attribute.IChemicalAttributeContainer;
 import mekanism.api.providers.IChemicalProvider;
 import mekanism.api.text.TextComponentUtil;
+import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
-import net.minecraftforge.registries.tags.IReverseTag;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -149,7 +149,7 @@ public abstract class Chemical<CHEMICAL extends Chemical<CHEMICAL>> implements I
      * @return {@code true} if the chemical is in the tag, {@code false} otherwise.
      */
     public boolean is(TagKey<CHEMICAL> tag) {
-        return getReverseTag().map(reverseTag -> reverseTag.containsTag(tag))
+        return getRegistryHolder().map(holder -> holder.is(tag))
               .orElse(false);
     }
 
@@ -159,16 +159,17 @@ public abstract class Chemical<CHEMICAL extends Chemical<CHEMICAL>> implements I
      * @return All the tags this chemical is a part of.
      */
     public Stream<TagKey<CHEMICAL>> getTags() {
-        return getReverseTag().map(IReverseTag::getTagKeys).orElseGet(Stream::empty);
+        return getRegistryHolder().map(Holder::tags).orElseGet(Stream::empty);
     }
 
     /**
-     * Used to look-up the reverse tag that corresponds with this chemical.
+     * Used to look-up the registry holder that corresponds with this chemical, which knows its tags. Port: replaces Forge's reverse tag
+     * lookup.
      *
-     * @return Corresponding reverse tag or empty.
+     * @return Corresponding registry holder or empty.
      */
-    protected Optional<IReverseTag<CHEMICAL>> getReverseTag() {
-        return chemicalTags.getManager().flatMap(manager -> manager.getReverseTag(getChemical()));
+    protected Optional<Holder<CHEMICAL>> getRegistryHolder() {
+        return chemicalTags.getRegistry().flatMap(registry -> registry.getResourceKey(getChemical()).flatMap(registry::getHolder));
     }
 
     /**

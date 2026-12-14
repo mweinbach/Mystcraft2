@@ -29,7 +29,7 @@ public class RobitSpriteUploader extends TextureAtlasHolder {
     @NotNull
     @Override
     protected Stream<ResourceLocation> getResourcesToLoad() {
-        return MekanismAPI.robitSkinRegistry().getValues().stream().flatMap(skin -> skin.getTextures().stream());
+        return MekanismAPI.robitSkinRegistry().stream().flatMap(skin -> skin.getTextures().stream());
     }
 
     @NotNull

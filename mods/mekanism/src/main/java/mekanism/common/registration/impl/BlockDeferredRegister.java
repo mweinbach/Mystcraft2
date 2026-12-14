@@ -1,5 +1,6 @@
 package mekanism.common.registration.impl;
 
+import net.minecraft.core.Registry;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -13,14 +14,13 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraftforge.registries.ForgeRegistries;
 
 public class BlockDeferredRegister extends DoubleDeferredRegister<Block, Item> {
 
     private final List<IBlockProvider> allBlocks = new ArrayList<>();
 
     public BlockDeferredRegister(String modid) {
-        super(modid, ForgeRegistries.BLOCKS, ForgeRegistries.ITEMS);
+        super(modid, Registry.BLOCK, Registry.ITEM);
     }
 
     public BlockRegistryObject<Block, BlockItem> register(String name, BlockBehaviour.Properties properties) {

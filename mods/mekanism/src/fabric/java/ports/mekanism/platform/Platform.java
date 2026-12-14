@@ -12,8 +12,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import mekanism.api.capabilities.Capability;
 import mekanism.api.capabilities.LazyOptional;
-import ports.mekanism.lib.registries.IForgeRegistry;
-import ports.mekanism.lib.registries.RegistryBuilder;
 
 /**
  * The loader services the shared code needs. Each loader entrypoint installs a {@link Backend} before any
@@ -35,8 +33,6 @@ public final class Platform {
         Path gameDirectory();
 
         Path configDirectory();
-
-        <V> IForgeRegistry<V> createRegistry(RegistryBuilder<V> builder);
 
         /**
          * A capability of an object that is not one of the port's own providers: another mod's block entity, item or

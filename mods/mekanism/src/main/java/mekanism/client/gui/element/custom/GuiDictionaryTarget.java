@@ -32,6 +32,7 @@ import mekanism.common.tags.TagUtils;
 import mekanism.common.util.EnumUtils;
 import mekanism.common.util.StackUtils;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.Registry;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -49,8 +50,6 @@ import net.minecraft.world.level.material.Fluid;
 import mekanism.api.capabilities.Capability;
 import mekanism.api.fluid.FluidStack;
 import mekanism.common.fluid.FluidUtil;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.tags.ITagManager;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -128,7 +127,7 @@ public class GuiDictionaryTarget extends GuiElement implements IJEIGhostTarget {
                 tags.put(DictionaryTagType.ITEM, TagCache.getItemTags(stack));
                 if (item instanceof BlockItem blockItem) {
                     Block block = blockItem.getBlock();
-                    tags.put(DictionaryTagType.BLOCK, TagCache.getTagsAsStrings(TagUtils.tagsStream(ForgeRegistries.BLOCKS, block)));
+                    tags.put(DictionaryTagType.BLOCK, TagCache.getTagsAsStrings(TagUtils.tagsStream(Registry.BLOCK, block)));
                     if (block instanceof IHasTileEntity || block.defaultBlockState().hasBlockEntity()) {
                         tags.put(DictionaryTagType.BLOCK_ENTITY_TYPE, TagCache.getTileEntityTypeTags(block));
                     }
@@ -140,7 +139,7 @@ public class GuiDictionaryTarget extends GuiElement implements IJEIGhostTarget {
                 //Enchantment tags
                 Map<Enchantment, Integer> enchantments = EnchantmentHelper.getEnchantments(stack);
                 if (!enchantments.isEmpty()) {
-                    ITagManager<Enchantment> manager = TagUtils.manager(ForgeRegistries.ENCHANTMENTS);
+                    Registry<Enchantment> manager = Registry.ENCHANTMENT;
                     tags.put(DictionaryTagType.ENCHANTMENT, TagCache.getTagsAsStrings(enchantments.keySet().stream()
                           .flatMap(enchantment -> TagUtils.tagsStream(manager, enchantment))
                           .distinct()
@@ -149,8 +148,8 @@ public class GuiDictionaryTarget extends GuiElement implements IJEIGhostTarget {
                 //Get any potion tags
                 Potion potion = PotionUtils.getPotion(itemStack);
                 if (potion != Potions.EMPTY) {
-                    tags.put(DictionaryTagType.POTION, TagCache.getTagsAsStrings(TagUtils.tagsStream(ForgeRegistries.POTIONS, potion)));
-                    ITagManager<MobEffect> effectManager = TagUtils.manager(ForgeRegistries.MOB_EFFECTS);
+                    tags.put(DictionaryTagType.POTION, TagCache.getTagsAsStrings(TagUtils.tagsStream(Registry.POTION, potion)));
+                    Registry<MobEffect> effectManager = Registry.MOB_EFFECT;
                     tags.put(DictionaryTagType.MOB_EFFECT, TagCache.getTagsAsStrings(potion.getEffects().stream()
                           .flatMap(effect -> TagUtils.tagsStream(effectManager, effect.getEffect()))
                           .distinct()
@@ -162,7 +161,7 @@ public class GuiDictionaryTarget extends GuiElement implements IJEIGhostTarget {
                       .collect(Collectors.toSet());
                 if (!attributes.isEmpty()) {
                     //Only add them though if it has any attributes at all
-                    ITagManager<Attribute> attributeManager = TagUtils.manager(ForgeRegistries.ATTRIBUTES);
+                    Registry<Attribute> attributeManager = Registry.ATTRIBUTE;
                     tags.put(DictionaryTagType.ATTRIBUTE, TagCache.getTagsAsStrings(attributes.stream()
                           .flatMap(attribute -> TagUtils.tagsStream(attributeManager, attribute))
                           .distinct()
@@ -170,7 +169,7 @@ public class GuiDictionaryTarget extends GuiElement implements IJEIGhostTarget {
                 }
                 //Get tags of any contained fluids
                 FluidUtil.getFluidHandler(stack).ifPresent(fluidHandler -> {
-                    ITagManager<Fluid> fluidManager = TagUtils.manager(ForgeRegistries.FLUIDS);
+                    Registry<Fluid> fluidManager = Registry.FLUID;
                     tags.put(DictionaryTagType.FLUID, TagCache.getTagsAsStrings(IntStream.range(0, fluidHandler.getTanks())
                           .mapToObj(fluidHandler::getFluidInTank)
                           .filter(fluidInTank -> !fluidInTank.isEmpty())
@@ -190,7 +189,7 @@ public class GuiDictionaryTarget extends GuiElement implements IJEIGhostTarget {
                 target = null;
             } else {
                 target = fluidStack.copy();
-                tags.put(DictionaryTagType.FLUID, TagCache.getTagsAsStrings(TagUtils.tagsStream(ForgeRegistries.FLUIDS, ((FluidStack) target).getFluid())));
+                tags.put(DictionaryTagType.FLUID, TagCache.getTagsAsStrings(TagUtils.tagsStream(Registry.FLUID, ((FluidStack) target).getFluid())));
             }
         } else if (newTarget instanceof ChemicalStack<?> chemicalStack) {
             if (chemicalStack.isEmpty()) {

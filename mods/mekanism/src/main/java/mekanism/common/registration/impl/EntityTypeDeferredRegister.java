@@ -1,5 +1,6 @@
 package mekanism.common.registration.impl;
 
+import net.minecraft.core.Registry;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -9,16 +10,14 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder;
-import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 
 public class EntityTypeDeferredRegister extends WrappedDeferredRegister<EntityType<?>> {
 
     private Map<EntityTypeRegistryObject<? extends LivingEntity>, Supplier<Builder>> livingEntityAttributes = new HashMap<>();
 
     public EntityTypeDeferredRegister(String modid) {
-        super(modid, ForgeRegistries.ENTITY_TYPES);
+        super(modid, Registry.ENTITY_TYPE);
     }
 
     public <ENTITY extends LivingEntity> EntityTypeRegistryObject<ENTITY> register(String name, EntityType.Builder<ENTITY> builder, Supplier<Builder> attributes) {
@@ -32,18 +31,19 @@ public class EntityTypeDeferredRegister extends WrappedDeferredRegister<EntityTy
     }
 
     @Override
-    public void register(IEventBus bus) {
-        super.register(bus);
-        bus.addListener(this::registerEntityAttributes);
+    public void register() {
+        super.register();
+        //Port: Fabric's default attribute registry replaces Forge's EntityAttributeCreationEvent
+        internal.whenRegistered(this::registerEntityAttributes);
     }
 
-    private void registerEntityAttributes(EntityAttributeCreationEvent event) {
+    private void registerEntityAttributes() {
         if (livingEntityAttributes == null) {
             Mekanism.logger.error("GlobalEntityTypeAttributes have already been set. This should not happen.");
         } else {
             //Register our living entity attributes
             for (Map.Entry<EntityTypeRegistryObject<? extends LivingEntity>, Supplier<Builder>> entry : livingEntityAttributes.entrySet()) {
-                event.put(entry.getKey().get(), entry.getValue().get().build());
+                FabricDefaultAttributeRegistry.register(entry.getKey().get(), entry.getValue().get());
             }
             //And set the map to null to allow it to be garbage collected
             livingEntityAttributes = null;

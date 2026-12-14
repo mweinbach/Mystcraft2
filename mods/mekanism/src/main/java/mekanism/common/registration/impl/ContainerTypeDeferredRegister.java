@@ -1,5 +1,6 @@
 package mekanism.common.registration.impl;
 
+import net.minecraft.core.Registry;
 import java.util.function.Supplier;
 import mekanism.common.entity.EntityRobit;
 import mekanism.common.inventory.container.entity.IEntityContainer;
@@ -19,13 +20,12 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 
 public class ContainerTypeDeferredRegister extends WrappedDeferredRegister<MenuType<?>> {
 
     public ContainerTypeDeferredRegister(String modid) {
-        super(modid, ForgeRegistries.MENU_TYPES);
+        super(modid, Registry.MENU);
     }
 
     public <TILE extends TileEntityMekanism> ContainerTypeRegistryObject<MekanismTileContainer<TILE>> register(INamedEntry nameProvider, Class<TILE> tileClass) {

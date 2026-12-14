@@ -12,10 +12,10 @@ import net.minecraft.advancements.critereon.DeserializationContext;
 import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.advancements.critereon.SerializationContext;
 import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.GsonHelper;
-import net.minecraftforge.registries.IForgeRegistry;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -43,11 +43,11 @@ public class ChangeRobitSkinTrigger extends SimpleCriterionTrigger<ChangeRobitSk
             if (registryName == null) {
                 throw new JsonSyntaxException("Expected property '" + JsonConstants.SKIN + "' to be a valid resource location, was: '" + name + "'.");
             }
-            IForgeRegistry<RobitSkin> registry = MekanismAPI.robitSkinRegistry();
+            Registry<RobitSkin> registry = MekanismAPI.robitSkinRegistry();
             if (!registry.containsKey(registryName)) {
                 throw new JsonSyntaxException("No robit skin registered for name '" + registryName + "'.");
             }
-            skin = registry.getValue(registryName);
+            skin = registry.get(registryName);
         } else {
             skin = null;
         }

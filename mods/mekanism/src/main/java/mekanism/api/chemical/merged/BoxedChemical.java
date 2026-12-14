@@ -50,10 +50,10 @@ public class BoxedChemical implements IHasTextComponent {
     public static BoxedChemical read(FriendlyByteBuf buffer) {
         ChemicalType chemicalType = buffer.readEnum(ChemicalType.class);
         return new BoxedChemical(chemicalType, switch (chemicalType) {
-            case GAS -> buffer.readRegistryIdSafe(Gas.class);
-            case INFUSION -> buffer.readRegistryIdSafe(InfuseType.class);
-            case PIGMENT -> buffer.readRegistryIdSafe(Pigment.class);
-            case SLURRY -> buffer.readRegistryIdSafe(Slurry.class);
+            case GAS -> buffer.readById(MekanismAPI.gasRegistry());
+            case INFUSION -> buffer.readById(MekanismAPI.infuseTypeRegistry());
+            case PIGMENT -> buffer.readById(MekanismAPI.pigmentRegistry());
+            case SLURRY -> buffer.readById(MekanismAPI.slurryRegistry());
         });
     }
 
@@ -122,10 +122,10 @@ public class BoxedChemical implements IHasTextComponent {
     public void write(FriendlyByteBuf buffer) {
         buffer.writeEnum(chemicalType);
         switch (chemicalType) {
-            case GAS -> buffer.writeRegistryId(MekanismAPI.gasRegistry(), (Gas) chemical);
-            case INFUSION -> buffer.writeRegistryId(MekanismAPI.infuseTypeRegistry(), (InfuseType) chemical);
-            case PIGMENT -> buffer.writeRegistryId(MekanismAPI.pigmentRegistry(), (Pigment) chemical);
-            case SLURRY -> buffer.writeRegistryId(MekanismAPI.slurryRegistry(), (Slurry) chemical);
+            case GAS -> buffer.writeId(MekanismAPI.gasRegistry(), (Gas) chemical);
+            case INFUSION -> buffer.writeId(MekanismAPI.infuseTypeRegistry(), (InfuseType) chemical);
+            case PIGMENT -> buffer.writeId(MekanismAPI.pigmentRegistry(), (Pigment) chemical);
+            case SLURRY -> buffer.writeId(MekanismAPI.slurryRegistry(), (Slurry) chemical);
         }
     }
 

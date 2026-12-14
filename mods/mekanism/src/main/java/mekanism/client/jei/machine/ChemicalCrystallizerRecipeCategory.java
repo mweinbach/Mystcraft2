@@ -28,6 +28,7 @@ import mekanism.client.jei.MekanismJEIRecipeType;
 import mekanism.common.inventory.container.slot.SlotOverlay;
 import mekanism.common.registries.MekanismBlocks;
 import mekanism.common.tags.MekanismTags;
+import mekanism.common.tags.RegistryTag;
 import mekanism.common.tags.TagUtils;
 import mekanism.common.tile.component.config.DataType;
 import mezz.jei.api.constants.VanillaTypes;
@@ -39,11 +40,10 @@ import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
+import net.minecraft.core.Registry;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.tags.ITag;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -95,13 +95,13 @@ public class ChemicalCrystallizerRecipeCategory extends BaseRecipeCategory<Chemi
             initChemical(builder, MekanismJEI.TYPE_PIGMENT, ingredient);
         } else if (input instanceof SlurryStackIngredient ingredient) {
             initChemical(builder, MekanismJEI.TYPE_SLURRY, ingredient);
-            Set<ITag<Item>> tags = new HashSet<>();
+            Set<RegistryTag<Item>> tags = new HashSet<>();
             for (SlurryStack slurryStack : ingredient.getRepresentations()) {
                 Slurry slurry = slurryStack.getType();
                 if (!MekanismTags.Slurries.DIRTY_LOOKUP.contains(slurry)) {
                     TagKey<Item> oreTag = slurry.getOreTag();
                     if (oreTag != null) {
-                        tags.add(TagUtils.tag(ForgeRegistries.ITEMS, oreTag));
+                        tags.add(TagUtils.tag(Registry.ITEM, oreTag));
                     }
                 }
             }

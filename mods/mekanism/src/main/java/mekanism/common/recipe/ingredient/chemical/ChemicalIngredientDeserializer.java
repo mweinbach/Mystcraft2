@@ -8,7 +8,6 @@ import com.google.gson.JsonSyntaxException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.IntFunction;
 import mekanism.api.JsonConstants;
@@ -41,7 +40,6 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
-import net.minecraftforge.registries.tags.ITagManager;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -166,12 +164,10 @@ public class ChemicalIngredientDeserializer<CHEMICAL extends Chemical<CHEMICAL>,
                 throw new JsonSyntaxException("Expected amount to be greater than zero.");
             }
             ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, JsonConstants.TAG));
-            Optional<ITagManager<CHEMICAL>> manager = tags.getManager();
-            if (manager.isEmpty()) {
-                throw new JsonSyntaxException("Unexpected error trying to retrieve the chemical tag manager.");
+            if (tags.getRegistry().isEmpty()) {
+                throw new JsonSyntaxException("Unexpected error trying to retrieve the chemical registry.");
             }
-            ITagManager<CHEMICAL> tagManager = manager.get();
-            TagKey<CHEMICAL> key = tagManager.createTagKey(resourceLocation);
+            TagKey<CHEMICAL> key = tags.tag(resourceLocation);
             return ingredientCreator.from(key, amount);
         }
         throw new JsonSyntaxException("Expected to receive a resource location representing either a tag or " + getNameWithPrefix() + ".");

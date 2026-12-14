@@ -1,17 +1,17 @@
 package mekanism.common.registration.impl;
 
+import mekanism.common.registration.ForgeOnlyRegistries;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import mekanism.common.registration.WrappedDeferredRegister;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.syncher.EntityDataSerializer;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 
 public class DataSerializerDeferredRegister extends WrappedDeferredRegister<EntityDataSerializer<?>> {
 
     public DataSerializerDeferredRegister(String modid) {
-        super(modid, ForgeRegistries.Keys.ENTITY_DATA_SERIALIZERS);
+        super(modid, ForgeOnlyRegistries.ENTITY_DATA_SERIALIZERS);
     }
 
     public <T extends Enum<T>> DataSerializerRegistryObject<T> registerEnum(String name, Class<T> enumClass) {

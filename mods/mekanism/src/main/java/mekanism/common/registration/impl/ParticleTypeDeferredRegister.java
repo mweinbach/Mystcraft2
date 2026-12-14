@@ -1,16 +1,16 @@
 package mekanism.common.registration.impl;
 
+import net.minecraft.core.Registry;
 import java.util.function.Supplier;
 import mekanism.common.registration.WrappedDeferredRegister;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraftforge.registries.ForgeRegistries;
 
 public class ParticleTypeDeferredRegister extends WrappedDeferredRegister<ParticleType<?>> {
 
     public ParticleTypeDeferredRegister(String modid) {
-        super(modid, ForgeRegistries.PARTICLE_TYPES);
+        super(modid, Registry.PARTICLE_TYPE);
     }
 
     public ParticleTypeRegistryObject<SimpleParticleType, SimpleParticleType> registerBasicParticle(String name) {
