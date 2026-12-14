@@ -13,8 +13,9 @@ import java.util.Locale;
 import java.util.UUID;
 
 /**
- * A block on someone's grid. The player who places it owns it; if that player is on a scoreboard team
- * the block joins the team's shared grid instead, and follows the player when they change teams.
+ * A block on someone's grid. The player who places it owns it; if that player is in a Grid Power share
+ * group the block joins the group's grid, otherwise if they are on a scoreboard team it joins the team's
+ * grid (see {@link GridKeys}). It follows the player when they join or leave a group or team.
  * Blocks with no owner (placed by commands, structures or machines) belong to no grid.
  */
 public abstract class GridBlockEntity extends BlockEntity {
@@ -56,10 +57,16 @@ public abstract class GridBlockEntity extends BlockEntity {
         String key = gridKey(server);
         if (key == null) return Component.translatable("message.gridwright.grid.no_owner");
         GridSnapshot grid = GridManager.get(server).snapshot(key);
-        Component name = key.startsWith("team:") ? Component.translatable("message.gridwright.grid.team", key.substring(5))
-                : Component.literal(ownerName.isEmpty() ? owner.toString() : ownerName);
         return Component.translatable(grid.powered() ? "message.gridwright.grid.status" : "message.gridwright.grid.overloaded",
-                name, format(grid.capacity()), format(grid.demand()));
+                gridName(server, key, owner, ownerName), format(grid.capacity()), format(grid.demand()));
+    }
+
+    /** How the readout names the grid {@code key} of the player {@code owner} called {@code ownerName}. */
+    public static Component gridName(MinecraftServer server, String key, UUID owner, String ownerName) {
+        if (key.startsWith("team:")) return Component.translatable("message.gridwright.grid.team", key.substring(5));
+        ShareGroups.Group group = ShareGroups.get(server).byKey(key).orElse(null);
+        if (group != null) return Component.translatable("message.gridwright.grid.shared", group.ownerName(), group.size());
+        return Component.literal(ownerName.isEmpty() ? owner.toString() : ownerName);
     }
 
     public static String format(double gp) {
