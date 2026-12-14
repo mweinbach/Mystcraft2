@@ -6,8 +6,6 @@ import java.util.Map;
 import moze_intel.projecte.PECore;
 import moze_intel.projecte.api.nbt.INBTProcessor;
 import moze_intel.projecte.config.value.CachedBooleanValue;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.fml.config.ModConfig.Type;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -34,11 +32,11 @@ public class NBTProcessorConfig extends BasePEConfig {
 		}
 	}
 
-	private final ForgeConfigSpec configSpec;
+	private final PEConfigSpec configSpec;
 	private final Map<String, ProcessorConfig> processorConfigs = new HashMap<>();
 
 	private NBTProcessorConfig(@NotNull List<INBTProcessor> processors) {
-		ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
+		PEConfigSpec.Builder builder = new PEConfigSpec.Builder();
 		builder.comment("This config is used to control which NBT Processors get used, and which ones actually contribute to the persistent NBT data that gets " +
 						"saved to knowledge/copied in a condenser.",
 				"To disable an NBT Processor set the '" + ENABLED + "' option for it to false.",
@@ -97,18 +95,13 @@ public class NBTProcessorConfig extends BasePEConfig {
 	}
 
 	@Override
-	public ForgeConfigSpec getConfigSpec() {
+	public PEConfigSpec getConfigSpec() {
 		return configSpec;
 	}
 
 	@Override
-	public Type getConfigType() {
-		return Type.SERVER;
-	}
-
-	@Override
-	public boolean addToContainer() {
-		return false;
+	public PEConfigType getConfigType() {
+		return PEConfigType.SERVER;
 	}
 
 	private static class ProcessorConfig {
@@ -117,7 +110,7 @@ public class NBTProcessorConfig extends BasePEConfig {
 		@Nullable
 		public final CachedBooleanValue persistent;
 
-		private ProcessorConfig(IPEConfig config, ForgeConfigSpec.Builder builder, INBTProcessor processor) {
+		private ProcessorConfig(IPEConfig config, PEConfigSpec.Builder builder, INBTProcessor processor) {
 			builder.comment(processor.getDescription()).push(processor.getName());
 			enabled = CachedBooleanValue.wrap(config, builder.define(ENABLED, processor.isAvailable()));
 			if (processor.hasPersistentNBT()) {

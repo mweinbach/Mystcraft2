@@ -1,9 +1,9 @@
 package moze_intel.projecte.api.nss;
 
-import com.mojang.datafixers.util.Either;
 import java.util.Optional;
 import java.util.function.Function;
 import net.minecraft.core.HolderSet.Named;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -11,8 +11,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.tags.ITag;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -62,7 +60,7 @@ public final class NSSItem extends AbstractNBTNSSTag<Item> {
 		if (item == Items.AIR) {
 			throw new IllegalArgumentException("Can't make NSSItem with empty stack");
 		}
-		ResourceLocation registryName = ForgeRegistries.ITEMS.getKey(item);
+		ResourceLocation registryName = Registry.ITEM.getKey(item);
 		if (registryName == null) {
 			throw new IllegalArgumentException("Can't make an NSSItem with an unregistered item");
 		}
@@ -122,8 +120,8 @@ public final class NSSItem extends AbstractNBTNSSTag<Item> {
 
 	@NotNull
 	@Override
-	protected Optional<Either<Named<Item>, ITag<Item>>> getTag() {
-		return getTag(ForgeRegistries.ITEMS);
+	protected Optional<Named<Item>> getTag() {
+		return getTag(Registry.ITEM);
 	}
 
 	@Override

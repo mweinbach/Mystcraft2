@@ -20,7 +20,6 @@ import moze_intel.projecte.api.capabilities.item.IPedestalItem;
 import moze_intel.projecte.api.capabilities.item.IProjectileShooter;
 import moze_intel.projecte.api.nss.AbstractNSSTag;
 import moze_intel.projecte.config.CustomEMCParser;
-import moze_intel.projecte.config.PEModConfig;
 import moze_intel.projecte.config.ProjectEConfig;
 import moze_intel.projecte.emc.EMCMappingHandler;
 import moze_intel.projecte.emc.json.NSSSerializer;
@@ -63,7 +62,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockSource;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Registry;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
@@ -104,12 +102,9 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.registries.RegisterEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -149,17 +144,19 @@ public class PECore {
 		modEventBus.addListener(this::commonSetup);
 		modEventBus.addListener(this::imcQueue);
 		modEventBus.addListener(IMCHandler::handleMessages);
-		modEventBus.addListener(this::onConfigLoad);
 		modEventBus.addListener(this::registerCapabilities);
-		modEventBus.addListener(this::registerRecipeSerializers);
-		PEBlocks.BLOCKS.register(modEventBus);
-		PEContainerTypes.CONTAINER_TYPES.register(modEventBus);
-		PEEntityTypes.ENTITY_TYPES.register(modEventBus);
-		PEItems.ITEMS.register(modEventBus);
-		PERecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
-		PESoundEvents.SOUND_EVENTS.register(modEventBus);
-		PEArgumentTypes.ARGUMENT_TYPES.register(modEventBus);
-		PEBlockEntityTypes.BLOCK_ENTITY_TYPES.register(modEventBus);
+		//Register our content: blocks before the items that place them, and before the block entity types that use them
+		PESoundEvents.SOUND_EVENTS.register();
+		PEBlocks.BLOCKS.register();
+		PEItems.ITEMS.register();
+		PEEntityTypes.ENTITY_TYPES.register();
+		PEBlockEntityTypes.BLOCK_ENTITY_TYPES.register();
+		PEContainerTypes.CONTAINER_TYPES.register();
+		PERecipeSerializers.RECIPE_SERIALIZERS.register();
+		PEArgumentTypes.ARGUMENT_TYPES.register();
+		//Add our recipe condition serializers
+		CraftingHelper.register(TomeEnabledCondition.SERIALIZER);
+		CraftingHelper.register(FullKleinStarsCondition.SERIALIZER);
 		MinecraftForge.EVENT_BUS.addListener(this::addReloadListeners);
 		MinecraftForge.EVENT_BUS.addListener(this::tagsUpdated);
 		MinecraftForge.EVENT_BUS.addListener(this::registerCommands);
@@ -168,14 +165,6 @@ public class PECore {
 
 		//Register our config files
 		ProjectEConfig.register();
-	}
-
-	private void registerRecipeSerializers(RegisterEvent event) {
-		event.register(Registry.RECIPE_SERIALIZER_REGISTRY, helper -> {
-			//Add our condition serializers
-			CraftingHelper.register(TomeEnabledCondition.SERIALIZER);
-			CraftingHelper.register(FullKleinStarsCondition.SERIALIZER);
-		});
 	}
 
 	private void registerCapabilities(RegisterCapabilitiesEvent event) {
@@ -310,16 +299,6 @@ public class PECore {
 		WorldTransmutations.init();
 		NSSSerializer.init();
 		IntegrationHelper.sendIMCMessages(event);
-	}
-
-	private void onConfigLoad(ModConfigEvent configEvent) {
-		//Note: We listen to both the initial load and the reload, so as to make sure that we fix any accidentally
-		// cached values from calls before the initial loading
-		ModConfig config = configEvent.getConfig();
-		//Make sure it is for the same modid as us
-		if (config.getModId().equals(MODID) && config instanceof PEModConfig peConfig) {
-			peConfig.clearCache(configEvent);
-		}
 	}
 
 	private void tagsUpdated(TagsUpdatedEvent event) {

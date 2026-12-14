@@ -8,6 +8,7 @@ import moze_intel.projecte.gameObjs.items.armor.GemChest;
 import moze_intel.projecte.gameObjs.items.armor.GemFeet;
 import moze_intel.projecte.gameObjs.items.armor.GemHelmet;
 import moze_intel.projecte.handlers.InternalAbilities;
+import moze_intel.projecte.network.PacketContext;
 import moze_intel.projecte.network.packets.IPEPacket;
 import moze_intel.projecte.utils.PEKeybind;
 import moze_intel.projecte.utils.PlayerHelper;
@@ -20,12 +21,11 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.util.NonNullPredicate;
-import net.minecraftforge.network.NetworkEvent;
 
 public record KeyPressPKT(PEKeybind key) implements IPEPacket {
 
 	@Override
-	public void handle(NetworkEvent.Context context) {
+	public void handle(PacketContext context) {
 		ServerPlayer player = context.getSender();
 		if (player == null || player.isSpectator()) {
 			return;

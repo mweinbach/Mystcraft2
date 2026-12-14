@@ -15,6 +15,7 @@ import moze_intel.projecte.api.nss.NSSFluid;
 import moze_intel.projecte.api.nss.NSSItem;
 import moze_intel.projecte.api.nss.NormalizedSimpleStack;
 import moze_intel.projecte.utils.ItemInfoHelper;
+import net.minecraft.core.Registry;
 import net.minecraft.server.ReloadableServerResources;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.tags.FluidTags;
@@ -30,7 +31,6 @@ import net.minecraftforge.common.brewing.BrewingRecipeRegistry;
 import net.minecraftforge.common.brewing.IBrewingRecipe;
 import net.minecraftforge.common.brewing.VanillaBrewingRecipe;
 import net.minecraftforge.fluids.FluidType;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 
 @EMCMapper
@@ -85,7 +85,7 @@ public class BrewingMapper implements IEMCMapper<NormalizedSimpleStack, Long> {
 				}
 			}
 		}
-		for (Potion potion : ForgeRegistries.POTIONS.getValues()) {
+		for (Potion potion : Registry.POTION) {
 			for (ItemInfo input : inputs) {
 				allInputs.add(ItemInfoHelper.makeWithPotion(input, potion));
 			}

@@ -21,7 +21,6 @@ accessible field net/minecraft/world/item/alchemy/PotionBrewing$Mix to Ljava/lan
 
 # ProjectE: Mind Stone drains orbs; argument infos are recorded by class as Forge does.
 accessible field net/minecraft/world/entity/ExperienceOrb value I
-accessible field net/minecraft/commands/synchronization/ArgumentTypeInfos BY_CLASS Ljava/util/Map;
 
 # Read by the port's Forge API mirror (ports.projecte.lib) and Fabric mixins.
 accessible field net/minecraft/client/KeyMapping isDown Z

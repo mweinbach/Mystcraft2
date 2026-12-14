@@ -1,17 +1,15 @@
 package moze_intel.projecte.api.nss;
 
-import com.mojang.datafixers.util.Either;
 import java.util.Optional;
 import java.util.function.Function;
 import net.minecraft.core.HolderSet.Named;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.tags.ITag;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -49,7 +47,7 @@ public final class NSSFluid extends AbstractNBTNSSTag<Fluid> {
 		if (fluid == Fluids.EMPTY) {
 			throw new IllegalArgumentException("Can't make NSSFluid with an empty fluid");
 		}
-		ResourceLocation registryName = ForgeRegistries.FLUIDS.getKey(fluid);
+		ResourceLocation registryName = Registry.FLUID.getKey(fluid);
 		if (registryName == null) {
 			throw new IllegalArgumentException("Can't make an NSSFluid with an unregistered fluid");
 		}
@@ -108,8 +106,8 @@ public final class NSSFluid extends AbstractNBTNSSTag<Fluid> {
 
 	@NotNull
 	@Override
-	protected Optional<Either<Named<Fluid>, ITag<Fluid>>> getTag() {
-		return getTag(ForgeRegistries.FLUIDS);
+	protected Optional<Named<Fluid>> getTag() {
+		return getTag(Registry.FLUID);
 	}
 
 	@Override

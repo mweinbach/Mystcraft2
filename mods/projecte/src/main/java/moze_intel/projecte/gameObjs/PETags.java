@@ -13,7 +13,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.common.Tags;
-import net.minecraftforge.registries.ForgeRegistries;
 
 public class PETags {
 
@@ -43,7 +42,7 @@ public class PETags {
 		 * Items in this tag will be used for the various collector fuel upgrade recipes.
 		 */
 		public static final TagKey<Item> COLLECTOR_FUEL = tag("collector_fuel");
-		public static final LazyTagLookup<Item> COLLECTOR_FUEL_LOOKUP = LazyTagLookup.create(ForgeRegistries.ITEMS, COLLECTOR_FUEL);
+		public static final LazyTagLookup<Item> COLLECTOR_FUEL_LOOKUP = LazyTagLookup.create(Registry.ITEM, COLLECTOR_FUEL);
 		/**
 		 * Items in this tag can have their NBT tags duped by condensers and transmutation tables
 		 */
@@ -90,8 +89,8 @@ public class PETags {
 		public static final TagKey<Item> TOOLS_MORNING_STARS_RED_MATTER = forgeTag("tools/morning_stars/red_matter");
 
 		//Lazy lookups
-		public static final LazyTagLookup<Item> ORES_LOOKUP = LazyTagLookup.create(ForgeRegistries.ITEMS, Tags.Items.ORES);
-		public static final LazyTagLookup<Item> RAW_ORES_LOOKUP = LazyTagLookup.create(ForgeRegistries.ITEMS, Tags.Items.RAW_MATERIALS);
+		public static final LazyTagLookup<Item> ORES_LOOKUP = LazyTagLookup.create(Registry.ITEM, Tags.Items.ORES);
+		public static final LazyTagLookup<Item> RAW_ORES_LOOKUP = LazyTagLookup.create(Registry.ITEM, Tags.Items.RAW_MATERIALS);
 
 		private static TagKey<Item> tag(String name) {
 			return ItemTags.create(PECore.rl(name));
@@ -188,7 +187,7 @@ public class PETags {
 		 * Block Entity Types added will not receive extra ticks from the Watch of Flowing Time
 		 */
 		public static final TagKey<BlockEntityType<?>> BLACKLIST_TIME_WATCH = tag("blacklist/time_watch");
-		public static final LazyTagLookup<BlockEntityType<?>> BLACKLIST_TIME_WATCH_LOOKUP = LazyTagLookup.create(ForgeRegistries.BLOCK_ENTITY_TYPES, BLACKLIST_TIME_WATCH);
+		public static final LazyTagLookup<BlockEntityType<?>> BLACKLIST_TIME_WATCH_LOOKUP = LazyTagLookup.create(Registry.BLOCK_ENTITY_TYPE, BLACKLIST_TIME_WATCH);
 
 		private static TagKey<BlockEntityType<?>> tag(String name) {
 			return TagKey.create(Registry.BLOCK_ENTITY_TYPE_REGISTRY, PECore.rl(name));

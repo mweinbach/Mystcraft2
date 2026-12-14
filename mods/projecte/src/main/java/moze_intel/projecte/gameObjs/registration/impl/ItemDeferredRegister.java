@@ -1,5 +1,6 @@
 package moze_intel.projecte.gameObjs.registration.impl;
 
+import java.util.Arrays;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
@@ -7,16 +8,16 @@ import moze_intel.projecte.PECore;
 import moze_intel.projecte.gameObjs.registration.WrappedDeferredRegister;
 import moze_intel.projecte.gameObjs.registries.PEItems;
 import moze_intel.projecte.utils.text.PELang;
+import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 
 public class ItemDeferredRegister extends WrappedDeferredRegister<Item> {
 
-	private static final CreativeModeTab creativeTab = new CreativeModeTab(PECore.MODID) {
+	private static final CreativeModeTab creativeTab = new CreativeModeTab(nextTabId(), PECore.MODID) {
 		@NotNull
 		@Override
 		public ItemStack makeIcon() {
@@ -31,8 +32,17 @@ public class ItemDeferredRegister extends WrappedDeferredRegister<Item> {
 		}
 	};
 
+	/**
+	 * Appends a slot for ProjectE's tab to {@link CreativeModeTab#TABS} (made mutable by the access widener); Fabric API's
+	 * creative inventory pages through the tabs past vanilla's twelve.
+	 */
+	private static synchronized int nextTabId() {
+		CreativeModeTab.TABS = Arrays.copyOf(CreativeModeTab.TABS, CreativeModeTab.TABS.length + 1);
+		return CreativeModeTab.TABS.length - 1;
+	}
+
 	public ItemDeferredRegister(String modid) {
-		super(ForgeRegistries.ITEMS, modid);
+		super(Registry.ITEM, modid);
 	}
 
 	public static Item.Properties getBaseProperties() {

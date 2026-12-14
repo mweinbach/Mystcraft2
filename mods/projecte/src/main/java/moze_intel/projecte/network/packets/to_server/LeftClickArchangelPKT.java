@@ -1,16 +1,16 @@
 package moze_intel.projecte.network.packets.to_server;
 
 import moze_intel.projecte.gameObjs.items.rings.ArchangelSmite;
+import moze_intel.projecte.network.PacketContext;
 import moze_intel.projecte.network.packets.IPEPacket;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkEvent;
 
 public class LeftClickArchangelPKT implements IPEPacket {
 
 	@Override
-	public void handle(NetworkEvent.Context context) {
+	public void handle(PacketContext context) {
 		Player player = context.getSender();
 		if (player != null) {
 			ItemStack main = player.getMainHandItem();

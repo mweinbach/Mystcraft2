@@ -3,16 +3,16 @@ package moze_intel.projecte.network.packets.to_client;
 import java.util.ArrayList;
 import java.util.List;
 import moze_intel.projecte.emc.FuelMapper;
+import moze_intel.projecte.network.PacketContext;
 import moze_intel.projecte.network.packets.IPEPacket;
+import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.registries.ForgeRegistries;
 
 public record SyncFuelMapperPKT(List<Item> items) implements IPEPacket {
 
 	@Override
-	public void handle(NetworkEvent.Context context) {
+	public void handle(PacketContext context) {
 		FuelMapper.setFuelMap(items);
 	}
 
@@ -20,7 +20,7 @@ public record SyncFuelMapperPKT(List<Item> items) implements IPEPacket {
 	public void encode(FriendlyByteBuf buffer) {
 		buffer.writeVarInt(items.size());
 		for (Item item : items) {
-			buffer.writeRegistryIdUnsafe(ForgeRegistries.ITEMS, item);
+			buffer.writeId(Registry.ITEM, item);
 		}
 	}
 
@@ -28,7 +28,7 @@ public record SyncFuelMapperPKT(List<Item> items) implements IPEPacket {
 		int size = buffer.readVarInt();
 		List<Item> items = new ArrayList<>(size);
 		for (int i = 0; i < size; i++) {
-			items.add(buffer.readRegistryIdUnsafe(ForgeRegistries.ITEMS));
+			items.add(buffer.readById(Registry.ITEM));
 		}
 		return new SyncFuelMapperPKT(items);
 	}

@@ -1,13 +1,12 @@
 package moze_intel.projecte.utils;
 
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.IForgeRegistry;
 
 public class RegistryUtils {
 
@@ -15,7 +14,7 @@ public class RegistryUtils {
     }
 
     public static ResourceLocation getName(Item element) {
-        return getName(ForgeRegistries.ITEMS, element);
+        return getName(Registry.ITEM, element);
     }
 
     public static String getPath(Item element) {
@@ -23,7 +22,7 @@ public class RegistryUtils {
     }
 
     public static ResourceLocation getName(Block element) {
-        return getName(ForgeRegistries.BLOCKS, element);
+        return getName(Registry.BLOCK, element);
     }
 
     public static String getPath(Block element) {
@@ -31,18 +30,18 @@ public class RegistryUtils {
     }
 
     public static ResourceLocation getName(EntityType<?> element) {
-        return getName(ForgeRegistries.ENTITY_TYPES, element);
+        return getName(Registry.ENTITY_TYPE, element);
     }
 
     public static ResourceLocation getName(Potion element) {
-        return getName(ForgeRegistries.POTIONS, element);
+        return getName(Registry.POTION, element);
     }
 
     public static ResourceLocation getName(RecipeSerializer<?> element) {
-        return getName(ForgeRegistries.RECIPE_SERIALIZERS, element);
+        return getName(Registry.RECIPE_SERIALIZER, element);
     }
 
-    private static <T> ResourceLocation getName(IForgeRegistry<T> registry, T element) {
+    private static <T> ResourceLocation getName(Registry<T> registry, T element) {
         return registry.getKey(element);
     }
 }

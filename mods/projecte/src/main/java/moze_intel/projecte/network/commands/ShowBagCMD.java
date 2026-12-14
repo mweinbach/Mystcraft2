@@ -20,6 +20,7 @@ import moze_intel.projecte.gameObjs.registries.PEItems;
 import moze_intel.projecte.impl.capability.AlchBagImpl;
 import moze_intel.projecte.network.commands.argument.ColorArgument;
 import moze_intel.projecte.utils.LogicalSides;
+import moze_intel.projecte.utils.MenuHelper;
 import moze_intel.projecte.utils.text.PELang;
 import moze_intel.projecte.utils.text.TextComponentUtil;
 import net.minecraft.commands.CommandBuildContext;
@@ -40,7 +41,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraftforge.items.IItemHandlerModifiable;
-import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 
 public class ShowBagCMD {
@@ -68,7 +68,7 @@ public class ShowBagCMD {
 	}
 
 	private static int showBag(ServerPlayer senderPlayer, MenuProvider container) {
-		NetworkHooks.openScreen(senderPlayer, container, b -> {
+		MenuHelper.openMenu(senderPlayer, container, b -> {
 			b.writeBoolean(false);
 			b.writeBoolean(false);
 		});

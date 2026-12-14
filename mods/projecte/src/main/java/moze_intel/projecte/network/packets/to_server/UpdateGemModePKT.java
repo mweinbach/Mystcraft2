@@ -1,17 +1,17 @@
 package moze_intel.projecte.network.packets.to_server;
 
 import moze_intel.projecte.gameObjs.items.GemEternalDensity;
+import moze_intel.projecte.network.PacketContext;
 import moze_intel.projecte.network.packets.IPEPacket;
 import moze_intel.projecte.utils.Constants;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkEvent;
 
 public record UpdateGemModePKT(boolean mode) implements IPEPacket {
 
 	@Override
-	public void handle(NetworkEvent.Context context) {
+	public void handle(PacketContext context) {
 		Player player = context.getSender();
 		if (player != null) {
 			ItemStack stack = player.getMainHandItem();

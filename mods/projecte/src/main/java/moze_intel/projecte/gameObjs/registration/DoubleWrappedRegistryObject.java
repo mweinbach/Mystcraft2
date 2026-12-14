@@ -1,16 +1,15 @@
 package moze_intel.projecte.gameObjs.registration;
 
-import net.minecraftforge.registries.RegistryObject;
 import org.jetbrains.annotations.NotNull;
 
 public class DoubleWrappedRegistryObject<PRIMARY, SECONDARY> implements INamedEntry {
 
 	@NotNull
-	private final RegistryObject<PRIMARY> primaryRO;
+	private final RegistryEntry<PRIMARY> primaryRO;
 	@NotNull
-	private final RegistryObject<SECONDARY> secondaryRO;
+	private final RegistryEntry<SECONDARY> secondaryRO;
 
-	public DoubleWrappedRegistryObject(@NotNull RegistryObject<PRIMARY> primaryRO, @NotNull RegistryObject<SECONDARY> secondaryRO) {
+	public DoubleWrappedRegistryObject(@NotNull RegistryEntry<PRIMARY> primaryRO, @NotNull RegistryEntry<SECONDARY> secondaryRO) {
 		this.primaryRO = primaryRO;
 		this.secondaryRO = secondaryRO;
 	}

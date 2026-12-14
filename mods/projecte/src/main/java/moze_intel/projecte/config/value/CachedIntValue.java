@@ -2,7 +2,7 @@ package moze_intel.projecte.config.value;
 
 import java.util.function.IntSupplier;
 import moze_intel.projecte.config.IPEConfig;
-import net.minecraftforge.common.ForgeConfigSpec.ConfigValue;
+import moze_intel.projecte.config.PEConfigSpec.ConfigValue;
 
 /**
  * From Mekanism
