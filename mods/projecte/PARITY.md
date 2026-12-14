@@ -59,6 +59,7 @@ The port lands in phases, one pull request each:
 | Dark Matter armour takes 80% off damage that bypasses armour (Fabric: ProjectE's `PEEvents.LIVING_HURT` hook, fired by a mixin where Forge posted `LivingHurtEvent`) | `MatterGameTests.darkMatterArmourReducesDamage` |
 | The Gem Helmet's night vision and the Gem Boots' fall protection act on the armour tick | `MatterGameTests.gemArmourActsOnTheArmourTick` |
 | Gem Boots add movement speed through their attribute modifiers | `MatterGameTests.gemBootsAddMovementSpeed` |
+| Gem Boots' step assist raises the player's step height by 0.4, and taking them off lowers it again | `MatterGameTests.gemBootsStepAssistRaisesStepHeight` |
 | Active Soul, Body and Life Stones heal and feed their holder for EMC | `RingGameTests.soulStoneHealsItsHolder`, `bodyStoneFeedsItsHolder`, `lifeStoneHealsAndFeeds` |
 | The Mind Stone stores its holder's experience and gives it back | `RingGameTests.mindStoneStoresAndReturnsExperience` |
 | The Zero Ring freezes water | `RingGameTests.zeroRingFreezesWater` |
@@ -172,6 +173,11 @@ fuels burn for their own times in a vanilla furnace.
   recipes load on the server, and clients receive the server's choice with the recipe. Earlier port versions also evaluated Forge `conditions` and
   `forge:` ingredient types in every data pack; that emulation is gone, so a data pack that relies on Forge's formats
   needs the Fabric ones.
+- Fabric: step assist raises ProjectE's own `projecte:step_height_addition` attribute, not Forge's
+  `forge:step_height_addition`, so other mods that read Forge's attribute do not see it.
+- Fabric: the helmet toggle stays on Shift+X and the boots toggle on X, as upstream binds them with Forge's key
+  modifiers. The controls screen can rebind the key but not the Shift requirement, and shows the binding as
+  "Shift + X" in English only.
 
 ## Known gaps
 

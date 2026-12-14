@@ -8,7 +8,6 @@ import moze_intel.projecte.api.ItemInfo;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.util.INBTSerializable;
 import ports.projecte.inventory.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 
@@ -17,7 +16,17 @@ import org.jetbrains.annotations.NotNull;
  * <p>
  * Look an instance up with {@link moze_intel.projecte.api.capabilities.PECapabilities#KNOWLEDGE_CAPABILITY}.
  */
-public interface IKnowledgeProvider extends INBTSerializable<CompoundTag> {
+public interface IKnowledgeProvider {
+
+	/**
+	 * @return this provider's data, saved with the player
+	 */
+	CompoundTag serializeNBT();
+
+	/**
+	 * Replaces this provider's data with data {@link #serializeNBT()} wrote.
+	 */
+	void deserializeNBT(CompoundTag nbt);
 
 	/**
 	 * @return Whether the player has the "tome" flag set, meaning all knowledge checks automatically return true

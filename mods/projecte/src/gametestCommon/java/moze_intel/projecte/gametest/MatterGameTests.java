@@ -11,8 +11,10 @@ import com.google.common.collect.Multimap;
 import java.util.Collection;
 import moze_intel.projecte.api.capabilities.item.IItemCharge;
 import moze_intel.projecte.gameObjs.block_entities.DMFurnaceBlockEntity;
+import moze_intel.projecte.gameObjs.registries.PEAttributes;
 import moze_intel.projecte.gameObjs.registries.PEBlocks;
 import moze_intel.projecte.gameObjs.registries.PEItems;
+import moze_intel.projecte.handlers.InternalAbilities;
 import moze_intel.projecte.utils.Constants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,6 +27,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Sheep;
@@ -228,6 +231,28 @@ public class MatterGameTests {
         player.getInventory().tick();
         check(helper, player.hasEffect(MobEffects.NIGHT_VISION), "The Gem Helmet gave no night vision");
         check(helper, player.fallDistance == 0, "The Gem Boots left a fall distance of " + player.fallDistance);
+        helper.succeed();
+    }
+
+    /**
+     * Gem Boots with step assist on add 0.4 to the player's step height through ProjectE's step-height attribute, and
+     * taking them off removes it again.
+     */
+    @GameTest(template = TEMPLATE)
+    public static void gemBootsStepAssistRaisesStepHeight(GameTestHelper helper) {
+        ServerPlayer player = PEGameTestSupport.player(helper, "step_assist");
+        AttributeInstance stepHeight = player.getAttribute(PEAttributes.stepHeightAddition());
+        check(helper, stepHeight != null, "Players have no step-height attribute");
+        InternalAbilities abilities = InternalAbilities.CAPABILITY.find(player, null);
+        check(helper, abilities != null, "The player has no internal abilities");
+        ItemStack boots = new ItemStack(PEItems.GEM_BOOTS.get());
+        boots.getOrCreateTag().putBoolean(Constants.NBT_KEY_STEP_ASSIST, true);
+        player.setItemSlot(EquipmentSlot.FEET, boots);
+        abilities.tick();
+        check(helper, Math.abs(stepHeight.getValue() - 0.4) < 1e-6, "Step assist gave a step-height addition of " + stepHeight.getValue());
+        player.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
+        abilities.tick();
+        check(helper, stepHeight.getValue() == 0, "Removing the boots left a step-height addition of " + stepHeight.getValue());
         helper.succeed();
     }
 

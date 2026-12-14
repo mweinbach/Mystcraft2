@@ -165,7 +165,7 @@ public class GUITransmutation extends PEContainerScreen<TransmutationContainer> 
 			}
 			return this.textBoxFilter.mouseClicked(x, y, mouseButton);
 		}
-		Slot slotUnderMouse = getSlotUnderMouse();
+		Slot slotUnderMouse = hoveredSlot;
 		if (slotUnderMouse == null || (!slotUnderMouse.hasItem() && menu.getCarried().isEmpty())) {
 			textBoxFilter.setFocus(false);
 		}

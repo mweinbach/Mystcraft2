@@ -1,5 +1,6 @@
 package moze_intel.projecte;
 
+import java.util.HashMap;
 import java.util.function.Supplier;
 import mezz.jei.api.runtime.IRecipesGui;
 import moze_intel.projecte.events.ClientEvents;
@@ -156,7 +157,8 @@ public class ClientRegistration {
 
 	private static void addPropertyOverrides(ResourceLocation override, ItemPropertyFunction propertyGetter, ItemLike... itemProviders) {
 		for (ItemLike itemProvider : itemProviders) {
-			ItemProperties.register(itemProvider.asItem(), override, propertyGetter);
+			//Fabric: vanilla's ItemProperties.register is private; Fabric API's registry only takes clamped functions
+			ItemProperties.PROPERTIES.computeIfAbsent(itemProvider.asItem(), item -> new HashMap<>()).put(override, propertyGetter);
 		}
 	}
 

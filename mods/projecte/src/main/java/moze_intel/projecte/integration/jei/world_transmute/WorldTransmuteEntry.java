@@ -58,8 +58,9 @@ public class WorldTransmuteEntry {
 	}
 
 	private FluidVariant fluidFromBlock(Block block) {
-		if (block instanceof LiquidBlock liquidBlock) {
-			return FluidVariant.of(liquidBlock.getFluid());
+		if (block instanceof LiquidBlock) {
+			//Fabric: LiquidBlock's fluid is private; its default (level 0) state holds the source fluid
+			return FluidVariant.of(block.defaultBlockState().getFluidState().getType());
 		}
 		return FluidVariant.blank();
 	}

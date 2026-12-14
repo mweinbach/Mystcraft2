@@ -21,7 +21,7 @@ public class NBTProcessorConfig extends BasePEConfig {
 
 	/**
 	 * If the config has not already been initialized setup a config the with given list of {@link INBTProcessor}s and creates a dummy "server" config so that it will be
-	 * synced by the {@link net.minecraftforge.fml.config.ConfigTracker} from server to client.
+	 * synced by the config tracker from server to client.
 	 *
 	 * @implNote We register the dummy config as being owned by our mod container, but we don't tell the mod container about the dummy config so that it does not
 	 * overwrite our main server config.

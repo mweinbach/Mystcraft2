@@ -6,13 +6,13 @@ import net.fabricmc.fabric.api.lookup.v1.entity.EntityApiLookup;
 import moze_intel.projecte.config.ProjectEConfig;
 import moze_intel.projecte.gameObjs.items.IFlightProvider;
 import moze_intel.projecte.gameObjs.items.IStepAssister;
+import moze_intel.projecte.gameObjs.registries.PEAttributes;
 import moze_intel.projecte.gameObjs.registries.PEItems;
 import moze_intel.projecte.utils.PlayerHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
-import net.minecraftforge.common.ForgeMod;
 
 public final class InternalAbilities {
 
@@ -96,7 +96,7 @@ public final class InternalAbilities {
 			wasFlying = player.getAbilities().flying;
 		}
 
-		AttributeInstance attributeInstance = player.getAttribute(ForgeMod.STEP_HEIGHT_ADDITION.get());
+		AttributeInstance attributeInstance = player.getAttribute(PEAttributes.stepHeightAddition());
 		if (attributeInstance != null) {
 			AttributeModifier existing = attributeInstance.getModifier(STEP_ASSIST_MODIFIER_UUID);
 			if (shouldPlayerStep()) {

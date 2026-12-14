@@ -3,7 +3,6 @@ package moze_intel.projecte.api.capabilities;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.DyeColor;
-import net.minecraftforge.common.util.INBTSerializable;
 import ports.projecte.inventory.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 
@@ -14,7 +13,17 @@ import org.jetbrains.annotations.NotNull;
  * <p>
  * Look an instance up with {@link moze_intel.projecte.api.capabilities.PECapabilities#ALCH_BAG_CAPABILITY}.
  */
-public interface IAlchBagProvider extends INBTSerializable<CompoundTag> {
+public interface IAlchBagProvider {
+
+	/**
+	 * @return this provider's data, saved with the player
+	 */
+	CompoundTag serializeNBT();
+
+	/**
+	 * Replaces this provider's data with data {@link #serializeNBT()} wrote.
+	 */
+	void deserializeNBT(CompoundTag nbt);
 
 	/**
 	 * Note: modifying this clientside is not advised

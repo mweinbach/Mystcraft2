@@ -5,6 +5,7 @@
 package ports.projecte.fabric.mixin;
 
 import moze_intel.projecte.events.PEEvents;
+import moze_intel.projecte.gameObjs.registries.PEAttributes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -16,7 +17,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.projecte.lib.common.ForgeMod;
 
 /**
  * Fires ProjectE's living hooks in {@link PEEvents} (attack, hurt and jump) where Forge posted its living events, and
@@ -37,8 +37,7 @@ public abstract class LivingEntityMixin {
 
     @Inject(method = "createLivingAttributes", at = @At("RETURN"))
     private static void projecte$forgeAttributes(CallbackInfoReturnable<AttributeSupplier.Builder> cir) {
-        ForgeMod.registerAttributes();
-        cir.getReturnValue().add(ForgeMod.STEP_HEIGHT_ADDITION.get());
+        cir.getReturnValue().add(PEAttributes.stepHeightAddition());
     }
 
     @Inject(method = "hurt", at = @At("HEAD"), cancellable = true)

@@ -1,11 +1,12 @@
 package moze_intel.projecte.gameObjs.items;
 
 import moze_intel.projecte.gameObjs.EnumFuelType;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeType;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
+/**
+ * An alchemical fuel. Its burn time is registered in Fabric's fuel registry by the port's entrypoint (upstream overrode
+ * Forge's {@code getBurnTime}).
+ */
 public class AlchemicalFuel extends ItemPE {
 
 	@NotNull
@@ -16,8 +17,8 @@ public class AlchemicalFuel extends ItemPE {
 		this.fuelType = type;
 	}
 
-	@Override
-	public int getBurnTime(ItemStack stack, @Nullable RecipeType<?> recipeType) {
-		return fuelType.getBurnTime();
+	@NotNull
+	public EnumFuelType getFuelType() {
+		return fuelType;
 	}
 }
