@@ -20,7 +20,8 @@ import org.lwjgl.glfw.GLFW;
  * Port note: upstream relied on Forge's key modifiers and conflict contexts, which let several mappings share a key
  * (boost and sprint on left control, details and sneak on left shift). Vanilla delivers a key to one mapping only, so
  * Mekanism's bindings stay out of vanilla's key lookup ({@link #keepVanillaOwners}) and poll their own key once per
- * client tick instead, applying their context and modifier themselves. Vanilla's own mappings are untouched.
+ * client tick instead, applying their context and modifier themselves. A press counts only when vanilla routed it to
+ * the key mappings, as on Forge. Vanilla's own mappings are untouched.
  */
 @ParametersAreNotNullByDefault
 public class MekKeyBinding extends KeyMapping {
@@ -41,6 +42,7 @@ public class MekKeyBinding extends KeyMapping {
     private boolean down;
     private boolean physicallyDown;
     private boolean pendingPress;
+    private boolean eventDown;
 
     MekKeyBinding(String description, MekKeyConflictContext keyConflictContext, MekKeyModifier keyModifier, InputConstants.Key key, String category,
           @Nullable BiConsumer<KeyMapping, Boolean> onKeyDown, @Nullable Consumer<KeyMapping> onKeyUp, @Nullable BooleanSupplier toggleable, boolean repeating) {
@@ -106,13 +108,16 @@ public class MekKeyBinding extends KeyMapping {
     }
 
     /**
-     * Called by the port's key mapping mixin for every key vanilla presses or releases. A press is remembered until the
-     * next poll, so a tap that starts and ends between two client ticks still runs the binding once.
+     * Called by the port's key mapping mixin for every key vanilla presses or releases through {@link KeyMapping#set}.
+     * Vanilla only routes keys there when no screen takes keyboard input, so typing in chat never reaches a binding, as
+     * on Forge. A press is also remembered until the next poll, so a tap that starts and ends between two client ticks
+     * still runs the binding once.
      */
     public static void onKeyEvent(InputConstants.Key key, boolean held) {
-        if (held) {
-            for (MekKeyBinding binding : ALL) {
-                if (key.equals(binding.getBoundKey())) {
+        for (MekKeyBinding binding : ALL) {
+            if (key.equals(binding.getBoundKey())) {
+                binding.eventDown = held;
+                if (held) {
                     binding.pendingPress = true;
                 }
             }
@@ -120,11 +125,11 @@ public class MekKeyBinding extends KeyMapping {
     }
 
     private void poll() {
-        boolean held = isPhysicallyDown();
+        //Down while vanilla reported the press and the key is still physically held, which also covers a missed release
+        boolean held = eventDown && isPhysicallyDown();
         if (pendingPress && !held && !physicallyDown) {
             //Pressed and released since the last poll: run the press, then the release
             update(true);
-            held = false;
         }
         pendingPress = false;
         update(held);
@@ -156,11 +161,14 @@ public class MekKeyBinding extends KeyMapping {
     }
 
     /**
-     * Vanilla still calls this when it presses or releases every mapping at once (opening and closing screens). The
-     * state comes from polling instead.
+     * Vanilla calls this when it releases every mapping at once (opening a screen, losing focus). Presses come from
+     * {@link #onKeyEvent} instead.
      */
     @Override
     public void setDown(boolean value) {
+        if (!value) {
+            eventDown = false;
+        }
     }
 
     @Override
