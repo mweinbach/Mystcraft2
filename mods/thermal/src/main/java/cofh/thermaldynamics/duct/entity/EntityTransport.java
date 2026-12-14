@@ -5,6 +5,7 @@ import cofh.thermaldynamics.duct.tiles.DuctToken;
 import cofh.thermaldynamics.duct.tiles.IDuctHolder;
 import cofh.thermaldynamics.multiblock.Route;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.ParticleTypes;
@@ -16,9 +17,15 @@ import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
@@ -34,8 +41,9 @@ import javax.annotation.Nullable;
  * (half a duct per tick at the directory's speed) and drops the rider out of the destination's forced side; the
  * client follows the synced position and predicts the next duct. Ported from Thermal Dynamics 1.12.
  * <p>
- * 1.12 shrank the rider to 0.25 blocks with a 0.35 eye height so the camera sat in the duct; on 1.19 the rider keeps
- * its size and {@link #positionRider} puts its eyes at the duct centre instead.
+ * As in 1.12 the rider is shrunk to 0.25 blocks with a 0.35 eye height while it rides ({@code ViaductRiderMixin});
+ * 1.12 then viewed from a separate camera entity at the duct centre, while here {@link #positionRider} puts the
+ * rider's eyes at the duct centre, which gives the same view.
  */
 public class EntityTransport extends Entity {
 
@@ -47,6 +55,12 @@ public class EntityTransport extends Entity {
 
     public static final int DUCT_LENGTH = 100;
     public static final int DUCT_LENGTH2 = 50;
+
+    /** 1.12's {@code DEFAULT_WIDTH}/{@code DEFAULT_HEIGHT} and rider eye height, applied by {@code ViaductRiderMixin}. */
+    public static final float DEFAULT_WIDTH = 0.25F;
+    public static final float DEFAULT_HEIGHT = 0.25F;
+    public static final float RIDER_EYE_HEIGHT = 0.35F;
+    public static final EntityDimensions RIDER_DIMENSIONS = EntityDimensions.fixed(DEFAULT_WIDTH, DEFAULT_HEIGHT);
 
     public int progress = 0;
     public byte direction = 7;
@@ -64,6 +78,18 @@ public class EntityTransport extends Entity {
     Route myPath;
     @Nullable
     BlockPos pos;
+
+    /**
+     * The leg after a dimensional link: the far Linking Viaduct and the route from it. Set when the destination is in
+     * another dimension; the traveller charges at the near Linking Viaduct, then {@link #teleport()}s.
+     */
+    @Nullable
+    ResourceKey<Level> remoteLevel;
+    @Nullable
+    BlockPos remotePos;
+    @Nullable
+    Route remotePath;
+    boolean teleportPending;
 
     boolean initSound;
     private boolean dataDirty;
@@ -114,16 +140,47 @@ public class EntityTransport extends Entity {
 
         level.addFreshEntity(this);
         passenger.startRiding(this, true);
-        loadRider(passenger);
+        if (rider == null) {
+            loadRider(passenger);
+        }
+        positionRider(passenger);
     }
 
+    /** The second leg of a trip through a dimensional link (see {@link DuctUnitTransport#sendEntityToDest}). */
+    public void setRemoteLeg(ResourceKey<Level> level, BlockPos pos, Route path) {
+
+        this.remoteLevel = level;
+        this.remotePos = pos.immutable();
+        this.remotePath = path;
+    }
+
+    public boolean hasRemoteLeg() {
+
+        return remoteLevel != null && remotePos != null && remotePath != null;
+    }
+
+    /**
+     * Records the rider's own size before it is shrunk (1.12 kept it to restore on dismount; here it sizes creatures
+     * in the renderer and the drop point below a duct), then shrinks it.
+     */
     @Override
     protected void addPassenger(Entity passenger) {
 
-        super.addPassenger(passenger);
-
-        if (rider == null && passenger instanceof Player) {
+        if (rider == null) {
             loadRider(passenger);
+        }
+        super.addPassenger(passenger);
+        passenger.refreshDimensions();
+    }
+
+    /** The rider has already left: recomputing its size restores the vanilla one. */
+    @Override
+    protected void removePassenger(Entity passenger) {
+
+        super.removePassenger(passenger);
+        passenger.refreshDimensions();
+        if (passenger == rider) {
+            rider = null;
         }
     }
 
@@ -190,6 +247,10 @@ public class EntityTransport extends Entity {
         if (pause > 0) {
             pause--;
             if (!level.isClientSide) {
+                if (pause == 0 && teleportPending) {
+                    teleport();
+                    return;
+                }
                 updateDataParameters();
             } else {
                 setPosition(0);
@@ -365,6 +426,83 @@ public class EntityTransport extends Entity {
         }
     }
 
+    /**
+     * Crosses a dimensional link: moves the vehicle and its rider to the far Linking Viaduct, keeping the rider seated,
+     * and continues along the far route. 1.12 wrote this as {@code teleport(DuctUnitTransport)} but never called it;
+     * the 1.19.2 version recreates the vehicle in the other level as {@code /tp} does for entities, and moves players
+     * with {@link ServerPlayer#teleportTo}.
+     */
+    public void teleport() {
+
+        teleportPending = false;
+        if (!(level instanceof ServerLevel serverLevel) || isRemoved() || !hasRemoteLeg()) {
+            return;
+        }
+        Entity rider = this.rider != null ? this.rider : getFirstPassenger();
+        ServerLevel destination = serverLevel.getServer().getLevel(remoteLevel);
+        DuctUnitTransportLinking far = destination == null ? null : IDuctHolder.getTokenFromTile(destination.getBlockEntity(remotePos), DuctToken.TRANSPORT) instanceof DuctUnitTransportLinking linking ? linking : null;
+        BlockEntity near = pos == null ? null : level.getBlockEntity(pos);
+        boolean linked = far != null && near != null && IDuctHolder.getTokenFromTile(near, DuctToken.TRANSPORT) instanceof DuctUnitTransportLinking nearLinking && nearLinking.getDimensionalLink(false) == far;
+        // A mock player (GameTests) cannot be moved to another level.
+        if (rider == null || !linked || (rider instanceof Player && !(rider instanceof ServerPlayer))) {
+            dropPassenger();
+            return;
+        }
+        Route path = remotePath;
+        double x = remotePos.getX() + 0.5, y = remotePos.getY() + 0.5, z = remotePos.getZ() + 0.5;
+
+        rider.stopRiding();
+        EntityTransport moved = TransportHandler.TRANSPORT.create(destination);
+        if (moved == null) {
+            discard();
+            return;
+        }
+        moved.restoreFrom(this);
+        moved.pos = remotePos;
+        moved.myPath = path;
+        moved.remoteLevel = null;
+        moved.remotePos = null;
+        moved.remotePath = null;
+        moved.teleportPending = false;
+        moved.reRoute = false;
+        moved.progress = DUCT_LENGTH2;
+        moved.pause = 0;
+        moved.oldDirection = direction;
+        if (path.hasNextDirection()) {
+            moved.direction = path.getNextDirection();
+        } else {
+            moved.reRoute = true;
+        }
+        moved.moveTo(x, y, z, getYRot(), getXRot());
+        destination.addDuringTeleport(moved);
+        remove(RemovalReason.CHANGED_DIMENSION);
+
+        destination.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(remotePos), 3, remotePos);
+
+        Entity movedRider;
+        if (rider instanceof ServerPlayer player) {
+            player.teleportTo(destination, x, y - player.getEyeHeight(), z, player.getYRot(), player.getXRot());
+            movedRider = player;
+        } else {
+            movedRider = rider.getType().create(destination);
+            if (movedRider == null) {
+                moved.discard();
+                return;
+            }
+            movedRider.restoreFrom(rider);
+            movedRider.moveTo(x, y - rider.getEyeHeight(), z, rider.getYRot(), rider.getXRot());
+            destination.addDuringTeleport(movedRider);
+            rider.remove(RemovalReason.CHANGED_DIMENSION);
+        }
+        moved.rider = null;
+        movedRider.startRiding(moved, true);
+        // Keep the rider's own size from before the trip, not the shrunk one it had while riding.
+        moved.originalWidth = originalWidth;
+        moved.originalHeight = originalHeight;
+        moved.originalEyeHeight = originalEyeHeight;
+        moved.updateDataParameters();
+    }
+
     // region DATA
     @Override
     protected void defineSynchedData() {
@@ -421,6 +559,14 @@ public class EntityTransport extends Entity {
         step = tag.getByte("step");
         reRoute = tag.getBoolean("reRoute");
 
+        if (tag.contains("remoteDim", Tag.TAG_STRING) && tag.contains("remotePath", Tag.TAG_BYTE_ARRAY)) {
+            remoteLevel = ResourceKey.create(Registry.DIMENSION_REGISTRY, new ResourceLocation(tag.getString("remoteDim")));
+            remotePos = new BlockPos(tag.getInt("remotex"), tag.getInt("remotey"), tag.getInt("remotez"));
+            remotePath = new Route(tag.getByteArray("remotePath"));
+            teleportPending = tag.getBoolean("teleportPending");
+        }
+        pause = tag.getByte("pause");
+
         originalWidth = tag.getFloat("originalWidth");
         originalHeight = tag.getFloat("originalHeight");
         originalEyeHeight = tag.getFloat("originalEyeHeight");
@@ -442,6 +588,16 @@ public class EntityTransport extends Entity {
         tag.putByte("oldDirection", oldDirection);
         tag.putByte("step", step);
         tag.putBoolean("reRoute", reRoute);
+
+        if (hasRemoteLeg()) {
+            tag.putString("remoteDim", remoteLevel.location().toString());
+            tag.putInt("remotex", remotePos.getX());
+            tag.putInt("remotey", remotePos.getY());
+            tag.putInt("remotez", remotePos.getZ());
+            tag.putByteArray("remotePath", remotePath.toByteArray());
+            tag.putBoolean("teleportPending", teleportPending);
+        }
+        tag.putByte("pause", pause);
 
         tag.putFloat("originalWidth", originalWidth);
         tag.putFloat("originalHeight", originalHeight);

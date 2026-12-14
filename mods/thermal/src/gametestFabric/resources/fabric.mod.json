@@ -8,7 +8,9 @@
   "environment": "*",
   "entrypoints": {
     "client": [
-      "cofh.gametest.client.AddonShowcaseClient"
+      "cofh.gametest.client.AddonShowcaseClient",
+      "cofh.gametest.client.ThermalDynamicsAutotest",
+      "cofh.gametest.client.ThermalAutotestClient"
     ],
     "fabric-gametest": [
       "cofh.gametest.ThermalGameTests",
@@ -24,7 +26,10 @@
       "cofh.gametest.ThermalDynamicsGuiGameTests",
       "cofh.gametest.ThermalDynamicsTransportGameTests",
       "cofh.gametest.ThermalTrinketsGameTests",
-      "cofh.gametest.CombatGameTests"
+      "cofh.gametest.CombatGameTests",
+      "cofh.gametest.ThermalDynamicsExtraDuctGameTests",
+      "cofh.gametest.ThermalCompatGameTests",
+      "cofh.gametest.ThermalPlatformGameTests"
     ]
   },
   "mixins": [

@@ -28,7 +28,7 @@ import mekanism.api.inventory.IItemHandler;
 
 /**
  * Trinkets is the Fabric equivalent of Curios. A slot id is {@code group/name}, which is what the mode packet sends
- * back. Trinkets slots come from data in {@code data/mekanism/trinkets}; there is no IMC message to send.
+ * back. The player gets Trinkets' own {@code chest/back} slot from {@code data/trinkets/entities/mekanism.json}; there is no IMC message to send.
  */
 public final class FabricTrinkets {
 

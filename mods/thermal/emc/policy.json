@@ -51,6 +51,12 @@
     "tools_complement:flag": {
       "holds": true,
       "why": "Tools Complement turns every tool and armor flag on in its constructor, as upstream does (its config is disabled upstream)."
+    },
+    "thermaldynamics:config": {
+      "field": "option",
+      "default": true,
+      "holds": {},
+      "why": "Thermal Dynamics' config options default to on (UseFluidTransposer, CoverRecipe), so the Fluid Encapsulator recipes load and the bucket crafting fallbacks do not."
     }
   },
   "remainders": {

@@ -28,12 +28,13 @@ license ([`LICENSE`](LICENSE)), ported with Team CoFH's permission as recorded t
 - Mod id `thermal`, version `10.3.1-alpha.1`, license `LicenseRef-CoFH-DBAJ-2`.
 - **In progress.** The whole suite compiles on Fabric and its data loads through Fabric's systems,
   but it has not been played through. Energy crosses blocks as Team Reborn Energy, items and fluids
-  through the Fabric Transfer API. Gaps (worn-slot tools, recipe viewers,
-  fluid fog, machine recipes that gain EMC by design) are in [`PARITY.md`](PARITY.md). EMC values are
+  through the Fabric Transfer API. Gaps (worn-slot tools, machine recipes that gain EMC by design) are in
+  [`PARITY.md`](PARITY.md). EMC values are
   in [`emc/README.md`](emc/README.md).
 
 Thermal Dynamics is the classic 1.12 version (tiered Fluxducts, Fluiducts, Itemducts, servos, filters, retrievers,
-relays, covers and Viaducts); its status, design and gaps are in
+relays, covers and Viaducts, plus the Warp Itemduct, Omniduct and Luxduct that 1.12 left unregistered); its status,
+design and gaps are in
 [`PARITY.md`](PARITY.md#thermal-dynamics-112-classic-ducts). It replaced the 1.19 Thermal Dynamics module
 (`cofh.thermal.dynamics`: `thermal:energy_duct`, `thermal:fluid_duct`, `thermal:fluid_duct_windowed`, the
 `thermal:*_attachment` items and `thermal:item_buffer`), which was removed together with its `thermal_dynamics` mod id;
@@ -73,8 +74,18 @@ Merged like the eight modules above, with upstream packages and namespaces; prov
   Mekanism and Redstone Arsenal (the integrations for Forge-only mods are not shipped). `ThermalIntegrationGameTests`
   cover registration, tags, recipes, compat gating and the config file.
 
-Optional integrations (all shipped in Tekxit 4; GameTests cover each with the mod loaded):
+CoFH Core also exposes Fabric events for shield blocks (partial blocks), projectile impacts and death drops
+(`cofh.lib.api.event`).
 
+## Integrations
+
+Optional; each is compile-only (or data only) and loads only when that mod is installed. Tekxit 4 ships all of them
+except Item Alchemy and ProjectE, and GameTests cover each with the mod loaded.
+
+- **EMI** (1.1.24, Tekxit 4's recipe viewer): every machine, catalyst, dynamo fuel and device category of upstream's JEI
+  plugin, as `emi` entrypoints (`cofh.core.compat.emi`, `cofh.thermal.core.compat.emi`,
+  `cofh.thermal.expansion.compat.emi`).
+- **Patchouli** (Fabric): the Thermal guidebook (`thermal:tools/guidebook` recipe and upstream's book data).
 - **Trinkets** 3.4.2: the satchel, potion quiver, flux capacitor, flux magnet, fluid reservoir and potion infuser go in
   Trinkets slots (back, belt and a `chest/charm` slot the port adds) and work there; Redstone Arsenal's flux shielding
   and CoFH quivers are found in them, as upstream did with Curios.
@@ -82,9 +93,7 @@ Optional integrations (all shipped in Tekxit 4; GameTests cover each with the mo
   attack range use REA's attributes when it is installed and CoFH's own reach hooks otherwise; Pehkui's reach scales
   apply on top.
 - **Create** and **Farmer's Delight [Fabric]**: Thermal Integration's compat recipes.
-
-CoFH Core also exposes Fabric events for shield blocks (partial blocks), projectile impacts and death drops
-(`cofh.lib.api.event`).
+- **Item Alchemy, ProjectE**: EMC values (`emc/`).
 
 ## Layout
 
@@ -119,6 +128,7 @@ python3 mods/thermal/scripts/generate_render_layers.py --check
 python3 mods/thermal/scripts/generate_duct_textures.py --check
 python3 mods/thermal/scripts/generate_td_recipes.py --check
 ./scripts/gradle.sh -p mods/thermal/fabric runGametest
+./scripts/gradle.sh -p mods/thermal/fabric runGametest -PwithEmi -PwithPatchouli
 ```
 
 Development runs can add optional mods: `-PwithTrinkets`, `-PwithPehkui`, `-PwithReachEntityAttributes`,
@@ -127,3 +137,16 @@ Development runs can add optional mods: `-PwithTrinkets`, `-PwithPehkui`, `-Pwit
 Mojang-mapped run by itself; the GameTest mod carries a development-only shim mixin for it. `runAddonShowcaseClient`
 opens a development client that photographs the CoFH add-ons' renderers, HUD, FOV, creative tabs and tooltips
 (`-PshowcaseDir=<dir>`; not in the jar).
+
+Patchouli 1.19.2-77 cuts a book's path at the first `data/` in its absolute path, so in a checkout below a directory
+containing `data/` (for example `.../userdata/...`) it loads no mod's book in development and
+`guidebookFollowsPatchouli` fails, saying so. Production jars are not affected.
+
+`./scripts/gradle.sh -p mods/thermal/fabric runAutotestClient -PwithEmi` opens a game window, builds a test scene and
+writes screenshots (machines, the camera in each fluid, a boat on crude oil, a machine screen, every Thermal EMI
+category) and `report.txt` to `fabric/build/autotest-client/autotest/`, then quits.
+
+Thermal Dynamics rendering is checked in a client: `./scripts/gradle.sh -p mods/thermal/fabric runDynamicsAutotestClient`
+opens a game window, builds a superflat-like test scene of every duct, attachment, cover and menu (plus a Viaduct
+ride) and writes screenshots and a report to `mods/thermal/fabric/build/autotest-dynamics-client/autotest/`. Its config files
+are `config/thermaldynamics-server.toml` and `config/thermaldynamics-client.toml`.

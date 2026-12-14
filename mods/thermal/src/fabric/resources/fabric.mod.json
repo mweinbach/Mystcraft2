@@ -26,6 +26,11 @@
     ],
     "client": [
       "cofh.ThermalSuiteClient"
+    ],
+    "emi": [
+      "cofh.core.compat.emi.CoreEmiPlugin",
+      "cofh.thermal.core.compat.emi.TCoreEmiPlugin",
+      "cofh.thermal.expansion.compat.emi.TExpEmiPlugin"
     ]
   },
   "mixins": [
@@ -60,6 +65,7 @@
     "fluidphysics": "*"
   },
   "suggests": {
+    "emi": "*",
     "itemalchemy": "*",
     "projecte": "*",
     "trinkets": ">=3.4.2"

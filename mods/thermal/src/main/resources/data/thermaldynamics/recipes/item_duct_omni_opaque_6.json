@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:item_duct_basic_opaque"
+    },
+    {
+      "item": "thermaldynamics:item_duct_basic_opaque"
+    },
+    {
+      "item": "thermaldynamics:fluid_duct_hardened_opaque"
+    },
+    {
+      "item": "thermaldynamics:fluid_duct_hardened_opaque"
+    },
+    {
+      "item": "thermaldynamics:energy_duct_leadstone"
+    },
+    {
+      "item": "thermaldynamics:energy_duct_leadstone"
+    },
+    {
+      "tag": "forge:ingots/enderium"
+    }
+  ],
+  "result": {
+    "item": "thermaldynamics:item_duct_omni_opaque",
+    "count": 6
+  }
+}

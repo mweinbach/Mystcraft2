@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:item_duct_basic"
+    },
+    {
+      "item": "thermaldynamics:fluid_duct_hardened"
+    },
+    {
+      "item": "thermaldynamics:energy_duct_leadstone"
+    },
+    {
+      "tag": "forge:nuggets/enderium"
+    },
+    {
+      "tag": "forge:nuggets/enderium"
+    },
+    {
+      "tag": "forge:nuggets/enderium"
+    }
+  ],
+  "result": {
+    "item": "thermaldynamics:item_duct_omni",
+    "count": 2
+  }
+}

@@ -5,7 +5,11 @@ import cofh.thermaldynamics.duct.Duct.Type;
 import cofh.thermaldynamics.duct.tiles.TileDuctEnergy;
 import cofh.thermaldynamics.duct.tiles.TileDuctEnergySuper;
 import cofh.thermaldynamics.duct.tiles.TileDuctFluid;
+import cofh.thermaldynamics.duct.light.DuctLight;
 import cofh.thermaldynamics.duct.tiles.TileDuctItem;
+import cofh.thermaldynamics.duct.tiles.TileDuctItemWarp;
+import cofh.thermaldynamics.duct.tiles.TileDuctLight;
+import cofh.thermaldynamics.duct.tiles.TileDuctOmni;
 import cofh.thermaldynamics.duct.tiles.TileStructuralDuct;
 import cofh.thermaldynamics.duct.tiles.TileTransportDuct;
 
@@ -71,8 +75,16 @@ public class TDDucts {
     public static DuctItem itemEnergyFast;
     public static DuctItem itemEnergyFastOpaque;
 
+    /* ENDER (1.12 kept these commented out: "TODO: Readd Omni/Warp Ducts") */
+    public static DuctItem itemOmni;
+    public static DuctItem itemOmniOpaque;
+
+    public static DuctItem itemEnder;
+    public static DuctItem itemEnderOpaque;
+
     /* STRUCTURE */
     public static Duct structure;
+    public static DuctLight lightDuct;
 
     /* TRANSPORT */
     public static DuctTransport transportBasic;
@@ -236,11 +248,25 @@ public class TDDucts {
 
         itemEnergyFast.setRarity(1);
         itemEnergyFastOpaque.setRarity(1);
+
+        // Warp Itemduct: 1.12's commented entries used OFFSET_ITEM + 4/5, which the Signalum-Plated Itemducts took.
+        itemEnder = addDuctItem(OFFSET_ITEM + 10, "item_duct_ender", false, 0, 2, "itemEnder", Type.ITEM, TileDuctItemWarp::new, "enderium", "enderium", null, 48, null, null, 0);
+        itemEnderOpaque = addDuctItem(OFFSET_ITEM + 11, "item_duct_ender_opaque", true, 0, 2, "itemEnder", Type.ITEM, TileDuctItemWarp::new, "enderium", "enderium", null, 48, null, null, 0);
+
+        itemOmni = addDuctItem(OFFSET_ITEM + 8, "item_duct_omni", false, 0, 0, "itemOmni", Type.ITEM, TileDuctOmni::new, "enderium", "enderium", null, 48, "enderium_trans_large", null, 0);
+        itemOmniOpaque = addDuctItem(OFFSET_ITEM + 9, "item_duct_omni_opaque", true, 0, 0, "itemOmni", Type.ITEM, TileDuctOmni::new, "enderium", "enderium", null, 48, "enderium_large", null, 0);
+
+        itemEnder.setRarity(2);
+        itemEnderOpaque.setRarity(2);
+
+        itemOmni.setRarity(2);
+        itemOmniOpaque.setRarity(2);
     }
 
     static void addSupportDucts() {
 
         structure = addDuct(OFFSET_STRUCTURE, "structure_duct", true, 1, -1, "structure", Type.STRUCTURAL, STRUCTURAL, "structure", null, null, 0, null, null, 0);
+        lightDuct = registerDuct(new DuctLight(OFFSET_STRUCTURE + 1, "light_duct", 0, "structureLight", Type.STRUCTURAL, TileDuctLight::new, "lumium", "lumium", null, 0));
     }
 
     static void addTransportDucts() {

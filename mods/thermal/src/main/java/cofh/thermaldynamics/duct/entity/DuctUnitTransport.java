@@ -15,12 +15,15 @@ import cofh.thermaldynamics.multiblock.IGridTileRoute;
 import cofh.thermaldynamics.multiblock.Route;
 import cofh.thermaldynamics.multiblock.RouteCache;
 import cofh.thermaldynamics.network.PacketTileInfo;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import javax.annotation.Nonnull;
@@ -193,9 +196,11 @@ public class DuctUnitTransport extends DuctUnitTransportBase {
             int x = payload.readInt();
             int y = payload.readInt();
             int z = payload.readInt();
+            // The destination's dimension (not in 1.12, which had no dimensional links).
+            ResourceKey<Level> dimension = ResourceKey.create(Registry.DIMENSION_REGISTRY, payload.readResourceLocation());
             // Only from this duct's open directory (1.12 accepted the request from anywhere).
             if (thePlayer.containerMenu instanceof ContainerTransport transport && transport.transportDuct == this) {
-                sendPlayerToDest(thePlayer, x, y, z);
+                sendEntityToDest(thePlayer, x, y, z, dimension);
             }
         } else if (type == NETWORK_SETOUTPUTDATA && isServer) {
             if (!(thePlayer.containerMenu instanceof ContainerTransportConfig config) || config.transportDuct != this) {
@@ -261,13 +266,14 @@ public class DuctUnitTransport extends DuctUnitTransportBase {
         }
     }
 
-    public void sendRequest(int x, int y, int z) {
+    public void sendRequest(DirectoryEntry entry) {
 
         PacketTileInfo myPayload = newPacketTileInfo();
         myPayload.writeByte(NETWORK_REQUEST);
-        myPayload.writeInt(x);
-        myPayload.writeInt(y);
-        myPayload.writeInt(z);
+        myPayload.writeInt(entry.x);
+        myPayload.writeInt(entry.y);
+        myPayload.writeInt(entry.z);
+        myPayload.payload().writeResourceLocation(entry.dimension);
         myPayload.sendToServer();
     }
 
@@ -291,6 +297,20 @@ public class DuctUnitTransport extends DuctUnitTransportBase {
                 entries.add(DirectoryEntry.of(endPoint));
             }
         }
+        // End points beyond the network's dimensional links (the far chunk is loaded to list them).
+        for (Route<DuctUnitTransportBase, GridTransport> outputRoute : outputRoutes) {
+            if (outputRoute.endPoint instanceof DuctUnitTransportLinking linking) {
+                DuctUnitTransportLinking far = linking.getDimensionalLink(true);
+                if (far == null || far.getGrid() == null) {
+                    continue;
+                }
+                for (Route<DuctUnitTransportBase, GridTransport> farRoute : far.getCache(true).outputRoutes) {
+                    if (farRoute.endPoint.isOutput() && farRoute.endPoint instanceof DuctUnitTransport endPoint) {
+                        entries.add(DirectoryEntry.of(endPoint));
+                    }
+                }
+            }
+        }
         return entries;
     }
 
@@ -311,30 +331,65 @@ public class DuctUnitTransport extends DuctUnitTransportBase {
 
     public boolean sendPlayerToDest(Player player, int x, int y, int z) {
 
+        return sendEntityToDest(player, x, y, z, world().dimension());
+    }
+
+    /**
+     * Sends a traveller to the end point at x, y, z of {@code dimension}: along this network, or to one of its
+     * dimensionally linked Linking Viaducts and on through the far network.
+     */
+    public boolean sendEntityToDest(Entity entity, int x, int y, int z, ResourceKey<Level> dimension) {
+
         if (grid == null) {
             return false;
         }
+        boolean local = world().dimension().equals(dimension);
         for (Route<DuctUnitTransportBase, GridTransport> outputRoute : getCache().outputRoutes) {
             IGridTileRoute<DuctUnitTransportBase, GridTransport> endPoint = outputRoute.endPoint;
 
-            if (endPoint.x() == x && endPoint.y() == y && endPoint.z() == z) {
-                Route route = outputRoute.copy();
-                route.pathDirections.add(endPoint.getStuffedSide());
-
-                EntityTransport entityTransport = new EntityTransport(this, route, (byte) (getStuffedSide() ^ 1), SPEED);
-                entityTransport.start(player);
-
-                if (player.containerMenu instanceof ContainerTransport) {
-                    if (player instanceof ServerPlayer serverPlayer) {
-                        serverPlayer.closeContainer();
-                    } else {
-                        player.containerMenu = player.inventoryMenu;
+            if (local) {
+                if (endPoint instanceof DuctUnitTransport && endPoint.x() == x && endPoint.y() == y && endPoint.z() == z) {
+                    Route route = outputRoute.copy();
+                    route.pathDirections.add(endPoint.getStuffedSide());
+                    start(entity, new EntityTransport(this, route, (byte) (getStuffedSide() ^ 1), SPEED));
+                    return true;
+                }
+            } else if (endPoint instanceof DuctUnitTransportLinking linking) {
+                DuctUnitTransportLinking far = linking.getDimensionalLink(true);
+                if (far == null || far.getGrid() == null || !far.world().dimension().equals(dimension)) {
+                    continue;
+                }
+                for (Route<DuctUnitTransportBase, GridTransport> farRoute : far.getCache(true).outputRoutes) {
+                    IGridTileRoute<DuctUnitTransportBase, GridTransport> farEnd = farRoute.endPoint;
+                    if (farEnd instanceof DuctUnitTransport && farEnd.x() == x && farEnd.y() == y && farEnd.z() == z) {
+                        Route remote = farRoute.copy();
+                        remote.pathDirections.add(farEnd.getStuffedSide());
+                        Route route = outputRoute.copy();
+                        if (!route.hasNextDirection()) {
+                            continue;
+                        }
+                        EntityTransport transport = new EntityTransport(this, route, (byte) (getStuffedSide() ^ 1), SPEED);
+                        transport.setRemoteLeg(dimension, far.pos(), remote);
+                        start(entity, transport);
+                        return true;
                     }
                 }
-                return true;
             }
         }
         return false;
+    }
+
+    private static void start(Entity entity, EntityTransport transport) {
+
+        transport.start(entity);
+
+        if (entity instanceof Player player && player.containerMenu instanceof ContainerTransport) {
+            if (player instanceof ServerPlayer serverPlayer) {
+                serverPlayer.closeContainer();
+            } else {
+                player.containerMenu = player.inventoryMenu;
+            }
+        }
     }
 
     @Override
@@ -387,7 +442,8 @@ public class DuctUnitTransport extends DuctUnitTransportBase {
             return null;
         }
         for (Route<DuctUnitTransportBase, GridTransport> outputRoute : getCache().outputRoutes) {
-            if (outputRoute.endPoint == this || !outputRoute.endPoint.isOutput()) {
+            // Dimensionally linked Linking Viaducts are end points too, but not places to bounce to.
+            if (outputRoute.endPoint == this || !outputRoute.endPoint.isOutput() || !(outputRoute.endPoint instanceof DuctUnitTransport)) {
                 continue;
             }
             Route route = outputRoute.copy();

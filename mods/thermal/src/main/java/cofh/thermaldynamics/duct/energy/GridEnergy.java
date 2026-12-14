@@ -11,8 +11,10 @@ public class GridEnergy extends MultiBlockGridTracking<DuctUnitEnergy> {
     public static final int XFER_MIN = 100;
     public static final int XFER_MAX = 10000;
 
-    public static int CAPACITY[] = { 1 * 5, 4 * 5, 9 * 5, 16 * 5, 25 * 5, 0 };
-    public static int XFER[] = { 1, 4, 9, 16, 25, 0 };
+    static final int[] BASE_CAPACITY = { 1 * 5, 4 * 5, 9 * 5, 16 * 5, 25 * 5, 0 };
+    static final int[] BASE_XFER = { 1, 4, 9, 16, 25, 0 };
+    public static int CAPACITY[] = new int[BASE_CAPACITY.length];
+    public static int XFER[] = new int[BASE_XFER.length];
     public final EnergyStorageRF myStorage;
     private final int transferLimit;
 
@@ -20,15 +22,20 @@ public class GridEnergy extends MultiBlockGridTracking<DuctUnitEnergy> {
     private int currentEnergy = 0;
     private int extraEnergy = 0;
 
-    /**
-     * 1.12 read the base transfer (default {@value #XFER_BASE} RF/t for a Leadstone Fluxduct) from its config and
-     * scaled every tier by it. The port uses the default.
-     */
     static {
-        int xfer = XFER_BASE;
-        for (int i = 0; i < CAPACITY.length; i++) {
-            CAPACITY[i] *= xfer;
-            XFER[i] *= xfer;
+        setBaseTransfer(XFER_BASE);
+    }
+
+    /**
+     * 1.12's {@code Duct.Energy.BaseTransfer} config value (default {@value #XFER_BASE} RF/t for a Leadstone
+     * Fluxduct): every tier's transfer and capacity scale with it. Ducts read it when they are created.
+     */
+    public static void setBaseTransfer(int xfer) {
+
+        xfer = Math.max(XFER_MIN, Math.min(XFER_MAX, xfer));
+        for (int i = 0; i < BASE_CAPACITY.length; i++) {
+            CAPACITY[i] = BASE_CAPACITY[i] * xfer;
+            XFER[i] = BASE_XFER[i] * xfer;
         }
     }
 

@@ -344,6 +344,7 @@ public abstract class DuctUnit<T extends DuctUnit<T, G, C>, G extends MultiBlock
             return;
         }
         formGrid();
+        parent.checkInitialLight();
     }
 
     @Nonnull

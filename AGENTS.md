@@ -240,3 +240,4 @@ After Thermal changes, run:
 - `python3 mods/thermal/scripts/generate_fabric_tags.py --check`
 - `python3 mods/thermal/scripts/generate_render_layers.py --check`
 - `./scripts/gradle.sh -p mods/thermal/fabric runGametest`
+- `./scripts/gradle.sh -p mods/thermal/fabric runGametest -PwithEmi -PwithPatchouli`

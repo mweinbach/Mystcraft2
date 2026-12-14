@@ -3,6 +3,7 @@ package cofh.thermaldynamics.block;
 import cofh.thermaldynamics.duct.Duct;
 import cofh.thermaldynamics.duct.DuctItem;
 import cofh.thermaldynamics.duct.TDDucts;
+import cofh.thermaldynamics.duct.energy.DuctUnitEnergyOmni;
 import cofh.thermaldynamics.duct.energy.GridEnergy;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -52,7 +53,13 @@ final class DuctTooltips {
                 }
             }
             case ITEM -> {
-                if (duct.type >= 2) {
+                if (duct == TDDucts.itemEnder || duct == TDDucts.itemEnderOpaque) {
+                    tooltip.add(plain("info.thermaldynamics.duct.item"));
+                    tooltip.add(ItemBlockDuct.info("block.thermaldynamics.item_duct_ender.info"));
+                } else if (duct == TDDucts.itemOmni || duct == TDDucts.itemOmniOpaque) {
+                    tooltip.add(plain("info.thermaldynamics.duct.omni"));
+                    tooltip.add(transfer(DuctUnitEnergyOmni.TRANSFER, ChatFormatting.YELLOW));
+                } else if (duct.type >= 2) {
                     tooltip.add(plain("info.thermaldynamics.duct.itemEnergy"));
                     tooltip.add(transfer(GridEnergy.XFER[1], ChatFormatting.YELLOW));
                 } else {
@@ -72,6 +79,9 @@ final class DuctTooltips {
                 if (duct == TDDucts.structure) {
                     tooltip.add(plain("info.thermaldynamics.duct.structure"));
                     tooltip.add(ItemBlockDuct.info("info.thermaldynamics.duct.cover"));
+                } else if (duct == TDDucts.lightDuct) {
+                    tooltip.add(plain("info.thermaldynamics.duct.structure"));
+                    tooltip.add(plain("info.thermaldynamics.duct.light"));
                 }
             }
             case TRANSPORT -> {

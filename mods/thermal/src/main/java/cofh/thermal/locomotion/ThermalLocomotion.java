@@ -1,5 +1,7 @@
 package cofh.thermal.locomotion;
 
+import cofh.lib.transfer.EntityTransfer;
+import cofh.lib.transfer.FabricTransfer;
 import cofh.thermal.locomotion.client.gui.EnergyMinecartScreen;
 import cofh.thermal.locomotion.client.gui.FluidMinecartScreen;
 import cofh.thermal.locomotion.client.renderer.entity.EnergyMinecartRenderer;
@@ -8,6 +10,8 @@ import cofh.thermal.locomotion.client.renderer.entity.UnderwaterMinecartRenderer
 import cofh.thermal.locomotion.client.renderer.entity.model.EnergyMinecartModel;
 import cofh.thermal.locomotion.client.renderer.entity.model.FluidMinecartModel;
 import cofh.thermal.locomotion.client.renderer.entity.model.UnderwaterMinecartModel;
+import cofh.thermal.locomotion.entity.EnergyMinecart;
+import cofh.thermal.locomotion.entity.FluidMinecart;
 import cofh.thermal.locomotion.init.TLocBlocks;
 import cofh.thermal.locomotion.init.TLocContainers;
 import cofh.thermal.locomotion.init.TLocEntities;
@@ -47,6 +51,9 @@ public class ThermalLocomotion {
     // region INITIALIZATION
     public void commonSetup() {
 
+        // Port: upstream's energy and fluid carts answered the energy and fluid handler capabilities.
+        EntityTransfer.ENERGY.registerForTypes((cart, context) -> FabricTransfer.wrap(((EnergyMinecart) cart).getEnergyStorage()), ENERGY_CART.get());
+        EntityTransfer.FLUID.registerForTypes((cart, context) -> FabricTransfer.wrap(((FluidMinecart) cart).getTank()), FLUID_CART.get());
     }
 
     @Environment (EnvType.CLIENT)

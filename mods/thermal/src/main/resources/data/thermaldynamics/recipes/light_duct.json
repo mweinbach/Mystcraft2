@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "LIL"
+  ],
+  "key": {
+    "L": {
+      "tag": "forge:ingots/lumium"
+    },
+    "I": {
+      "tag": "forge:ingots/lead"
+    }
+  },
+  "result": {
+    "item": "thermaldynamics:light_duct",
+    "count": 6
+  }
+}

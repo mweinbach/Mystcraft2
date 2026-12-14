@@ -42,6 +42,7 @@
   ],
   "client": [
     "client.ClientPacketListenerMixin",
+    "client.FogRendererMixin",
     "client.ItemInHandRendererBowMixin",
     "client.ItemInHandRendererMixin",
     "client.ItemRendererMixin",
@@ -50,6 +51,7 @@
     "client.MouseHandlerMixin",
     "client.MultiPlayerGameModeMixin",
     "client.PlayerRendererMixin",
+    "client.ScreenEffectRendererMixin",
     "client.ScreenMixin",
     "client.TextureAtlasMixin"
   ],

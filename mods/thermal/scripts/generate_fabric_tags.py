@@ -67,6 +67,13 @@ SPECIAL_NAMES.update({f'glass/{color}': f'{color}_glass_blocks' for color in COL
 SPECIAL_NAMES.update({f'glass_panes/{color}': f'{color}_glass_panes' for color in COLORS})
 FORMS = ('ingots', 'nuggets', 'dusts', 'ores', 'gems', 'plates', 'gears', 'rods', 'dyes', 'pellets')
 TOOLS = ('swords', 'axes', 'pickaxes', 'shovels', 'hoes', 'bows', 'crossbows', 'tridents', 'shields', 'fishing_rods')
+# Fabric has no Forge ToolActions. Items whose canPerformAction answered a tool's actions upstream join that tool's c:
+# tag, so other mods' "is this a pickaxe?" checks see them; the forge:tools/* bridges include the c: tags.
+TOOL_ACTION_TAGS = {
+    'items/pickaxes': ['thermal:flux_drill'],  # RFDrillItem: PICKAXE_DIG
+    'items/shovels': ['thermal:flux_drill'],  # RFDrillItem: SHOVEL_DIG
+    'items/axes': ['thermal:flux_saw'],  # RFSawItem: DEFAULT_AXE_ACTIONS
+}
 
 
 def convention_name(kind, path):
@@ -179,6 +186,10 @@ def recipe_references(data=MOD / 'src/main/resources/data'):
 
 def wanted_files():
     files = bridges(json.loads(FORGE_TAGS.read_text()), {**recipe_references(), **read_shared(SHARED_TAGS)})
+    for key, values in TOOL_ACTION_TAGS.items():
+        kind, _, name = key.partition('/')
+        target = f'c/tags/{kind}/{name}.json'
+        files[target] = merge(files.get(target, []), values)
     return {(FABRIC_DATA / path).relative_to(MOD).as_posix(): json.dumps({'replace': False, 'values': values}, indent=2) + '\n'
             for path, values in files.items()}
 
