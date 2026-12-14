@@ -7,18 +7,18 @@ package moze_intel.projecte.gametest;
 import static moze_intel.projecte.gametest.PEGameTestSupport.TEMPLATE;
 import static moze_intel.projecte.gametest.PEGameTestSupport.check;
 
+import io.netty.buffer.Unpooled;
 import java.util.Optional;
-import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.Ingredient;
-import moze_intel.projecte.config.ProjectEConfig;
 import moze_intel.projecte.PECore;
+import moze_intel.projecte.config.ProjectEConfig;
+import moze_intel.projecte.gameObjs.customRecipes.FullKleinStarIngredient;
 import moze_intel.projecte.gameObjs.registries.PEItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -28,6 +28,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
@@ -104,6 +107,15 @@ public class PhilosophersStoneGameTests {
         boolean needFull = ProjectEConfig.common.fullKleinStars.get();
         check(helper, star.test(new ItemStack(PEItems.KLEIN_STAR_OMEGA.get())) != needFull,
                 "An empty Omega star " + (needFull ? "fits" : "does not fit") + " although fullKleinStars is " + needFull);
+        // The server's choice travels with the recipe, whatever the receiving side's config says
+        for (boolean requireFull : new boolean[]{true, false}) {
+            FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+            FullKleinStarIngredient sent = new FullKleinStarIngredient(Ingredient.of(PEItems.KLEIN_STAR_OMEGA.get()), full.getTag().copy(), requireFull);
+            FullKleinStarIngredient.SERIALIZER.write(buffer, sent);
+            FullKleinStarIngredient received = FullKleinStarIngredient.SERIALIZER.read(buffer);
+            check(helper, received.test(new ItemStack(PEItems.KLEIN_STAR_OMEGA.get())) != requireFull,
+                    "An empty Omega star " + (requireFull ? "fits" : "does not fit") + " an ingredient synced with requireFull " + requireFull);
+        }
         check(helper, recipes.byKey(PECore.rl("tome")).isPresent() == ProjectEConfig.common.craftableTome.get(),
                 "The Tome recipe does not follow craftableTome");
         helper.succeed();

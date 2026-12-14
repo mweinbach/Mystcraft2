@@ -5,8 +5,8 @@
 package moze_intel.projecte.gameObjs.customRecipes;
 
 import com.google.gson.JsonObject;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.google.gson.JsonSyntaxException;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Arrays;
 import java.util.List;
 import moze_intel.projecte.PECore;
@@ -27,22 +27,25 @@ import net.minecraft.world.item.crafting.Ingredient;
  * off. Upstream wrote each such recipe twice in a Forge {@code forge:conditional} file, the first with a
  * {@code forge:partial_nbt} star under its {@code projecte:full_klein_stars} condition; Fabric's resource conditions have
  * no fallback, so the choice is made here instead. {@code full} is the partial NBT a full star carries.
+ * <p>
+ * Like upstream's condition, the config is read once, when the recipe loads from its data pack on the server.
+ * {@code requireFull} keeps that choice and is sent to clients with the recipe, so a client whose own config differs
+ * still matches and shows the stars the server accepts.
  */
-public record FullKleinStarIngredient(Ingredient base, CompoundTag full) implements CustomIngredient {
+public record FullKleinStarIngredient(Ingredient base, CompoundTag full, boolean requireFull) implements CustomIngredient {
 
 	public static final Serializer SERIALIZER = new Serializer();
 
 	@Override
 	public boolean test(ItemStack stack) {
-		return base.test(stack) && (!ProjectEConfig.common.fullKleinStars.get() || NbtUtils.compareNbt(full, stack.getTag(), true));
+		return base.test(stack) && (!requireFull || NbtUtils.compareNbt(full, stack.getTag(), true));
 	}
 
 	@Override
 	public List<ItemStack> getMatchingStacks() {
-		boolean needFull = ProjectEConfig.common.fullKleinStars.get();
 		return Arrays.stream(base.getItems()).map(stack -> {
 			ItemStack copy = stack.copy();
-			if (needFull) {
+			if (requireFull) {
 				copy.getOrCreateTag().merge(full);
 			}
 			return copy;
@@ -75,7 +78,7 @@ public record FullKleinStarIngredient(Ingredient base, CompoundTag full) impleme
 		public FullKleinStarIngredient read(JsonObject json) {
 			Ingredient base = Ingredient.fromJson(json.get("base"));
 			try {
-				return new FullKleinStarIngredient(base, TagParser.parseTag(GsonHelper.getAsString(json, "nbt")));
+				return new FullKleinStarIngredient(base, TagParser.parseTag(GsonHelper.getAsString(json, "nbt")), ProjectEConfig.common.fullKleinStars.get());
 			} catch (CommandSyntaxException e) {
 				throw new JsonSyntaxException("Invalid full Klein Star NBT", e);
 			}
@@ -89,13 +92,14 @@ public record FullKleinStarIngredient(Ingredient base, CompoundTag full) impleme
 
 		@Override
 		public FullKleinStarIngredient read(FriendlyByteBuf buffer) {
-			return new FullKleinStarIngredient(Ingredient.fromNetwork(buffer), buffer.readNbt());
+			return new FullKleinStarIngredient(Ingredient.fromNetwork(buffer), buffer.readNbt(), buffer.readBoolean());
 		}
 
 		@Override
 		public void write(FriendlyByteBuf buffer, FullKleinStarIngredient ingredient) {
 			ingredient.base().toNetwork(buffer);
 			buffer.writeNbt(ingredient.full());
+			buffer.writeBoolean(ingredient.requireFull());
 		}
 	}
 }

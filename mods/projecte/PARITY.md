@@ -168,7 +168,8 @@ fuels burn for their own times in a vanilla furnace.
 - Fabric: ProjectE no longer reads Forge's recipe formats. Its own recipes use Fabric's: the Tome recipes carry
   `fabric:load_conditions` with `projecte:tome_enabled`, and the Tome and Gem armour recipes' Omega Klein Star is a
   `projecte:full_klein_star` custom ingredient that requires a full star only while `fullKleinStars` is on (upstream
-  wrote each recipe twice in a `forge:conditional` file). Earlier port versions also evaluated Forge `conditions` and
+  wrote each recipe twice in a `forge:conditional` file). As with upstream's condition, the config is read when the
+  recipes load on the server, and clients receive the server's choice with the recipe. Earlier port versions also evaluated Forge `conditions` and
   `forge:` ingredient types in every data pack; that emulation is gone, so a data pack that relies on Forge's formats
   needs the Fabric ones.
 
