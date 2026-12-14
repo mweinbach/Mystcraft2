@@ -38,7 +38,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
-import net.minecraftforge.event.ForgeEventFactory;
 import org.jetbrains.annotations.NotNull;
 
 public class ItemElectricBow extends BowItem implements IModeItem, IItemHUDProvider {
@@ -68,10 +67,8 @@ public class ItemElectricBow extends BowItem implements IModeItem, IItemHUDProvi
             }
             boolean infinity = player.isCreative() || stack.getEnchantmentLevel(Enchantments.INFINITY_ARROWS) > 0;
             ItemStack ammo = player.getProjectile(stack);
-            int charge = ForgeEventFactory.onArrowLoose(stack, world, player, getUseDuration(stack) - timeLeft, !ammo.isEmpty() || infinity);
-            if (charge < 0) {
-                return;
-            }
+            //Note: Forge let ArrowLooseEvent change or cancel the charge. Fabric has no such event, so the charge is the draw time
+            int charge = getUseDuration(stack) - timeLeft;
             if (!ammo.isEmpty() || infinity) {
                 float velocity = getPowerForTime(charge);
                 if (velocity < 0.1) {

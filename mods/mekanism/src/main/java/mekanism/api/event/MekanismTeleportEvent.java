@@ -1,21 +1,26 @@
 package mekanism.api.event;
 
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.EntityTeleportEvent;
-import net.minecraftforge.eventbus.api.Cancelable;
-import net.minecraftforge.fml.LogicalSide;
+import net.minecraft.world.phys.Vec3;
 
 /**
- * Base Mekanism extension of the {@link EntityTeleportEvent}.
+ * Base Mekanism teleport event. Upstream extends Forge's {@code EntityTeleportEvent}; the Fabric port keeps the same accessors on a
+ * Mekanism-owned class and fires each kind through a Fabric {@link Event}.
  *
  * @since 10.3.9
  */
-@Cancelable
-public class MekanismTeleportEvent extends EntityTeleportEvent {
+public class MekanismTeleportEvent {
+
+    private final Entity entity;
+    protected double targetX;
+    protected double targetY;
+    protected double targetZ;
+    private boolean canceled;
 
     /**
      * @param entity  Entity teleporting.
@@ -24,28 +29,96 @@ public class MekanismTeleportEvent extends EntityTeleportEvent {
      * @param targetZ Destination z position.
      */
     protected MekanismTeleportEvent(Entity entity, double targetX, double targetY, double targetZ) {
-        super(entity, targetX, targetY, targetZ);
+        this.entity = entity;
+        this.targetX = targetX;
+        this.targetY = targetY;
+        this.targetZ = targetZ;
+    }
+
+    public Entity getEntity() {
+        return entity;
+    }
+
+    public double getTargetX() {
+        return targetX;
+    }
+
+    public void setTargetX(double targetX) {
+        this.targetX = targetX;
+    }
+
+    public double getTargetY() {
+        return targetY;
+    }
+
+    public void setTargetY(double targetY) {
+        this.targetY = targetY;
+    }
+
+    public double getTargetZ() {
+        return targetZ;
+    }
+
+    public void setTargetZ(double targetZ) {
+        this.targetZ = targetZ;
+    }
+
+    public Vec3 getTarget() {
+        return new Vec3(targetX, targetY, targetZ);
+    }
+
+    public double getPrevX() {
+        return getEntity().getX();
+    }
+
+    public double getPrevY() {
+        return getEntity().getY();
+    }
+
+    public double getPrevZ() {
+        return getEntity().getZ();
+    }
+
+    public Vec3 getPrev() {
+        return getEntity().position();
+    }
+
+    public boolean isCanceled() {
+        return canceled;
+    }
+
+    /**
+     * Cancels the teleport. Listeners registered after the one that cancels are not called.
+     */
+    public void setCanceled(boolean canceled) {
+        this.canceled = canceled;
     }
 
     /**
      * This event is fired before a player teleports using the Meka-Tool's Teleportation Unit.
      * <br>
-     * This event is {@link Cancelable}.
-     * <br>
      * If the event is not canceled, the entity will be teleported.
      * <br>
      * This event <strong>does not</strong> allow changing the target position.
      * <br>
-     * This event is fired on the {@link MinecraftForge#EVENT_BUS}.
-     * <br>
-     * This event is only fired on the {@link LogicalSide#SERVER} side.
+     * This event is fired through {@link #EVENT}, only on the logical server.
      */
-    @Cancelable
     public static class MekaTool extends MekanismTeleportEvent {
+
+        /**
+         * Listeners for Meka-Tool teleports.
+         */
+        public static final Event<Listener> EVENT = EventFactory.createArrayBacked(Listener.class, listeners -> event -> {
+            for (Listener listener : listeners) {
+                listener.onMekaToolTeleport(event);
+                if (event.isCanceled()) {
+                    return;
+                }
+            }
+        });
 
         private final BlockHitResult targetBlock;
         private final ItemStack mekaTool;
-
 
         /**
          * @param player      Player teleporting using the Meka-Tool.
@@ -59,6 +132,16 @@ public class MekanismTeleportEvent extends EntityTeleportEvent {
             super(player, targetX, targetY, targetZ);
             this.mekaTool = mekaTool;
             this.targetBlock = targetBlock;
+        }
+
+        /**
+         * Fires this event.
+         *
+         * @return {@code true} if a listener canceled the teleport.
+         */
+        public boolean post() {
+            EVENT.invoker().onMekaToolTeleport(this);
+            return isCanceled();
         }
 
         @Override
@@ -81,6 +164,12 @@ public class MekanismTeleportEvent extends EntityTeleportEvent {
          */
         public BlockHitResult getTargetBlock() {
             return targetBlock;
+        }
+
+        @FunctionalInterface
+        public interface Listener {
+
+            void onMekaToolTeleport(MekaTool event);
         }
     }
 }

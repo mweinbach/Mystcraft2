@@ -16,12 +16,11 @@ import mekanism.common.util.StackUtils;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.entity.player.PlayerEvent.ItemCraftedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.items.ItemHandlerHelper;
 
 //TODO: Test this recipe in various modded crafting tables/auto crafters
@@ -166,14 +165,14 @@ public class BinInsertRecipe extends BinRecipe {
         return MekanismRecipeSerializers.BIN_INSERT.get();
     }
 
-    @SubscribeEvent
-    public static void onCrafting(ItemCraftedEvent event) {
-        ItemStack result = event.getCrafting();
+    /**
+     * Listens to {@link mekanism.common.event.MekanismCommonEvents#ITEM_CRAFTED}.
+     */
+    public static void onCrafting(Player player, ItemStack result, Container craftingMatrix) {
         if (!result.isEmpty() && result.getItem() instanceof ItemBlockBin && ItemDataUtils.getBoolean(result, NBTConstants.FROM_RECIPE)) {
             BinInventorySlot slot = convertToSlot(result);
             ItemStack storedStack = slot.getStack();
             if (!storedStack.isEmpty()) {
-                Container craftingMatrix = event.getInventory();
                 for (int i = 0; i < craftingMatrix.getContainerSize(); ++i) {
                     ItemStack stack = craftingMatrix.getItem(i);
                     //Check remaining items

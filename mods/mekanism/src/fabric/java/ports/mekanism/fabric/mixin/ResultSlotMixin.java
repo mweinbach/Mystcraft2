@@ -4,6 +4,7 @@
  */
 package ports.mekanism.fabric.mixin;
 
+import mekanism.common.event.MekanismCommonEvents;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
@@ -21,10 +22,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import ports.mekanism.lib.common.ForgeHooks;
-import ports.mekanism.lib.event.ForgeEventFactory;
 
 /**
- * Forge fires {@code ItemCraftedEvent} after {@code ItemStack.onCraftedBy}, and publishes the crafting player around
+ * Fires {@link MekanismCommonEvents#ITEM_CRAFTED} where Forge fired {@code ItemCraftedEvent}, after {@code ItemStack.onCraftedBy}, and publishes the crafting player around
  * the remainder lookup so recipes can see who took the result.
  */
 @Mixin(ResultSlot.class)
@@ -42,7 +42,7 @@ public abstract class ResultSlotMixin {
           target = "Lnet/minecraft/world/item/ItemStack;onCraftedBy(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;I)V",
           shift = At.Shift.AFTER))
     private void mekanism$itemCrafted(ItemStack stack, CallbackInfo ci) {
-        ForgeEventFactory.firePlayerCraftingEvent(this.player, stack, this.craftSlots);
+        MekanismCommonEvents.ITEM_CRAFTED.invoker().onItemCrafted(this.player, stack, this.craftSlots);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

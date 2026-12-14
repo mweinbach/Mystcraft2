@@ -35,6 +35,7 @@ import mekanism.api.text.EnumColor;
 import mekanism.common.Mekanism;
 import mekanism.common.capabilities.Capabilities;
 import mekanism.common.config.MekanismConfig;
+import mekanism.common.event.MekanismCommonEvents;
 import mekanism.common.lib.collection.HashList;
 import mekanism.common.network.to_client.PacketRadiationData;
 import mekanism.common.registries.MekanismDamageSource;
@@ -62,9 +63,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import ports.mekanism.platform.Platform;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -310,7 +309,7 @@ public class RadiationManager implements IRadiationManager {
     }
 
     private void updateClientRadiationForAll(Predicate<ServerPlayer> clearForPlayer) {
-        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        MinecraftServer server = Platform.currentServer();
         if (server != null) {
             //Validate it is not null in case we somehow are being called from the client or at some other unexpected time
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -446,7 +445,7 @@ public class RadiationManager implements IRadiationManager {
     public void createOrLoad() {
         if (dataHandler == null) {
             //Always associate the world with the over world as the frequencies are global
-            DimensionDataStorage savedData = ServerLifecycleHooks.getCurrentServer().overworld().getDataStorage();
+            DimensionDataStorage savedData = Platform.currentServer().overworld().getDataStorage();
             dataHandler = savedData.computeIfAbsent(tag -> {
                 RadiationDataHandler handler = new RadiationDataHandler();
                 handler.load(tag);
@@ -478,11 +477,19 @@ public class RadiationManager implements IRadiationManager {
         playerExposureMap.remove(uuid);
     }
 
-    @SubscribeEvent
-    public void onLivingTick(LivingTickEvent event) {
-        Level world = event.getEntity().getCommandSenderWorld();
-        if (!world.isClientSide() && !(event.getEntity() instanceof Player)) {
-            updateEntityRadiation(event.getEntity());
+    private boolean registered;
+
+    public void register() {
+        if (!registered) {
+            registered = true;
+            MekanismCommonEvents.LIVING_TICK.register(this::onLivingTick);
+        }
+    }
+
+    public void onLivingTick(LivingEntity entity) {
+        Level world = entity.getCommandSenderWorld();
+        if (!world.isClientSide() && !(entity instanceof Player)) {
+            updateEntityRadiation(entity);
         }
     }
 

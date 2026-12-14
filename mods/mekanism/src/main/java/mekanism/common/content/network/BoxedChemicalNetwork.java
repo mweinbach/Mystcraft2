@@ -22,6 +22,7 @@ import mekanism.api.chemical.merged.MergedChemicalTank.Current;
 import mekanism.api.chemical.pigment.IPigmentTank;
 import mekanism.api.chemical.slurry.ISlurryTank;
 import mekanism.api.text.TextComponentUtil;
+import mekanism.common.event.MekanismCommonEvents;
 import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
 import mekanism.common.capabilities.chemical.BoxedChemicalHandler;
@@ -39,7 +40,6 @@ import mekanism.common.util.EmitUtils;
 import mekanism.common.util.MekanismUtils;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.LazyOptional;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -265,7 +265,7 @@ public class BoxedChemicalNetwork extends DynamicBufferedNetwork<BoxedChemicalHa
     public void onUpdate() {
         super.onUpdate();
         if (needsUpdate) {
-            MinecraftForge.EVENT_BUS.post(new ChemicalTransferEvent(this, lastChemical));
+            MekanismCommonEvents.NETWORK_TRANSFER.invoker().onTransfer(new ChemicalTransferEvent(this, lastChemical));
             needsUpdate = false;
         }
         Current current = chemicalTank.getCurrent();

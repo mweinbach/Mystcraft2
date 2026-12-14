@@ -10,7 +10,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.server.MinecraftServer;
 import org.jetbrains.annotations.Nullable;
-import ports.mekanism.lib.server.ServerLifecycleHooks;
+import ports.mekanism.platform.Platform;
 
 /**
  * The last name seen for each player: names of players who joined this session, then the server's profile cache.
@@ -30,7 +30,7 @@ public final class UsernameCache {
     public static String getLastKnownUsername(UUID uuid) {
         String name = NAMES.get(uuid);
         if (name == null) {
-            MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+            MinecraftServer server = Platform.currentServer();
             if (server != null && server.getProfileCache() != null) {
                 name = server.getProfileCache().get(uuid).map(GameProfile::getName).orElse(null);
             }

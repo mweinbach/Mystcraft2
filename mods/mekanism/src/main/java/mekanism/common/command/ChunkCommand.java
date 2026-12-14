@@ -15,9 +15,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ColumnPos;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.level.ChunkEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.chunk.LevelChunk;
 
 public class ChunkCommand {
 
@@ -25,9 +25,14 @@ public class ChunkCommand {
     }
 
     private static final LongSet chunkWatchers = new LongOpenHashSet();
+    private static boolean listening;
 
     static ArgumentBuilder<CommandSourceStack, ?> register() {
-        MinecraftForge.EVENT_BUS.register(ChunkCommand.class);
+        if (!listening) {
+            listening = true;
+            ServerChunkEvents.CHUNK_LOAD.register(ChunkCommand::onChunkLoad);
+            ServerChunkEvents.CHUNK_UNLOAD.register(ChunkCommand::onChunkUnload);
+        }
         return Commands.literal("chunk")
               .requires(MekanismPermissions.COMMAND_CHUNK)
               .then(WatchCommand.register())
@@ -112,24 +117,19 @@ public class ChunkCommand {
         }
     }
 
-    @SubscribeEvent
-    public static void onChunkLoad(ChunkEvent.Load event) {
-        handleChunkEvent(event, MekanismLang.COMMAND_CHUNK_LOADED);
+    private static void onChunkLoad(ServerLevel level, LevelChunk chunk) {
+        handleChunkEvent(level, chunk, MekanismLang.COMMAND_CHUNK_LOADED);
     }
 
-    @SubscribeEvent
-    public static void onChunkUnload(ChunkEvent.Unload event) {
-        handleChunkEvent(event, MekanismLang.COMMAND_CHUNK_UNLOADED);
+    private static void onChunkUnload(ServerLevel level, LevelChunk chunk) {
+        handleChunkEvent(level, chunk, MekanismLang.COMMAND_CHUNK_UNLOADED);
     }
 
-    private static void handleChunkEvent(ChunkEvent event, ILangEntry direction) {
-        if (event.getLevel() == null || event.getLevel().isClientSide()) {
-            return;
-        }
-        ChunkPos pos = event.getChunk().getPos();
+    private static void handleChunkEvent(ServerLevel level, LevelChunk chunk, ILangEntry direction) {
+        ChunkPos pos = chunk.getPos();
         if (chunkWatchers.contains(pos.toLong())) {
             Component message = direction.translateColored(EnumColor.GRAY, EnumColor.INDIGO, getPosition(pos));
-            event.getLevel().players().forEach(player -> player.sendSystemMessage(message));
+            level.players().forEach(player -> player.sendSystemMessage(message));
         }
     }
 

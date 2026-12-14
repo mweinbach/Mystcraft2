@@ -16,6 +16,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import mekanism.api.NBTConstants;
+import mekanism.common.event.MekanismCommonEvents;
 import mekanism.common.CommonWorldTickHandler;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.recipe.MekanismRecipeType;
@@ -37,11 +38,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.storage.ChunkSerializer;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.AddReloadListenerEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.level.ChunkDataEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
 
 /**
  * Chunk data, recipe reload and a cancelled entity join reach the same Mekanism listeners Forge calls.
@@ -59,9 +55,9 @@ public class ServerDataEventGameTests {
         boolean originalRegen = MekanismConfig.world.enableRegeneration.get();
         int current = originalVersion == Integer.MAX_VALUE ? 1 : originalVersion + 1;
         AtomicReference<CompoundTag> captured = new AtomicReference<>();
-        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, ChunkDataEvent.Save.class, event -> {
-            if (event.getChunk().getPos().equals(chunk.getPos()) && event.getLevel() == level) {
-                captured.set(event.getData());
+        MekanismCommonEvents.CHUNK_DATA_SAVE.register((savedLevel, savedChunk, data) -> {
+            if (savedChunk.getPos().equals(chunk.getPos()) && savedLevel == level) {
+                captured.set(data);
             }
         });
         MekanismConfig.world.userGenVersion.set(current);
@@ -113,7 +109,7 @@ public class ServerDataEventGameTests {
         AtomicBoolean refreshed = new AtomicBoolean();
         AtomicReference<Throwable> failure = new AtomicReference<>();
         AtomicBoolean finished = new AtomicBoolean();
-        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, AddReloadListenerEvent.class, event -> event.addListener(
+        MekanismCommonEvents.ADD_RELOAD_LISTENERS.register(MekanismCommonEvents.LATE_PHASE, (resources, add) -> add.accept(
               (ResourceManagerReloadListener) manager -> refreshed.set(cacheCleared(smelting, sentinel)
                     && CommonWorldTickHandler.flushTagAndRecipeCaches)));
         level.getServer().reloadResources(level.getServer().getPackRepository().getSelectedIds()).whenComplete((done, error) -> {
@@ -141,12 +137,13 @@ public class ServerDataEventGameTests {
         AtomicBoolean sawFresh = new AtomicBoolean();
         AtomicBoolean freshFromDisk = new AtomicBoolean();
         AtomicBoolean listen = new AtomicBoolean(true);
-        MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, EntityJoinLevelEvent.class, event -> {
-            if (listen.get() && event.getEntity() == pig) {
+        MekanismCommonEvents.ENTITY_JOIN.register((entity, joined, loadedFromDisk) -> {
+            if (listen.get() && entity == pig) {
                 sawFresh.set(true);
-                freshFromDisk.set(event.loadedFromDisk());
-                event.setCanceled(true);
+                freshFromDisk.set(loadedFromDisk);
+                return false;
             }
+            return true;
         });
         check(!level.addFreshEntity(pig), "Cancelling entity join still added the pig");
         check(sawFresh.get(), "Adding a pig did not fire entity join");
@@ -163,12 +160,13 @@ public class ServerDataEventGameTests {
         player.moveTo(pos.getX(), pos.getY(), pos.getZ() + 1, 0, 0);
         AtomicInteger playerJoins = new AtomicInteger();
         AtomicBoolean playerFromDisk = new AtomicBoolean();
-        MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, EntityJoinLevelEvent.class, event -> {
-            if (listen.get() && event.getEntity() == player) {
+        MekanismCommonEvents.ENTITY_JOIN.register((entity, joined, loadedFromDisk) -> {
+            if (listen.get() && entity == player) {
                 playerJoins.incrementAndGet();
-                playerFromDisk.set(event.loadedFromDisk());
-                event.setCanceled(true);
+                playerFromDisk.set(loadedFromDisk);
+                return false;
             }
+            return true;
         });
         addPlayer(level, player);
         check(playerJoins.get() == 1, "Player join fired " + playerJoins.get() + " times");
@@ -179,10 +177,11 @@ public class ServerDataEventGameTests {
         new ServerGamePacketListenerImpl(level.getServer(), new Connection(PacketFlow.SERVERBOUND), allowedPlayer);
         allowedPlayer.moveTo(pos.getX() + 1, pos.getY(), pos.getZ() + 1, 0, 0);
         AtomicInteger allowedJoins = new AtomicInteger();
-        MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, EntityJoinLevelEvent.class, event -> {
-            if (listen.get() && event.getEntity() == allowedPlayer) {
+        MekanismCommonEvents.ENTITY_JOIN.register((entity, joined, loadedFromDisk) -> {
+            if (listen.get() && entity == allowedPlayer) {
                 allowedJoins.incrementAndGet();
             }
+            return true;
         });
         addPlayer(level, allowedPlayer);
         check(allowedJoins.get() == 1, "An added player joined " + allowedJoins.get() + " times");

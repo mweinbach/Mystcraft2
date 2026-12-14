@@ -8,6 +8,7 @@ import mekanism.api.providers.IItemProvider;
 import mekanism.common.Mekanism;
 import mekanism.common.base.IModModule;
 import mekanism.common.config.MekanismModConfig;
+import mekanism.common.event.MekanismCommonEvents;
 import mekanism.common.lib.Version;
 import mekanism.tools.common.config.MekanismToolsConfig;
 import mekanism.tools.common.config.ToolsConfig.ArmorSpawnChanceConfig;
@@ -19,15 +20,16 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.Tiers;
-import net.minecraftforge.common.MinecraftForge;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraftforge.common.TierSortingRegistry;
-import net.minecraftforge.event.entity.living.LivingSpawnEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
@@ -52,7 +54,7 @@ public class MekanismTools implements IModModule {
         Mekanism.addModule(instance = this);
         MekanismToolsConfig.registerConfigs(ModLoadingContext.get());
         //Register the listener for special mob spawning (mobs with Mekanism armor/tools)
-        MinecraftForge.EVENT_BUS.addListener(this::onLivingSpecialSpawn);
+        MekanismCommonEvents.MOB_SPAWN.register(this::onLivingSpecialSpawn);
 
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
         modEventBus.addListener(this::commonSetup);
@@ -132,11 +134,10 @@ public class MekanismTools implements IModModule {
         }
     }
 
-    private void onLivingSpecialSpawn(LivingSpawnEvent.SpecialSpawn event) {
-        LivingEntity entity = event.getEntity();
+    private void onLivingSpecialSpawn(Mob entity, ServerLevelAccessor level, MobSpawnType reason) {
         if (entity instanceof Zombie || entity instanceof Skeleton || entity instanceof Piglin) {
             //Don't bother calculating random numbers unless the instanceof checks pass
-            RandomSource random = event.getLevel().getRandom();
+            RandomSource random = level.getRandom();
             double chance = random.nextDouble();
             if (chance < MekanismToolsConfig.tools.armorSpawnRate.get()) {
                 //We can only spawn refined glowstone armor on piglins

@@ -4,13 +4,13 @@
  */
 package ports.mekanism.lib.event;
 
-import java.util.function.BooleanSupplier;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
 import ports.mekanism.lib.eventbus.api.Event;
 import ports.mekanism.lib.fml.LogicalSide;
 
+/**
+ * The client and render ticks still posted on the port's event bus. Server, level and player ticks are Fabric API callbacks and
+ * {@code MekanismCommonEvents.PLAYER_TICK_END}.
+ */
 public class TickEvent extends Event {
 
     public enum Type {
@@ -36,56 +36,10 @@ public class TickEvent extends Event {
         this.phase = phase;
     }
 
-    public static class ServerTickEvent extends TickEvent {
-
-        private final BooleanSupplier haveTime;
-        private final MinecraftServer server;
-
-        public ServerTickEvent(Phase phase, BooleanSupplier haveTime, MinecraftServer server) {
-            super(Type.SERVER, LogicalSide.SERVER, phase);
-            this.haveTime = haveTime;
-            this.server = server;
-        }
-
-        public boolean haveTime() {
-            return haveTime.getAsBoolean();
-        }
-
-        public MinecraftServer getServer() {
-            return server;
-        }
-    }
-
     public static class ClientTickEvent extends TickEvent {
 
         public ClientTickEvent(Phase phase) {
             super(Type.CLIENT, LogicalSide.CLIENT, phase);
-        }
-    }
-
-    public static class LevelTickEvent extends TickEvent {
-
-        public final Level level;
-        private final BooleanSupplier haveTime;
-
-        public LevelTickEvent(LogicalSide side, Phase phase, Level level, BooleanSupplier haveTime) {
-            super(Type.LEVEL, side, phase);
-            this.level = level;
-            this.haveTime = haveTime;
-        }
-
-        public boolean haveTime() {
-            return haveTime.getAsBoolean();
-        }
-    }
-
-    public static class PlayerTickEvent extends TickEvent {
-
-        public final Player player;
-
-        public PlayerTickEvent(Phase phase, Player player) {
-            super(Type.PLAYER, player.level.isClientSide ? LogicalSide.CLIENT : LogicalSide.SERVER, phase);
-            this.player = player;
         }
     }
 

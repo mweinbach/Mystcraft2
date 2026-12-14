@@ -103,7 +103,7 @@ import net.minecraftforge.fluids.IFluidBlock;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.util.thread.EffectiveSide;
 import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import ports.mekanism.platform.Platform;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -571,7 +571,7 @@ public final class MekanismUtils {
         String ret = UsernameCache.getLastKnownUsername(uuid);
         if (ret == null && !warnedFails.contains(uuid) && EffectiveSide.get().isServer()) { // see if MC/Yggdrasil knows about it?!
             // The GameTest server has no profile cache. A missing cache is an unknown name, not a crash.
-            MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+            MinecraftServer server = Platform.currentServer();
             if (server != null && server.getProfileCache() != null) {
                 Optional<GameProfile> gp = server.getProfileCache().get(uuid);
                 if (gp.isPresent()) {

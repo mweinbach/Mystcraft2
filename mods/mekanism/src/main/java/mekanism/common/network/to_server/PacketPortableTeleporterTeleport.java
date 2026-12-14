@@ -24,7 +24,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import ports.mekanism.platform.Platform;
 
 public class PacketPortableTeleporterTeleport implements IMekanismPacket {
 
@@ -62,7 +62,7 @@ public class PacketPortableTeleporterTeleport implements IMekanismPacket {
         if (coords == null) {
             return false;
         }
-        Level teleWorld = ServerLifecycleHooks.getCurrentServer().getLevel(coords.dimension);
+        Level teleWorld = Platform.currentServer().getLevel(coords.dimension);
         TileEntityTeleporter teleporter = WorldUtils.getTileEntity(TileEntityTeleporter.class, teleWorld, coords.getPos());
         if (teleporter == null) {
             return false;
