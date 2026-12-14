@@ -15,6 +15,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import java.util.Collection;
 import java.util.OptionalInt;
+import cofh.lib.api.event.ShieldBlockCallback;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalRef;
+import org.objectweb.asm.Opcodes;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -197,16 +203,44 @@ public abstract class LivingEntityMixin {
     }
 
     /**
-     * Port: where Forge fired {@code ShieldBlockEvent} (CoFH Core's {@code ShieldEvents}): the shield's block callback.
-     * Vanilla always blocks the whole hit, so a partial block returned by {@code onBlock} is not applied.
+     * Port: where Forge fired {@code ShieldBlockEvent}: CoFH's {@link ShieldBlockCallback} (CoFH shields answer it through
+     * {@code ShieldEvents}). A cancelled block lets the whole hit through, as if the shield were not raised.
      */
-    @Inject (method = "hurt", at = @At (value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;hurtCurrentlyUsedShield(F)V"))
-    private void cofh$shieldBlock(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+    @WrapOperation (method = "hurt", at = @At (value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isDamageSourceBlocked(Lnet/minecraft/world/damagesource/DamageSource;)Z"))
+    private boolean cofh$shieldBlock(LivingEntity living, DamageSource source, Operation<Boolean> original, @Local (argsOnly = true) float amount, @Share ("cofh$shieldBlock") LocalRef<ShieldBlockCallback.ShieldBlock> shared) {
 
-        ItemStack shield = this.getUseItem();
-        if (shield.getItem() instanceof cofh.lib.api.item.IShieldItem item) {
-            item.onBlock(shield, (LivingEntity) (Object) this, source, amount);
+        if (!original.call(living, source)) {
+            return false;
         }
+        ShieldBlockCallback.ShieldBlock block = ShieldBlockCallback.fire(living, source, amount);
+        if (block.isCanceled()) {
+            return false;
+        }
+        shared.set(block);
+        return true;
+    }
+
+    /**
+     * Port: Forge's {@code ShieldBlockEvent#shieldTakesDamage}.
+     */
+    @WrapOperation (method = "hurt", at = @At (value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;hurtCurrentlyUsedShield(F)V"))
+    private void cofh$shieldTakesDamage(LivingEntity living, float amount, Operation<Void> original, @Share ("cofh$shieldBlock") LocalRef<ShieldBlockCallback.ShieldBlock> shared) {
+
+        ShieldBlockCallback.ShieldBlock block = shared.get();
+        if (block == null || block.shieldTakesDamage()) {
+            original.call(living, amount);
+        }
+    }
+
+    /**
+     * Port: Forge's {@code ShieldBlockEvent#getBlockedDamage}. Vanilla zeroes the damage of a blocked hit; the part the
+     * shield did not block goes through. Applied right after the block (at {@code animationSpeed = 1.5F}).
+     */
+    @ModifyVariable (method = "hurt", argsOnly = true, at = @At (value = "FIELD", target = "Lnet/minecraft/world/entity/LivingEntity;animationSpeed:F", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
+    private float cofh$partialShieldBlock(float amount, @Share ("cofh$shieldBlock") LocalRef<ShieldBlockCallback.ShieldBlock> shared) {
+
+        ShieldBlockCallback.ShieldBlock block = shared.get();
+        return block == null ? amount : amount + block.getOriginalBlockedDamage() - block.getBlockedDamage();
     }
     // endregion
 

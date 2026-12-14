@@ -79,6 +79,18 @@ public interface IFluxItem extends ICoFHItem, IEnergyContainerItem {
         return useEnergy(stack, getEnergyPerUse(empowered), Utils.isCreativePlayer(entity));
     }
 
+    /**
+     * Upstream's {@code damageItem} override: a damaged flux item spends energy instead of durability. Port: renamed to
+     * {@link cofh.lib.api.item.IItemHooks#damageItemCoFH} (Porting Lib adds a {@code damageItem} to {@code Item}). Like
+     * Forge's hook it is only asked for items with durability, which the flux items do not have.
+     */
+    @Override
+    default <T extends LivingEntity> int damageItemCoFH(ItemStack stack, int amount, T entity, java.util.function.Consumer<T> onBroken) {
+
+        useEnergy(stack, Math.min(getEnergyStored(stack), amount * getEnergyPerUse(false)), entity);
+        return 0;
+    }
+
     @Override
     default boolean shouldCauseBlockBreakReset(ItemStack oldStack, ItemStack newStack) {
 

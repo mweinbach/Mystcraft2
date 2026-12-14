@@ -1,5 +1,6 @@
 package cofh.redstonearsenal.entity;
 
+import cofh.lib.api.event.ProjectileImpactCallback;
 import cofh.core.util.helpers.ArcheryHelper;
 import cofh.redstonearsenal.item.IFluxItem;
 import net.minecraft.network.protocol.Packet;
@@ -116,7 +117,7 @@ public class FluxSlash extends Projectile {
         }
         this.hitEntities(this.level, start, end);
 
-        if (blockCollision) { // Port: no Forge ProjectileImpactEvent to cancel the impact
+        if (blockCollision && !ProjectileImpactCallback.isCanceled(this, blockResult)) {
             this.onHitBlock(blockResult);
         }
     }
@@ -129,6 +130,7 @@ public class FluxSlash extends Projectile {
     protected void hitEntities(Level world, Vec3 startPos, Vec3 endPos) {
 
         ArcheryHelper.findHitEntities(world, this, startPos, endPos, this::canHitEntity)
+                                .filter(result -> !ProjectileImpactCallback.isCanceled(this, result))
                                 .forEach(this::onHitEntity);
     }
 

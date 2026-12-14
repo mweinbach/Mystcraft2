@@ -91,6 +91,16 @@ public interface IItemHooks extends FabricItem {
         return this instanceof net.minecraft.world.item.AxeItem;
     }
 
+    /**
+     * Forge's {@code IForgeItem#damageItem}: how much durability a damageable item really loses when
+     * {@code ItemStack#hurtAndBreak} damages it by {@code amount} (read by {@code cofh.core.mixin.ItemStackMixin}).
+     * Named {@code damageItemCoFH} because Porting Lib adds a {@code damageItem} to {@code Item}.
+     */
+    default <T extends LivingEntity> int damageItemCoFH(ItemStack stack, int amount, T entity, java.util.function.Consumer<T> onBroken) {
+
+        return amount;
+    }
+
     default int getEnchantmentValue(ItemStack stack) {
 
         return ((Item) this).getEnchantmentValue();

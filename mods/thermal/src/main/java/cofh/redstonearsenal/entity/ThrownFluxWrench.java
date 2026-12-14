@@ -1,5 +1,6 @@
 package cofh.redstonearsenal.entity;
 
+import cofh.lib.api.event.ProjectileImpactCallback;
 import cofh.core.util.helpers.ArcheryHelper;
 import cofh.lib.util.Utils;
 import cofh.redstonearsenal.RedstoneArsenal;
@@ -170,7 +171,7 @@ public class ThrownFluxWrench extends Projectile implements ISpawnDataEntity {
             }
         }
         this.hitEntities(this.level, start, end);
-        if (blockCollision) { // Port: no Forge ProjectileImpactEvent to cancel the impact
+        if (blockCollision && !ProjectileImpactCallback.isCanceled(this, blockResult)) {
             this.onHitBlock(blockResult);
         }
     }
@@ -183,6 +184,7 @@ public class ThrownFluxWrench extends Projectile implements ISpawnDataEntity {
     public void hitEntities(Level world, Vec3 startPos, Vec3 endPos) {
 
         ArcheryHelper.findHitEntities(world, this, startPos, endPos, this::canHitEntity)
+                                .filter(result -> !ProjectileImpactCallback.isCanceled(this, result))
                                 .forEach(this::onHitEntity);
     }
 

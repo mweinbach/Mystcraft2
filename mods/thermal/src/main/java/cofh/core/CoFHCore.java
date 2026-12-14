@@ -167,6 +167,7 @@ public class CoFHCore {
         cofh.core.event.AreaEffectEvents.register();
         CoreCommonEvents.register();
         EffectEvents.register();
+        cofh.core.event.ShieldEvents.register();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> CoFHCommand.register(dispatcher));
     }
