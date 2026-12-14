@@ -1,5 +1,6 @@
 package mekanism.common.capabilities.merged;
 
+import mekanism.api.fluid.FluidStack;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
@@ -24,7 +25,6 @@ import mekanism.common.util.ItemDataUtils;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.fluids.FluidType;
 import mekanism.api.fluid.IFluidHandlerItem;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
 @NothingNullByDefault
 public class GaugeDropperContentsHandler extends MergedTankContentsHandler<MergedTank> implements IMekanismFluidHandler, IFluidHandlerItem {
 
-    private static final int CAPACITY = 16 * FluidType.BUCKET_VOLUME;
+    private static final int CAPACITY = 16 * FluidStack.BUCKET_VOLUME;
     //TODO: Convert this to a long and make it a config option after making fluids be able to handle longs. Also make the gauge dropper override areCapabilityConfigsLoaded
     private static final int TRANSFER_RATE = 256;
 

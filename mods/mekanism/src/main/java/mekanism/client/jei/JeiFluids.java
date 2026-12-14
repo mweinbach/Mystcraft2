@@ -6,7 +6,6 @@ import mezz.jei.api.helpers.IPlatformFluidHelper;
 import mezz.jei.api.ingredients.IIngredientType;
 import net.minecraft.nbt.CompoundTag;
 import mekanism.api.fluid.FluidStack;
-import net.minecraftforge.fluids.FluidType;
 
 /**
  * Turns Mekanism's millibucket fluid stacks into the fluid ingredient JEI uses on this loader.
@@ -31,7 +30,7 @@ public final class JeiFluids {
         if (milliBuckets <= 0) {
             return 0;
         }
-        return milliBuckets * helper.bucketVolume() / FluidType.BUCKET_VOLUME;
+        return milliBuckets * helper.bucketVolume() / FluidStack.BUCKET_VOLUME;
     }
 
     @SuppressWarnings("unchecked")

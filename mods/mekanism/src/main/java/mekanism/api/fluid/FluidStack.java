@@ -11,17 +11,18 @@ import java.util.Objects;
 import java.util.Optional;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import ports.mekanism.platform.Platform;
 import ports.mekanism.lib.fluids.FluidUtil;
 
 /**
@@ -38,6 +39,13 @@ public class FluidStack {
      * Droplets in one millibucket: the Fabric Transfer API counts {@link FluidConstants#BUCKET} droplets per bucket.
      */
     public static final long DROPLETS_PER_MB = FluidConstants.BUCKET / 1000;
+
+    /**
+     * Millibuckets in a bucket.
+     */
+    public static final int BUCKET_VOLUME = 1000;
+
+    private static final String EMPTY_KEY = "block.minecraft.air";
 
     public static final Codec<FluidStack> CODEC = RecordCodecBuilder.create(instance -> instance.group(
           ResourceLocation.CODEC.fieldOf("FluidName").forGetter(stack -> Registry.FLUID.getKey(stack.getFluid())),
@@ -226,12 +234,24 @@ public class FluidStack {
         }
     }
 
+    /**
+     * The name Fabric's {@link FluidVariantAttributes} give this fluid and tag; Mekanism registers its own fluids' names
+     * there.
+     */
     public Component getDisplayName() {
-        return Platform.fluidName(this);
+        return isEmpty() ? Component.translatable(EMPTY_KEY) : FluidVariantAttributes.getName(toVariant());
     }
 
+    /**
+     * The translation key of {@link #getDisplayName()}, or of the fluid's block when the name is not a translation.
+     */
     public String getTranslationKey() {
-        return Platform.fluidTranslationKey(this);
+        if (isEmpty()) {
+            return EMPTY_KEY;
+        } else if (getDisplayName().getContents() instanceof TranslatableContents translatable) {
+            return translatable.getKey();
+        }
+        return getFluid().defaultFluidState().createLegacyBlock().getBlock().getDescriptionId();
     }
 
     public FluidStack copy() {
