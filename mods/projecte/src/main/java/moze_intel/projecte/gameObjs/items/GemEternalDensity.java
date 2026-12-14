@@ -41,7 +41,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.util.Lazy;
+import com.google.common.base.Suppliers;
+import java.util.function.Supplier;
 import ports.projecte.inventory.IItemHandler;
 import ports.projecte.inventory.ItemHandlerHelper;
 import org.jetbrains.annotations.NotNull;
@@ -93,7 +94,7 @@ public class GemEternalDensity extends ItemPE implements IAlchBagItem, IAlchChes
 			if (stack.isEmpty()) {
 				continue;
 			}
-			Lazy<Boolean> filtered = Lazy.of(() -> whitelist.stream().anyMatch(s -> ItemHandlerHelper.canItemStacksStack(s, stack)));
+			Supplier<Boolean> filtered = Suppliers.memoize(() -> whitelist.stream().anyMatch(s -> ItemHandlerHelper.canItemStacksStack(s, stack)));
 			if (!stack.isStackable()) {
 				//Only skip unstackable items if they are not explicitly whitelisted
 				if (!isWhitelist || !filtered.get()) {

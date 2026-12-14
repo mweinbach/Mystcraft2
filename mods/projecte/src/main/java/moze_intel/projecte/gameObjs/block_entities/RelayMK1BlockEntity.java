@@ -24,7 +24,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.util.NonNullLazy;
+import com.google.common.base.Suppliers;
+import java.util.function.Supplier;
 import ports.projecte.inventory.IItemHandler;
 import ports.projecte.inventory.IItemHandlerModifiable;
 import ports.projecte.inventory.ItemStackHandler;
@@ -200,8 +201,8 @@ public class RelayMK1BlockEntity extends CapabilityEmcBlockEntity implements Men
 		private final ICapabilityResolver<IItemHandler> joined;
 
 		protected RelayItemHandlerProvider() {
-			NonNullLazy<IItemHandler> automationInput = NonNullLazy.of(() -> new WrappedItemHandler(input, WrappedItemHandler.WriteMode.IN));
-			NonNullLazy<IItemHandler> automationOutput = NonNullLazy.of(() -> new WrappedItemHandler(output, WrappedItemHandler.WriteMode.IN_OUT) {
+			Supplier<IItemHandler> automationInput = Suppliers.memoize(() -> new WrappedItemHandler(input, WrappedItemHandler.WriteMode.IN));
+			Supplier<IItemHandler> automationOutput = Suppliers.memoize(() -> new WrappedItemHandler(output, WrappedItemHandler.WriteMode.IN_OUT) {
 				@NotNull
 				@Override
 				public ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {

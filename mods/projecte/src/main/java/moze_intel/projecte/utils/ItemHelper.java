@@ -11,7 +11,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.Tags;
+import moze_intel.projecte.gameObjs.CommonTags;
 import ports.projecte.inventory.IItemHandler;
 import ports.projecte.inventory.IItemHandlerModifiable;
 import ports.projecte.inventory.ItemHandlerHelper;
@@ -165,7 +165,7 @@ public final class ItemHelper {
 	}
 
 	public static boolean isOre(BlockState state) {
-		return state.is(Tags.Blocks.ORES);
+		return state.is(CommonTags.Blocks.ORES);
 	}
 
 	public static boolean isRepairableDamagedItem(ItemStack stack) {

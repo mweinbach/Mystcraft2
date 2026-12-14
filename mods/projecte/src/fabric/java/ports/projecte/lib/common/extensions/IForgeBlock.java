@@ -11,11 +11,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.AxeItem;
-import net.minecraft.world.item.HoneycombItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ShovelItem;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
@@ -35,14 +31,11 @@ import net.minecraft.world.level.block.ObserverBlock;
 import net.minecraft.world.level.block.RepeaterBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.Nullable;
 import ports.projecte.lib.client.extensions.common.IClientBlockExtensions;
-import ports.projecte.lib.common.ToolAction;
-import ports.projecte.lib.common.ToolActions;
 
 /**
  * Methods Forge adds to {@link Block}, injected into it on Fabric. The port's mixins call them where Forge's patches
@@ -150,41 +143,6 @@ public interface IForgeBlock {
 
     default boolean projecte$shouldDisplayFluidOverlay(BlockState state, BlockAndTintGetter level, BlockPos pos, FluidState fluidState) {
         return false;
-    }
-
-    @Nullable
-    default BlockState getToolModifiedState(BlockState state, UseOnContext context, ToolAction toolAction, boolean simulate) {
-        if (!context.getItemInHand().canPerformAction(toolAction)) {
-            return null;
-        } else if (toolAction == ToolActions.AXE_STRIP) {
-            Block stripped = AxeItem.STRIPPABLES.get(state.getBlock());
-            return stripped == null ? null : stripped.withPropertiesOf(state);
-        } else if (toolAction == ToolActions.AXE_SCRAPE) {
-            return WeatheringCopper.getPrevious(state).orElse(null);
-        } else if (toolAction == ToolActions.AXE_WAX_OFF) {
-            Block unwaxed = HoneycombItem.WAX_OFF_BY_BLOCK.get().get(state.getBlock());
-            return unwaxed == null ? null : unwaxed.withPropertiesOf(state);
-        } else if (toolAction == ToolActions.SHOVEL_FLATTEN) {
-            return ShovelItem.FLATTENABLES.get(state.getBlock());
-        } else if (toolAction == ToolActions.HOE_TILL) {
-            return tilledState(state, context);
-        }
-        return null;
-    }
-
-    @Nullable
-    private static BlockState tilledState(BlockState state, UseOnContext context) {
-        Block block = state.getBlock();
-        if (block == Blocks.ROOTED_DIRT) {
-            return Blocks.DIRT.defaultBlockState();
-        } else if (context.getClickedFace() == Direction.DOWN || !context.getLevel().getBlockState(context.getClickedPos().above()).isAir()) {
-            return null;
-        } else if (block == Blocks.GRASS_BLOCK || block == Blocks.DIRT_PATH || block == Blocks.DIRT) {
-            return Blocks.FARMLAND.defaultBlockState();
-        } else if (block == Blocks.COARSE_DIRT) {
-            return Blocks.DIRT.defaultBlockState();
-        }
-        return null;
     }
 
     /**

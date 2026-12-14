@@ -31,8 +31,9 @@ import net.minecraft.world.level.block.entity.DropperBlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.common.util.NonNullLazy;
+import moze_intel.projecte.gameObjs.CommonTags;
+import com.google.common.base.Suppliers;
+import java.util.function.Supplier;
 import ports.projecte.inventory.IItemHandler;
 import ports.projecte.inventory.IItemHandlerModifiable;
 import ports.projecte.inventory.ItemHandlerHelper;
@@ -245,11 +246,11 @@ public class DMFurnaceBlockEntity extends CapabilityEmcBlockEntity implements Me
 	private void smeltItem() {
 		ItemStack toSmelt = inputInventory.getStackInSlot(0);
 		ItemStack smeltResult = getSmeltingResult(toSmelt).copy();
-		if (toSmelt.is(Tags.Items.ORES)) {
+		if (toSmelt.is(CommonTags.Items.ORES)) {
 			if (level != null && level.random.nextFloat() < getOreDoubleChance()) {
 				smeltResult.grow(smeltResult.getCount());
 			}
-		} else if (toSmelt.is(Tags.Items.RAW_MATERIALS)) {
+		} else if (toSmelt.is(CommonTags.Items.RAW_MATERIALS)) {
 			if (level != null && level.random.nextFloat() < getRawOreDoubleChance()) {
 				smeltResult.grow(smeltResult.getCount());
 			}
@@ -320,21 +321,21 @@ public class DMFurnaceBlockEntity extends CapabilityEmcBlockEntity implements Me
 		private final ICapabilityResolver<IItemHandler> automationSides;
 
 		protected DMFurnaceItemHandlerProvider() {
-			NonNullLazy<IItemHandler> automationInput = NonNullLazy.of(() -> new WrappedItemHandler(inputInventory, WrappedItemHandler.WriteMode.IN) {
+			Supplier<IItemHandler> automationInput = Suppliers.memoize(() -> new WrappedItemHandler(inputInventory, WrappedItemHandler.WriteMode.IN) {
 				@NotNull
 				@Override
 				public ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
 					return !getSmeltingResult(stack).isEmpty() ? super.insertItem(slot, stack, simulate) : stack;
 				}
 			});
-			NonNullLazy<IItemHandlerModifiable> automationFuel = NonNullLazy.of(() -> new WrappedItemHandler(fuelInv, WrappedItemHandler.WriteMode.IN) {
+			Supplier<IItemHandlerModifiable> automationFuel = Suppliers.memoize(() -> new WrappedItemHandler(fuelInv, WrappedItemHandler.WriteMode.IN) {
 				@NotNull
 				@Override
 				public ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
 					return SlotPredicates.FURNACE_FUEL.test(stack) ? super.insertItem(slot, stack, simulate) : stack;
 				}
 			});
-			NonNullLazy<IItemHandler> automationOutput = NonNullLazy.of(() -> new WrappedItemHandler(outputInventory, WrappedItemHandler.WriteMode.OUT));
+			Supplier<IItemHandler> automationOutput = Suppliers.memoize(() -> new WrappedItemHandler(outputInventory, WrappedItemHandler.WriteMode.OUT));
 			this.joined = BasicCapabilityResolver.getBasicItemHandlerResolver(() -> new CombinedInvWrapper((IItemHandlerModifiable) automationInput.get(),
 					automationFuel.get(), (IItemHandlerModifiable) automationOutput.get()));
 			this.automationInput = BasicCapabilityResolver.getBasicItemHandlerResolver(automationInput::get);

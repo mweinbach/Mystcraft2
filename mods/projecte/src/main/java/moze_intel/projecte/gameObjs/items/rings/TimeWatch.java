@@ -42,7 +42,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunk.BoundTickingBlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk.RebindableTickingBlockEntityWrapper;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.IPlantable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -175,7 +174,7 @@ public class TimeWatch extends PEToggleItem implements IPedestalItem, IItemCharg
 				Block block = state.getBlock();
 				if (state.isRandomlyTicking() && !state.is(PETags.Blocks.BLACKLIST_TIME_WATCH)
 					&& !(block instanceof LiquidBlock) // Don't speed non-source fluid blocks - dupe issues
-					&& !(block instanceof BonemealableBlock) && !(block instanceof IPlantable)) {// All plants should be sped using Harvest Goddess
+					&& !(block instanceof BonemealableBlock) && !WorldHelper.isPlantable(block)) {// All plants should be sped using Harvest Goddess
 					pos = pos.immutable();
 					for (int i = 0; i < bonusTicks; i++) {
 						state.randomTick(serverLevel, pos, serverLevel.random);

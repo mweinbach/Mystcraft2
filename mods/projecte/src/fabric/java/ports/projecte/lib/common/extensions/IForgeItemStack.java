@@ -16,7 +16,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
 import org.jetbrains.annotations.Nullable;
-import ports.projecte.lib.common.ToolAction;
 import ports.projecte.lib.common.util.INBTSerializable;
 
 /**
@@ -48,10 +47,6 @@ public interface IForgeItemStack extends INBTSerializable<CompoundTag> {
 
     default int projecte$getBurnTime(@Nullable RecipeType<?> recipeType) {
         return self().getItem().projecte$getBurnTime(self(), recipeType);
-    }
-
-    default boolean canPerformAction(ToolAction toolAction) {
-        return self().getItem().canPerformAction(self(), toolAction);
     }
 
     default int projecte$getEnchantmentLevel(Enchantment enchantment) {

@@ -12,7 +12,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraftforge.common.Tags;
 
 public class PETags {
 
@@ -89,8 +88,8 @@ public class PETags {
 		public static final TagKey<Item> TOOLS_MORNING_STARS_RED_MATTER = forgeTag("tools/morning_stars/red_matter");
 
 		//Lazy lookups
-		public static final LazyTagLookup<Item> ORES_LOOKUP = LazyTagLookup.create(Registry.ITEM, Tags.Items.ORES);
-		public static final LazyTagLookup<Item> RAW_ORES_LOOKUP = LazyTagLookup.create(Registry.ITEM, Tags.Items.RAW_MATERIALS);
+		public static final LazyTagLookup<Item> ORES_LOOKUP = LazyTagLookup.create(Registry.ITEM, CommonTags.Items.ORES);
+		public static final LazyTagLookup<Item> RAW_ORES_LOOKUP = LazyTagLookup.create(Registry.ITEM, CommonTags.Items.RAW_MATERIALS);
 
 		private static TagKey<Item> tag(String name) {
 			return ItemTags.create(PECore.rl(name));

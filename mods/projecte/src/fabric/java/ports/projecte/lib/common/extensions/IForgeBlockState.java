@@ -11,7 +11,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
@@ -24,10 +23,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.Nullable;
-import ports.projecte.lib.common.IPlantable;
-import ports.projecte.lib.common.ToolAction;
-import ports.projecte.fabric.mixin.BushBlockAccessor;
-import net.minecraft.world.level.block.BushBlock;
 
 /**
  * Methods Forge adds to {@link BlockState}, injected into it on Fabric. Each one asks the state's block.
@@ -36,19 +31,6 @@ public interface IForgeBlockState {
 
     private BlockState self() {
         return (BlockState) this;
-    }
-
-    /**
-     * Whether this block can hold the plant on its {@code facing} side. A bush asks its own placement rule; other
-     * plants (cactus, sugar cane) ask whether they would survive there.
-     */
-    default boolean canSustainPlant(BlockGetter level, BlockPos pos, Direction facing, IPlantable plantable) {
-        BlockState self = (BlockState) this;
-        BlockState plant = plantable.projecte$getPlant(level, pos.relative(facing));
-        if (plant.getBlock() instanceof BushBlock bush) {
-            return ((BushBlockAccessor) bush).projecte$mayPlaceOn(self, level, pos);
-        }
-        return level instanceof LevelReader reader && plant.canSurvive(reader, pos.relative(facing));
     }
 
     default int projecte$getLightEmission(BlockGetter level, BlockPos pos) {
@@ -130,11 +112,6 @@ public interface IForgeBlockState {
 
     default boolean projecte$shouldDisplayFluidOverlay(BlockAndTintGetter level, BlockPos pos, FluidState fluidState) {
         return self().getBlock().projecte$shouldDisplayFluidOverlay(self(), level, pos, fluidState);
-    }
-
-    @Nullable
-    default BlockState getToolModifiedState(UseOnContext context, ToolAction toolAction, boolean simulate) {
-        return self().getBlock().getToolModifiedState(self(), context, toolAction, simulate);
     }
 
     default boolean projecte$canConnectRedstone(BlockGetter level, BlockPos pos, @Nullable Direction direction) {

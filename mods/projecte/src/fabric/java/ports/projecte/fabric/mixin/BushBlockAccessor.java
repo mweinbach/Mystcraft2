@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
-/** Exposes a bush's soil rule to {@code IForgeBlockState.canSustainPlant}. */
+/** Exposes a bush's soil rule to the Harvest Goddess band, which plants seeds only where they may be placed. */
 @Mixin(BushBlock.class)
 public interface BushBlockAccessor {
 

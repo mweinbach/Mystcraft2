@@ -1,8 +1,8 @@
 /*
- * ProjectE 1.19.2 port, adapted from the Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
- * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
+ * ProjectE 1.19.2 port - the common tags ProjectE reads, replacing Forge's Tags class.
+ * Copyright (c) 2026 ProjectE 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.projecte.lib.common;
+package moze_intel.projecte.gameObjs;
 
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
@@ -12,12 +12,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
 
 /**
- * The Forge common tags the port reads. Ore tags use Fabric's {@code c:} names. Lapis uses {@code forge:gems/lapis},
- * which the Fabric tag bridge fills with lapis lazuli.
+ * The shared {@code forge:} and {@code c:} tags ProjectE reads. The {@code forge:} ones are kept because Tekxit 4 datapacks and
+ * the Fabric tag bridges still fill them.
  */
-public final class Tags {
+public final class CommonTags {
 
-    private Tags() {
+    private CommonTags() {
     }
 
     public static final class Items {

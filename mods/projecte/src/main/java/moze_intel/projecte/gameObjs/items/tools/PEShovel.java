@@ -22,7 +22,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.Tags;
+import moze_intel.projecte.gameObjs.CommonTags;
 import org.jetbrains.annotations.NotNull;
 
 public class PEShovel extends ShovelItem implements ItemCapabilities.Provider, IItemCharge, IBarHelper {
@@ -103,7 +103,7 @@ public class PEShovel extends ShovelItem implements ItemCapabilities.Provider, I
 		return ToolHelper.performActions(ToolHelper.flattenAOE(context, state, 0),
 				() -> ToolHelper.dowseCampfire(context, state),
 				() -> {
-					if (state.is(Tags.Blocks.GRAVEL) || state.getBlock() == Blocks.CLAY) {
+					if (state.is(CommonTags.Blocks.GRAVEL) || state.getBlock() == Blocks.CLAY) {
 						return ToolHelper.tryVeinMine(player, stack, pos, sideHit);
 					}
 					return InteractionResult.PASS;
