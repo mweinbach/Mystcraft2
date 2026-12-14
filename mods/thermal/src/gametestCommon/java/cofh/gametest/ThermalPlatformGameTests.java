@@ -4,6 +4,7 @@ import cofh.lib.api.item.IEnergyContainerItem;
 import cofh.lib.transfer.EntityTransfer;
 import cofh.thermal.cultivation.config.ThermalCropConfig;
 import cofh.thermal.cultivation.init.TCulBlocks;
+import cofh.thermal.lib.block.entity.StorageCellBlockEntity;
 import cofh.thermal.locomotion.entity.EnergyMinecart;
 import cofh.thermal.locomotion.entity.FluidMinecart;
 import cofh.thermal.locomotion.init.TLocEntities;
@@ -24,6 +25,7 @@ import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -32,6 +34,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 import team.reborn.energy.api.EnergyStorage;
 
+import java.lang.reflect.Method;
 import java.util.function.Supplier;
 
 import static cofh.lib.util.constants.BlockStatePropertiesCoFH.AGE_0_4;
@@ -185,6 +188,72 @@ public class ThermalPlatformGameTests implements FabricGameTest {
         }
         assertTrue(grownGlimmercap.getLightEmission() == 12 && grownFluxtooth.getLightEmission() == 7, "Mushroom light did not come back");
         helper.succeed();
+    }
+
+    /**
+     * An energy cell's light comes from its block entity. Changing its energy without a light check leaves the server's
+     * light stale (as when the light saved with a chunk is out of date); loading the block entity, or the server-side
+     * tracker update, corrects it.
+     */
+    @GameTest (template = EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void energyCellLightFollowsBlockEntity(GameTestHelper helper) {
+
+        BlockPos pos = new BlockPos(2, 2, 2);
+        // A stone shell keeps out light from neighbouring tests: the light at the cell is its own.
+        for (BlockPos shell : BlockPos.betweenClosed(1, 1, 1, 3, 3, 3)) {
+            helper.setBlock(shell, Blocks.STONE);
+        }
+        helper.setBlock(pos, block("thermal:energy_cell"));
+        BlockPos abs = helper.absolutePos(pos);
+
+        helper.startSequence()
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    assertTrue(light(helper, abs) == 0, "An empty energy cell gives light " + light(helper, abs));
+                    StorageCellBlockEntity cell = cell(helper, pos);
+                    cell.getEnergyStorage().setEnergyStored(cell.getEnergyStorage().getMaxEnergyStored());
+                    // Reloading the data updates the light tracker without a light check, as reading a chunk does.
+                    cell.load(cell.saveWithoutMetadata());
+                    assertTrue(cell.getLightValue() == 8, "A full energy cell tracks light " + cell.getLightValue());
+                })
+                .thenIdle(3)
+                .thenExecute(() -> assertTrue(light(helper, abs) == 0, "The light changed without a light check"))
+                .thenExecute(() -> cell(helper, pos).onLoad())
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    assertTrue(light(helper, abs) == 8, "A full energy cell gives light " + light(helper, abs) + " after its block entity loads");
+                    StorageCellBlockEntity cell = cell(helper, pos);
+                    cell.getEnergyStorage().setEnergyStored(0);
+                    updateTrackers(cell);
+                })
+                .thenIdle(3)
+                .thenExecute(() -> assertTrue(light(helper, abs) == 0, "An emptied energy cell still gives light " + light(helper, abs)))
+                .thenSucceed();
+    }
+
+    private static int light(GameTestHelper helper, BlockPos abs) {
+
+        return helper.getLevel().getBrightness(LightLayer.BLOCK, abs);
+    }
+
+    private static StorageCellBlockEntity cell(GameTestHelper helper, BlockPos pos) {
+
+        if (helper.getBlockEntity(pos) instanceof StorageCellBlockEntity cell) {
+            return cell;
+        }
+        throw new GameTestAssertException("No storage cell block entity at " + pos);
+    }
+
+    private static void updateTrackers(StorageCellBlockEntity cell) {
+
+        // What the cell's server tick does every few ticks.
+        try {
+            Method method = cell.getClass().getDeclaredMethod("updateTrackers", boolean.class);
+            method.setAccessible(true);
+            method.invoke(cell, true);
+        } catch (ReflectiveOperationException e) {
+            throw new GameTestAssertException("Cannot update the cell's trackers: " + e);
+        }
     }
 
     private static void assertTrue(boolean condition, String message) {

@@ -83,6 +83,11 @@ Forge API call was rewritten onto vanilla and Fabric API; nothing in the jar ref
 - **Improved Mending with merged experience orbs.** Upstream discarded a merged orb after one pickup, losing the
   rest of its count. The port uses one pickup and keeps the orb until its count runs out, as vanilla does.
 
+- **Storage cell light.** An energy or fluid cell's light comes from its block entity, which the light engine reads
+  only when the position is checked. Upstream checked it on the client only, so the server's light, which is saved
+  and sent with chunks, kept the light of the moment the cell was placed, and a reloaded chunk showed that until the
+  cell's light next changed. Cells check their light on the server when it changes, and on both sides when their
+  block entity loads (`StorageCellBlockEntity#updateLight`, `#onLoad`).
 - **Diving armour mining speed.** Vanilla applies two fivefold underwater mining penalties (eyes in water without
   Aqua Affinity, and off the ground). Diving chest armour cancels the first and diving leggings the second; upstream
   took the larger of the two corrections, so wearing both still left one penalty. The port cancels both.

@@ -35,8 +35,8 @@ come.
 - **Quark and Patchouli** integration: recipes gated on them stay disabled; the guidebook recipe needs Patchouli.
 - **Fluid fog and overlay.** Upstream's fluid fog colors, fog distances and underwater overlays are applied
   (`FluidClientHooks`), but have not been checked in a client.
-- **Initial light of luminous cells and windowed ducts** after a chunk loads comes from their block state; their
-  block-entity light applies on the next light update.
+- **Initial light of windowed ducts** after a chunk loads comes from their block state; their block-entity light
+  applies on the next light update. Energy and fluid cells check their light when their block entity loads.
 - **`getWeakChanges`** (comparator updates through blocks for gunpowder/TNT blocks) has no vanilla hook.
 - **Key conflict context** for the mode-change keys: vanilla only fires key mappings in game, which matches
   upstream's `IN_GAME` context.
