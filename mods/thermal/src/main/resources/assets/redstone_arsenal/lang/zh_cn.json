@@ -1,6 +1,7 @@
 {
   "itemGroup.redstone_arsenal": "红石兵工厂",
 
+  "itemGroup.redstone_arsenal.redstone_arsenal": "红石兵工厂",
   "info.redstone_arsenal.mode.0": "休眠",
   "info.redstone_arsenal.mode.1": "充能",
 

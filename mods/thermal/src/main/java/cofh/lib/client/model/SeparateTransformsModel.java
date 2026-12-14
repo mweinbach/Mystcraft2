@@ -9,6 +9,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockModel;
+import net.minecraft.client.renderer.block.model.ItemModelGenerator;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -47,6 +48,8 @@ public class SeparateTransformsModel implements IUnbakedGeometry<SeparateTransfo
             .put("fixed", ItemTransforms.TransformType.FIXED)
             .build();
 
+    private static final ItemModelGenerator ITEM_MODEL_GENERATOR = new ItemModelGenerator();
+
     private final BlockModel baseModel;
     private final Map<ItemTransforms.TransformType, BlockModel> perspectives;
 
@@ -61,10 +64,23 @@ public class SeparateTransformsModel implements IUnbakedGeometry<SeparateTransfo
 
         EnumMap<ItemTransforms.TransformType, BakedModel> baked = new EnumMap<>(ItemTransforms.TransformType.class);
         for (Map.Entry<ItemTransforms.TransformType, BlockModel> entry : perspectives.entrySet()) {
-            baked.put(entry.getKey(), entry.getValue().bake(bakery, entry.getValue(), spriteGetter, modelState, modelLocation, context.useBlockLight()));
+            baked.put(entry.getKey(), bakePart(entry.getValue(), bakery, spriteGetter, modelState, modelLocation, context.useBlockLight()));
         }
-        BakedModel base = baseModel.bake(bakery, baseModel, spriteGetter, modelState, modelLocation, context.useBlockLight());
+        BakedModel base = bakePart(baseModel, bakery, spriteGetter, modelState, modelLocation, context.useBlockLight());
         return new Baked(base, baked, overrides, context.useBlockLight());
+    }
+
+    /**
+     * Bakes one part the way {@code ModelBakery} bakes a top-level model: an {@code item/generated} part is first
+     * expanded into its layer elements (Forge's {@code UnbakedGeometryHelper.bake} does the same). {@code BlockModel.bake}
+     * alone gives an {@code item/generated} part no quads, so the Flux Trident's inventory icon was invisible.
+     */
+    private static BakedModel bakePart(BlockModel model, ModelBakery bakery, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState, ResourceLocation modelLocation, boolean blockLight) {
+
+        if (model.getRootModel() == ModelBakery.GENERATION_MARKER) {
+            return ITEM_MODEL_GENERATOR.generateBlockModel(spriteGetter, model).bake(bakery, model, spriteGetter, modelState, modelLocation, false);
+        }
+        return model.bake(bakery, model, spriteGetter, modelState, modelLocation, blockLight);
     }
 
     @Override

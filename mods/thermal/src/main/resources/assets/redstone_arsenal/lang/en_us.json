@@ -1,6 +1,7 @@
 {
   "itemGroup.redstone_arsenal": "Redstone Arsenal",
 
+  "itemGroup.redstone_arsenal.redstone_arsenal": "Redstone Arsenal",
   "info.redstone_arsenal.mode.0": "Quelled",
   "info.redstone_arsenal.mode.1": "Empowered",
 

@@ -1,6 +1,7 @@
 {
   "itemGroup.redstone_arsenal": "Redstone Arsenal",
 
+  "itemGroup.redstone_arsenal.redstone_arsenal": "Redstone Arsenal",
   "item.redstone_arsenal.flux_axe": "Machado de Fluxo-Infundido",
   "item.redstone_arsenal.flux_battle_wrench": "Chave de Batalha de Fluxo-Infundido",
   "item.redstone_arsenal.flux_bow": "Arco de Fluxo-Infundido",
