@@ -111,7 +111,7 @@ grid, finds other recipes that match the same grid with a different result, and 
   Alchemy items uncraftable. On Fabric, ProjectE's philosopher's stone (both recipes), collector MK1 and medium and high
   covalence dust now carry `fabric:load_conditions` so they load only without Item Alchemy. With Item Alchemy, rearranged
   recipes with the same ingredients load instead (`data/projecte/recipes/itemalchemy/`): stone `RRR/GDG/GRG`, collector
-  `GGG/TDF/GGG`, medium dust shaped `I/R`, high dust shaped `D/C`. `check_loader_parity.py` checks that the conditioned
+  `GGG/TDF/GGG`, medium dust shaped `I/R`, high dust shaped `D/C`. `check_jar.py` checks that the conditioned
   copies match the shared recipes.
 - **Gridwright.** The overclock upgrade used the same recipe as the speed upgrade, so the speed upgrade was uncraftable
   in any pack. It is now `RGR/BCB/RGR` with blaze powder. The builder's wand and destruction wand lost to Simply Swords
@@ -231,7 +231,7 @@ Put the four jars back to return to the stock renderer. After these runs the tes
 | Mekanism, JurassiCraft, Advanced Genetics | Mixin fields without a mod prefix were merged into Minecraft classes. JurassiCraft's `Entity.KEY` made Tree Chop's `EntityChopSettingsMixin` fail to apply. | Fields renamed with a mod prefix (`jurassicraft$DATA_KEY` etc.). | `scripts/check_mixin_member_names.py` and `scripts/tests/test_check_mixin_member_names.py` |
 | Extreme Reactors | `AbstractMethodError` in production. The multiblock provider interfaces left `getBlockState()` to `BlockEntity`, and remapping renamed only Minecraft's method. | The default methods use `this instanceof BlockEntity`. | `scripts/check_unmapped_overrides.py` runs on CI jars. 42 hits on the old jar, 0 now. |
 | Extreme Reactors | ModernFix `dynamic_resources` (on in Tekxit) reported "Model builder depends on itself" for replaced block models. | `ReplacingModelProvider` loads the original first and falls back to the missing model. | `ReplacingModelProviderTest` |
-| Extreme Reactors | Fluid buckets had no model. The Fabric `assets/forge/models/item/bucket_drip.json` also clashed with Mekanism's file of the same id. | Bucket models come from a Fabric model provider. The clashing file was removed. Parity docs updated. | Loader parity script |
+| Extreme Reactors | Fluid buckets had no model. The Fabric `assets/forge/models/item/bucket_drip.json` also clashed with Mekanism's file of the same id. | Bucket models come from a Fabric model provider. The clashing file was removed. Parity docs updated. | Jar gate (`check_jar.py`) |
 | Extreme Reactors | 12 turbine rotor models had no particle texture. | Added `particle`. | Probe `blockParticleMissing` |
 | Extreme Reactors | `reinforced_reactorfluidport_mekanism_passive` had no loot table. | Added. | `everyBlockWithAnItemHasALootTable` |
 | ICBM | The Tekxit dust-gunpowder test assumed Mekanism was absent. | Expects neither ICBM gunpowder recipe when Mekanism is loaded, as in `docs/RECIPES.md`. | `TekxitCompatibilityGameTests` |
@@ -242,7 +242,7 @@ The affected ports pass their checks:
 - JurassiCraft Fabric: 264/264 GameTests.
 - Advanced Genetics Fabric: 42/42 GameTests.
 - Extreme Reactors: 30/30 GameTests on Forge, 31/31 on Fabric.
-- Loader parity scripts pass for Mekanism (all four mods), JurassiCraft, Advanced Genetics and Extreme Reactors.
+- Loader parity scripts (now `check_jar.py`) passed for Mekanism (all four mods), JurassiCraft, Advanced Genetics and Extreme Reactors.
 
 ### Remaining warnings (not port defects, or cosmetic)
 

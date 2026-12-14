@@ -49,10 +49,8 @@ class ImportUpstreamTests(unittest.TestCase):
         self.assertFalse((destination / "java/mekanism/generators/client/jei/Plugin.java").exists())
         pack = json.loads((destination / "resources/pack.mcmeta").read_text())
         self.assertEqual(pack["pack"]["pack_format"], 10)
-        toml = (destination / "forge/resources/META-INF/mods.toml").read_text()
-        self.assertIn('loaderVersion="[43,44)"', toml)
-        self.assertIn("${mod_version}", toml)
         self.assertFalse((destination / "resources/META-INF/mods.toml").exists())
+        self.assertFalse((destination / "forge").exists())
         self.assertTrue((destination / "resources/data/mekanismgenerators/loot_tables/blocks/solar.json").is_file())
         self.assertFalse(list((destination / "resources").rglob(".cache")))
         self.assertEqual((destination / "resources/data/mekanismgenerators/pe_custom_conversions/mekanismgenerators.json").read_text(),

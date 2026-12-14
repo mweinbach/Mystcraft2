@@ -1,18 +1,11 @@
 plugins {
     id 'base'
-    id 'net.minecraftforge.gradle' version '6.0.54' apply false
-}
-
-subprojects {
-    apply from: rootProject.file('gradle/forge-mod.gradle')
 }
 
 tasks.named('assemble') {
-    dependsOn subprojects.collect { it.tasks.named('assemble') }
     dependsOn gradle.includedBuilds.collect { it.task(':assemble') }
 }
 tasks.named('check') {
-    dependsOn subprojects.collect { it.tasks.named('check') }
     dependsOn gradle.includedBuilds.collect { it.task(':check') }
 }
 
@@ -20,13 +13,11 @@ tasks.register('listPorts') {
     group = 'help'
     description = 'List the independently packaged ports in this workspace.'
     doLast {
-        subprojects.sort { it.name }.each {
-            println "${it.name}: ${it.portMetadata.mod_name} [${it.portMetadata.port_status}]"
-        }
-        gradle.includedBuilds.sort(false) { it.name }.each {
+        file('mods').listFiles().findAll { new File(it, 'port.properties').isFile() }.sort { it.name }.each { directory ->
             def metadata = new Properties()
-            new File(it.projectDir, 'port.properties').withInputStream { metadata.load(it) }
-            println "${it.name}: ${metadata.mod_name} [${metadata.port_status}] (${metadata.mod_loader})"
+            new File(directory, 'port.properties').withInputStream { metadata.load(it) }
+            def build = new File(directory, 'fabric/build.gradle').isFile() ? "mods/${directory.name}/fabric" : "mods/${directory.name}"
+            println "${directory.name}: ${metadata.mod_name} [${metadata.port_status}] (${build})"
         }
     }
 }

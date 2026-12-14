@@ -1,11 +1,11 @@
-"""Source layout for resource tests: one shared gameplay tree plus thin loader overlays."""
+"""Source layout for resource tests: one shared gameplay tree plus the thin Fabric overlay."""
 
 import re
 from pathlib import Path
 
 MOD = Path(__file__).resolve().parents[2]
 SHARED = MOD / "src/main/resources"
-OVERLAYS = {"forge": MOD / "src/forge/resources", "fabric": MOD / "src/fabric/resources"}
+OVERLAYS = {"fabric": MOD / "src/fabric/resources"}
 PLACEMENTS = MOD / "src/main/java/ports/jurassicraft/worldgen/WorldgenPlacements.java"
 
 _STEPS = {"ores": "underground_ores", "plants": "vegetal_decoration"}
@@ -23,7 +23,7 @@ def packaged_everywhere(relative):
 
 
 def placements():
-    """Feature name -> (biome tag, generation step) as both loaders add them to biomes."""
+    """Feature name -> (biome tag, generation step) as the mod adds them to biomes."""
     result = {}
     for species, name, biomes, step in _ADD.findall(PLACEMENTS.read_text(encoding="utf-8")):
         if biomes.startswith("BiomeTags."):

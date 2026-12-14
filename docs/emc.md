@@ -364,15 +364,15 @@ Villager trades, loot and mob drop rates are not mapped, as in ProjectE.
 
 | Port | Run |
 | --- | --- |
-| Extreme Reactors | `./scripts/gradle.sh -p mods/extremereactors/fabric runGametest -PwithItemAlchemy -PwithProjectE`, `./scripts/gradle.sh :extremereactors:runGameTestServer -PwithProjectE` |
-| JurassiCraft | `./scripts/gradle.sh -p mods/jurassicraft/fabric runGametest -PwithJade -PwithEmi -PwithItemAlchemy -PwithProjectE`, `./scripts/gradle.sh :jurassicraft:runGameTestServer -PwithProjectE -PwithJade -PwithJei` |
-| Mystcraft | `./scripts/gradle.sh -p mods/mystcraft/fabric runGametest -PwithItemAlchemy -PwithProjectE`, `./scripts/gradle.sh :mystcraft:runGameTestServer -PwithProjectE` |
-| BuildCraft | `./scripts/gradle.sh -p mods/buildcraft/fabric runGametest -PwithItemAlchemy -PwithProjectE`, `./scripts/gradle.sh :buildcraft:runGameTestServer -PwithProjectE` |
+| Extreme Reactors | `./scripts/gradle.sh -p mods/extremereactors/fabric runGametest -PwithItemAlchemy -PwithProjectE` |
+| JurassiCraft | `./scripts/gradle.sh -p mods/jurassicraft/fabric runGametest -PwithJade -PwithEmi -PwithItemAlchemy -PwithProjectE` |
+| Mystcraft | `./scripts/gradle.sh -p mods/mystcraft/fabric runGametest -PwithItemAlchemy -PwithProjectE` |
+| BuildCraft | `./scripts/gradle.sh -p mods/buildcraft/fabric runGametest -PwithItemAlchemy -PwithProjectE` |
 | ICBM | `./scripts/gradle.sh :icbm_port:runGametest -PwithItemAlchemy -PwithProjectE` |
-| Advanced Genetics | `./scripts/gradle.sh -p mods/advancedgenetics/fabric runGametest -PwithItemAlchemy -PwithProjectE`, `./scripts/gradle.sh :advancedgenetics:runGameTestServer -PwithProjectE` |
-| Mekanism | `./scripts/gradle.sh -p mods/mekanism/fabric runGametest -PwithItemAlchemy -PwithProjectE`, `./scripts/gradle.sh :mekanism:runGameTestServer -PwithProjectE` |
-| Gridwright | `./scripts/gradle.sh -p mods/gridwright/fabric runGametest -PwithItemAlchemy -PwithProjectE`, `./scripts/gradle.sh :gridwright:runGameTestServer -PwithProjectE` |
-| AgriCraft | `./scripts/gradle.sh -p mods/agricraft/fabric runGametest -PwithItemAlchemy -PwithProjectE`, `./scripts/gradle.sh :agricraft:runGameTestServer -PwithProjectE` |
+| Advanced Genetics | `./scripts/gradle.sh -p mods/advancedgenetics/fabric runGametest -PwithItemAlchemy -PwithProjectE` |
+| Mekanism | `./scripts/gradle.sh -p mods/mekanism/fabric runGametest -PwithItemAlchemy -PwithProjectE` |
+| Gridwright | `./scripts/gradle.sh -p mods/gridwright/fabric runGametest -PwithItemAlchemy -PwithProjectE` |
+| AgriCraft | `./scripts/gradle.sh -p mods/agricraft/fabric runGametest -PwithItemAlchemy -PwithProjectE` |
 
 CI runs every audit in the table against its real EMC mods: each port's matrix entry passes `-PwithItemAlchemy -PwithProjectE`
 to the Fabric GameTest run and `-PwithProjectE` to the Forge one, so there is no separate EMC job, and
@@ -402,7 +402,7 @@ Use this for any new port.
      Generators, Tools and Additions modules); it must start with `namespace`. `outputs` then maps every namespace to the resource
      root that ships that namespace's data files. Omit both when the port is one mod.
    - `loaders`: `forge` or `fabric` for each EMC system. Use `fabric` for both on a Fabric-only port.
-   - `resources`: the roots holding recipes and tags. Include loader-specific roots, such as `src/forge/resources`.
+   - `resources`: the roots holding recipes and tags. Include loader-specific roots, such as `src/fabric/resources`.
    - `output`: the shared resources root for `namespace`. After a restructure, point it at the new shared root.
      When `outputs` is set it must match `outputs` for the primary namespace.
    - Then `values`, `exclude`, `conversions` and `processes`, each with a `why`. A `like` value may add

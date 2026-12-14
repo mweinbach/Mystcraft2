@@ -3,7 +3,7 @@ import json
 import unittest
 from pathlib import Path
 
-from layout import OVERLAYS, placements
+from layout import placements
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / 'src/main/resources/data/jurassicraft'
@@ -15,8 +15,6 @@ def read(path):
 
 class WorldgenConfigResourcesTest(unittest.TestCase):
     def test_filter_and_independent_trackways_are_connected(self):
-        self.assertEqual({'type': 'jurassicraft:biome_additions'},
-                         read(OVERLAYS['forge'] / 'data/jurassicraft/forge/biome_modifier/biome_additions.json'))
         self.assertEqual({'type': 'jurassicraft:fossil_trackway', 'config': {}},
                          read(DATA / 'worldgen/configured_feature/fossil_trackway.json'))
         placed = read(DATA / 'worldgen/placed_feature/fossil_trackway.json')

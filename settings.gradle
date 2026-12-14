@@ -1,47 +1,16 @@
-pluginManagement {
-    repositories {
-        gradlePluginPortal()
-        maven { url = 'https://maven.minecraftforge.net' }
-    }
-}
-
 rootProject.name = 'minecraft-1.19.2-ports'
 
-def ports = [:]
+// Every port is a Fabric mod with its own Loom build. Ports with their own settings.gradle at mods/<mod> are included
+// here, so `./gradlew :<mod>:<task>` reaches them. Ports that keep upstream's source layout build from mods/<mod>/fabric
+// and run with `./gradlew -p mods/<mod>/fabric <task>`; they stay out of this build because some of them include other
+// ports' builds (Fluid Physics, Mekanism) themselves.
 file('mods').eachDir { directory ->
     if (new File(directory, 'port.properties').isFile()) {
         if (!(directory.name ==~ /[a-z][a-z0-9_]{1,63}/)) {
             throw new GradleException("Invalid mod directory: ${directory.name}")
         }
-        def metadata = new Properties()
-        new File(directory, 'port.properties').withInputStream { metadata.load(it) }
-        def loader = metadata.getProperty('mod_loader', 'forge')
-        if (!(loader in ['fabric', 'forge'])) {
-            throw new GradleException("Unsupported mod loader for ${directory.name}: ${loader}")
-        }
-        ports[directory] = loader
-    }
-}
-
-// Gradle configures every included build on every invocation, so each Fabric port would set up Loom (and, with
-// -PwithProjectE, build the ProjectE Fabric jar) even for `./gradlew :mekanism:build`. When every requested task
-// names one of the Forge projects below, the Fabric ports are left out. Unqualified tasks such as `build` or
-// `listPorts`, abbreviated project names, task options and IDE syncs (no tasks) keep every port.
-def forgeProjects = ports.findAll { it.value == 'forge' }.collect { it.key.name } as Set
-def requested = gradle.startParameter.taskNames
-def forgeTasksOnly = !requested.isEmpty() && requested.every { task ->
-    def path = task =~ /^:([a-z][a-z0-9_]*):[^:]+$/
-    path.matches() && path.group(1) in forgeProjects
-}
-
-ports.each { directory, loader ->
-    if (loader == 'fabric') {
-        // Keep Loom and ForgeGradle in separate builds/plugin classpaths.
-        if (!forgeTasksOnly) {
+        if (new File(directory, 'settings.gradle').isFile()) {
             includeBuild(directory) { name = directory.name }
         }
-    } else {
-        include directory.name
-        project(":${directory.name}").projectDir = directory
     }
 }

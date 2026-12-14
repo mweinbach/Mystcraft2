@@ -9,9 +9,9 @@ spec = importlib.util.spec_from_file_location("ports", Path(__file__).resolve().
 ports = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ports)
 
-parity_spec = importlib.util.spec_from_file_location("loader_parity", Path(__file__).resolve().parents[1] / "loader_parity.py")
-parity = importlib.util.module_from_spec(parity_spec)
-parity_spec.loader.exec_module(parity)
+checks_spec = importlib.util.spec_from_file_location("jar_checks", Path(__file__).resolve().parents[1] / "jar_checks.py")
+checks = importlib.util.module_from_spec(checks_spec)
+checks_spec.loader.exec_module(checks)
 
 
 class PortManagementTests(unittest.TestCase):
@@ -40,16 +40,7 @@ class PortManagementTests(unittest.TestCase):
                 self.assertNotIn("@@", path.read_text())
         fabric_mod = json.loads((result / "src/main/resources/fabric.mod.json").read_text())
         self.assertEqual(fabric_mod["id"], "examplemod")
-        parity.check_depends_floor(fabric_mod, result)
-
-    def test_generated_forge_port_has_source_resources_and_metadata(self):
-        result = self.create(loader="forge")
-        self.assertEqual(ports.ports(self.root)[0]["mod_id"], "examplemod")
-        self.assertIn('package ports.examplemod;', (result / "src/main/java/ports/examplemod/PortMod.java").read_text())
-        for path in result.rglob("*"):
-            if path.is_file():
-                self.assertNotIn("@@", path.read_text())
-        self.assertIn('${mod_id}', (result / "src/main/resources/META-INF/mods.toml").read_text())
+        checks.check_depends_floor(fabric_mod, result)
 
     def test_second_port_is_independent(self):
         self.create()
@@ -57,14 +48,7 @@ class PortManagementTests(unittest.TestCase):
         self.assertEqual([p["mod_id"] for p in ports.ports(self.root)], ["examplemod", "secondmod"])
 
     def fabric(self, mod_id="fabricmod"):
-        return self.create(mod_id, loader="fabric")
-
-    def test_mixed_loaders_use_their_own_metadata_files(self):
-        self.create(loader="forge")
-        self.fabric()
-        entries = ports.ports(self.root)
-        self.assertEqual([(p["mod_id"], p.get("mod_loader", "forge")) for p in entries],
-                         [("examplemod", "forge"), ("fabricmod", "fabric")])
+        return self.create(mod_id)
 
     def test_fabric_requires_manifest_and_independent_settings(self):
         result = self.fabric()
@@ -76,18 +60,22 @@ class PortManagementTests(unittest.TestCase):
                 ports.ports(self.root)
             path.write_text(original)
 
-    def test_multi_loader_forge_descriptor_may_live_in_its_overlay(self):
-        result = self.create(loader="forge")
-        descriptor = result / "src/main/resources/META-INF/mods.toml"
-        overlay = result / "src/forge/resources/META-INF/mods.toml"
+    def test_build_and_descriptor_may_live_in_the_fabric_overlay(self):
+        """Ports that keep upstream's layout build from fabric/ and keep fabric.mod.json in src/fabric."""
+        result = self.fabric()
+        (result / "fabric").mkdir()
+        for name in ("build.gradle", "settings.gradle", "gradle.properties"):
+            (result / name).rename(result / "fabric" / name)
+        descriptor = result / "src/main/resources/fabric.mod.json"
+        overlay = result / "src/fabric/resources/fabric.mod.json"
         overlay.parent.mkdir(parents=True)
         descriptor.rename(overlay)
-        self.assertEqual(ports.ports(self.root)[0]["mod_id"], "examplemod")
-        overlay.unlink()
+        self.assertEqual(ports.ports(self.root)[0]["mod_id"], "fabricmod")
+        (result / "fabric/gradle.properties").write_text("mod_version=9.9.9\n")
         with self.assertRaises(ValueError):
             ports.ports(self.root)
-        (result / "src/fabric/resources/META-INF").mkdir(parents=True)
-        (result / "src/fabric/resources/META-INF/mods.toml").write_text("")
+        (result / "fabric/gradle.properties").unlink()
+        (result / "fabric/settings.gradle").unlink()
         with self.assertRaises(ValueError):
             ports.ports(self.root)
 
@@ -103,21 +91,20 @@ class PortManagementTests(unittest.TestCase):
         for mod_id, values in [("../escape", {}), ("BadId", {}),
                                ("badurl", {"upstream": "http://example.com"}),
                                ("badname", {"name": 'Broken"metadata'}),
-                               ("badline", {"name": "Example\nmod"}),
-                               ("badloader", {"loader": "quilt"})]:
+                               ("badline", {"name": "Example\nmod"})]:
             with self.subTest(mod_id=mod_id):
                 with self.assertRaises(ValueError):
                     self.create(mod_id, **values)
         self.assertEqual(list((self.root / "mods").iterdir()), [])
 
     def test_malformed_metadata_is_rejected(self):
-        result = self.create(loader="forge")
+        result = self.create()
         metadata = result / "port.properties"
         original = metadata.read_text()
         for changed in [original + "mod_id=duplicate\n",
                         original.replace("mod_id=examplemod", "mod_id=wrong"),
                         original.replace("port_status=scaffold", "port_status=done"),
-                        original + "\nmod_loader=unknown\n",
+                        original.replace("mod_loader=fabric", "mod_loader=forge"),
                         original.replace("mod_license=MIT\n", "")]:
             with self.subTest(metadata=changed):
                 metadata.write_text(changed)

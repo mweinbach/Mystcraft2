@@ -26,7 +26,8 @@ import java.util.UUID;
  * <p>Flight the ring grants is marked with a scoreboard tag on the player, so it is taken back (after a
  * relog or restart too) when the ring leaves the inventory or the grid cannot pay, and flight another
  * mod or the game mode grants is never touched. A player who loses flight in the air gets
- * {@link #SLOW_FALL_TICKS} of Slow Falling.
+ * {@link #SLOW_FALL_TICKS} of Slow Falling. If another mod takes the ring's flight away while the player
+ * is flying with it, the ring grants it back on the same tick and keeps the player in the air.
  */
 public final class AngelRingFlight {
 
@@ -93,8 +94,9 @@ public final class AngelRingFlight {
         GridSnapshot snapshot = manager.snapshot(grid);
         Integer last = DEMANDED.get(id);
         int now = server.getTickCount();
+        boolean wasFlying = last != null && last == now - 1;
         // Last tick's totals include the ring only if it was flying then; otherwise it needs headroom.
-        boolean powered = last != null && last == now - 1 ? snapshot.powered()
+        boolean powered = wasFlying ? snapshot.powered()
                 : snapshot.capacity() - snapshot.demand() + EPSILON >= GP;
         if (!powered) {
             if (granted) revoke(player);
@@ -107,6 +109,8 @@ public final class AngelRingFlight {
         }
         if (!abilities.mayfly) {
             abilities.mayfly = true;
+            // Something else cleared the ring's flight mid-air this tick; put the flyer back up.
+            if (granted && wasFlying) abilities.flying = true;
             player.onUpdateAbilities();
         }
         if (abilities.flying) {

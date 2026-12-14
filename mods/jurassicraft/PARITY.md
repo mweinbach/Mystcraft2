@@ -1,5 +1,9 @@
 # Loader parity and upstream gaps
 
+> **Fabric only.** The Forge build and its adapters were removed in December 2026. Where this file
+> still describes Forge behaviour or results "on both loaders", it records the removed Forge build and
+> past validation, kept as history and as the reference the Fabric port matches.
+
 JurassiCraft 1.19.2 ships as one gameplay implementation with two thin loader
 adapters. This file records how the former separate Forge and Fabric ports were
 reconciled, which loader differences remain, and the known gaps against the
@@ -10,10 +14,9 @@ imported 1.12.2 baseline (revision `f7b194e`, see [UPSTREAM.md](UPSTREAM.md)).
 | Path | Contents |
 | --- | --- |
 | `src/main` | All gameplay, registry definitions, recipes, loot, worldgen, assets, lang and NBT formats. |
-| `src/forge` | `ForgeMod`, `ForgePlatform`, `ForgeClient`, `ForgeConfigBackend`, the biome modifier, JEI, the client key-bind and server village/park mixins, `mods.toml` and the access transformer. |
 | `src/fabric` | `FabricMod`, `FabricClientMod`, `FabricPlatform`, `FabricConfigBackend`, mixins, the OBJ model loader, EMI, `fabric.mod.json` and the access widener. |
-| `src/gametestCommon`, `src/gametestForge`, `src/gametestFabric` | Development-only GameTest mods and fixtures; never packaged. |
-| `fabric/` | The isolated Loom build; the root Gradle build produces the Forge JAR. |
+| `src/gametestCommon`, `src/gametestFabric` | Development-only GameTest mods and fixtures; never packaged. |
+| `fabric/` | The isolated Loom build. |
 
 Shared code reaches loader services only through `ports.jurassicraft.platform.Platform`
 and `ClientPlatform`: registration, menus, networking, persistent entity data,
@@ -24,10 +27,9 @@ tables in `WorldgenPlacements` and `NaturalSpawns`, which Forge applies through
 one `jurassicraft:biome_additions` biome modifier and Fabric through
 `BiomeModifications`.
 
-`scripts/check_loader_parity.py` checks both built JARs: descriptor isolation, mod
-ID and version, no references to the other loader, byte-identical shared
-resources, no GameTest classes or structures, the Fabric and Forge mixin refmaps,
-and matching access-transformer and access-widener entries.
+`scripts/check_jar.py` checks the built JAR: the Fabric descriptor, mod ID and
+version, no Forge references, no GameTest classes or structures, the mixin
+refmap, the access widener and that every shared GameTest is registered.
 
 ## Reconciliations
 
@@ -142,7 +144,7 @@ Machine motion follows the 1.12.2 renderers that were actually registered. The c
 ## GameTests
 
 Both loaders run in-world GameTests from development-only mods, and all required GameTests pass on both loaders
-(`./scripts/gradle.sh :jurassicraft:runGameTestServer` and
+(`./scripts/gradle.sh -p mods/jurassicraft/fabric runGametest` and
 `./scripts/gradle.sh -p mods/jurassicraft/fabric runGametest -PwithJade -PwithEmi`).
 Their classes, structures and test-only data are excluded from the production JARs.
 The same Forge suite passed again with `-PwithProjectE`, and the Fabric suite
@@ -186,10 +188,9 @@ the Fabric Transfer API, sided and unsided), death and mob-griefing hooks, natur
 trade sinks, loader-only data folders and the record sound index. `ForgeTestPlatform` and `FabricTestPlatform`
 implement it.
 
-Only tests that exercise a single loader's API stay loader-only; each is listed with its reason in
-`gametest-loader-only.txt` (9 entries: Forge named loot pools, Forge biome-modifier dedupe, the Forge
-`LivingDeathEvent` carcass fixture, the Forge placement-event skull fixture, the Fabric datapack-replacement loot
-guard, and the EMI recipe-transfer and click-area tests).
+The Forge-only tests (named loot pools, biome-modifier dedupe, the `LivingDeathEvent` carcass fixture and the
+placement-event skull fixture) were removed with the Forge build. The Fabric datapack-replacement loot guard and
+the EMI recipe-transfer and click-area tests live in `src/gametestFabric`.
 
 Moving the suite to Fabric found one gameplay bug, now fixed: Fabric gave unsided item storage (`side == null`)
 every slot of a sided machine, so pipes and hoppers without a face could pull inputs or hidden hybrid-mode slots.

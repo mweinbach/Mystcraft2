@@ -103,6 +103,28 @@ public class UtilityItemGameTests {
                 .thenSucceed();
     }
 
+    /** Another mod clearing flight (as Advanced Genetics did every 4 seconds) must not drop a ring flyer. */
+    @GameTest(template = TEMPLATE)
+    public static void angelRingKeepsFlyingWhenAnotherModClearsFlight(GameTestHelper helper) {
+        Owner owner = Owner.random("gwAT");
+        ServerPlayer player = connectedPlayer(helper, owner);
+        player.getInventory().add(new ItemStack(ModUtilities.ANGEL_RING.get()));
+        helper.onEachTick(() -> grid(helper).addProduction(owner.gridKey(), "test", 64.0));
+        helper.startSequence()
+                .thenExecuteAfter(3, () -> {
+                    check(AngelRingFlight.update(player) == AngelRingFlight.State.READY, "Powered ring should be ready");
+                    player.getAbilities().flying = true;
+                    check(AngelRingFlight.update(player) == AngelRingFlight.State.FLYING, "Flying with the ring");
+                })
+                .thenExecuteAfter(1, () -> {
+                    player.getAbilities().mayfly = false;
+                    player.getAbilities().flying = false;
+                    check(AngelRingFlight.update(player) == AngelRingFlight.State.FLYING, "The ring stopped paying for flight");
+                    check(player.getAbilities().mayfly && player.getAbilities().flying, "The flyer was dropped after another mod cleared flight");
+                })
+                .thenSucceed();
+    }
+
     @GameTest(template = TEMPLATE)
     public static void angelRingRevokedWhenRemoved(GameTestHelper helper) {
         Owner owner = Owner.random("gwAS");

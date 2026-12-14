@@ -3,7 +3,7 @@
 Jade, WTHIT and The One Probe read energy, fluids, chemicals and a formed multiblock's tanks. The shared data is
 `mekanism.common.integration.lookingat` in `src/main`. Jade's plugin is there too, because Forge Jade 8.9.2 and
 Fabric Jade 8.7.3 expose the same `snownee.jade.api` methods this port calls. The One Probe is Forge-only
-(`src/forge`). WTHIT is Fabric-only (`src/fabric`). None of the three is bundled, and none is required to load or to
+(`src/forge` (removed with the Forge build)). WTHIT is Fabric-only (`src/fabric`). None of the three is bundled, and none is required to load or to
 run the GameTests.
 
 | Mod | Loader | Version | Coordinate |

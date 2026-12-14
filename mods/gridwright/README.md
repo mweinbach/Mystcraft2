@@ -1,8 +1,7 @@
 # Gridwright
 
 A clean-room, Extra Utilities 2–style utility mod for Minecraft 1.19.2 on **Fabric (Loader 0.16.14,
-Fabric API 0.77.0+1.19.2)**, the primary loader, with an optional **Forge 43.5.0** variant built from
-the same shared core. Phase 1 adds a
+Fabric API 0.77.0+1.19.2)**. The Forge build was removed in December 2026. Phase 1 adds a
 player-owned, cable-free power grid ("Grid Power", GP), the GP producers, a family of fuel generators
 that make the pack's normal energy, and the resonator, the first GP consumer. Phase 2a adds transfer
 nodes and pipes for items and fluids, their upgrades, retrieval nodes and filters. Phase 2c adds the
@@ -119,7 +118,7 @@ Every block and item has a survival recipe in [`src/main/resources/data/gridwrig
 
 | Feature | Blocks/items | Behaviour |
 | --- | --- | --- |
-| Angel Ring | `angel_ring` | Carried anywhere in the inventory (Gridwright has no Curios/Trinkets dependency), it lets a survival or adventure player fly while their grid (their own, or their team's) has 16 GP to spare. It draws those 16 GP only while the player is actually flying, as a consumer, so an overloaded grid grounds them. Flight the ring granted is marked on the player and taken back when the ring leaves the inventory or the grid cannot pay, with 10 s of Slow Falling if they were in the air; flight from creative mode or another mod is never touched. |
+| Angel Ring | `angel_ring` | Carried anywhere in the inventory (Gridwright has no Curios/Trinkets dependency), it lets a survival or adventure player fly while their grid (their own, or their team's) has 16 GP to spare. It draws those 16 GP only while the player is actually flying, as a consumer, so an overloaded grid grounds them. Flight the ring granted is marked on the player and taken back when the ring leaves the inventory or the grid cannot pay, with 10 s of Slow Falling if they were in the air; flight from creative mode or another mod is never touched. If another mod clears the ring's flight while the player is flying with it, the ring grants it back on the same tick so they stay in the air. |
 | Golden Lasso | `golden_lasso` | Right-click a passive creature to carry it (one at a time; the lasso glints), right-click a block to let it out where you clicked. Hostile creatures, players, bosses (ender dragon, wither, elder guardian, warden and anything in `#gridwright:lasso_immune`, which also pulls in `#forge:bosses` / `#c:bosses` when present) and other players' pets are refused. A released creature keeps its data (name, age, health) but gets a fresh UUID. |
 | Builder's Wand | `builders_wand` | Right-click a block: up to 9 copies of it go on the clicked face of the connected same-type blocks in that plane, nearest first, taken from the inventory (free in creative). Each placement goes through `ItemStack.useOn`, so Forge's `EntityPlaceEvent`, spawn protection, world border and adventure rules apply; Fabric has no place event, so the wand first asks `UseBlockCallback` (which claim mods hook) for each block. |
 | Destruction Wand | `destruction_wand` | Right-click a block: up to 9 matching blocks on that face with open space in front break as if the player mined them with an iron tool, through `ServerPlayerGameMode.destroyBlock`, so Forge's `BreakEvent` and Fabric's `PlayerBlockBreakEvents` (claim mods) can cancel each one. Blocks harder than 5 (obsidian), unbreakable blocks and blocks with block entities are left alone. Main hand only. |
@@ -308,26 +307,19 @@ Mystcraft without changes:
 ## Layout
 
 - `src/main` — shared gameplay, registries, recipes, assets and data.
-- `src/forge`, `src/fabric` — the loader adapters behind [`Platform`](src/main/java/ports/gridwright/platform/Platform.java):
-  registration, menus, fuel times, energy push, Forge capabilities / Fabric Transfer + TR Energy.
-- `fabric/` — the isolated Loom build; the root Gradle build compiles Forge.
-- `src/gametestCommon` — GameTests shared by both loaders, with small loader adapters in
-  `src/gametestForge` and `src/gametestFabric`. [`gametest-loader-only.txt`](gametest-loader-only.txt)
-  is empty: every test runs on both loaders.
+- `src/fabric` — the Fabric adapters behind [`Platform`](src/main/java/ports/gridwright/platform/Platform.java):
+  registration, menus, fuel times, energy push, the Transfer API and Team Reborn Energy.
+- `fabric/` — the Loom build. The Forge build was removed in December 2026.
+- `src/gametestCommon` — the GameTests, with a small Fabric adapter in `src/gametestFabric`.
 
 ## Build and test
-
-Fabric is the primary loader (see [AGENTS.md](AGENTS.md)); run its build and GameTests first.
 
 ```sh
 ./scripts/gradle.sh -p mods/gridwright/fabric build
 ./scripts/gradle.sh -p mods/gridwright/fabric runGametest -PwithItemAlchemy -PwithProjectE
-./scripts/gradle.sh :gridwright:build
-./scripts/gradle.sh :gridwright:runGameTestServer -PwithProjectE
-python3 mods/gridwright/scripts/check_loader_parity.py
-# Optional recipe viewers, alone or together (CI runs all three on both loaders):
+python3 mods/gridwright/scripts/check_jar.py
+# Optional recipe viewers, alone or together (CI runs all three):
 ./scripts/gradle.sh -p mods/gridwright/fabric runGametest -PwithJei -PwithEmi -PwithRei
-./scripts/gradle.sh :gridwright:runGameTestServer -PwithJei -PwithEmi -PwithRei
 python3 scripts/emc.py check
 ```
 

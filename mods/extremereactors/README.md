@@ -2,13 +2,11 @@
 
 Status: **in progress (alpha)**. A port of ZeroNoRyouki's
 [Extreme Reactors 2](https://github.com/ZeroNoRyouki/ExtremeReactors2) for
-**Fabric and Forge**, built from one shared core. It targets
+**Fabric**. It targets
 [Tekxit 4 (Official)](https://www.technicpack.net/modpack/tekxit-4-official.1921233),
 Minecraft 1.19.2 and Java 17. Use Fabric Loader 0.16.14 or later with Fabric API
-0.77.0 or later, or Forge 43.5.0. Install the JAR matching your loader on the
-server and every client. Both JARs use Extreme Reactors' mod id `bigreactors`
-and cannot be installed together. Cross-loader multiplayer and moving worlds
-between loaders are not supported.
+0.77.0 or later, and install the JAR on the server and every client. The JAR uses
+Extreme Reactors' mod id `bigreactors`. The Forge build was removed in December 2026.
 
 The port includes Extreme Reactors 2's basic and reinforced reactors and
 turbines, the reprocessor and the fluidizer, with the upstream reactor, turbine,
@@ -73,12 +71,10 @@ Extreme Reactors 2 lives in `src/main/java/it/zerono/mods/extremereactors` and
 ZeroCore 2's MIT multiblock API in `src/main/java/ports/extremereactors/multiblock`.
 The rest of ZeroCore 2 is not open source, so `ports.extremereactors.corelib`
 replaces it with an independent implementation written for this port. Assets
-and data live in `src/main/resources` and are shared by both loaders.
-`src/forge` and `src/fabric` contain only loader adapters, descriptors and the
-few loader-specific resources. GameTests live in `src/gametestCommon`,
-`src/gametestForge` and `src/gametestFabric`, JUnit tests in `src/test`; neither
-is packaged. The Fabric Loom build in `fabric/` is isolated from the root
-ForgeGradle build.
+and data live in `src/main/resources`. `src/fabric` contains the Fabric
+adapters, descriptor and the few loader-specific resources. GameTests live in
+`src/gametestCommon` and `src/gametestFabric`, JUnit tests in `src/test`; neither
+is packaged. The Loom build is in `fabric/`.
 
 [UPSTREAM.md](UPSTREAM.md) records the pinned upstream revisions, their licenses,
 the clean-room boundary around `corelib`, and every change made to upstream
@@ -90,24 +86,19 @@ From the workspace root:
 
 ```sh
 ./scripts/gradle.sh -p mods/extremereactors/fabric build
-./scripts/gradle.sh :extremereactors:build
-python3 mods/extremereactors/scripts/check_loader_parity.py
-./scripts/gradle.sh -p mods/extremereactors/fabric runGametest -PwithItemAlchemy
-./scripts/gradle.sh :extremereactors:runGameTestServer -PwithProjectE
+python3 mods/extremereactors/scripts/check_jar.py
+./scripts/gradle.sh -p mods/extremereactors/fabric runGametest -PwithItemAlchemy -PwithProjectE
 ```
 
-The JARs are `fabric/build/libs/extremereactors-fabric-1.19.2-<version>.jar` and
-`build/libs/extremereactors-forge-1.19.2-<version>.jar`. Both builds also run the
-JUnit tests. The parity script checks that the JARs contain the same gameplay
-resources and that both loaders run the same GameTests.
+The JAR is `fabric/build/libs/extremereactors-fabric-1.19.2-<version>.jar`. The
+build also runs the JUnit tests. `check_jar.py` checks the JAR's descriptor,
+mixins and nested libraries, and that every shared GameTest is registered.
 
-The Fabric GameTest run uses a disposable world under `fabric/build/gametest` and
-writes `fabric/build/gametest-results.xml`. The Forge GameTest server writes its
-world and logs to `run/gameTestServer` and prints a pass/fail summary. To start
-a development client, run `./scripts/gradle.sh -p mods/extremereactors/fabric runClient`
-or `./scripts/gradle.sh :extremereactors:runClient`.
+The GameTest run uses a disposable world under `fabric/build/gametest` and
+writes `fabric/build/gametest-results.xml`. To start a development client, run
+`./scripts/gradle.sh -p mods/extremereactors/fabric runClient`.
 
-The `showcaseClient` run on either loader starts a development client with the
+The `showcaseClient` run starts a development client with the
 GameTest mod, which adds the `/ershowcase` command. `/ershowcase build` clears
 an area next to the player and builds a passive reactor, an active reactor, a
 turbine, a reprocessor and a fluidizer, loads them with fuel and inputs, then
@@ -138,8 +129,7 @@ own gas capability and has a Mekanism pressurized tube pull its steam into a
 Mekanism chemical tank:
 
 ```sh
-./scripts/gradle.sh :extremereactors:runGameTestServer -PwithMekanism
-./scripts/gradle.sh -p mods/extremereactors/fabric runGametest -PwithMekanism
+./scripts/gradle.sh -p mods/extremereactors/fabric runGametest -PwithCompat -PwithMekanism
 ```
 
 Without the flag the test checks that the port exposes nothing. The Fabric

@@ -1,17 +1,18 @@
 # Mekanism for Minecraft 1.19.2
 
+> **Fabric only.** The Forge build and its adapters were removed in December 2026. Where this file
+> still describes Forge behaviour or results "on both loaders", it records the removed Forge build and
+> past validation, kept as history and as the reference the Fabric port matches.
+
 An unofficial, in-progress port of [Mekanism](https://github.com/mekanism/Mekanism) 10.3.9 (the last 1.19.2
-release, `v1.19.2-10.3.9.13`) to **Fabric and Forge** from one shared codebase. Tekxit 4 runs on Fabric, so the Fabric
-build is the primary target. Upstream attribution and every edit to upstream files are listed in
+release, `v1.19.2-10.3.9.13`) to **Fabric**, which Tekxit 4 runs on. Upstream attribution and every edit to upstream files are listed in
 [UPSTREAM.md](UPSTREAM.md); gaps are tracked in [PARITY.md](PARITY.md).
 
 | Loader | Requirements | Energy | Items and fluids | Chemicals and heat |
 | --- | --- | --- | --- | --- |
 | Fabric | Loader 0.16.14+, Fabric API 0.77.0+1.19.2; Fluid Physics and fabric-permissions-api bundled | Team Reborn Energy (bundled) | Transfer API | `BlockApiLookup` / `ItemApiLookup` |
-| Forge | Forge 43.5.0 | Forge Energy | Forge capabilities | Forge capabilities |
 
-These are the planned interop targets. The two builds cannot be mixed in one game, and worlds do not migrate between
-them.
+These are the interop targets.
 
 ## Status: core module, simple generators, Tools and Additions blocks; many features still missing
 
@@ -20,11 +21,9 @@ The core module is in this port. Generators, Tools and Additions are extra mod i
 depends on the core jar. Per-feature behaviour and test coverage are in [`parity/`](parity/).
 Do not list features in this README; add that coverage under [`parity/`](parity/).
 
-- **Forge.** The upstream core sources build against Forge 43.5.0 unchanged except for the removed integrations
-  listed in [UPSTREAM.md](UPSTREAM.md). The shared GameTests pass on a dedicated GameTest server. The Forge client
-  has not been launched.
-- **Fabric.** The same sources compile on Fabric. Their Forge API references are rewritten at build time to the
-  port's Forge API mirror in `src/fabric/java/ports/mekanism/lib`, and the methods Forge adds to vanilla classes are
+- **Fabric.** Upstream's sources compile on Fabric. Their Forge API references are rewritten at build time to the
+  port's Forge API mirror in `src/fabric/java/ports/mekanism/lib`; a native Fabric rewrite that removes the mirror
+  is in progress, and the methods Forge adds to vanilla classes are
   supplied by injected interfaces and mixins. The JAR loads on a server and in a development client.
   What each machine does there, and the tests that cover it, is in [`parity/`](parity/). Energy, items and fluids reach
   other mods through Team Reborn Energy and the Transfer API, and other mods can charge Mekanism's energy items and
@@ -41,39 +40,35 @@ Do not list features in this README; add that coverage under [`parity/`](parity/
   layers, block highlighting and in-game key and scroll input are wired. An anchor upgrade keeps that machine's chunk
   loaded, including after a restart. Forced chunks do not random-tick.
   [PARITY.md](PARITY.md) lists every remaining gap.
-- Upstream's 60 JUnit tests pass on both loaders, and the shared GameTests, including the four-namespace EMC
-  audit, pass on both loaders.
+- Upstream's 60 JUnit tests and the shared GameTests, including the four-namespace EMC audit, pass.
   Per-feature test coverage is in [`parity/`](parity/).
 
-Do not install either JAR in a world you care about.
+Do not install the JARs in a world you care about.
 
 ## Layout
 
 | Path | Contents |
 | --- | --- |
-| `src/main` | Upstream Mekanism API, core code, assets and generated data, shared by both loaders |
-| `src/generators` | Upstream Generators code, assets and generated data, plus each loader's descriptor. Its own jars |
-| `src/tools` | Upstream Tools code, assets and generated data, plus each loader's descriptor. Its own jars |
-| `src/additions` | Upstream Additions code, assets and generated data, plus each loader's descriptor. Its own jars |
-| `src/forge` | Forge `mods.toml` and upstream's access transformer |
+| `src/main` | Upstream Mekanism API, core code, assets and generated data |
+| `src/generators` | Upstream Generators code, assets and generated data, plus its descriptor. Its own jars |
+| `src/tools` | Upstream Tools code, assets and generated data, plus its descriptor. Its own jars |
+| `src/additions` | Upstream Additions code, assets and generated data, plus its descriptor. Its own jars |
 | `src/fabric` | Fabric metadata, access widener, mixins and the Forge API mirror (`ports.mekanism.lib`) |
-| `fabric/` | The isolated Loom build of the Fabric variant |
-| `src/test` | Upstream JUnit tests, run on both loaders |
-| `src/gametestCommon`, `src/gametestForge`, `src/gametestFabric` | Shared GameTests and each loader's `TestPlatform`; development only |
-| `scripts` | The Fabric tag bridge generator, the loader-parity check and its Forge tag baseline |
+| `fabric/` | The isolated Loom build. |
+| `src/test` | Upstream JUnit tests |
+| `src/gametestCommon`, `src/gametestFabric` | Shared GameTests and the Fabric `TestPlatform`; development only |
+| `scripts` | The Fabric tag bridge generator, the jar gate and its Forge tag baseline |
 | `emc` | EMC policy, generated ProjectE and Item Alchemy values, and the static GameTest audit data |
 
-A new shared GameTest is a class in `src/gametestCommon/java/mekanism/gametest` (both loaders discover it), and a new parity entry is a file in [`parity/`](parity/).
+A new shared GameTest is a class in `src/gametestCommon/java/mekanism/gametest` (the Fabric GameTest run discovers it), and a new parity entry is a file in [`parity/`](parity/).
 
 ## Build and test
 
 ```sh
-./scripts/gradle.sh :mekanism:build
 ./scripts/gradle.sh -p mods/mekanism/fabric build
-./scripts/gradle.sh :mekanism:runGameTestServer
 ./scripts/gradle.sh -p mods/mekanism/fabric runGametest
 python3 mods/mekanism/scripts/generate_fabric_tags.py --check
-python3 mods/mekanism/scripts/check_loader_parity.py
+python3 mods/mekanism/scripts/check_jar.py
 python3 scripts/emc.py check
 ```
 

@@ -10,7 +10,7 @@ Enter these once in the environment's settings at claude.ai/code.
 
 **Network access**: **Custom**, with "Also include default list of common
 package managers" ticked and these hosts. **Full** also works. The default
-**Trusted** level cannot reach Adoptium, Mojang, Forge, Fabric, the mod mavens
+**Trusted** level cannot reach Adoptium, Mojang, Fabric, the mod mavens
 or tekxit.lol.
 
 ```text
@@ -31,8 +31,6 @@ piston-data.mojang.com
 launchermeta.mojang.com
 libraries.minecraft.net
 resources.download.minecraft.net
-maven.minecraftforge.net
-files.minecraftforge.net
 maven.fabricmc.net
 maven.parchmentmc.org
 api.modrinth.com
@@ -46,8 +44,6 @@ repo.sleeping.town
 maven.shedaniel.me
 maven.architectury.dev
 maven.ladysnake.org
-maven.theillusivec4.top
-maven.squiddev.cc
 squiddev.cc
 modmaven.dev
 dvs1.progwml6.com
@@ -122,8 +118,8 @@ the step can be rerun by hand.
 1. uses the system JDK 17 if one is installed, then runs `./scripts/setup.sh`.
    That script falls back to downloading Temurin 17 into `.local/jdk-17`. It
    also writes the proxy and CA trust settings into the Gradle home's
-   `gradle.properties`, installs `tomli` for Python older than
-   3.11, validates port metadata and downloads the Gradle 8.8 wrapper;
+   `gradle.properties`, validates port metadata and downloads the Gradle 8.8
+   wrapper;
 2. exports `JAVA_HOME`, `GRADLE_USER_HOME` and `PATH` through
    `CLAUDE_ENV_FILE`, so later shell commands see JDK 17;
 3. tells Claude whether setup succeeded and whether the Tekxit server is
@@ -134,9 +130,8 @@ the same workspace rules as other agents.
 
 ## Testing
 
-**Plain Minecraft 1.19.2.** Each port's GameTests run on Forge 43.5.0 and on
-Fabric through Gradle, as `AGENTS.md` lists. Gradle downloads Minecraft and the
-loaders on first use.
+**Plain Minecraft 1.19.2.** Each port's GameTests run on Fabric through Gradle,
+as `AGENTS.md` lists. Gradle downloads Minecraft and the loader on first use.
 
 **Tekxit 4.** The headless server route from
 [tekxit4-testing.md](tekxit4-testing.md). The graphical client stages need a

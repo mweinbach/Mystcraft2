@@ -1,13 +1,15 @@
 # Gridwright loader parity
 
+> **Fabric only.** The Forge build and its adapters were removed in December 2026. Where this file
+> still describes Forge behaviour or results "on both loaders", it records the removed Forge build and
+> past validation, kept as history and as the reference the Fabric port matches.
+
 Gridwright is a clean-room mod: there is no upstream code to match, only the public descriptions of
 Extra Utilities 2's behaviour listed in [`NOTICE.md`](../NOTICE.md). This file records, feature by
 feature, how the shared behaviour reaches each loader, where the loaders differ, and which GameTest
-covers it. Gameplay, registries, recipes, assets and EMC data live in `src/main`; `src/forge` and
-`src/fabric` add only adapters behind
-[`Platform`](../src/main/java/ports/gridwright/platform/Platform.java). Every GameTest is shared
-(`src/gametestCommon`) and runs on both loaders; [`gametest-loader-only.txt`](../gametest-loader-only.txt)
-is empty.
+covers it. Gameplay, registries, recipes, assets and EMC data live in `src/main`; `src/fabric` adds
+only adapters behind [`Platform`](../src/main/java/ports/gridwright/platform/Platform.java). Every
+GameTest is in `src/gametestCommon`.
 
 ## Shared visuals
 
@@ -157,7 +159,7 @@ on both loaders by the other tests.
   every sound the server sends and for the client's own predicted sounds (the server-side firing is
   skipped so nothing is muffled twice). Fabric muffles every sound the server broadcasts; it has no
   client hook, so a player's own predicted sounds stay at full volume for that player.
-  This and the two ward mixins below are Gridwright's only mixins, and `scripts/check_loader_parity.py`
+  This and the two ward mixins below are Gridwright's only mixins, and `scripts/check_jar.py`
   fails if any other appears.
 - **Ward hooks.** Forge wards answer the loader's spawn-check and ender-teleport events; Fabric has
   neither, so `NaturalSpawnerMixin` and `EnderManMixin` hook the same two vanilla checks. Both reach

@@ -1,13 +1,9 @@
 # JurassiCraft for Minecraft 1.19.2
 
-Status: **in progress**. One port of JurassiCraft 1.12.2 for **Forge and Fabric**,
-with shared gameplay, assets and save data. It targets
+Status: **in progress**. A port of JurassiCraft 1.12.2 for **Fabric**. It targets
 [Tekxit 4 (Official)](https://www.technicpack.net/modpack/tekxit-4-official.1921233),
-Minecraft 1.19.2 and Java 17. Use Forge 43.5.0, or Fabric Loader 0.16.14 or
-later with Fabric API 0.77.0 or later. Install the JAR matching your loader on
-the server and every client. Both JARs use the mod ID `jurassicraft` and cannot
-be installed together. Cross-loader multiplayer and moving worlds between
-loaders are not supported.
+Minecraft 1.19.2 and Java 17. Use Fabric Loader 0.16.14 or later with Fabric API
+0.77.0 or later, and install the JAR on the server and every client. The Forge build was removed in December 2026.
 
 The port includes the ten species enabled by the imported 1.12.2 version, fossil
 deposits and nests, plaster wrapping, cleaning and grinding, DNA processing,
@@ -130,12 +126,12 @@ separate Fabric alpha.
 ## Source layout
 
 Gameplay, registries, recipes, loot, worldgen and assets live in `src/main` and
-are shared by both loaders. `src/forge` and `src/fabric` contain only loader
-adapters, descriptors, access transformer or widener, and the few resources
-whose format is loader-specific. GameTests and their structures live in
-`src/gametestCommon`, `src/gametestForge` and `src/gametestFabric` and are
-never packaged. The Fabric Loom build in `fabric/` is isolated from the root
-ForgeGradle build.
+reach loader services through `Platform`/`ClientPlatform`. `src/fabric` contains
+the Fabric adapters, descriptor, access widener, and the few resources whose
+format is loader-specific. GameTests and their structures live in
+`src/gametestCommon` and `src/gametestFabric` and are
+never packaged. The Loom build is in `fabric/`. The Forge build was removed in
+December 2026; the port is Fabric only.
 
 The original 1.12.2 source, assets, and build files remain under
 [upstream/](upstream/) as a porting reference; that snapshot is not compiled or
@@ -146,25 +142,19 @@ packaged. See [UPSTREAM.md](UPSTREAM.md) for the baseline and licensing history.
 From the workspace root:
 
 ```sh
-./scripts/gradle.sh :jurassicraft:build
 ./scripts/gradle.sh -p mods/jurassicraft/fabric build
-python3 mods/jurassicraft/scripts/check_loader_parity.py
+python3 mods/jurassicraft/scripts/check_jar.py
 python3 -m unittest discover -s mods/jurassicraft/tools/tests
-./scripts/gradle.sh :jurassicraft:runGameTestServer
+./scripts/gradle.sh -p mods/jurassicraft/fabric runGametest
 ./scripts/gradle.sh -p mods/jurassicraft/fabric runGametest -PwithJade -PwithEmi
 ```
 
-The JARs are `build/libs/jurassicraft-forge-1.19.2-<version>.jar` and
-`fabric/build/libs/jurassicraft-fabric-1.19.2-<version>.jar`. The parity script
-checks that both contain the same gameplay resources and no GameTest code.
-Set `JURASSICRAFT_TEST_JAR` to either JAR to run the opt-in distribution test in
+The JAR is `fabric/build/libs/jurassicraft-fabric-1.19.2-<version>.jar`.
+`check_jar.py` checks its descriptor, mixins, nested libraries and that it has
+no GameTest or Forge code. Set `JURASSICRAFT_TEST_JAR` to the JAR to run the opt-in distribution test in
 `tools/tests/test_built_jar.py`.
 
-The Forge GameTest server deletes `run/gameTestServer/world` before each run,
-writes its world and logs to `run/gameTestServer`, and exits after printing a
-pass/fail summary. The Fabric run uses a disposable world
+The GameTest run uses a disposable world
 under `fabric/build/gametest` and writes `fabric/build/gametest-results.xml`.
-Validate Forge game data with `./scripts/gradle.sh :jurassicraft:runData`. To
-launch a development client with optional integrations, add `-PwithJei` and/or
-`-PwithJade` to `./scripts/gradle.sh :jurassicraft:runClient`, or `-PwithJade`
+To launch a development client with optional integrations, add `-PwithJade`
 and/or `-PwithEmi` to `./scripts/gradle.sh -p mods/jurassicraft/fabric runClient`.

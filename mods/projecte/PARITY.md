@@ -1,5 +1,9 @@
 # ProjectE loader parity and known gaps
 
+> **Fabric only.** The Forge build and its adapters were removed in December 2026. Where this file
+> still describes Forge behaviour or results "on both loaders", it records the removed Forge build and
+> past validation, kept as history and as the reference the Fabric port matches.
+
 Gameplay, registries, recipes, assets and data are shared in `src/main` and are upstream ProjectE 1.1.0. Forge runs
 them on Forge itself. Fabric runs them on the port's Forge API mirror (`src/fabric/java/ports/projecte/lib`), injected
 `projecte$` interfaces on vanilla classes and the mixins in `ports.projecte.fabric.mixin` (see
@@ -80,7 +84,7 @@ The port lands in phases, one pull request each:
 | The Tome of Knowledge gives full knowledge | `ItemGameTests.tomeOfKnowledgeGivesFullKnowledge` |
 | The mode, charge and projectile keys' actions, through the item capabilities the key packet calls | `ItemGameTests.modeAndChargeKeysWorkThroughCapabilities`, `projectileKeyFiresThroughTheShooterCapability` |
 
-Fabric only (allowlisted in [gametest-loader-only.txt](gametest-loader-only.txt)): the Alchemical Chest is a Transfer
+Fabric only: the Alchemical Chest is a Transfer
 API `Storage<ItemVariant>`, and condenser output can be extracted through the Transfer API. Transfer API moves act on
 the block entity's own slots at once and are undone if the transaction aborts, so several lookups of one block (or
 faces whose handlers share slots) cannot move the same item twice: `twoLookupsCannotExtractTheSameItemTwice`,
@@ -102,7 +106,7 @@ fuels burn for their own times in a vanilla furnace.
 - Fabric, with Item Alchemy installed (Tekxit 4 ships it): Item Alchemy copies ProjectE's recipes with its own outputs,
   so one of each pair could not be crafted. The Fabric jar's Philosopher's Stone (both recipes), Energy Collector MK1 and
   medium and high covalence dust recipes load only without Item Alchemy (`fabric:load_conditions`); with it,
-  `data/projecte/recipes/itemalchemy/` loads rearranged recipes with the same ingredients. `check_loader_parity.py` checks
+  `data/projecte/recipes/itemalchemy/` loads rearranged recipes with the same ingredients. `check_jar.py` checks
   that the conditioned copies equal the shared recipes. See [the Tekxit 4 record](../../docs/tekxit4-testing.md).
 
 - Upstream 1.1.0's `registerDefault` world-transmutation entries have no sneaking alternate, so sneaking with the
@@ -111,7 +115,7 @@ fuels burn for their own times in a vanilla furnace.
   `data/trinkets` entries that give players upstream's four Curios slot types: necklace (`chest/necklace`), ring
   (`hand/ring` and `offhand/ring`), belt (`legs/belt`) and Klein Star (a new `chest/klein_star` slot), filled from
   upstream's Curios item tags.
-- Both loaders: `PackEMCMapper` (`emc/mappers`, not upstream) gives items of mods that ship no `pe_custom_conversions`
+- `PackEMCMapper` (`emc/mappers`, not upstream) gives items of mods that ship no `pe_custom_conversions`
   data the value in the pack's EMC table, by default Item Alchemy's `config/itemalchemy/emc_config.json`, which Tekxit 4
   ships, corrected by `data/<ns>/pe_pack_emc/*.json` (the port ships hand-checked Tekxit 4 corrections). `PackValueFiller`
   uses a pack value only where ProjectE's own mapping leaves the item without one, pins every value ProjectE computed, and

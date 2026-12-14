@@ -1,6 +1,6 @@
 accessWidener v2 named
 
-# Translated from upstream ProjectE's src/forge/resources/META-INF/accesstransformer.cfg to named mappings.
+# Translated from upstream ProjectE's META-INF/accesstransformer.cfg to named mappings.
 accessible field net/minecraft/world/item/crafting/UpgradeRecipe base Lnet/minecraft/world/item/crafting/Ingredient;
 accessible field net/minecraft/world/item/crafting/UpgradeRecipe addition Lnet/minecraft/world/item/crafting/Ingredient;
 accessible field net/minecraft/world/item/alchemy/PotionBrewing POTION_MIXES Ljava/util/List;

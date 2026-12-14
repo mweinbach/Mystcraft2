@@ -1,5 +1,9 @@
 # Loader parity and upstream gaps
 
+> **Fabric only.** The Forge build and its adapters were removed in December 2026. Where this file
+> still describes Forge behaviour or results "on both loaders", it records the removed Forge build and
+> past validation, kept as history and as the reference the Fabric port matches.
+
 Extreme Reactors 1.19.2 is one gameplay implementation with thin Forge and Fabric
 adapters. This file records how each loader service is provided and every known
 gap against Extreme Reactors 2 at `127cb03` (see [UPSTREAM.md](UPSTREAM.md)).
@@ -14,10 +18,9 @@ gap against Extreme Reactors 2 at `127cb03` (see [UPSTREAM.md](UPSTREAM.md)).
 | `src/main/java/ports/extremereactors/compat` | The port's EMI plugin, shared by both loaders. |
 | `src/main/java/ports/extremereactors/platform` | `Platform` and `ClientPlatform` services, plus four classes with the same name and API on both loaders: `PlatformBlockEntity`, `PlatformBakedModel`, `PlatformLiquidBlock`, `PlatformBucketItem`. |
 | `src/main/resources` | All assets, recipes, loot tables, tags, worldgen features and EMC data. |
-| `src/forge` | `ForgeMod`, `ForgePlatform`, `ForgeTransfer`, `ForgeNetwork`, `ForgeConfigCondition`, `ForgeComputerCraft`, `ForgeMekanism`, the ore biome modifier, the client entrypoint and `mods.toml`. |
 | `src/fabric` | `FabricMod`, `FabricPlatform`, `FabricTransfer`, `FabricEnergy`, `FabricFluid`, `FabricNetwork`, `FabricComputerCraft`, `FabricMekanism`, the `bigreactors:api` entrypoint, the `GameRendererMixin` frame hook, the client entrypoint and its model provider, the `forge:` tag bridges, the bucket model stand-in and `fabric.mod.json`. |
-| `src/gametestCommon`, `src/gametestForge`, `src/gametestFabric`, `src/test` | GameTests and JUnit tests; never packaged. |
-| `fabric/` | The isolated Loom build. The root Gradle build produces the Forge JAR. |
+| `src/gametestCommon`, `src/gametestFabric`, `src/test` | GameTests and JUnit tests; never packaged. |
+| `fabric/` | The isolated Loom build. |
 
 ## Loader services
 
@@ -46,15 +49,12 @@ Passive power taps expose an extractable energy storage and never push; active
 taps push into the neighbor every tick, as upstream. The same holds for passive
 and active fluid ports.
 
-`scripts/check_loader_parity.py` checks both built JARs:
+`scripts/check_jar.py` checks the built JAR:
 
-- descriptor isolation, the mod id `bigreactors`, version and license from `port.properties`;
-- no Fabric or Reborn classes referenced from the Forge JAR, and no Forge classes from the Fabric JAR;
-- byte-identical shared assets and data, apart from the listed loader-only paths;
-- the Fabric mixin refmap;
-- the same platform class set on both loaders;
-- identical GameTest names and timeouts, with every shared test forwarded by both loaders;
-- the Forge biome modifiers match the Fabric `addOre` calls, including each ore's config switch;
+- the Fabric descriptor, the mod id `bigreactors`, version and license from `port.properties`;
+- no Forge classes referenced;
+- the Fabric mixin refmap, access widener and nested libraries;
+- every shared GameTest forwarded by the Fabric GameTest class;
 - every `forge:` tag that recipes, moderators, coils or reactant mappings reference resolves on Fabric;
 - no Fabric load condition names a `forge:` tag, and every steel-gated recipe tests `c:steel_ingots` on Fabric and
   accepts it in its steel ingredients.

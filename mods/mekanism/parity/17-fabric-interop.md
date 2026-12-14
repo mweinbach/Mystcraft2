@@ -8,7 +8,7 @@ copy with an optional reference to that `c:` tag, and Mekanism's own content goe
 modules (core, Additions, Generators, Tools). Forge's own tags are bridged once, in the core jar. A module's `c:` tags
 ship in its own jar. Its `forge:` tags that Forge does not define (Generators' four fluids) get a core bridge holding
 only the `c:` reference, because Loom fails when a module's Fabric and shared resources both have the same path. CI
-runs `generate_fabric_tags.py --check`. `check_loader_parity.py` lets a module's Fabric jar carry extra files only
+runs `generate_fabric_tags.py --check`. `check_jar.py` lets a module's Fabric jar carry extra files only
 under `data/c/tags` and `data/forge/tags`, as new paths whose bytes match `src/<module>/fabric/resources`.
 
 The vanilla materials the recipes use map to the plural names Fabric mods use on 1.19.2:

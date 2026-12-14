@@ -8,7 +8,7 @@ file as `META-INF/ExtremeReactors-UPSTREAM.md` and the files in
 | --- | --- | --- | --- | --- |
 | Extreme Reactors 2 (code, assets, data) | [ZeroNoRyouki/ExtremeReactors2](https://github.com/ZeroNoRyouki/ExtremeReactors2), branch `1.19` | `127cb0311a7d7a6dd43fbde2fd88837bef2739d1` (2023-08-21) | MIT, as declared in its `mods.toml` | `src/main/java/it/zerono/mods/extremereactors`, `src/main/resources` |
 | ZeroCore 2 multiblock API | [ZeroNoRyouki/ZeroCore2](https://github.com/ZeroNoRyouki/ZeroCore2), branch `1.19`, `lib/multiblock` only | `dd1c1357beb837ab97ad81606b5a02a86c642a9d` (2023-08-12) | MIT, [ZeroCore2-multiblock-LICENSE.md](licenses/ZeroCore2-multiblock-LICENSE.md) | `src/main/java/ports/extremereactors/multiblock` |
-| `corelib`, loader adapters, tests, tooling | Written for this port | this repository | MIT, [LICENSE](LICENSE) | `src/main/java/ports/extremereactors/{corelib,platform,compat}`, `src/forge`, `src/fabric`, `src/gametest*`, `src/test`, `scripts`, `emc` |
+| `corelib`, loader adapters, tests, tooling | Written for this port | this repository | MIT, [LICENSE](LICENSE) | `src/main/java/ports/extremereactors/{corelib,platform,compat}`, `src/fabric`, `src/gametest*`, `src/test`, `scripts`, `emc` |
 | Machine and storage block textures | Drawn for this port by `scripts/generate_textures.py` | this repository | MIT, [LICENSE](LICENSE) | `src/main/resources/assets/bigreactors/textures/block` (not the ores), `textures/fluid/fluid.fuelcolumn.*` |
 
 ## Lineage
@@ -107,8 +107,8 @@ import mapping, these upstream files were changed:
 - `config/Worldgen`: `generatesYellorite()`, `generatesAnglesite()` and
   `generatesBenitoite()` combine `enableWorldGen` with each ore's switch.
   Upstream never read these options; both loaders' ore registrations now do.
-- `config/conditions/ConfigCondition`: the Forge condition serializer moved to
-  `src/forge`; Fabric registers the same `bigreactors:config_condition` as a
+- `config/conditions/ConfigCondition`: the Forge condition serializer was moved
+  out of `src/main` (and removed with the Forge build); Fabric registers the same `bigreactors:config_condition` as a
   resource condition. The option switch is shared.
 - `gamecontent/Content`: registration goes through the port's `DeferredRegister`
   on vanilla registry keys. Fluids are `FluidDefinition` records created by the

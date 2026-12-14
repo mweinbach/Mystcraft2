@@ -9,8 +9,9 @@ The code, assets and data come from https://github.com/AgriCraft/AgriCraft, bran
 distributed under the MIT License; its license is retained as `LICENSE`, and author attribution is
 retained here and in the mod metadata.
 
-- `src/main` is upstream's `common/` module, `src/fabric` its `fabric/` module and `src/forge` its
-  `forge/` module, each adapted to Minecraft 1.19.2, Forge 43.5.0 and Fabric API 0.77.0. The changes are
+- `src/main` is upstream's `common/` module and `src/fabric` its `fabric/` module, each adapted to
+  Minecraft 1.19.2 and Fabric API 0.77.0. Upstream's `forge/` module was ported earlier and removed in
+  December 2026, when the repository dropped Forge. The changes are
   listed in `PARITY.md`.
 - Irrigation is not part of AgriCraft 4. The irrigation tank, channels, channel valve and sprinkler
   (code, models, block states, the `sprinkler` and `valve_wheel` textures, the valve sound and the

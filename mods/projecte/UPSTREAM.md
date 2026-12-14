@@ -4,7 +4,7 @@ Each JAR carries this file as `META-INF/ProjectE-UPSTREAM.md`. Notices and credi
 
 | Part | Source | Revision | Terms | Where it lives |
 | --- | --- | --- | --- | --- |
-| ProjectE (API, code, assets, generated data, JUnit tests, data generators) | [sinkillerj/ProjectE](https://github.com/sinkillerj/ProjectE), branch `mc1.19.x`, tag `PE1.1.0` | `97d51a5a675d46c2106682de21c3a364d14e6a6c` | MIT, Copyright (c) 2020 Sin Tachikawa, [LICENSE](LICENSE) | `src/main`, `src/test`, `src/datagen`, `src/forge/resources/META-INF` |
+| ProjectE (API, code, assets, generated data, JUnit tests, data generators) | [sinkillerj/ProjectE](https://github.com/sinkillerj/ProjectE), branch `mc1.19.x`, tag `PE1.1.0` | `97d51a5a675d46c2106682de21c3a364d14e6a6c` | MIT, Copyright (c) 2020 Sin Tachikawa, [LICENSE](LICENSE) | `src/main`, `src/test` |
 | Forge API mirror, Fabric adapters, mixins, GameTests, tooling | Written for this port; the Forge API mirror adapted from this repository's Mekanism port | this repository | MIT, [licenses/PORT-LICENSE.txt](licenses/PORT-LICENSE.txt) | `src/fabric`, `src/gametest*`, `fabric/`, `scripts/`, `build.gradle` |
 | Forge's own `forge:` tag values (Fabric jar only), merged into the Fabric tag bridges | Minecraft Forge universal jar | `1.19.2-43.5.0` | LGPL 2.1, [licenses/Forge-LICENSE.txt](licenses/Forge-LICENSE.txt) | `scripts/forge-tags.json`, `src/fabric/resources/data/forge/tags` |
 
@@ -16,8 +16,8 @@ Upstream's tree was copied unchanged in commit `c1ad5169`:
 
 - `src/api/java` and `src/main/java`, merged into `src/main/java`.
 - `src/main/resources` and the checked-in datagen output `src/datagen/generated/projecte`, merged into
-  `src/main/resources`. Upstream's `META-INF` (`mods.toml`, `accesstransformer.cfg`) moved to `src/forge/resources`.
-- The data generators, in `src/datagen/java`. They run only through `runData` and never enter a JAR.
+  `src/main/resources`. Upstream's `META-INF` (`mods.toml`, `accesstransformer.cfg`) moved to `src/forge/resources` (removed with the Forge build).
+- The data generators, in `src/datagen/java`, which was removed with the Forge build (they ran only through Forge's `runData`); their checked-in output stays.
 - The JUnit tests (`GraphMapperTest`, `HiddenFractionSpecificTest`, `SerializationTest`, `CustomConversionMapperTest`
   and the API tests), in `src/test/java`. They run in `test` on both loaders.
 
@@ -27,13 +27,13 @@ Shared code stays upstream's. The edits, each listed here:
 
 | File | Change | Why |
 | --- | --- | --- |
-| `integration/IntegrationHelper`, `integration/curios/*`, `integration/top/*` | Moved unchanged from `src/main` to `src/forge`; Fabric has its own `IntegrationHelper` and Trinkets-backed `curios` classes in `src/fabric` | Curios and The One Probe have no Fabric 1.19.2 builds |
+| `integration/IntegrationHelper`, `integration/curios/*`, `integration/top/*` | Moved unchanged from `src/main` to `src/forge` (removed with the Forge build); Fabric has its own `IntegrationHelper` and Trinkets-backed `curios` classes in `src/fabric` | Curios and The One Probe have no Fabric 1.19.2 builds |
 | `integration/crafttweaker/nss/CrTNSSResolver`, `ExpandCrTTypes` | The `IFluidStack` import, `fromFluid(IFluidStack)` and the `IFluidStackExpansion` sit in `// region forge-only` blocks | CraftTweaker for Fabric 1.19.2 has no fluid stack API |
 | `integration/jei/world_transmute/WorldTransmuteRecipeCategory` | `addIngredient(ForgeTypes.FLUID_STACK, stack)` became `addFluidStack(fluid, amount, tag)` | JEI's common API, which both loaders have; same slot contents |
 | `integration/jei/PEJeiPlugin` | Skips registering categories, recipes, catalysts and collector click areas when `emi` is loaded | `PEEmiPlugin` registers the same categories and workstations; without this guard EMI's JEI bridge lists them twice |
 | `emc/mappers/PackEMCMapper`, `emc/PackValueFiller`, `emc/collector/RecordingCollector` (new files, with `PackEMCMapperTest` and `PackValueFillerTest`) | Added: gives items of mods without ProjectE data that ProjectE cannot value itself the value in the pack's EMC table (Item Alchemy's `emc_config.json` by default), with `data/<ns>/pe_pack_emc` corrections | Fabric mods in Tekxit 4 never shipped ProjectE data, so ProjectE could only price what their vanilla-type recipes make |
 | `emc/EMCMappingHandler` | `map` records the mappers' output, takes `PackEMCMapper`'s values separately, and generates through `PackValueFiller` (one upstream mapping, then gap-filling passes with every upstream value pinned) | Pack values must not change any value ProjectE computes or open a loop its graph can see; with no pack values the result is upstream's single pass |
-| `src/forge/resources/META-INF/mods.toml` | Upstream's Gradle tokens filled in (`[43,)`, `[1.19.2]`, `[43.1.3,)`; the version from `port.properties`), `updateJSONURL` removed, and `issueTrackerURL` pointed at this repository | Upstream's `mods.toml` used ProjectE's own Gradle property names (not `port.properties` keys), its update feed would offer upstream's jar, and port bugs belong here |
+| `mods.toml` (removed with the Forge build) | Upstream's Gradle tokens filled in (`[43,)`, `[1.19.2]`, `[43.1.3,)`; the version from `port.properties`), `updateJSONURL` removed, and `issueTrackerURL` pointed at this repository | Upstream's `mods.toml` used ProjectE's own Gradle property names (not `port.properties` keys), its update feed would offer upstream's jar, and port bugs belong here |
 
 `// region forge-only` ... `// endregion forge-only` blocks are blanked (markers included) in the Fabric copy, so line
 numbers still match the shared source.

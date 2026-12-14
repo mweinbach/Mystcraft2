@@ -1,5 +1,9 @@
 # AgriCraft 4.0.6 → 1.19.2 parity
 
+> **Fabric only.** The Forge build and its adapters were removed in December 2026. Where this file
+> still describes Forge behaviour or results "on both loaders", it records the removed Forge build and
+> past validation, kept as history and as the reference the Fabric port matches.
+
 Upstream: [AgriCraft/AgriCraft](https://github.com/AgriCraft/AgriCraft) branch `1.20.1`, revision
 `e16ced0b88dd675487234a95fda63736c96edfbd` (4.0.6). Status words: **ported** (upstream code runs, with
 the 1.19.2 changes listed), **tested** (also covered by a GameTest on both loaders), **planned** (a later
@@ -249,8 +253,8 @@ and the `@REIPluginClient` subclass `forge/compat/AgriCraftReiForgePlugin`; Fabr
   Forge (fluid capability) and a Fabric (Transfer API) version under the same name. No test is loader-only.
   `ViewerGameTests` checks the shared viewer displays against the registries and, run with
   `-PwithEmi -PwithJei -PwithRei`, that each installed viewer's plugin is wired up.
-- `scripts/check_loader_parity.py` compares the two jars (resources, shared classes, mixins and refmaps,
-  descriptors, access widener/transformer, nested MixinExtras).
+- `scripts/check_jar.py` checks the jar (descriptor, mixins and refmaps, access widener, nested
+  MixinExtras, no Forge references, every shared GameTest registered).
 - Tekxit 4 (2026-10-24, [docs/tekxit4-testing.md](../../docs/tekxit4-testing.md#agricraft-in-the-tekxit-4-client-and-server-2026-10-24)):
   the Fabric jar boots on the dedicated server (probe 0 failures and 0 warnings, Item Alchemy EMC 25/25) and in the
   Prism client next to every port and the pack's Jade, Botania, Fabric Seasons and EMI. In the client, the creative
