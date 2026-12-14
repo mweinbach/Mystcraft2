@@ -1,6 +1,6 @@
 package mekanism.api;
 
-import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
+import mekanism.api.fluid.IFluidHandler.FluidAction;
 
 public enum Action {
     EXECUTE(FluidAction.EXECUTE),

@@ -40,9 +40,9 @@ import ports.mekanism.fabric.api.MekanismChemicalLookups;
 import ports.mekanism.lib.common.capabilities.Capability;
 import ports.mekanism.lib.common.capabilities.ForgeCapabilities;
 import ports.mekanism.lib.common.util.LazyOptional;
-import ports.mekanism.lib.fluids.FluidStack;
-import ports.mekanism.lib.fluids.capability.IFluidHandler;
-import ports.mekanism.lib.fluids.capability.IFluidHandlerItem;
+import mekanism.api.fluid.FluidStack;
+import mekanism.api.fluid.IFluidHandler;
+import mekanism.api.fluid.IFluidHandlerItem;
 import ports.mekanism.lib.items.IItemHandler;
 
 /**

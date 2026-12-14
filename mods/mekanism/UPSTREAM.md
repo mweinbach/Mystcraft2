@@ -66,8 +66,8 @@ build compiles them against Forge itself. The Fabric build (`fabric/build.gradle
 `ports.mekanism.lib.` and the few uses of Forge-only constructors and static methods on vanilla classes to the
 port's equivalents in `ports.mekanism.lib.patched`. The rule list is `forgeOnlyVanillaMembers` in that build file.
 
-`ports.mekanism.lib` (in `src/fabric/java`) reimplements the subset of Forge API shapes Mekanism uses: fluid stacks,
-capabilities and lazy optionals, item/fluid/energy handlers, the deferred register fluids still use, the
+`ports.mekanism.lib` (in `src/fabric/java`) reimplements the subset of Forge API shapes Mekanism uses (fluid stacks and fluid handlers have moved to
+Mekanism's own `mekanism.api.fluid`; see "Native Fabric rewrite" below): capabilities and lazy optionals, item and energy handlers, the deferred register fluids still use, the
 event bus and the events Mekanism listens to, including `ServerStartingEvent` and `ServerStoppingEvent` for the
 walkie-talkie voice server, networking channels, client model and render hooks, and the methods
 Forge adds to vanilla classes (injected interfaces in `lib.common.extensions` and `lib.client.extensions`, applied by
@@ -126,9 +126,10 @@ Every edit beyond the scripted import rewrite:
 
 ## Native Fabric rewrite
 
-The port's Forge API mirror (`ports.mekanism.lib`) is being removed one subsystem at a time. Each step moves the shared
-sources onto Fabric Loader, Fabric API or vanilla directly and edits upstream files to do it.
+Upstream code is moving off the Forge API mirror (`ports.mekanism.lib` and the build rewrite) one subsystem at a time.
+Code still on the mirror keeps building through the rewrite. One row per step:
 
-| Step | Upstream files changed | Change |
+| Step | Upstream files edited | Change |
 | --- | --- | --- |
 | 3 registries + tags | `common/registration/**` (except `FluidDeferredRegister`, `FluidRegistryObject`), `Mekanism.java`, `MekanismGenerators.java`, `MekanismTools.java`, `MekanismAdditions.java`, `api/MekanismAPI.java`, `api/chemical/**` (chemicals, stacks, `ChemicalTags`, `ChemicalUtils`, `BoxedChemical`, `SlurryBuilder`), `api/robit/RobitSkin.java`, `api/gear/ModuleData.java`, `api/providers/*`, `api/datagen/**`, `common/tags/*` (new `RegistryTag`), `common/util/RegistryUtils.java`, `common/base/TagCache.java`, oredictionificator and miner filters, container property and sync classes, `MekanismDataSerializers`, robit, module and miner packets, CraftTweaker brackets and content, JEI helpers, `GeneratorTags`, `AdditionsTags`, `ToolsTags`, `CreativeTabMekanism`, and every other `ForgeRegistries` lookup | Registration goes through the Mekanism-owned `MekanismDeferredRegister`/`MekanismRegistryEntry`; `register()` queues a register and the Fabric adapter fills each registry in Forge's order. Gas, infuse type, pigment, slurry, module and robit skin registries are vanilla registries built with `FabricRegistryBuilder` (synced, saved; chemical tags still read from `tags/mekanism/<type>`). `MekanismAPI.*Registry()` return `Registry<T>`. `ForgeRegistries.X` lookups use `Registry.X`. Forge's `ITag`/`ITagManager` became `RegistryTag` and `TagUtils` over vanilla holders. `writeRegistryId`/`readRegistryIdSafe` became vanilla `writeId`/`readById`. Empty chemicals and the `mod_version_loaded` condition register from the constructor. Entity attributes use `FabricDefaultAttributeRegistry`. `ItemTags`/`BlockTags`/`FluidTags.create` became `TagKey.create`, and the creative tab grows the tab array itself, so their build rules are gone |
+| 6a fluid stacks and handlers | Every file importing `net.minecraftforge.fluids.FluidStack`, `IFluidTank`, `capability.IFluidHandler` or `capability.IFluidHandlerItem` (import line only); `common/util/MekanismUtils.java`, `common/tile/machine/TileEntityElectricPump.java`, `common/item/block/machine/ItemBlockFluidTank.java`, `client/gui/item/GuiSeismicReader.java` | `FluidStack`, `IFluidHandler` (with `FluidAction`), `IFluidHandlerItem` and `IFluidTank` are Mekanism's own types in `mekanism.api.fluid`, with `FluidStack.of(FluidVariant, droplets)`, `toVariant()` and `getDropletAmount()` for the Transfer API (81 droplets per mB). NBT and packet layouts are unchanged. The `IFluidBlock` branches are gone: no Fabric block implements Forge's `IFluidBlock`, so they never ran; fluid blocks are drained through `BucketPickup` |

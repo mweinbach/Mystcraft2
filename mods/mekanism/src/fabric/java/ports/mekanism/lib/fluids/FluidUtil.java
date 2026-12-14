@@ -4,13 +4,17 @@
  */
 package ports.mekanism.lib.fluids;
 
+import mekanism.api.fluid.IFluidHandler;
+
+import mekanism.api.fluid.FluidStack;
+
 import java.util.Optional;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import ports.mekanism.lib.common.capabilities.ForgeCapabilities;
 import ports.mekanism.lib.common.util.LazyOptional;
-import ports.mekanism.lib.fluids.capability.IFluidHandler.FluidAction;
-import ports.mekanism.lib.fluids.capability.IFluidHandlerItem;
+import mekanism.api.fluid.IFluidHandler.FluidAction;
+import mekanism.api.fluid.IFluidHandlerItem;
 import ports.mekanism.lib.items.ItemHandlerHelper;
 
 public final class FluidUtil {

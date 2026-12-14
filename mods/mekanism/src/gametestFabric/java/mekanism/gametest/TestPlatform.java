@@ -43,7 +43,7 @@ import ports.mekanism.fabric.api.MekanismChemicalLookups;
 import ports.mekanism.lib.common.capabilities.ForgeCapabilities;
 import ports.mekanism.lib.common.extensions.IForgeBlockEntity;
 import ports.mekanism.lib.common.world.ForgeChunkManager;
-import ports.mekanism.lib.fluids.FluidStack;
+import mekanism.api.fluid.FluidStack;
 import ports.mekanism.lib.items.ItemHandlerHelper;
 import team.reborn.energy.api.EnergyStorage;
 

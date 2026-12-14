@@ -70,7 +70,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.fluids.FluidStack;
+import mekanism.api.fluid.FluidStack;
 
 /**
  * A 3×4×3 fission reactor: one fuel assembly, its control rod, reactor glass walls, an input port, a waste port, a
