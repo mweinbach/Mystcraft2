@@ -150,8 +150,9 @@ those win over `default_emcs`. `emc.py` reports any port item in such a tag whos
 The ports price their own items. Tekxit 4's other mods are Fabric mods that never shipped ProjectE data, so on its
 own the ProjectE Fabric port values their items only through the vanilla-type recipes it can map (crafting,
 smelting, stonecutting, smithing). Raw materials, mob drops and anything only a machine makes (Create's mixer, Tech
-Reborn's grinder and so on) had no ProjectE EMC: about 6,900 ProjectE entries against the 9,100 in Tekxit's own
-Item Alchemy table.
+Reborn's grinder and so on) had no ProjectE EMC. Tekxit's own Item Alchemy table (6,823 entries in the official
+pack) prices about 5,800 items from 60 of those mods, led by pfm, Spectrum, Tech Reborn, BetterNether, BetterEnd,
+AE2, Twilight Forest and Create.
 
 The ProjectE port's `PackEMCMapper` (not upstream) fills that gap on the server from the pack's own table. It reads
 `config/itemalchemy/emc_config.json`, the flat `{item: value}` file Tekxit ships whether or not Item Alchemy is
@@ -171,7 +172,9 @@ nothing (as on Forge, or a Tekxit install without the config). Run `/reload` or 
 
 These values are the pack's choices, not ProjectE's. Where Tekxit's table undervalues a modded item that some loaded
 recipe turns into a fixed-value item, ProjectE can price that path below its fixed value; the same item is already
-that cheap under Item Alchemy in Tekxit. `general.logEMCExploits` in `mapping.toml` reports what the graph can see.
+that cheap under Item Alchemy in Tekxit. The table is not always self-consistent: it has Create's zinc ingot at 576
+but brass at 32, so brass and everything ProjectE crafts from it price from 32, and some pfm netherite furniture is
+over a million where ProjectE cannot see a cheaper recipe. `general.logEMCExploits` in `mapping.toml` reports what the graph can see.
 Item Alchemy itself is unchanged.
 
 ### Multiplayer
