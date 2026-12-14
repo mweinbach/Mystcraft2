@@ -1,6 +1,7 @@
 package moze_intel.projecte.gameObjs.blocks;
 
 import moze_intel.projecte.gameObjs.container.TransmutationContainer;
+import moze_intel.projecte.utils.MenuHelper;
 import moze_intel.projecte.utils.text.PELang;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,7 +31,6 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -81,7 +81,7 @@ public class TransmutationStone extends DirectionalBlock implements SimpleWaterl
 	public InteractionResult use(@NotNull BlockState state, Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand,
 			@NotNull BlockHitResult rtr) {
 		if (!level.isClientSide) {
-			NetworkHooks.openScreen((ServerPlayer) player, new ContainerProvider(), b -> b.writeBoolean(false));
+			MenuHelper.openMenu((ServerPlayer) player, new ContainerProvider(), b -> b.writeBoolean(false));
 		}
 		return InteractionResult.sidedSuccess(level.isClientSide);
 	}

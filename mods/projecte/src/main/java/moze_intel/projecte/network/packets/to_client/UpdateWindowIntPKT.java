@@ -1,17 +1,17 @@
 package moze_intel.projecte.network.packets.to_client;
 
 import moze_intel.projecte.gameObjs.container.PEContainer;
+import moze_intel.projecte.network.PacketContext;
 import moze_intel.projecte.network.packets.IPEPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
 
 // Version of SWindowPropertyPacket that does not truncate the `value` arg to a short
 public record UpdateWindowIntPKT(short windowId, short propId, int propVal) implements IPEPacket {
 
 	@Override
-	public void handle(NetworkEvent.Context context) {
+	public void handle(PacketContext context) {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player != null && player.containerMenu instanceof PEContainer container && player.containerMenu.containerId == windowId) {
 			container.updateProgressBarInt(propId, propVal);

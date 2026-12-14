@@ -2,11 +2,11 @@ package moze_intel.projecte.network.packets.to_client;
 
 import moze_intel.projecte.PECore;
 import moze_intel.projecte.emc.EMCMappingHandler;
+import moze_intel.projecte.network.PacketContext;
 import moze_intel.projecte.network.packets.IPEPacket;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 
@@ -19,7 +19,7 @@ public class SyncEmcPKT implements IPEPacket {
 	}
 
 	@Override
-	public void handle(NetworkEvent.Context context) {
+	public void handle(PacketContext context) {
 		PECore.LOGGER.info("Receiving EMC data from server.");
 		EMCMappingHandler.fromPacket(data);
 	}

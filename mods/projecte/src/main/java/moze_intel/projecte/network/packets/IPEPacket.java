@@ -1,19 +1,14 @@
 package moze_intel.projecte.network.packets;
 
-import java.util.function.Supplier;
+import moze_intel.projecte.network.PacketContext;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.NetworkEvent.Context;
 
 public interface IPEPacket {
 
-	void handle(NetworkEvent.Context context);
+	/**
+	 * Handles the packet on the receiving side's main thread.
+	 */
+	void handle(PacketContext context);
 
 	void encode(FriendlyByteBuf buffer);
-
-	static <PACKET extends IPEPacket> void handle(final PACKET message, Supplier<NetworkEvent.Context> ctx) {
-		Context context = ctx.get();
-		context.enqueueWork(() -> message.handle(context));
-		context.setPacketHandled(true);
-	}
 }

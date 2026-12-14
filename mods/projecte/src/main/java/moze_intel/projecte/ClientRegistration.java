@@ -21,6 +21,7 @@ import moze_intel.projecte.gameObjs.registries.PEContainerTypes;
 import moze_intel.projecte.gameObjs.registries.PEEntityTypes;
 import moze_intel.projecte.gameObjs.registries.PEItems;
 import moze_intel.projecte.integration.IntegrationHelper;
+import moze_intel.projecte.network.PacketHandler;
 import moze_intel.projecte.rendering.ChestRenderer;
 import moze_intel.projecte.rendering.EntitySpriteRenderer;
 import moze_intel.projecte.rendering.LayerYue;
@@ -100,6 +101,8 @@ public class ClientRegistration {
 				}
 			});
 		}
+
+		PacketHandler.registerClient();
 
 		evt.enqueueWork(() -> {
 			//Property Overrides

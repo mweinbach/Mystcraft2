@@ -2,18 +2,18 @@ package moze_intel.projecte.network.packets.to_client;
 
 import moze_intel.projecte.api.ItemInfo;
 import moze_intel.projecte.gameObjs.container.CondenserContainer;
+import moze_intel.projecte.network.PacketContext;
 import moze_intel.projecte.network.packets.IPEPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 
 public record UpdateCondenserLockPKT(short windowId, @Nullable ItemInfo lockInfo) implements IPEPacket {
 
 	@Override
-	public void handle(NetworkEvent.Context context) {
+	public void handle(PacketContext context) {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player != null && player.containerMenu instanceof CondenserContainer container && player.containerMenu.containerId == windowId) {
 			container.updateLockInfo(lockInfo);
