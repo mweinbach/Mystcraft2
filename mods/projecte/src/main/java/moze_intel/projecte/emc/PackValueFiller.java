@@ -1,5 +1,6 @@
 package moze_intel.projecte.emc;
 
+import com.mojang.logging.LogUtils;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -10,13 +11,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
-import moze_intel.projecte.PECore;
 import moze_intel.projecte.api.mapper.arithmetic.IValueArithmetic;
 import moze_intel.projecte.api.mapper.collector.IExtendedMappingCollector;
 import moze_intel.projecte.api.mapper.generator.IValueGenerator;
 import moze_intel.projecte.emc.collector.RecordingCollector;
 import moze_intel.projecte.emc.collector.RecordingCollector.RecordedConversion;
 import moze_intel.projecte.emc.mappers.PackEMCMapper;
+import org.slf4j.Logger;
 
 /**
  * Port addition, not in upstream ProjectE. Adds a pack's EMC values ({@link PackEMCMapper}) only where ProjectE has none of
@@ -33,6 +34,8 @@ import moze_intel.projecte.emc.mappers.PackEMCMapper;
 public final class PackValueFiller {
 
 	public static final int MAX_PASSES = 8;
+	//Not PECore.LOGGER: this class also runs in JUnit, where PECore cannot initialise
+	private static final Logger LOGGER = LogUtils.getLogger();
 
 	public record Graph<T, A extends IValueArithmetic<?>>(IExtendedMappingCollector<T, Long, A> collector, IValueGenerator<T, Long> generator) {
 	}
@@ -50,6 +53,7 @@ public final class PackValueFiller {
 	public static <T, A extends IValueArithmetic<?>> Result<T> generate(RecordingCollector<T, A> recorded, Supplier<Graph<T, A>> newGraph, Map<T, Long> pack,
 			T unit, boolean logExploits) {
 		try {
+			SimpleGraphMapper.setLogFoundExploits(logExploits);
 			return generateQuietly(recorded, newGraph, pack, unit);
 		} finally {
 			SimpleGraphMapper.setLogFoundExploits(logExploits);
@@ -96,14 +100,14 @@ public final class PackValueFiller {
 				}
 				return new Result<>(values, offered, used, dropped, pass);
 			}
-			PECore.debugLog("PackValueFiller: pass {} dropped {} pack values that let pinned items be made at a profit: {}", pass, culprits.size(), culprits);
+			LOGGER.debug("PackValueFiller: pass {} dropped {} pack values that let pinned items be made at a profit: {}", pass, culprits.size(), culprits);
 			culprits.forEach(candidates::remove);
 			dropped.addAll(culprits);
 			if (candidates.isEmpty()) {
 				return new Result<>(own, offered, Set.of(), dropped, pass);
 			}
 		}
-		PECore.LOGGER.error("PackValueFiller: pack values still opened EMC loops after {} passes; using ProjectE's own values only", MAX_PASSES);
+		LOGGER.error("PackValueFiller: pack values still opened EMC loops after {} passes; using ProjectE's own values only", MAX_PASSES);
 		return new Result<>(own, offered, Set.of(), dropped, MAX_PASSES + 1);
 	}
 
