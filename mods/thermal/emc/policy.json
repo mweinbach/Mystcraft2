@@ -28,20 +28,10 @@
       "field": "flag",
       "default": true,
       "holds": {
-        "basic_explosives": false,
-        "elemental_explosives": false,
-        "phytogro_explosives": false,
-        "beekeeper_armor": false,
-        "diving_armor": false,
-        "hazmat_armor": false,
-        "potion_augments": false,
-        "charge_bench": false,
-        "device_hive_extractor": false,
-        "device_soil_infuser": false,
         "rockwool": false,
         "mod_quark": false
       },
-      "why": "CoFH Core and Thermal Foundation, Expansion and Dynamics turn their feature flags on at startup with setFlag, and a flag nothing sets stays off. The flags listed false are never set by the modules this port includes (upstream, the other Thermal modules or Quark set them), so their recipes do not load."
+      "why": "CoFH Core and the Thermal modules turn their feature flags on at startup with setFlag, and a flag nothing sets stays off. This port also turns on the armor, explosives, potion augment, charge bench, hive extractor and soil infuser flags that upstream's Innovation, Cultivation and Locomotion modules set. Nothing sets rockwool (four centrifuge recipes), and mod_quark needs Quark (two insolator recipes)."
     },
     "cofh_core:tag_exists": {
       "holds": true,
@@ -230,45 +220,7 @@
     "thermal:laser_diode": "Upstream registers it but ships no recipe, so it cannot be obtained in survival.",
     "thermal:nuke_grenade": "Upstream registers it but ships no recipe, so it cannot be obtained in survival.",
     "thermal:nuke_tnt": "Upstream registers it but ships no recipe, so it cannot be obtained in survival.",
-    "thermal:copper_nugget": "A copper ingot is 128 in both systems, which nine nuggets cannot split evenly; any nugget value lets one of the two crafting recipes gain EMC or devalue the vanilla ingot.",
-    "thermal:beekeeper_fabric": "Its recipe loads only with the beekeeper_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:beekeeper_helmet": "Its recipe loads only with the beekeeper_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:beekeeper_chestplate": "Its recipe loads only with the beekeeper_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:beekeeper_leggings": "Its recipe loads only with the beekeeper_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:beekeeper_boots": "Its recipe loads only with the beekeeper_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:diving_fabric": "Its recipe loads only with the diving_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:diving_helmet": "Its recipe loads only with the diving_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:diving_chestplate": "Its recipe loads only with the diving_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:diving_leggings": "Its recipe loads only with the diving_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:diving_boots": "Its recipe loads only with the diving_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:hazmat_fabric": "Its recipe loads only with the hazmat_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:hazmat_helmet": "Its recipe loads only with the hazmat_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:hazmat_chestplate": "Its recipe loads only with the hazmat_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:hazmat_leggings": "Its recipe loads only with the hazmat_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:hazmat_boots": "Its recipe loads only with the hazmat_armor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:earth_grenade": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:earth_tnt": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:ender_grenade": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:ender_tnt": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:fire_grenade": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:fire_tnt": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:glowstone_grenade": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:glowstone_tnt": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:ice_grenade": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:ice_tnt": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:lightning_grenade": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:lightning_tnt": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:redstone_grenade": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:redstone_tnt": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:slime_grenade": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:slime_tnt": "Its recipe loads only with the elemental_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:phyto_grenade": "Its recipe loads only with the phytogro_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:phyto_tnt": "Its recipe loads only with the phytogro_explosives flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:potion_amplifier_augment": "Its recipe loads only with the potion_augments flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:potion_duration_augment": "Its recipe loads only with the potion_augments flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:charge_bench": "Its recipe loads only with the charge_bench flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:device_hive_extractor": "Its recipe loads only with the device_hive_extractor flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted.",
-    "thermal:device_soil_infuser": "Its recipe loads only with the device_soil_infuser flag, which none of this port's modules (CoFH Core, Thermal Foundation, Expansion and Dynamics) turns on, so it cannot be crafted."
+    "thermal:copper_nugget": "A copper ingot is 128 in both systems, which nine nuggets cannot split evenly; any nugget value lets one of the two crafting recipes gain EMC or devalue the vanilla ingot."
   },
   "conversions": [
     {
@@ -1995,7 +1947,7 @@
     "Sulfur is worth a gunpowder and niter 272, so Thermal's charcoal, niter and sulfur recipe never makes gunpowder cheaper than vanilla's 192. Apatite and compost are worth bone meal, cinnabar nether quartz, and the three elemental rods a blaze rod.",
     "Tar and rosin have no EMC: nothing consumes them, and without a value they cannot make the pyrolyzer, centrifuge or refinery gain. Sap, resin, latex, syrup and the oils cost only their bucket, as water does, because tree extractors and oil sand produce them for nothing.",
     "Machine recipes checked for gain are listed below. Recipes that turn vanilla items into vanilla items are skipped, as for every port. Not checked, by design: the pulverizer and smelter multiply ores and return chance by-products (Mekanism's ore factories are treated the same way); the insolator grows crops; the sawmill returns more planks than crafting plus sawdust; the refinery turns bucket-priced oils into bitumen and sulfur; the centrifuge splits alloy dust back into its slightly dearer components; and grinding a diamond tool returns its diamond plus one sawdust (64), 56 EMC more than a diamond shovel.",
-    "Thermal's recipes load only when their feature flag is on. The armor, elemental and phytogro explosives, potion augments, charge bench, hive extractor and soil infuser flags are never turned on by the modules this port includes, so those items cannot be crafted and have no EMC. Rubber is a third of a latex bucket, which the press fills from twenty vines.",
+    "Thermal's recipes load only when their feature flag is on; the port turns on every flag whose items it registers, including those upstream's Innovation, Cultivation and Locomotion modules set. Rubber is a third of a latex bucket, which the press fills from twenty vines.",
     "Known vanilla gap: the press unpacks a magma block into four magma cream. ProjectE values the block at 128 and the cream at 800 each, Item Alchemy at 128 and 416, so that recipe gains EMC in both systems. Fixing it means changing vanilla values, which emc.py leaves to the pack."
   ]
 }

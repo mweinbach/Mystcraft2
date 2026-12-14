@@ -1222,36 +1222,6 @@
         ]
       },
       {
-        "output": "thermal:beekeeper_boots",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:beekeeper_chestplate",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:beekeeper_fabric",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:beekeeper_helmet",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:beekeeper_leggings",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
         "output": "thermal:blitz_spawn_egg",
         "ingredients": [
           "FAKE|no_emc"
@@ -1259,12 +1229,6 @@
       },
       {
         "output": "thermal:blizz_spawn_egg",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:charge_bench",
         "ingredients": [
           "FAKE|no_emc"
         ]
@@ -1318,157 +1282,13 @@
         ]
       },
       {
-        "output": "thermal:device_hive_extractor",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:device_soil_infuser",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:diving_boots",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:diving_chestplate",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:diving_fabric",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:diving_helmet",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:diving_leggings",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:earth_grenade",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:earth_tnt",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:ender_grenade",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:ender_tnt",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:fire_grenade",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:fire_tnt",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
         "output": "thermal:fluid_tank_creative_augment",
         "ingredients": [
           "FAKE|no_emc"
         ]
       },
       {
-        "output": "thermal:glowstone_grenade",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:glowstone_tnt",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:hazmat_boots",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:hazmat_chestplate",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:hazmat_fabric",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:hazmat_helmet",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:hazmat_leggings",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:ice_grenade",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:ice_tnt",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
         "output": "thermal:laser_diode",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:lightning_grenade",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:lightning_tnt",
         "ingredients": [
           "FAKE|no_emc"
         ]
@@ -1522,42 +1342,6 @@
         ]
       },
       {
-        "output": "thermal:phyto_grenade",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:phyto_tnt",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:potion_amplifier_augment",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:potion_duration_augment",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:redstone_grenade",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:redstone_tnt",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
         "output": "thermal:rf_coil_creative_augment",
         "ingredients": [
           "FAKE|no_emc"
@@ -1583,18 +1367,6 @@
       },
       {
         "output": "thermal:sapphire_ore",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:slime_grenade",
-        "ingredients": [
-          "FAKE|no_emc"
-        ]
-      },
-      {
-        "output": "thermal:slime_tnt",
         "ingredients": [
           "FAKE|no_emc"
         ]

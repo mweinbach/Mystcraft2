@@ -70,7 +70,7 @@ import static cofh.lib.util.constants.ModIds.ID_THERMAL;
 import static cofh.thermal.core.init.TCoreContainers.*;
 import static cofh.thermal.core.init.TCoreEntities.*;
 import static cofh.thermal.lib.common.ThermalFlags.*;
-import static cofh.thermal.lib.common.ThermalIDs.ID_TINKER_BENCH;
+import static cofh.thermal.lib.common.ThermalIDs.*;
 
 public class ThermalCore {
 
@@ -127,6 +127,19 @@ public class ThermalCore {
         setFlag(FLAG_CREATIVE_AUGMENTS, true);
 
         setFlag(ID_TINKER_BENCH, true);
+
+        // Port: upstream, Thermal Innovation, Cultivation and Locomotion turn these on. Their content is registered here
+        // in Thermal Core, so this port enables the recipes itself (see mods/thermal/UPSTREAM.md).
+        setFlag(FLAG_BEEKEEPER_ARMOR, true);
+        setFlag(FLAG_DIVING_ARMOR, true);
+        setFlag(FLAG_HAZMAT_ARMOR, true);
+        setFlag(FLAG_BASIC_EXPLOSIVES, true);
+        setFlag(FLAG_ELEMENTAL_EXPLOSIVES, true);
+        setFlag(FLAG_PHYTOGRO_EXPLOSIVES, true);
+        setFlag(FLAG_POTION_AUGMENTS, true);
+        setFlag(ID_CHARGE_BENCH, true);
+        setFlag(ID_DEVICE_HIVE_EXTRACTOR, true);
+        setFlag(ID_DEVICE_SOIL_INFUSER, true);
 
         // setFlag(ID_CHUNK_LOADER, true);
     }
