@@ -24,7 +24,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -40,8 +39,6 @@ import org.jetbrains.annotations.Nullable;
 import ports.mekanism.lib.api.distmarker.Dist;
 import ports.mekanism.lib.common.capabilities.Capability;
 import ports.mekanism.lib.common.util.LazyOptional;
-import mekanism.api.fluid.FluidStack;
-import ports.mekanism.lib.fluids.FluidTypes;
 import ports.mekanism.lib.network.NetworkDirection;
 import ports.mekanism.lib.registries.IForgeRegistry;
 import ports.mekanism.lib.registries.RegistryBuilder;
@@ -185,16 +182,6 @@ public final class FabricPlatform implements Platform.Backend {
     @Override
     public Packet<?> entitySpawnPacket(Entity entity) {
         return FabricNetworking.entitySpawnPacket(entity);
-    }
-
-    @Override
-    public Component fluidName(FluidStack stack) {
-        return FluidTypes.of(stack.getFluid()).getDescription(stack);
-    }
-
-    @Override
-    public String fluidTranslationKey(FluidStack stack) {
-        return FluidTypes.of(stack.getFluid()).getDescriptionId(stack);
     }
 
     /**
