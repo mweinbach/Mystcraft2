@@ -20,8 +20,9 @@ Both loaders have a 1.19.2 Gender Mod build, so the integration is ported rather
 Upstream's Curios class does not tag Mekanism items into `curios:body`, and it does not special-case the portable
 QIO dashboard. The dashboard is not a jetpack, a mode item or a HUD provider. It shows up only because the slot scan
 returns every stack. Forge registers Curios' body slot (`SlotTypePreset.BODY`) and renders the jetpack and the
-armored jetpack when those items are `ISpecialGear`. Fabric registers a Trinkets `body/body` slot for the player and
-renders those same two items. The Trinkets slot uses the `trinkets:tag` validator and the back-slot icon. Equipping
+armored jetpack when those items are `ISpecialGear`. Fabric gives the player Trinkets' own `chest/back` slot
+(`data/trinkets/entities/mekanism.json`; Trinkets only reads slot and entity files from the `trinkets` namespace, so the
+earlier `data/mekanism/trinkets` files never loaded) and renders those same two items there. Equipping
 still needs the item in that tag, or in `curios:body` on Forge, which this port does not add. A datapack can.
 
 Once a stack is in a slot, both loaders do what upstream did:
