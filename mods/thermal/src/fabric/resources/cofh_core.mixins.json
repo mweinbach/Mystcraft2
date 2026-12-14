@@ -24,6 +24,7 @@
     "ItemStackMixin",
     "LightningBoltMixin",
     "LivingEntityMixin",
+    "MilkBucketItemMixin",
     "PlayerMixin",
     "RailStateMixin",
     "ServerEntityMixin",
