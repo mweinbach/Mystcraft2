@@ -57,7 +57,7 @@ import net.minecraft.util.FastColor;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.minecraftforge.fluids.FluidStack;
+import mekanism.api.fluid.FluidStack;
 import net.minecraftforge.registries.IForgeRegistry;
 import net.fabricmc.fabric.api.event.client.ClientSpriteRegistryCallback;
 import org.jetbrains.annotations.NotNull;

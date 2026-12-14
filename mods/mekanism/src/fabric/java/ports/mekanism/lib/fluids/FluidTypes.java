@@ -4,6 +4,8 @@
  */
 package ports.mekanism.lib.fluids;
 
+import mekanism.api.fluid.FluidStack;
+
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;

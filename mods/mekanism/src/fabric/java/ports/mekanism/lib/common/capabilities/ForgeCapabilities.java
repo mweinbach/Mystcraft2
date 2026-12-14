@@ -5,8 +5,8 @@
 package ports.mekanism.lib.common.capabilities;
 
 import ports.mekanism.lib.energy.IEnergyStorage;
-import ports.mekanism.lib.fluids.capability.IFluidHandler;
-import ports.mekanism.lib.fluids.capability.IFluidHandlerItem;
+import mekanism.api.fluid.IFluidHandler;
+import mekanism.api.fluid.IFluidHandlerItem;
 import ports.mekanism.lib.items.IItemHandler;
 
 /**

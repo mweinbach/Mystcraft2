@@ -16,9 +16,9 @@ import ports.mekanism.lib.common.capabilities.Capability;
 import ports.mekanism.lib.common.capabilities.ForgeCapabilities;
 import ports.mekanism.lib.common.capabilities.ICapabilityProvider;
 import ports.mekanism.lib.common.util.LazyOptional;
-import ports.mekanism.lib.fluids.FluidStack;
+import mekanism.api.fluid.FluidStack;
 import ports.mekanism.lib.fluids.FluidType;
-import ports.mekanism.lib.fluids.capability.IFluidHandlerItem;
+import mekanism.api.fluid.IFluidHandlerItem;
 
 /**
  * A full or empty bucket seen as a one-bucket tank that can only be emptied or filled completely.

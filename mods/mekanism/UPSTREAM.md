@@ -66,8 +66,8 @@ build compiles them against Forge itself. The Fabric build (`fabric/build.gradle
 `ports.mekanism.lib.` and the few uses of Forge-only constructors and static methods on vanilla classes to the
 port's equivalents in `ports.mekanism.lib.patched`. The rule list is `forgeOnlyVanillaMembers` in that build file.
 
-`ports.mekanism.lib` (in `src/fabric/java`) reimplements the subset of Forge API shapes Mekanism uses: fluid stacks,
-capabilities and lazy optionals, item/fluid/energy handlers, registries and deferred registers, the
+`ports.mekanism.lib` (in `src/fabric/java`) reimplements the subset of Forge API shapes Mekanism uses (fluid stacks and fluid handlers have moved to
+Mekanism's own `mekanism.api.fluid`; see "Native Fabric rewrite" below): capabilities and lazy optionals, item and energy handlers, registries and deferred registers, the
 event bus and the events Mekanism listens to, including `ServerStartingEvent` and `ServerStoppingEvent` for the
 walkie-talkie voice server, networking channels, client model and render hooks, and the methods
 Forge adds to vanilla classes (injected interfaces in `lib.common.extensions` and `lib.client.extensions`, applied by
@@ -124,3 +124,12 @@ Every edit beyond the scripted import rewrite:
 | `mekanism/common/lib/multiblock/Structure.java` | A queued formation runs on the next tick that ticks the block, instead of only when `gameTime` is exactly one past the queue timestamp | A skipped tick used to drop the update, and a structure that is already valid does not scan again |
 | `mekanism/common/recipe/ingredient/creator/ItemStackIngredientCreator.java` | `read` turns an ingredient that arrives with no items into one barrier named `Empty Tag: sent empty by the server` | Forge sends an empty tag as that barrier; vanilla sends no items, which `from` rejects, so on Fabric one recipe with an empty tag failed the client's whole recipe packet ([parity/11](parity/11-fabric-ingredients-and-keys.md)) |
 | `mekanism/common/integration/projecte/IngredientHelper.java` | `addAsConversion` adds the conversion only when `ProjectEMapperGuard.permits` accepts the ingredient map | Upstream maps every machine recipe. Ore multipliers, the sawmill, coal gasification and chemical recipes would undercut the static EMC table. The guard uses integer division against `data/mekanism/projecte_mapper_guard.json` and refuses anything that is not a plain item already in that table |
+
+## Native Fabric rewrite
+
+Upstream code is moving off the Forge API mirror (`ports.mekanism.lib` and the build rewrite) one subsystem at a time.
+Code still on the mirror keeps building through the rewrite. One row per step:
+
+| Step | Upstream files edited | Change |
+| --- | --- | --- |
+| 6a fluid stacks and handlers | Every file importing `net.minecraftforge.fluids.FluidStack`, `IFluidTank`, `capability.IFluidHandler` or `capability.IFluidHandlerItem` (import line only); `common/util/MekanismUtils.java`, `common/tile/machine/TileEntityElectricPump.java`, `common/item/block/machine/ItemBlockFluidTank.java`, `client/gui/item/GuiSeismicReader.java` | `FluidStack`, `IFluidHandler` (with `FluidAction`), `IFluidHandlerItem` and `IFluidTank` are Mekanism's own types in `mekanism.api.fluid`, with `FluidStack.of(FluidVariant, droplets)`, `toVariant()` and `getDropletAmount()` for the Transfer API (81 droplets per mB). NBT and packet layouts are unchanged. The `IFluidBlock` branches are gone: no Fabric block implements Forge's `IFluidBlock`, so they never ran; fluid blocks are drained through `BucketPickup` |
