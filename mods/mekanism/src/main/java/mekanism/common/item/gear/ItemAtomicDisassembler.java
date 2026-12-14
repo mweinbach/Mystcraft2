@@ -192,7 +192,7 @@ public class ItemAtomicDisassembler extends ItemEnergized implements IItemHUDPro
 
     @NotNull
     @Override
-    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(@NotNull EquipmentSlot slot, @NotNull ItemStack stack) {
+    public Multimap<Attribute, AttributeModifier> mekanism$getAttributeModifiers(@NotNull EquipmentSlot slot, @NotNull ItemStack stack) {
         if (slot == EquipmentSlot.MAINHAND) {
             IEnergyContainer energyContainer = StorageUtils.getEnergyContainer(stack, 0);
             FloatingLong energy = energyContainer == null ? FloatingLong.ZERO : energyContainer.getEnergy();
@@ -211,7 +211,7 @@ public class ItemAtomicDisassembler extends ItemEnergized implements IItemHUDPro
             builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", MekanismConfig.gear.disassemblerAttackSpeed.get(), Operation.ADDITION));
             return builder.build();
         }
-        return super.getAttributeModifiers(slot, stack);
+        return super.mekanism$getAttributeModifiers(slot, stack);
     }
 
     @Override
@@ -253,12 +253,12 @@ public class ItemAtomicDisassembler extends ItemEnergized implements IItemHUDPro
     }
 
     @Override
-    public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
+    public boolean mekanism$isBookEnchantable(ItemStack stack, ItemStack book) {
         return false;
     }
 
     @Override
-    public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
+    public boolean mekanism$canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
         return false;
     }
 

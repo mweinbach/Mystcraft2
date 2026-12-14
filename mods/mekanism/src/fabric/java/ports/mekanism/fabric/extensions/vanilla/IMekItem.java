@@ -64,11 +64,11 @@ public interface IMekItem {
         return (Item) this;
     }
 
-    default Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
+    default Multimap<Attribute, AttributeModifier> mekanism$getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
         return self().getDefaultAttributeModifiers(slot);
     }
 
-    default InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
+    default InteractionResult mekanism$onItemUseFirst(ItemStack stack, UseOnContext context) {
         return InteractionResult.PASS;
     }
 
@@ -84,16 +84,16 @@ public interface IMekItem {
         return false;
     }
 
-    default ItemStack getCraftingRemainingItem(ItemStack stack) {
+    default ItemStack mekanism$getCraftingRemainingItem(ItemStack stack) {
         Item remainder = self().getCraftingRemainingItem();
         return remainder == null ? ItemStack.EMPTY : new ItemStack(remainder);
     }
 
-    default boolean hasCraftingRemainingItem(ItemStack stack) {
+    default boolean mekanism$hasCraftingRemainingItem(ItemStack stack) {
         return self().hasCraftingRemainingItem();
     }
 
-    default boolean doesSneakBypassUse(ItemStack stack, LevelReader level, BlockPos pos, Player player) {
+    default boolean mekanism$doesSneakBypassUse(ItemStack stack, LevelReader level, BlockPos pos, Player player) {
         return false;
     }
 
@@ -109,7 +109,7 @@ public interface IMekItem {
         return null;
     }
 
-    default boolean isBookEnchantable(ItemStack stack, ItemStack book) {
+    default boolean mekanism$isBookEnchantable(ItemStack stack, ItemStack book) {
         return true;
     }
 
@@ -169,7 +169,7 @@ public interface IMekItem {
         return self().getMaxStackSize();
     }
 
-    default boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
+    default boolean mekanism$canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
         return enchantment.category.canEnchant(stack.getItem());
     }
 
@@ -188,11 +188,11 @@ public interface IMekItem {
         return EnchantmentHelper.deserializeEnchantments(stack.getEnchantmentTags());
     }
 
-    default boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+    default boolean mekanism$shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
         return !ItemStack.matches(oldStack, newStack);
     }
 
-    default boolean shouldCauseBlockBreakReset(ItemStack oldStack, ItemStack newStack) {
+    default boolean mekanism$shouldCauseBlockBreakReset(ItemStack oldStack, ItemStack newStack) {
         if (!newStack.is(oldStack.getItem())) {
             return true;
         } else if (!newStack.isDamageableItem() || !oldStack.isDamageableItem()) {

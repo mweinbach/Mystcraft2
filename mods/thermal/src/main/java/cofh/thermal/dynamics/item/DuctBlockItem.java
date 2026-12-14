@@ -34,7 +34,7 @@ public class DuctBlockItem extends BlockItemCoFH {
             return placed;
         }
         BlockEntity tile = level.getBlockEntity(pos);
-        if (tile instanceof IDuct<?, ?> host) {
+        if (tile instanceof IDuct<?, ?> host && !host.hasGrid()) {
             IGridContainer gridContainer = IGridContainer.getCapability(level);
             if (gridContainer != null) {
                 gridContainer.onDuctPlaced(host, computeConnectionPreference(level, ctx.getHitResult()));

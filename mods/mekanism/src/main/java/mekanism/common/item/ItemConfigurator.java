@@ -196,7 +196,7 @@ public class ItemConfigurator extends ItemEnergized implements IRadialEnumModeIt
     }
 
     @Override
-    public boolean doesSneakBypassUse(ItemStack stack, LevelReader world, BlockPos pos, Player player) {
+    public boolean mekanism$doesSneakBypassUse(ItemStack stack, LevelReader world, BlockPos pos, Player player) {
         return getMode(stack) == ConfiguratorMode.WRENCH;
     }
 

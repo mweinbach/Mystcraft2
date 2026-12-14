@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import ports.mekanism.fabric.extensions.vanilla.IMekItem;
 
 /**
- * An enchanted book that the item rejects through {@code isBookEnchantable} leaves the anvil result empty, as Forge's
+ * An enchanted book that the item rejects through {@code mekanism$isBookEnchantable} leaves the anvil result empty, as Forge's
  * anvil patch does after it applies the book. Anvil events stay unwired.
  */
 @Mixin(AnvilMenu.class)
@@ -34,7 +34,7 @@ public abstract class AnvilMenuMixin {
         ItemStack book = menu.getSlot(1).getItem();
         boolean enchantedBook = book.is(Items.ENCHANTED_BOOK) && !EnchantedBookItem.getEnchantments(book).isEmpty();
         ItemStack result = menu.getSlot(2).getItem();
-        if (enchantedBook && !result.isEmpty() && result.getItem().getClass().getName().startsWith("mekanism.") && !((IMekItem) result.getItem()).isBookEnchantable(result, book)) {
+        if (enchantedBook && !result.isEmpty() && result.getItem().getClass().getName().startsWith("mekanism.") && !((IMekItem) result.getItem()).mekanism$isBookEnchantable(result, book)) {
             menu.getSlot(2).set(ItemStack.EMPTY);
             this.cost.set(0);
         }

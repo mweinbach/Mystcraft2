@@ -22,7 +22,7 @@ import ports.mekanism.fabric.extensions.vanilla.IMekItem;
 
 /**
  * Enchantment lookups go through the stack, so module enchantments stored beside the vanilla tag are visible. The
- * enchanting table asks {@code canApplyAtEnchantingTable} instead of the enchantment category alone.
+ * enchanting table asks {@code mekanism$canApplyAtEnchantingTable} instead of the enchantment category alone.
  */
 @Mixin(EnchantmentHelper.class)
 public abstract class EnchantmentHelperMixin {
@@ -47,7 +47,7 @@ public abstract class EnchantmentHelperMixin {
     private static boolean mekanism$enchantingTable(EnchantmentCategory category, Item item, Operation<Boolean> original,
           @Local Enchantment enchantment, @Local ItemStack stack) {
         // Only Mekanism's items answer, so other mods' wrappers of this call (ProjectE's) still run for their items
-        return item.getClass().getName().startsWith("mekanism.") ? ((IMekItem) stack.getItem()).canApplyAtEnchantingTable(stack, enchantment)
+        return item.getClass().getName().startsWith("mekanism.") ? ((IMekItem) stack.getItem()).mekanism$canApplyAtEnchantingTable(stack, enchantment)
               : original.call(category, item);
     }
 }

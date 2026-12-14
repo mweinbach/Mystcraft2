@@ -40,7 +40,7 @@ Forge API call was rewritten onto vanilla and Fabric API; nothing in the jar ref
 | Area-effect tool capability (drill, saw) | `cofh.lib.api.item.IAreaEffectItem`; `AreaEffectEvents` breaks the extra blocks on Fabric's `PlayerBlockBreakEvents`, `BlockBehaviourMixin` applies the break speed, `AreaEffectClientEvents` draws the outlines |
 | Archery ammo capability (Potion Quiver) | `cofh.lib.api.item.IArcheryAmmoItem`; `BowItemMixin` lets `ArcheryHelper` fire a bow only when the ammo found is such an item, so vanilla bows and arrows are untouched |
 | `IForgeItem#isCorrectToolForDrops(stack, state)`, `onEntitySwing` | `IItemHooks`, through `ItemStackMixin` and `LivingEntityMixin` |
-| `IItemHooks` beside other mods' Forge item methods | The eight base item classes (`ItemCoFH`, `ArmorItemCoFH`, `BlockItemCoFH`, `SignItemCoFH`, `SwordItemCoFH`, `ShearsItemCoFH`, `HorseArmorItemCoFH`, `DyeableHorseArmorItemCoFH`) declare `IItemHooks`' Forge-named methods and its `FabricItem` overrides, forwarding to the defaults. The Mekanism port adds the same Forge methods to `Item` as `IMekItem` defaults and merges `FabricItem` methods into `Item`; with only `IItemHooks`' defaults, a Thermal item had two defaults for one call (`IncompatibleClassChangeError: Conflicting default methods`; a world with both mods crashed while Thermal's Stirling fuels loaded), and Mekanism's `Item` methods replaced Thermal's remainder, re-equip and attribute hooks. A class's own method wins over both, so Mekanism's callers reach CoFH's answers as on Forge. `scripts/fabric_clashes.py` and `scripts/tekxit4.py release` check for this |
+| `IItemHooks` beside other mods' item hooks | The eight base item classes (`ItemCoFH`, `ArmorItemCoFH`, `BlockItemCoFH`, `SignItemCoFH`, `SwordItemCoFH`, `ShearsItemCoFH`, `HorseArmorItemCoFH`, `DyeableHorseArmorItemCoFH`) declare `IItemHooks`' four `FabricItem` overrides (`allowNbtUpdateAnimation`, `allowContinuingBlockBreaking`, `getAttributeModifiers(ItemStack, EquipmentSlot)`, `getRecipeRemainder`), forwarding to the defaults. Mekanism's `ItemMixin` merges concrete `FabricItem` methods into vanilla `Item`, which would otherwise replace CoFH's remainder, re-equip and attribute hooks on Thermal items. Mekanism's Forge-shaped `IMekItem` methods that overlapped `IItemHooks` now carry the `mekanism$` prefix (`mekanism$hasCraftingRemainingItem`, `mekanism$getCraftingRemainingItem`, `mekanism$getAttributeModifiers`, `mekanism$onItemUseFirst`, `mekanism$doesSneakBypassUse`, `mekanism$canApplyAtEnchantingTable`, `mekanism$shouldCauseReequipAnimation`, `mekanism$shouldCauseBlockBreakReset`), so `IItemHooks`' Forge-named methods no longer have a conflicting default or a class method on `Item` replacing them. `scripts/fabric_clashes.py` and `scripts/tekxit4.py release` check for this |
 | `TierSortingRegistry` | `HarvestHelper` on Fabric's `MiningLevelManager` |
 | `forge:item/default` parent model, Forge `fluid_container` loader for the reservoir | `cofh_core:item/default` (vanilla `item/generated` display transforms) and the `thermal:reservoir` model loader |
 | `seeds_from_grass` global loot modifier | `thermal:seeds_from_grass` loot function, added to the grass, tall grass, fern and large fern tables by `LootTableEvents.MODIFY` |
@@ -63,6 +63,13 @@ Forge API call was rewritten onto vanilla and Fabric API; nothing in the jar ref
 
 ## Behaviour fixes
 
+- **Duct grids placed twice.** Fabric's `Level#getBlockEntity` creates the duct block entity inside
+  `DuctBlock#onPlace`, so the placement hook builds the grid before `DuctBlockItem#placeBlock` calls
+  `onDuctPlaced` a second time. That second grid for the same host left duplicate nodes and edges with
+  identical endpoints; `GridHelper.isOnEdge` then threw `IllegalArgumentException: A == B` and the player
+  was kicked while breaking a Fluxduct. `GridContainer#onDuctPlaced` now ignores a host that already has a
+  grid and `DuctBlockItem#placeBlock` skips the second call. `ductGridSurvivesRepeatedPlacementAndRemoval`
+  checks the repeated call and removal.
 - **Feature flags of the other Thermal modules.** Thermal Core registers the beekeeper, diving and hazmat armor, the
   elemental and phytogro explosives, the potion augments, the charge bench, the hive extractor and the soil infuser,
   but upstream only Thermal Innovation, Cultivation and Locomotion turn on the flags their recipes need. Those modules

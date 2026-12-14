@@ -85,7 +85,7 @@ public class ItemMekanismArmor extends ArmorItem implements IHasRepairType, IAtt
 
     @NotNull
     @Override
-    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(@NotNull EquipmentSlot slot, @NotNull ItemStack stack) {
+    public Multimap<Attribute, AttributeModifier> mekanism$getAttributeModifiers(@NotNull EquipmentSlot slot, @NotNull ItemStack stack) {
         return slot == getSlot() ? attributeCache.get() : ImmutableMultimap.of();
     }
 

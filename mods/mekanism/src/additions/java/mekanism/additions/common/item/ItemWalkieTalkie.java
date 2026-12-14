@@ -46,7 +46,7 @@ public class ItemWalkieTalkie extends Item implements IModeItem {
     }
 
     @Override
-    public boolean shouldCauseReequipAnimation(ItemStack oldStack, @NotNull ItemStack newStack, boolean slotChanged) {
+    public boolean mekanism$shouldCauseReequipAnimation(ItemStack oldStack, @NotNull ItemStack newStack, boolean slotChanged) {
         return !ItemStack.isSame(oldStack, newStack);
     }
 

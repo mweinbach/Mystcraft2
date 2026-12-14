@@ -67,6 +67,12 @@ public class GridContainer implements IGridContainer, INBTSerializable<ListTag> 
     @Override
     public void onDuctPlaced(IDuct<?, ?> duct, @Nullable Direction connectionPreference) {
 
+        // Fabric creates the block entity while Level#getBlockEntity runs in DuctBlock#onPlace, so the placement hook
+        // already builds the grid before DuctBlockItem#placeBlock can call this a second time. A second grid for the
+        // same host leaves duplicate nodes and edges with identical endpoints.
+        if (duct.hasGrid()) {
+            return;
+        }
         gridHostPlaced(duct, connectionPreference);
     }
 

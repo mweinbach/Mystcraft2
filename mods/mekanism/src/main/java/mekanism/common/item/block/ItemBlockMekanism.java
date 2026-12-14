@@ -70,21 +70,21 @@ public class ItemBlockMekanism<BLOCK extends Block> extends BlockItem {
     }
 
     @Override
-    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+    public boolean mekanism$shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
         if (exposesEnergyCap(oldStack) && exposesEnergyCap(newStack)) {
             //Ignore NBT for energized items causing re-equip animations
             return oldStack.getItem() != newStack.getItem();
         }
-        return super.shouldCauseReequipAnimation(oldStack, newStack, slotChanged);
+        return super.mekanism$shouldCauseReequipAnimation(oldStack, newStack, slotChanged);
     }
 
     @Override
-    public boolean shouldCauseBlockBreakReset(ItemStack oldStack, ItemStack newStack) {
+    public boolean mekanism$shouldCauseBlockBreakReset(ItemStack oldStack, ItemStack newStack) {
         if (exposesEnergyCap(oldStack) && exposesEnergyCap(newStack)) {
             //Ignore NBT for energized items causing block break reset
             return oldStack.getItem() != newStack.getItem();
         }
-        return super.shouldCauseBlockBreakReset(oldStack, newStack);
+        return super.mekanism$shouldCauseBlockBreakReset(oldStack, newStack);
     }
 
     protected void gatherCapabilities(List<ItemCapability> capabilities, ItemStack stack, CompoundTag nbt) {

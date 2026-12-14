@@ -2,16 +2,11 @@ package cofh.lib.item;
 
 import cofh.lib.api.item.ICoFHItem;
 import com.google.common.collect.Multimap;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
@@ -70,57 +65,9 @@ public class SwordItemCoFH extends SwordItem implements ICoFHItem {
     // endregion
 
     // region FABRIC
-    // IItemHooks' defaults, declared on the class. A method a class declares wins over every interface default, so other
-    // mods that add Forge's item methods to Item (the Mekanism port's IMekItem and ItemMixin) neither make these calls
-    // fail ("Conflicting default methods") nor replace them, and their callers reach CoFH's answers. See UPSTREAM.md.
-    @Override
-    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
-
-        return ICoFHItem.super.shouldCauseReequipAnimation(oldStack, newStack, slotChanged);
-    }
-
-    @Override
-    public boolean shouldCauseBlockBreakReset(ItemStack oldStack, ItemStack newStack) {
-
-        return ICoFHItem.super.shouldCauseBlockBreakReset(oldStack, newStack);
-    }
-
-    @Override
-    public boolean hasCraftingRemainingItem(ItemStack stack) {
-
-        return ICoFHItem.super.hasCraftingRemainingItem(stack);
-    }
-
-    @Override
-    public ItemStack getCraftingRemainingItem(ItemStack stack) {
-
-        return ICoFHItem.super.getCraftingRemainingItem(stack);
-    }
-
-    @Override
-    public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
-
-        return ICoFHItem.super.canApplyAtEnchantingTable(stack, enchantment);
-    }
-
-    @Override
-    public boolean doesSneakBypassUse(ItemStack stack, LevelReader level, BlockPos pos, Player player) {
-
-        return ICoFHItem.super.doesSneakBypassUse(stack, level, pos, player);
-    }
-
-    @Override
-    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
-
-        return ICoFHItem.super.onItemUseFirst(stack, context);
-    }
-
-    @Override
-    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
-
-        return ICoFHItem.super.getAttributeModifiers(slot, stack);
-    }
-
+    // IItemHooks' FabricItem overrides, declared on the class. Mekanism's ItemMixin merges concrete FabricItem methods
+    // into vanilla Item; a class's own method wins over the superclass's, so Thermal items keep CoFH's remainder,
+    // re-equip and attribute hooks instead of Mekanism's. See UPSTREAM.md.
     @Override
     public boolean allowNbtUpdateAnimation(Player player, InteractionHand hand, ItemStack oldStack, ItemStack newStack) {
 

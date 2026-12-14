@@ -75,7 +75,7 @@ public abstract class MultiPlayerGameModeMixin {
           target = "Lnet/minecraft/client/player/LocalPlayer;isSecondaryUseActive()Z"), cancellable = true)
     private void mekanism$onItemUseFirst(LocalPlayer player, InteractionHand hand, BlockHitResult hit, CallbackInfoReturnable<InteractionResult> cir) {
         ItemStack stack = player.getItemInHand(hand);
-        InteractionResult result = ((IMekItem) stack.getItem()).onItemUseFirst(stack, new UseOnContext(player, hand, hit));
+        InteractionResult result = ((IMekItem) stack.getItem()).mekanism$onItemUseFirst(stack, new UseOnContext(player, hand, hit));
         if (result != InteractionResult.PASS) {
             cir.setReturnValue(result);
         }
@@ -90,8 +90,8 @@ public abstract class MultiPlayerGameModeMixin {
         BlockPos pos = hit.getBlockPos();
         ItemStack main = player.getMainHandItem();
         ItemStack off = player.getOffhandItem();
-        boolean bypass = ((IMekItem) main.getItem()).doesSneakBypassUse(main, player.level, pos, player)
-              && ((IMekItem) off.getItem()).doesSneakBypassUse(off, player.level, pos, player);
+        boolean bypass = ((IMekItem) main.getItem()).mekanism$doesSneakBypassUse(main, player.level, pos, player)
+              && ((IMekItem) off.getItem()).mekanism$doesSneakBypassUse(off, player.level, pos, player);
         return !bypass;
     }
 }

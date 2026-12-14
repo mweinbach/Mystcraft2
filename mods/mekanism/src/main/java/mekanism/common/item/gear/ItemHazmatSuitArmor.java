@@ -51,13 +51,13 @@ public class ItemHazmatSuitArmor extends ArmorItem {
     }
 
     @Override
-    public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
-        return isEnchantable(stack) && super.isBookEnchantable(stack, book);
+    public boolean mekanism$isBookEnchantable(ItemStack stack, ItemStack book) {
+        return isEnchantable(stack) && super.mekanism$isBookEnchantable(stack, book);
     }
 
     @Override
-    public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
-        return isEnchantable(stack) && super.canApplyAtEnchantingTable(stack, enchantment);
+    public boolean mekanism$canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
+        return isEnchantable(stack) && super.mekanism$canApplyAtEnchantingTable(stack, enchantment);
     }
 
     @NothingNullByDefault

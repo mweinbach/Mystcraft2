@@ -15,7 +15,7 @@ public class ItemTurbineBlade extends Item {
     }
 
     @Override
-    public boolean doesSneakBypassUse(ItemStack stack, LevelReader world, BlockPos pos, Player player) {
+    public boolean mekanism$doesSneakBypassUse(ItemStack stack, LevelReader world, BlockPos pos, Player player) {
         return WorldUtils.getTileEntity(TileEntityTurbineRotor.class, world, pos) != null;
     }
 }

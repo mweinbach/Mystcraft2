@@ -71,7 +71,7 @@ public class ItemBlockCardboardBox extends ItemBlockMekanism<BlockCardboardBox> 
 
     @NotNull
     @Override
-    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
+    public InteractionResult mekanism$onItemUseFirst(ItemStack stack, UseOnContext context) {
         Player player = context.getPlayer();
         if (stack.isEmpty() || player == null) {
             return InteractionResult.PASS;

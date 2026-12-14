@@ -72,6 +72,13 @@ The methods Forge adds to common vanilla classes are the port's own injected int
 Mekanism-owned Fabric event fired by its mixins (`MekanismCommonEvents`, `MekanismClientEvents`,
 `CapabilityAttachEvents`). Fabric loader services sit behind `ports.mekanism.platform.Platform`.
 
+The `IMekItem` hooks another mod can also declare on `Item` carry the `mekanism$` prefix too, so they do not collide with
+other mods' item hook interfaces (`mekanism$getAttributeModifiers(EquipmentSlot, ItemStack)`, `mekanism$onItemUseFirst`,
+`mekanism$getCraftingRemainingItem`, `mekanism$hasCraftingRemainingItem`, `mekanism$doesSneakBypassUse`,
+`mekanism$canApplyAtEnchantingTable`, `mekanism$shouldCauseReequipAnimation`, `mekanism$shouldCauseBlockBreakReset`, `mekanism$isBookEnchantable`).
+The shared item classes override the prefixed names and the mixins call them; Thermal's `IItemHooks` keeps the
+unprefixed Forge names, and Porting Lib's `CustomEnchantingBehaviorItem` defaults no longer collide with Mekanism's. See [parity/20-porting-lib.md](parity/20-porting-lib.md).
+
 ### Native Fabric rewrite
 
 The Forge API mirror was removed one subsystem at a time (Forge support is gone, see AGENTS.md). Each step moved the
@@ -123,6 +130,7 @@ Every edit beyond the native rewrite's import changes:
 | `mekanism/common/lib/multiblock/Structure.java` | A queued formation runs on the next tick that ticks the block, instead of only when `gameTime` is exactly one past the queue timestamp | A skipped tick used to drop the update, and a structure that is already valid does not scan again |
 | `mekanism/common/recipe/ingredient/creator/ItemStackIngredientCreator.java` | `read` turns an ingredient that arrives with no items into one barrier named `Empty Tag: sent empty by the server` | Forge sends an empty tag as that barrier; vanilla sends no items, which `from` rejects, so on Fabric one recipe with an empty tag failed the client's whole recipe packet ([parity/11](parity/11-fabric-ingredients-and-keys.md)) |
 | `mekanism/common/integration/projecte/IngredientHelper.java` | `addAsConversion` adds the conversion only when `ProjectEMapperGuard.permits` accepts the ingredient map | Upstream maps every machine recipe. Ore multipliers, the sawmill, coal gasification and chemical recipes would undercut the static EMC table. The guard uses integer division against `data/mekanism/projecte_mapper_guard.json` and refuses anything that is not a plain item already in that table |
+| Mekanism item classes overriding `IMekItem` hooks (`common/item/ItemEnergized.java`, `ItemConfigurator.java`, `block/ItemBlockCardboardBox.java`, `block/ItemBlockMekanism.java`, `gear/ItemAtomicDisassembler.java`, `ItemElectricBow.java`, `ItemFlamethrower.java`, `ItemHazmatSuitArmor.java`, `ItemMekaTool.java`, `ItemSpecialArmor.java`, `ItemMekaSuitArmor.java`, `ItemArmoredFreeRunners.java`, `ItemArmoredJetpack.java`; `tools/common/item/ItemMekanism*.java`; `additions/common/item/ItemWalkieTalkie.java`; `generators/common/item/ItemTurbineBlade.java`) | The eight hooks that also existed on Thermal's `IItemHooks` are named `mekanism$<name>` in the overrides and `super` calls: `getAttributeModifiers(EquipmentSlot, ItemStack)`, `onItemUseFirst`, `getCraftingRemainingItem`, `hasCraftingRemainingItem`, `doesSneakBypassUse`, `canApplyAtEnchantingTable`, `shouldCauseReequipAnimation`, `shouldCauseBlockBreakReset`, `isBookEnchantable` | The unprefixed `IMekItem` defaults collided with `IItemHooks`' defaults on a Thermal item (`IncompatibleClassChangeError` / `AbstractMethodError`; a world with both mods crashed while Thermal's Stirling fuels loaded), and Mekanism's `Item` methods replaced Thermal's remainder, re-equip and attribute hooks; `isBookEnchantable` also clashed with Porting Lib's `CustomEnchantingBehaviorItem` on Create's armor items. The prefixed names keep each port's hook calls on its own methods, as step 8c did for Porting Lib |
 
 ## Native Fabric rewrite
 

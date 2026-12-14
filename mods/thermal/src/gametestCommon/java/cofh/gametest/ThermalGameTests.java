@@ -166,6 +166,46 @@ public class ThermalGameTests implements FabricGameTest {
         });
     }
 
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void ductGridSurvivesRepeatedPlacementAndRemoval(GameTestHelper helper) {
+
+        Block duct = Registry.BLOCK.get(id("thermal:energy_duct"));
+        BlockPos[] positions = {
+                new BlockPos(1, 2, 1), new BlockPos(2, 2, 1),
+                new BlockPos(1, 2, 2), new BlockPos(2, 2, 2),
+                new BlockPos(2, 2, 3)
+        };
+        for (BlockPos pos : positions) {
+            helper.setBlock(pos, duct);
+            IDuct<?, ?> host = duct(helper, pos);
+            // DuctBlock#onPlace already built the grid; repeat the item callback that used to fire a second time.
+            cofh.thermal.dynamics.api.grid.IGridContainer container =
+                    cofh.thermal.dynamics.api.grid.IGridContainer.getCapability(helper.getLevel());
+            if (container == null) {
+                throw new net.minecraft.gametest.framework.GameTestAssertException("No grid container");
+            }
+            container.onDuctPlaced(host, null);
+        }
+        IDuct<?, ?> first = duct(helper, positions[0]);
+        cofh.thermal.dynamics.grid.Grid<?, ?> grid = (cofh.thermal.dynamics.grid.Grid<?, ?>) first.getGrid();
+        assertTrue(grid != null, "The duct has no grid");
+        assertTrue(grid.getNodes().size() == positions.length, "Expected one node per duct, got " + grid.getNodes().size());
+        assertTrue(grid.nodeGraph.edges().size() == positions.length, "Expected one edge per adjacent pair, got " + grid.nodeGraph.edges().size());
+        for (int i = 0; i < positions.length; i++) {
+            BlockPos a = helper.absolutePos(positions[i]);
+            for (int j = i + 1; j < positions.length; j++) {
+                BlockPos b = helper.absolutePos(positions[j]);
+                if (a.distManhattan(b) == 1) {
+                    assertTrue(grid.isConnectedTo(a, b), "Adjacent ducts are not connected");
+                    assertTrue(duct(helper, positions[i]).getGrid() == first.getGrid(), "Connected ducts are on different grids");
+                }
+            }
+        }
+        assertTrue(helper.getLevel().destroyBlock(helper.absolutePos(positions[4]), false), "Removing the tail duct failed");
+        assertTrue(duct(helper, positions[0]).getGrid() == first.getGrid(), "Removing the tail duct broke the remaining grid");
+        helper.succeed();
+    }
+
     private static IDuct<?, ?> duct(GameTestHelper helper, BlockPos pos) {
 
         BlockEntity tile = helper.getBlockEntity(pos);

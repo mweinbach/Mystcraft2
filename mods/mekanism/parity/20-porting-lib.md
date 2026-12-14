@@ -8,6 +8,10 @@ same classes, and Mekanism Fabric could not run in a pack with any Porting Lib m
 Where only one side's method was an interface default, the JVM picked the other side's method silently, so one layer's
 hooks ran the other layer's code.
 
+The same rule applies to hooks another mod's `Item` classes also declare: Thermal's `IItemHooks` carries Forge's
+item method names, so the `IMekItem` methods that overlapped it are prefixed `mekanism$` as well, and Thermal's base
+item classes declare only the four Fabric API `FabricItem` overrides that `ItemMixin` merges into `Item`.
+
 On Fabric the port now names those methods `mekanism$<name>`: in the injected interfaces
 (`ports.mekanism.fabric.extensions.vanilla`), in its mixins and in the shared upstream sources themselves (until native
 rewrite step 8c a build-time source rewrite, `portingLibClashes` in `fabric/build.gradle`, renamed them; step 8c wrote
@@ -21,6 +25,7 @@ behaves as before; only the names in the Fabric jar changed. There is no Forge j
 | `BlockEntity` | `onLoad()`, `invalidateCaps()` | Both interface defaults; the JVM refused the call | `mekanism$onLoad`, `mekanism$invalidateCaps` |
 | `BlockEntity`, `ItemStack`, `Entity` (and `AbstractMinecart`) | `serializeNBT()`, `deserializeNBT(CompoundTag)` and their `Tag` bridges | Bridges: both interface defaults. `CompoundTag` forms: Porting Lib merges its own into `BlockEntity` and `ItemStack` | `mekanism$serializeNBT`, `mekanism$deserializeNBT`, on every `INBTSerializable` |
 | `Item` (and `ElytraItem`) | `getCreatorModId(ItemStack)`, `getDefaultTooltipHideFlags(ItemStack)`, `onBlockStartBreak(ItemStack, BlockPos, Player)` | Both interface defaults | `mekanism$` + name |
+| `Item` | `getAttributeModifiers(EquipmentSlot, ItemStack)`, `onItemUseFirst(ItemStack, UseOnContext)`, `getCraftingRemainingItem(ItemStack)`, `hasCraftingRemainingItem(ItemStack)`, `doesSneakBypassUse(ItemStack, LevelReader, BlockPos, Player)`, `canApplyAtEnchantingTable(ItemStack, Enchantment)`, `shouldCauseReequipAnimation(ItemStack, ItemStack, boolean)`, `shouldCauseBlockBreakReset(ItemStack, ItemStack)`, `isBookEnchantable(ItemStack, ItemStack)` | Both interface defaults (`isBookEnchantable` also clashed with Create's armor and potato cannon items via Porting Lib's `CustomEnchantingBehaviorItem`); Thermal's port declares the same Forge names on `cofh.lib.api.item.IItemHooks`, which its items implement, and a Thermal item then had two defaults for one call | `mekanism$` + name. Thermal's eight base item classes still declare the four concrete `FabricItem` methods `ItemMixin` merges into `Item` (`allowNbtUpdateAnimation`, `allowContinuingBlockBreaking`, `getAttributeModifiers(ItemStack, EquipmentSlot)`, `getRecipeRemainder`), because a superclass class method would otherwise replace Thermal's interface defaults |
 | `Block` | `getExpDrop(BlockState, LevelReader, RandomSource, BlockPos, int, int)` | Porting Lib merges its own into `DropExperienceBlock`, `RedStoneOreBlock`, the sculk blocks and `SpawnerBlock`, overriding the port's default, which returns 0 for vanilla blocks; the port's break hook would then have dropped experience for vanilla ores on top of what vanilla and Porting Lib drop | `mekanism$getExpDrop` (also `BlockState`'s) |
 | `Level`, `ServerLevel` | `addFreshBlockEntities(Collection)` | The port's mixin method replaced Porting Lib's default, so Porting Lib's chunk-load path ran the port's queue | `mekanism$addFreshBlockEntities` |
 | `Tier`, `Tiers` | `getTag()` | Both interface defaults; Porting Lib also merges one into `Tiers` | `mekanism$getTag` (Mekanism Tools' materials) |

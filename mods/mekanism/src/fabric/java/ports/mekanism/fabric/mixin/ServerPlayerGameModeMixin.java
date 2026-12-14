@@ -31,7 +31,7 @@ import ports.mekanism.fabric.extensions.vanilla.IMekItem;
 
 /**
  * Breaks and item use follow Forge's {@code ServerPlayerGameMode} patch: break experience, {@code mekanism$onBlockStartBreak},
- * {@code onDestroyedByPlayer}, {@code onItemUseFirst} and sneak bypass. Fabric's break and use callbacks stay on their
+ * {@code onDestroyedByPlayer}, {@code mekanism$onItemUseFirst} and sneak bypass. Fabric's break and use callbacks stay on their
  * own injects.
  */
 @Mixin(value = ServerPlayerGameMode.class, priority = 500)
@@ -79,7 +79,7 @@ public abstract class ServerPlayerGameModeMixin {
     @Inject(method = "useItemOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;isSecondaryUseActive()Z"), cancellable = true)
     private void mekanism$onItemUseFirst(ServerPlayer player, Level level, ItemStack stack, InteractionHand hand, BlockHitResult hit,
           CallbackInfoReturnable<InteractionResult> cir) {
-        InteractionResult result = ((IMekItem) stack.getItem()).onItemUseFirst(stack, new UseOnContext(player, hand, hit));
+        InteractionResult result = ((IMekItem) stack.getItem()).mekanism$onItemUseFirst(stack, new UseOnContext(player, hand, hit));
         if (result != InteractionResult.PASS) {
             cir.setReturnValue(result);
         }
@@ -94,8 +94,8 @@ public abstract class ServerPlayerGameModeMixin {
         BlockPos pos = hit.getBlockPos();
         ItemStack main = player.getMainHandItem();
         ItemStack off = player.getOffhandItem();
-        boolean bypass = ((IMekItem) main.getItem()).doesSneakBypassUse(main, level, pos, player)
-              && ((IMekItem) off.getItem()).doesSneakBypassUse(off, level, pos, player);
+        boolean bypass = ((IMekItem) main.getItem()).mekanism$doesSneakBypassUse(main, level, pos, player)
+              && ((IMekItem) off.getItem()).mekanism$doesSneakBypassUse(off, level, pos, player);
         return !bypass;
     }
 }

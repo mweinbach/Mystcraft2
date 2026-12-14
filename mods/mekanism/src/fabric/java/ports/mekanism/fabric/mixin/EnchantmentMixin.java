@@ -20,7 +20,7 @@ public abstract class EnchantmentMixin {
         // Only Mekanism's items answer: for any other item the default would replace the enchantment's own canEnchant
         // (Sharpness on axes) and cancel other mods' answers for their items (ProjectE's matter tools).
         if (stack.getItem().getClass().getName().startsWith("mekanism.")) {
-            cir.setReturnValue(((IMekItem) stack.getItem()).canApplyAtEnchantingTable(stack, (Enchantment) (Object) this));
+            cir.setReturnValue(((IMekItem) stack.getItem()).mekanism$canApplyAtEnchantingTable(stack, (Enchantment) (Object) this));
         }
     }
 }

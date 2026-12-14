@@ -25,21 +25,21 @@ public abstract class ItemMixin implements IMekItem, FabricItem {
 
     @Override
     public boolean allowNbtUpdateAnimation(Player player, InteractionHand hand, ItemStack oldStack, ItemStack newStack) {
-        return shouldCauseReequipAnimation(oldStack, newStack, false);
+        return mekanism$shouldCauseReequipAnimation(oldStack, newStack, false);
     }
 
     @Override
     public boolean allowContinuingBlockBreaking(Player player, ItemStack oldStack, ItemStack newStack) {
-        return !shouldCauseBlockBreakReset(oldStack, newStack);
+        return !mekanism$shouldCauseBlockBreakReset(oldStack, newStack);
     }
 
     @Override
     public Multimap<Attribute, AttributeModifier> getAttributeModifiers(ItemStack stack, EquipmentSlot slot) {
-        return getAttributeModifiers(slot, stack);
+        return mekanism$getAttributeModifiers(slot, stack);
     }
 
     @Override
     public ItemStack getRecipeRemainder(ItemStack stack) {
-        return hasCraftingRemainingItem(stack) ? getCraftingRemainingItem(stack) : ItemStack.EMPTY;
+        return mekanism$hasCraftingRemainingItem(stack) ? mekanism$getCraftingRemainingItem(stack) : ItemStack.EMPTY;
     }
 }

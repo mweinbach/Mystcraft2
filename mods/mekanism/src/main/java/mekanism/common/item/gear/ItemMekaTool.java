@@ -307,7 +307,7 @@ public class ItemMekaTool extends ItemEnergized implements IModuleContainerItem,
 
     @NotNull
     @Override
-    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(@NotNull EquipmentSlot slot, @NotNull ItemStack stack) {
+    public Multimap<Attribute, AttributeModifier> mekanism$getAttributeModifiers(@NotNull EquipmentSlot slot, @NotNull ItemStack stack) {
         if (slot == EquipmentSlot.MAINHAND) {
             int unitDamage = 0;
             IModule<ModuleAttackAmplificationUnit> attackAmplificationUnit = getModule(stack, MekanismModules.ATTACK_AMPLIFICATION_UNIT);
@@ -343,7 +343,7 @@ public class ItemMekaTool extends ItemEnergized implements IModuleContainerItem,
                       MekanismConfig.gear.mekaToolAttackSpeed.get(), Operation.ADDITION));
             }, MekanismConfig.gear.mekaToolBaseDamage, MekanismConfig.gear.mekaToolAttackSpeed)).get();
         }
-        return super.getAttributeModifiers(slot, stack);
+        return super.mekanism$getAttributeModifiers(slot, stack);
     }
 
     @NotNull
@@ -406,12 +406,12 @@ public class ItemMekaTool extends ItemEnergized implements IModuleContainerItem,
     }
 
     @Override
-    public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
+    public boolean mekanism$isBookEnchantable(ItemStack stack, ItemStack book) {
         return false;
     }
 
     @Override
-    public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
+    public boolean mekanism$canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
         return false;
     }
 

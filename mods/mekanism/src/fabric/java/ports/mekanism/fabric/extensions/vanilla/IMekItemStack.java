@@ -58,11 +58,11 @@ public interface IMekItemStack extends ICapabilitySerializable<CompoundTag> {
     }
 
     default ItemStack getCraftingRemainingItem() {
-        return self().getItem().getCraftingRemainingItem(self());
+        return self().getItem().mekanism$getCraftingRemainingItem(self());
     }
 
     default boolean hasCraftingRemainingItem() {
-        return self().getItem().hasCraftingRemainingItem(self());
+        return self().getItem().mekanism$hasCraftingRemainingItem(self());
     }
 
     default int getBurnTime(@Nullable RecipeType<?> recipeType) {
@@ -91,7 +91,7 @@ public interface IMekItemStack extends ICapabilitySerializable<CompoundTag> {
     }
 
     default boolean isBookEnchantable(ItemStack book) {
-        return self().getItem().isBookEnchantable(self(), book);
+        return self().getItem().mekanism$isBookEnchantable(self(), book);
     }
 
     default boolean canElytraFly(LivingEntity entity) {
