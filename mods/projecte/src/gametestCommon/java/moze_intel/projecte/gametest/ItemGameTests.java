@@ -12,6 +12,7 @@ import moze_intel.projecte.api.capabilities.IKnowledgeProvider;
 import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.api.capabilities.item.IItemEmcHolder;
 import moze_intel.projecte.api.capabilities.block_entity.IEmcStorage.EmcAction;
+import moze_intel.projecte.capability.ItemHandlers;
 import moze_intel.projecte.gameObjs.entity.EntityLensProjectile;
 import moze_intel.projecte.gameObjs.entity.EntityNovaCatalystPrimed;
 import moze_intel.projecte.gameObjs.entity.EntityWaterProjectile;
@@ -19,11 +20,11 @@ import moze_intel.projecte.gameObjs.items.IItemMode;
 import moze_intel.projecte.gameObjs.items.ItemPE;
 import moze_intel.projecte.gameObjs.registries.PEBlocks;
 import moze_intel.projecte.gameObjs.registries.PEItems;
-import moze_intel.projecte.utils.Constants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
@@ -34,7 +35,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
 
 /**
  * Klein Stars, the Destruction Catalyst, the lenses, Divining Rods, Mercurial Eye, Interdiction Torch, Nova explosives,
@@ -48,7 +48,7 @@ public class ItemGameTests {
     @GameTest(template = TEMPLATE)
     public static void kleinStarStoresEmc(GameTestHelper helper) {
         ItemStack star = new ItemStack(PEItems.KLEIN_STAR_EIN.get());
-        IItemEmcHolder holder = star.getCapability(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY).orElse(null);
+        IItemEmcHolder holder = PECapabilities.find(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY, star).orElse(null);
         check(helper, holder != null, "The Klein Star has no EMC holder capability");
         long max = holder.getMaximumEmc(star);
         long inserted = holder.insertEmc(star, max * 2, EmcAction.EXECUTE);
@@ -83,7 +83,7 @@ public class ItemGameTests {
             ItemStack stack = new ItemStack(lens);
             ItemPE.setEmc(stack, 100_000);
             player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-            boolean fired = stack.getCapability(PECapabilities.PROJECTILE_SHOOTER_ITEM_CAPABILITY)
+            boolean fired = PECapabilities.find(PECapabilities.PROJECTILE_SHOOTER_ITEM_CAPABILITY, stack)
                   .map(cap -> cap.shootProjectile(player, stack, InteractionHand.MAIN_HAND)).orElse(false);
             check(helper, fired && !helper.getLevel().getEntitiesOfClass(EntityLensProjectile.class, player.getBoundingBox().inflate(4)).isEmpty(),
                   lens.getDescriptionId() + " fired nothing");
@@ -118,13 +118,31 @@ public class ItemGameTests {
         ItemStack eye = new ItemStack(PEItems.MERCURIAL_EYE.get());
         ItemStack star = new ItemStack(PEItems.KLEIN_STAR_EIN.get());
         ItemPE.setEmc(star, 10_000);
-        var inventory = eye.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
+        var inventory = ItemHandlers.find(eye).orElse(null);
         check(helper, inventory != null, "The Mercurial Eye has no inventory");
         inventory.insertItem(0, star, false);
         inventory.insertItem(1, new ItemStack(Items.COBBLESTONE), false);
         useOn(helper, player, eye, CENTER, Direction.UP);
         helper.assertBlockPresent(Blocks.COBBLESTONE, CENTER.above());
-        check(helper, ItemPE.getEmc(inventory.getStackInSlot(0)) < 10_000, "The eye's Klein Star paid nothing");
+        //The eye keeps its slots in its item data, so read them again after the build
+        check(helper, ItemPE.getEmc(ItemHandlers.find(eye).orElseThrow().getStackInSlot(0)) < 10_000, "The eye's Klein Star paid nothing");
+        helper.succeed();
+    }
+
+    /** The Mercurial Eye's Klein Star and target block are part of the eye's item data, so a copy of the eye, like a saved one, keeps them. */
+    @GameTest(template = TEMPLATE)
+    public static void mercurialEyeKeepsItsSlotsInItsItemData(GameTestHelper helper) {
+        ItemStack eye = new ItemStack(PEItems.MERCURIAL_EYE.get());
+        ItemStack star = new ItemStack(PEItems.KLEIN_STAR_EIN.get());
+        ItemPE.setEmc(star, 1_234);
+        var inventory = ItemHandlers.find(eye).orElseThrow();
+        inventory.insertItem(0, star, false);
+        inventory.insertItem(1, new ItemStack(Items.COBBLESTONE), false);
+        ItemStack reloaded = ItemStack.of(eye.save(new CompoundTag()));
+        var copy = ItemHandlers.find(reloaded).orElseThrow();
+        check(helper, copy.getStackInSlot(0).is(PEItems.KLEIN_STAR_EIN.get()) && ItemPE.getEmc(copy.getStackInSlot(0)) == 1_234,
+              "The reloaded eye lost its Klein Star: " + copy.getStackInSlot(0));
+        check(helper, copy.getStackInSlot(1).is(Items.COBBLESTONE), "The reloaded eye lost its target block: " + copy.getStackInSlot(1));
         helper.succeed();
     }
 
@@ -219,11 +237,11 @@ public class ItemGameTests {
         ItemStack eye = new ItemStack(PEItems.MERCURIAL_EYE.get());
         player.setItemInHand(InteractionHand.MAIN_HAND, eye);
         byte before = ((IItemMode) eye.getItem()).getMode(eye);
-        boolean changed = eye.getCapability(PECapabilities.MODE_CHANGER_ITEM_CAPABILITY).map(cap -> cap.changeMode(player, eye, InteractionHand.MAIN_HAND)).orElse(false);
+        boolean changed = PECapabilities.find(PECapabilities.MODE_CHANGER_ITEM_CAPABILITY, eye).map(cap -> cap.changeMode(player, eye, InteractionHand.MAIN_HAND)).orElse(false);
         check(helper, changed && ((IItemMode) eye.getItem()).getMode(eye) != before, "The mode capability did not change the mode");
         ItemStack hammer = new ItemStack(PEItems.RED_MATTER_HAMMER.get());
         player.setItemInHand(InteractionHand.MAIN_HAND, hammer);
-        boolean charged = hammer.getCapability(PECapabilities.CHARGE_ITEM_CAPABILITY).map(cap -> cap.changeCharge(player, hammer, InteractionHand.MAIN_HAND)).orElse(false);
+        boolean charged = PECapabilities.find(PECapabilities.CHARGE_ITEM_CAPABILITY, hammer).map(cap -> cap.changeCharge(player, hammer, InteractionHand.MAIN_HAND)).orElse(false);
         check(helper, charged && hammer.getOrCreateTag().getInt(moze_intel.projecte.api.capabilities.item.IItemCharge.KEY) == 1, "The charge capability did not charge the hammer");
         helper.succeed();
     }
@@ -234,7 +252,7 @@ public class ItemGameTests {
         ServerPlayer player = PEGameTestSupport.player(helper, "projectile");
         ItemStack amulet = new ItemStack(PEItems.EVERTIDE_AMULET.get());
         player.setItemInHand(InteractionHand.MAIN_HAND, amulet);
-        boolean fired = amulet.getCapability(PECapabilities.PROJECTILE_SHOOTER_ITEM_CAPABILITY)
+        boolean fired = PECapabilities.find(PECapabilities.PROJECTILE_SHOOTER_ITEM_CAPABILITY, amulet)
               .map(cap -> cap.shootProjectile(player, amulet, InteractionHand.MAIN_HAND)).orElse(false);
         check(helper, fired && !helper.getLevel().getEntitiesOfClass(EntityWaterProjectile.class, player.getBoundingBox().inflate(4)).isEmpty(),
               "No water projectile");

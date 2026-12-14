@@ -15,6 +15,7 @@ import moze_intel.projecte.PECore;
 import moze_intel.projecte.api.ItemInfo;
 import moze_intel.projecte.api.capabilities.IKnowledgeProvider;
 import moze_intel.projecte.impl.capability.KnowledgeImpl;
+import moze_intel.projecte.impl.capability.PlayerData;
 import moze_intel.projecte.utils.ItemHelper;
 import moze_intel.projecte.utils.LogicalSides;
 import net.minecraft.nbt.CompoundTag;
@@ -60,7 +61,7 @@ public class TransmutationOffline {
 			if (player.exists() && player.isFile()) {
 				try (FileInputStream in = new FileInputStream(player)) {
 					CompoundTag playerDat = NbtIo.readCompressed(in); // No need to create buffered stream, that call does it for us
-					CompoundTag knowledgeProvider = playerDat.getCompound("ForgeCaps").getCompound(KnowledgeImpl.Provider.NAME.toString());
+					CompoundTag knowledgeProvider = PlayerData.savedData(playerDat, KnowledgeImpl.NAME);
 
 					IKnowledgeProvider provider = KnowledgeImpl.getDefault();
 					provider.deserializeNBT(knowledgeProvider);

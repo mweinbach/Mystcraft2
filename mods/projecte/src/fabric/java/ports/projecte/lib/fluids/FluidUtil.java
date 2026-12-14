@@ -5,13 +5,14 @@
 package ports.projecte.lib.fluids;
 
 import java.util.Optional;
+import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
-import ports.projecte.lib.common.capabilities.ForgeCapabilities;
-import ports.projecte.lib.common.util.LazyOptional;
-import ports.projecte.lib.fluids.capability.IFluidHandler.FluidAction;
-import ports.projecte.lib.fluids.capability.IFluidHandlerItem;
-import ports.projecte.lib.items.ItemHandlerHelper;
 
 public final class FluidUtil {
 
@@ -19,17 +20,23 @@ public final class FluidUtil {
     }
 
     /**
-     * The fluid handler of an item stack: ProjectE's own, or a view of the item's Fabric transfer API storage.
+     * The first fluid an item holds, from its Fabric Transfer API storage, in whole millibuckets.
      */
-    public static LazyOptional<IFluidHandlerItem> getFluidHandler(ItemStack itemStack) {
-        return itemStack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM);
-    }
-
     public static Optional<FluidStack> getFluidContained(@NotNull ItemStack container) {
         if (container.isEmpty()) {
             return Optional.empty();
         }
-        return getFluidHandler(ItemHandlerHelper.copyStackWithSize(container, 1)).map(handler -> handler.drain(Integer.MAX_VALUE, FluidAction.SIMULATE))
-              .filter(stack -> !stack.isEmpty());
+        Storage<FluidVariant> storage = ContainerItemContext.withConstant(container.copy()).find(FluidStorage.ITEM);
+        if (storage == null) {
+            return Optional.empty();
+        }
+        for (StorageView<FluidVariant> view : storage) {
+            long millibuckets = view.getAmount() / (FluidConstants.BUCKET / 1000);
+            if (!view.isResourceBlank() && millibuckets > 0) {
+                FluidVariant fluid = view.getResource();
+                return Optional.of(new FluidStack(fluid.getFluid(), (int) Math.min(Integer.MAX_VALUE, millibuckets), fluid.copyNbt()));
+            }
+        }
+        return Optional.empty();
     }
 }

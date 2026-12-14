@@ -1,72 +1,41 @@
 package moze_intel.projecte.capability.managing;
 
+import java.util.function.Supplier;
 import net.minecraft.core.Direction;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.common.util.NonNullLazy;
-import net.minecraftforge.common.util.NonNullSupplier;
 import net.minecraftforge.items.IItemHandler;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Simplified/modified version of Mekanism's BasicCapabilityResolver
+ * Simplified/modified version of Mekanism's BasicCapabilityResolver: one handler for every side, created on first use.
  */
-public abstract class BasicCapabilityResolver<CAPABILITY> implements ICapabilityResolver<CAPABILITY> {
+public class BasicCapabilityResolver<CAPABILITY> implements ICapabilityResolver<CAPABILITY> {
 
-	public static ICapabilityResolver<IItemHandler> getBasicItemHandlerResolver(NonNullSupplier<IItemHandler> supplier) {
-		return new BasicCapabilityResolver<>(supplier) {
-			@NotNull
-			@Override
-			public Capability<IItemHandler> getMatchingCapability() {
-				return ForgeCapabilities.ITEM_HANDLER;
-			}
-		};
+	public static ICapabilityResolver<IItemHandler> getBasicItemHandlerResolver(Supplier<? extends IItemHandler> supplier) {
+		return new BasicCapabilityResolver<>(supplier);
 	}
 
 	public static ICapabilityResolver<IItemHandler> getBasicItemHandlerResolver(IItemHandler handler) {
-		return new BasicCapabilityResolver<>(handler) {
-			@NotNull
-			@Override
-			public Capability<IItemHandler> getMatchingCapability() {
-				return ForgeCapabilities.ITEM_HANDLER;
-			}
-		};
+		return new BasicCapabilityResolver<>(() -> handler);
 	}
 
-	private final NonNullSupplier<CAPABILITY> supplier;
-	private LazyOptional<CAPABILITY> cachedCapability;
+	private final Supplier<? extends CAPABILITY> supplier;
+	@Nullable
+	private CAPABILITY cachedCapability;
 
-	protected BasicCapabilityResolver(CAPABILITY constant) {
-		this.supplier = () -> constant;
+	protected BasicCapabilityResolver(Supplier<? extends CAPABILITY> supplier) {
+		this.supplier = supplier;
 	}
 
-	protected BasicCapabilityResolver(NonNullSupplier<CAPABILITY> supplier) {
-		this.supplier = supplier instanceof NonNullLazy ? supplier : NonNullLazy.of(supplier);
-	}
-
-	@NotNull
 	@Override
-	public <T> LazyOptional<T> getCapabilityUnchecked(@NotNull Capability<T> capability, @Nullable Direction side) {
-		if (cachedCapability == null || !cachedCapability.isPresent()) {
-			//If the capability has not been retrieved yet or it is not valid then recreate it
-			cachedCapability = LazyOptional.of(supplier);
+	public CAPABILITY resolve(@Nullable Direction side) {
+		if (cachedCapability == null) {
+			cachedCapability = supplier.get();
 		}
-		return cachedCapability.cast();
-	}
-
-	@Override
-	public void invalidate(@NotNull Capability<?> capability, @Nullable Direction side) {
-		//We only have one capability so just invalidate everything
-		invalidateAll();
+		return cachedCapability;
 	}
 
 	@Override
 	public void invalidateAll() {
-		if (cachedCapability != null && cachedCapability.isPresent()) {
-			cachedCapability.invalidate();
-			cachedCapability = null;
-		}
+		cachedCapability = null;
 	}
 }

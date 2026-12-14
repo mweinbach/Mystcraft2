@@ -30,7 +30,7 @@ public class ToolTipEvent {
 		}
 		Player clientPlayer = Minecraft.getInstance().player;
 		if (ProjectEConfig.client.pedestalToolTips.get()) {
-			current.getCapability(PECapabilities.PEDESTAL_ITEM_CAPABILITY).ifPresent(pedestalItem -> {
+			PECapabilities.find(PECapabilities.PEDESTAL_ITEM_CAPABILITY, current).ifPresent(pedestalItem -> {
 				toolTip.add(PELang.PEDESTAL_ON.translateColored(ChatFormatting.DARK_PURPLE));
 				List<Component> description = pedestalItem.getPedestalDescription();
 				if (description.isEmpty()) {
@@ -53,7 +53,7 @@ public class ToolTipEvent {
 					toolTip.add(EMCHelper.getEmcTextComponent(value, current.getCount()));
 				}
 				if (clientPlayer != null && (!ProjectEConfig.client.shiftLearnedToolTips.get() || Screen.hasShiftDown())) {
-					if (clientPlayer.getCapability(PECapabilities.KNOWLEDGE_CAPABILITY).map(k -> k.hasKnowledge(current)).orElse(false)) {
+					if (PECapabilities.find(PECapabilities.KNOWLEDGE_CAPABILITY, clientPlayer).map(k -> k.hasKnowledge(current)).orElse(false)) {
 						toolTip.add(PELang.EMC_HAS_KNOWLEDGE.translateColored(ChatFormatting.YELLOW));
 					} else {
 						toolTip.add(PELang.EMC_NO_KNOWLEDGE.translateColored(ChatFormatting.RED));
@@ -68,7 +68,7 @@ public class ToolTipEvent {
 			if (tag.contains(Constants.NBT_KEY_STORED_EMC, Tag.TAG_LONG)) {
 				value = tag.getLong(Constants.NBT_KEY_STORED_EMC);
 			} else {
-				Optional<IItemEmcHolder> holderCapability = current.getCapability(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY).resolve();
+				Optional<IItemEmcHolder> holderCapability = PECapabilities.find(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY, current);
 				if (holderCapability.isPresent()) {
 					value = holderCapability.get().getStoredEmc(current);
 				} else {

@@ -136,7 +136,7 @@ public class DMFurnaceBlockEntity extends CapabilityEmcBlockEntity implements Me
 		boolean canSmelt = furnace.canSmelt();
 		ItemStack fuelItem = furnace.getFuelItem();
 		if (canSmelt && !fuelItem.isEmpty()) {
-			fuelItem.getCapability(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY).ifPresent(emcHolder -> {
+			PECapabilities.find(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY, fuelItem).ifPresent(emcHolder -> {
 				long simulatedExtraction = emcHolder.extractEmc(fuelItem, EMC_CONSUMPTION, EmcAction.SIMULATE);
 				if (simulatedExtraction == EMC_CONSUMPTION) {
 					furnace.forceInsertEmc(emcHolder.extractEmc(fuelItem, simulatedExtraction, EmcAction.EXECUTE), EmcAction.EXECUTE);
@@ -198,7 +198,7 @@ public class DMFurnaceBlockEntity extends CapabilityEmcBlockEntity implements Me
 		for (int i = 0; i < handler.getSlots(); i++) {
 			ItemStack extractTest = handler.extractItem(i, Integer.MAX_VALUE, true);
 			if (!extractTest.isEmpty()) {
-				IItemHandler targetInv = AbstractFurnaceBlockEntity.isFuel(extractTest) || extractTest.getCapability(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY).isPresent()
+				IItemHandler targetInv = AbstractFurnaceBlockEntity.isFuel(extractTest) || PECapabilities.find(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY, extractTest).isPresent()
 										 ? fuelInv : inputInventory;
 				transferItem(targetInv, i, extractTest, handler);
 			}
@@ -337,8 +337,8 @@ public class DMFurnaceBlockEntity extends CapabilityEmcBlockEntity implements Me
 			NonNullLazy<IItemHandler> automationOutput = NonNullLazy.of(() -> new WrappedItemHandler(outputInventory, WrappedItemHandler.WriteMode.OUT));
 			this.joined = BasicCapabilityResolver.getBasicItemHandlerResolver(() -> new CombinedInvWrapper((IItemHandlerModifiable) automationInput.get(),
 					automationFuel.get(), (IItemHandlerModifiable) automationOutput.get()));
-			this.automationInput = BasicCapabilityResolver.getBasicItemHandlerResolver(automationInput);
-			this.automationOutput = BasicCapabilityResolver.getBasicItemHandlerResolver(automationOutput);
+			this.automationInput = BasicCapabilityResolver.getBasicItemHandlerResolver(automationInput::get);
+			this.automationOutput = BasicCapabilityResolver.getBasicItemHandlerResolver(automationOutput::get);
 			this.automationSides = BasicCapabilityResolver.getBasicItemHandlerResolver(() -> new CombinedInvWrapper(automationFuel.get(),
 					(IItemHandlerModifiable) automationOutput.get()));
 		}

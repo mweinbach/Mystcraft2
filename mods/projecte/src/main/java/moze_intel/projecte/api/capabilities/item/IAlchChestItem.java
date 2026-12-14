@@ -3,15 +3,14 @@ package moze_intel.projecte.api.capabilities.item;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.capabilities.Capability;
 import org.jetbrains.annotations.NotNull;
 
 /**
  * This interface specifies items that perform a specific function every tick when inside an Alchemical Chest
  * <p>
- * This is exposed through the Capability system.
+ * This is exposed through a Fabric API lookup.
  * <p>
- * Acquire an instance of this using {@link ItemStack#getCapability(Capability, net.minecraft.core.Direction)}.
+ * Look an instance up with {@link moze_intel.projecte.api.capabilities.PECapabilities#ALCH_CHEST_ITEM_CAPABILITY}.
  *
  * @author williewillus
  */

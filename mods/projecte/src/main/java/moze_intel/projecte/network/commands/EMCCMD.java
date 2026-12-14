@@ -73,7 +73,7 @@ public class EMCCMD {
 	private static int handle(CommandContext<CommandSourceStack> ctx, ActionType action) throws CommandSyntaxException {
 		CommandSourceStack source = ctx.getSource();
 		ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
-		Optional<IKnowledgeProvider> cap = player.getCapability(PECapabilities.KNOWLEDGE_CAPABILITY).resolve();
+		Optional<IKnowledgeProvider> cap = PECapabilities.find(PECapabilities.KNOWLEDGE_CAPABILITY, player);
 		if (cap.isEmpty()) {
 			source.sendFailure(PELang.COMMAND_PROVIDER_FAIL.translate(player.getDisplayName()));
 			return 0;

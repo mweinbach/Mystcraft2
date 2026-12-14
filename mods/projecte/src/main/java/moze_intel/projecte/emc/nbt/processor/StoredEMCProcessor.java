@@ -23,6 +23,6 @@ public class StoredEMCProcessor implements INBTProcessor {
 	@Override
 	public long recalculateEMC(@NotNull ItemInfo info, long currentEMC) throws ArithmeticException {
 		ItemStack stack = info.createStack();
-		return stack.getCapability(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY).map(emcHolder -> Math.addExact(currentEMC, emcHolder.getStoredEmc(stack))).orElse(currentEMC);
+		return PECapabilities.find(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY, stack).map(emcHolder -> Math.addExact(currentEMC, emcHolder.getStoredEmc(stack))).orElse(currentEMC);
 	}
 }

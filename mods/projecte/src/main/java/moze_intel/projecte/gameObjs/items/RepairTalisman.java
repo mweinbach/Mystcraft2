@@ -8,13 +8,10 @@ import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.api.capabilities.item.IAlchBagItem;
 import moze_intel.projecte.api.capabilities.item.IAlchChestItem;
 import moze_intel.projecte.api.capabilities.item.IPedestalItem;
-import moze_intel.projecte.capability.AlchBagItemCapabilityWrapper;
-import moze_intel.projecte.capability.AlchChestItemCapabilityWrapper;
-import moze_intel.projecte.capability.PedestalItemCapabilityWrapper;
+import moze_intel.projecte.capability.ItemHandlers;
 import moze_intel.projecte.config.ProjectEConfig;
 import moze_intel.projecte.gameObjs.block_entities.EmcBlockEntity;
 import moze_intel.projecte.handlers.InternalTimers;
-import moze_intel.projecte.integration.IntegrationHelper;
 import moze_intel.projecte.utils.Constants;
 import moze_intel.projecte.utils.ItemHelper;
 import moze_intel.projecte.utils.MathUtils;
@@ -31,28 +28,27 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.items.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 
 public class RepairTalisman extends ItemPE implements IAlchBagItem, IAlchChestItem, IPedestalItem {
 
 	private static final Predicate<ItemStack> CAN_REPAIR_ITEM = stack -> !stack.isEmpty() &&
-																		 !stack.getCapability(PECapabilities.MODE_CHANGER_ITEM_CAPABILITY).isPresent() &&
+																		 !PECapabilities.find(PECapabilities.MODE_CHANGER_ITEM_CAPABILITY, stack).isPresent() &&
 																		 ItemHelper.isRepairableDamagedItem(stack);
 
 	public RepairTalisman(Properties props) {
 		super(props);
-		addItemCapability(AlchBagItemCapabilityWrapper::new);
-		addItemCapability(AlchChestItemCapabilityWrapper::new);
-		addItemCapability(PedestalItemCapabilityWrapper::new);
-		addItemCapability(IntegrationHelper.CURIO_MODID, IntegrationHelper.CURIO_CAP_SUPPLIER);
+		addItemCapability(PECapabilities.ALCH_BAG_ITEM_CAPABILITY);
+		addItemCapability(PECapabilities.ALCH_CHEST_ITEM_CAPABILITY);
+		addItemCapability(PECapabilities.PEDESTAL_ITEM_CAPABILITY);
+		addCurioCapability();
 	}
 
 	@Override
 	public void inventoryTick(@NotNull ItemStack stack, Level level, @NotNull Entity entity, int invSlot, boolean isSelected) {
 		if (!level.isClientSide && entity instanceof Player player) {
-			player.getCapability(InternalTimers.CAPABILITY).ifPresent(timers -> {
+			PECapabilities.find(InternalTimers.CAPABILITY, player).ifPresent(timers -> {
 				timers.activateRepair();
 				if (timers.canRepair()) {
 					repairAllItems(player);
@@ -96,7 +92,7 @@ public class RepairTalisman extends ItemPE implements IAlchBagItem, IAlchChestIt
 				if (coolDown > 0) {
 					nbt.putByte(Constants.NBT_KEY_COOLDOWN, (byte) (coolDown - 1));
 				} else {
-					chest.getCapability(ForgeCapabilities.ITEM_HANDLER).ifPresent(inv -> {
+					ItemHandlers.find(chest).ifPresent(inv -> {
 						if (repairAllItems(inv, CAN_REPAIR_ITEM)) {
 							nbt.putByte(Constants.NBT_KEY_COOLDOWN, (byte) 19);
 							//Note: We don't need to recheck comparators as repairing doesn't change the number
@@ -128,7 +124,7 @@ public class RepairTalisman extends ItemPE implements IAlchBagItem, IAlchChestIt
 
 	private static void repairAllItems(Player player) {
 		Predicate<ItemStack> canRepairPlayerItem = CAN_REPAIR_ITEM.and(stack -> stack != player.getMainHandItem() || !player.swinging);
-		player.getCapability(ForgeCapabilities.ITEM_HANDLER).ifPresent(inv -> repairAllItems(inv, canRepairPlayerItem));
+		ItemHandlers.find(player).ifPresent(inv -> repairAllItems(inv, canRepairPlayerItem));
 		IItemHandler curios = PlayerHelper.getCurios(player);
 		if (curios != null) {
 			repairAllItems(curios, canRepairPlayerItem);

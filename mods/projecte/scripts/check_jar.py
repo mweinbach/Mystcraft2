@@ -85,7 +85,7 @@ with zipfile.ZipFile(fabric) as jar:
     classes = {name for name in names if name.endswith('.class') and name.startswith('moze_intel/')}
     for prefix in UNBUILT:
         require(not any(name.startswith(prefix) for name in names), f'unbuilt integration shipped: {prefix}')
-    for name in ('CuriosIntegration', 'CurioItemCapability'):
+    for name in ('CuriosIntegration',):
         entry = f'moze_intel/projecte/integration/curios/{name}.class'
         require(entry in names and b'dev/emi/trinkets' in jar.read(entry), f'{name} should use Trinkets')
     for package in ('ports/projecte/lib/', 'ports/projecte/fabric/'):

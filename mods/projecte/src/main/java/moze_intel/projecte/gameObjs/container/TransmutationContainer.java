@@ -4,6 +4,7 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import moze_intel.projecte.api.capabilities.PECapabilities;
+import moze_intel.projecte.capability.ItemHandlers;
 import moze_intel.projecte.gameObjs.container.inventory.TransmutationInventory;
 import moze_intel.projecte.gameObjs.container.slots.transmutation.SlotConsume;
 import moze_intel.projecte.gameObjs.container.slots.transmutation.SlotInput;
@@ -24,7 +25,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.NotNull;
@@ -145,7 +145,7 @@ public class TransmutationContainer extends PEHandContainer {
 					}
 					//Set the stack size to what we found the max value is we have room for (capped at the stack's own max size)
 					stack.setCount(stackSize);
-					IItemHandler inv = player.getCapability(ForgeCapabilities.ITEM_HANDLER).orElseThrow(NullPointerException::new);
+					IItemHandler inv = ItemHandlers.find(player).orElseThrow(NullPointerException::new);
 					if (transmutationInventory.isServer()) {
 						transmutationInventory.removeEmc(totalEmc);
 					}
@@ -155,7 +155,7 @@ public class TransmutationContainer extends PEHandContainer {
 		} else if (slotIndex > 26) {
 			ItemStack slotStack = currentSlot.getItem();
 			ItemStack stackToInsert = slotStack;
-			if (stackToInsert.getCapability(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY).isPresent()) {
+			if (PECapabilities.find(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY, stackToInsert).isPresent()) {
 				//We are in the main inventory or the hot bar and are handling an item that can store EMC
 				//Start by trying to insert it into the input slots, first attempting to stack with other items
 				stackToInsert = insertItem(inputSlots, stackToInsert, true);

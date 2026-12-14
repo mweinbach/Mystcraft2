@@ -5,32 +5,20 @@
 package ports.projecte.fabric.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.level.block.state.BlockState;
-import org.jetbrains.annotations.Nullable;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import ports.projecte.lib.common.ForgeMod;
-import ports.projecte.lib.common.MinecraftForge;
-import ports.projecte.lib.common.capabilities.AttachedCapabilities;
 import ports.projecte.lib.common.extensions.IForgeEntity;
-import ports.projecte.lib.event.AttachCapabilitiesEvent;
 
 /**
- * Gives entities the capabilities attached through {@link AttachCapabilitiesEvent}, saved with the entity under
- * Forge's key, invalidated when the entity is removed and revived when it is brought back.
+ * Gives entities the methods Forge adds to them, and Forge's step-height attribute.
  */
 @Mixin(Entity.class)
-public abstract class EntityMixin implements IForgeEntity, AttachedCapabilities.Holder {
+public abstract class EntityMixin implements IForgeEntity {
 
     /**
      * Forge steps up by {@code maxUpStep} plus the step-height attribute. Free runners and the MekaSuit write that
@@ -47,41 +35,5 @@ public abstract class EntityMixin implements IForgeEntity, AttachedCapabilities.
             }
         }
         return step;
-    }
-
-    @Unique
-    @Nullable
-    private AttachedCapabilities projecte$capabilities;
-
-    @Override
-    public AttachedCapabilities projecte$capabilities() {
-        if (projecte$capabilities == null) {
-            AttachCapabilitiesEvent<Entity> event = new AttachCapabilitiesEvent<>(Entity.class, (Entity) (Object) this);
-            MinecraftForge.EVENT_BUS.post(event);
-            projecte$capabilities = new AttachedCapabilities(event.getCapabilities(), event.getListeners());
-        }
-        return projecte$capabilities;
-    }
-
-    @Inject(method = "saveWithoutId", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;addAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V",
-                                                 shift = At.Shift.AFTER))
-    private void projecte$saveCapabilities(CompoundTag tag, CallbackInfoReturnable<CompoundTag> cir) {
-        projecte$capabilities().saveInto(tag);
-    }
-
-    @Inject(method = "load", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;readAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V",
-                                        shift = At.Shift.AFTER))
-    private void projecte$loadCapabilities(CompoundTag tag, CallbackInfo ci) {
-        projecte$capabilities().loadFrom(tag);
-    }
-
-    @Inject(method = "remove", at = @At("TAIL"))
-    private void projecte$invalidateCapabilities(Entity.RemovalReason reason, CallbackInfo ci) {
-        projecte$invalidateCaps();
-    }
-
-    @Inject(method = "unsetRemoved", at = @At("TAIL"))
-    private void projecte$reviveCapabilities(CallbackInfo ci) {
-        projecte$reviveCaps();
     }
 }

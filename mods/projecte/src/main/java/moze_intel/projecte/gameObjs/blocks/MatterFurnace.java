@@ -1,5 +1,6 @@
 package moze_intel.projecte.gameObjs.blocks;
 
+import moze_intel.projecte.capability.ItemHandlers;
 import moze_intel.projecte.gameObjs.EnumMatterType;
 import moze_intel.projecte.gameObjs.block_entities.DMFurnaceBlockEntity;
 import moze_intel.projecte.gameObjs.registration.impl.BlockEntityTypeRegistryObject;
@@ -13,7 +14,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -49,7 +49,7 @@ public class MatterFurnace extends AbstractFurnaceBlock implements IMatterBlock,
 		if (state.getBlock() != newState.getBlock()) {
 			BlockEntity furnace = WorldHelper.getBlockEntity(level, pos);
 			if (furnace != null) {
-				furnace.getCapability(ForgeCapabilities.ITEM_HANDLER).ifPresent(inv -> WorldHelper.dropInventory(inv, level, pos));
+				ItemHandlers.find(furnace).ifPresent(inv -> WorldHelper.dropInventory(inv, level, pos));
 			}
 			super.onRemove(state, level, pos, newState, isMoving);
 		}
@@ -59,7 +59,7 @@ public class MatterFurnace extends AbstractFurnaceBlock implements IMatterBlock,
 	public int getAnalogOutputSignal(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos) {
 		BlockEntity blockEntity = WorldHelper.getBlockEntity(level, pos);
 		if (blockEntity != null) {
-			return blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER).map(ItemHandlerHelper::calcRedstoneFromInventory).orElse(0);
+			return ItemHandlers.find(blockEntity).map(ItemHandlerHelper::calcRedstoneFromInventory).orElse(0);
 		}
 		return 0;
 	}

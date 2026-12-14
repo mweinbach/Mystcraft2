@@ -1,6 +1,7 @@
 package moze_intel.projecte.gameObjs.items.armor;
 
 import java.util.List;
+import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.config.ProjectEConfig;
 import moze_intel.projecte.handlers.InternalTimers;
 import moze_intel.projecte.utils.ClientKeyHelper;
@@ -69,7 +70,7 @@ public class GemHelmet extends GemArmorBase {
 	@Override
 	public void onArmorTick(ItemStack stack, Level level, Player player) {
 		if (!level.isClientSide) {
-			player.getCapability(InternalTimers.CAPABILITY).ifPresent(handler -> {
+			PECapabilities.find(InternalTimers.CAPABILITY, player).ifPresent(handler -> {
 				handler.activateHeal();
 				if (player.getHealth() < player.getMaxHealth() && handler.canHeal()) {
 					player.heal(2.0F);

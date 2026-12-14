@@ -87,7 +87,7 @@ public class RelayMK1BlockEntity extends CapabilityEmcBlockEntity implements Men
 		relay.input.compact();
 		ItemStack stack = relay.getBurn();
 		if (!stack.isEmpty()) {
-			Optional<IItemEmcHolder> holderCapability = stack.getCapability(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY).resolve();
+			Optional<IItemEmcHolder> holderCapability = PECapabilities.find(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY, stack);
 			if (holderCapability.isPresent()) {
 				IItemEmcHolder emcHolder = holderCapability.get();
 				long simulatedVal = relay.forceInsertEmc(emcHolder.extractEmc(stack, relay.chargeRate, EmcAction.SIMULATE), EmcAction.SIMULATE);
@@ -105,7 +105,7 @@ public class RelayMK1BlockEntity extends CapabilityEmcBlockEntity implements Men
 		}
 		ItemStack chargeable = relay.getCharging();
 		if (!chargeable.isEmpty() && relay.getStoredEmc() > 0) {
-			chargeable.getCapability(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY).ifPresent(emcHolder -> {
+			PECapabilities.find(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY, chargeable).ifPresent(emcHolder -> {
 				long actualSent = emcHolder.insertEmc(chargeable, Math.min(relay.getStoredEmc(), relay.chargeRate), EmcAction.EXECUTE);
 				relay.forceExtractEmc(actualSent, EmcAction.EXECUTE);
 			});
@@ -127,7 +127,7 @@ public class RelayMK1BlockEntity extends CapabilityEmcBlockEntity implements Men
 	public double getItemChargeProportion() {
 		ItemStack charging = getCharging();
 		if (!charging.isEmpty()) {
-			Optional<IItemEmcHolder> holderCapability = charging.getCapability(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY).resolve();
+			Optional<IItemEmcHolder> holderCapability = PECapabilities.find(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY, charging);
 			if (holderCapability.isPresent()) {
 				IItemEmcHolder emcHolder = holderCapability.get();
 				return (double) emcHolder.getStoredEmc(charging) / emcHolder.getMaximumEmc(charging);
@@ -141,7 +141,7 @@ public class RelayMK1BlockEntity extends CapabilityEmcBlockEntity implements Men
 		if (burn.isEmpty()) {
 			return 0;
 		}
-		Optional<IItemEmcHolder> holderCapability = burn.getCapability(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY).resolve();
+		Optional<IItemEmcHolder> holderCapability = PECapabilities.find(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY, burn);
 		if (holderCapability.isPresent()) {
 			IItemEmcHolder emcHolder = holderCapability.get();
 			return (double) emcHolder.getStoredEmc(burn) / emcHolder.getMaximumEmc(burn);
@@ -213,7 +213,7 @@ public class RelayMK1BlockEntity extends CapabilityEmcBlockEntity implements Men
 				public ItemStack extractItem(int slot, int amount, boolean simulate) {
 					ItemStack stack = getStackInSlot(slot);
 					if (!stack.isEmpty()) {
-						Optional<IItemEmcHolder> holderCapability = stack.getCapability(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY).resolve();
+						Optional<IItemEmcHolder> holderCapability = PECapabilities.find(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY, stack);
 						if (holderCapability.isPresent()) {
 							IItemEmcHolder emcHolder = holderCapability.get();
 							if (emcHolder.getNeededEmc(stack) == 0) {
@@ -225,8 +225,8 @@ public class RelayMK1BlockEntity extends CapabilityEmcBlockEntity implements Men
 					return super.extractItem(slot, amount, simulate);
 				}
 			});
-			this.automationInput = BasicCapabilityResolver.getBasicItemHandlerResolver(automationInput);
-			this.automationOutput = BasicCapabilityResolver.getBasicItemHandlerResolver(automationOutput);
+			this.automationInput = BasicCapabilityResolver.getBasicItemHandlerResolver(automationInput::get);
+			this.automationOutput = BasicCapabilityResolver.getBasicItemHandlerResolver(automationOutput::get);
 			this.joined = BasicCapabilityResolver.getBasicItemHandlerResolver(() -> new CombinedInvWrapper((IItemHandlerModifiable) automationInput.get(),
 					(IItemHandlerModifiable) automationOutput.get()));
 		}

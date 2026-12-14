@@ -53,7 +53,7 @@ public class AlchemicalBag extends ItemPE {
 		for (ItemStack stack : inventory) {
 			if (!stack.isEmpty() && stack.getItem() instanceof AlchemicalBag bag) {
 				if (cap.isEmpty()) {
-					cap = player.getCapability(PECapabilities.ALCH_BAG_CAPABILITY).resolve();
+					cap = PECapabilities.find(PECapabilities.ALCH_BAG_CAPABILITY, player);
 					if (cap.isEmpty()) {
 						//If the player really doesn't have the capability and it isn't just not not loaded yet, exit
 						break;
@@ -86,7 +86,7 @@ public class AlchemicalBag extends ItemPE {
 		@NotNull
 		@Override
 		public AbstractContainerMenu createMenu(int windowId, @NotNull Inventory playerInventory, @NotNull Player player) {
-			IItemHandlerModifiable inv = (IItemHandlerModifiable) player.getCapability(PECapabilities.ALCH_BAG_CAPABILITY)
+			IItemHandlerModifiable inv = (IItemHandlerModifiable) PECapabilities.find(PECapabilities.ALCH_BAG_CAPABILITY, player)
 					.orElseThrow(NullPointerException::new)
 					.getBag(color);
 			return new AlchBagContainer(windowId, playerInventory, hand, inv, playerInventory.selected, false);

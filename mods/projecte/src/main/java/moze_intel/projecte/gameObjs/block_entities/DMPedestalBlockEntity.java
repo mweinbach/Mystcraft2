@@ -50,7 +50,7 @@ public class DMPedestalBlockEntity extends CapabilityEmcBlockEntity implements I
 			if (stack.isEmpty()) {
 				pedestal.setActive(false);
 			} else {
-				Optional<IPedestalItem> capability = stack.getCapability(PECapabilities.PEDESTAL_ITEM_CAPABILITY).resolve();
+				Optional<IPedestalItem> capability = PECapabilities.find(PECapabilities.PEDESTAL_ITEM_CAPABILITY, stack);
 				if (capability.isPresent()) {
 					capability.get().updateInPedestal(stack, level, pos, pedestal);
 					if (pedestal.particleCooldown <= 0) {
@@ -72,7 +72,7 @@ public class DMPedestalBlockEntity extends CapabilityEmcBlockEntity implements I
 			if (stack.isEmpty()) {
 				pedestal.setActive(false);
 			} else {
-				Optional<IPedestalItem> capability = stack.getCapability(PECapabilities.PEDESTAL_ITEM_CAPABILITY).resolve();
+				Optional<IPedestalItem> capability = PECapabilities.find(PECapabilities.PEDESTAL_ITEM_CAPABILITY, stack);
 				if (capability.isPresent()) {
 					if (capability.get().updateInPedestal(stack, level, pos, pedestal)) {
 						pedestal.inventory.onContentsChanged(0);

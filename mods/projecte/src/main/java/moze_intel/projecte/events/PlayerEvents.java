@@ -4,15 +4,10 @@ import java.util.Optional;
 import moze_intel.projecte.PECore;
 import moze_intel.projecte.api.capabilities.IAlchBagProvider;
 import moze_intel.projecte.api.capabilities.PECapabilities;
-import moze_intel.projecte.capability.managing.BasicCapabilityResolver;
 import moze_intel.projecte.gameObjs.items.AlchemicalBag;
 import moze_intel.projecte.gameObjs.items.armor.PEArmor;
-import moze_intel.projecte.handlers.CommonInternalAbilities;
 import moze_intel.projecte.handlers.InternalAbilities;
-import moze_intel.projecte.handlers.InternalTimers;
 import moze_intel.projecte.impl.TransmutationOffline;
-import moze_intel.projecte.impl.capability.AlchBagImpl;
-import moze_intel.projecte.impl.capability.KnowledgeImpl;
 import moze_intel.projecte.network.PacketHandler;
 import moze_intel.projecte.utils.LogicalSides;
 import moze_intel.projecte.utils.PlayerHelper;
@@ -24,21 +19,17 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundTakeItemEntityPacket;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
 
@@ -56,65 +47,42 @@ public class PlayerEvents {
 		PEEvents.ITEM_PICKUP.register(PlayerEvents::pickupItem);
 		PEEvents.LIVING_ATTACK.register(PlayerEvents::onAttacked);
 		PEEvents.LIVING_HURT.register(PlayerEvents::onLivingHurt);
-		//Capabilities are still attached through the port's capability layer
-		MinecraftForge.EVENT_BUS.addListener(PlayerEvents::attachCaps);
 	}
 
-	// On death or return from end, copy the capability data
+	// On death or return from end, copy the player data
 	public static void cloneEvent(Player original, Player player) {
-		//Revive the player's caps
-		original.reviveCaps();
-		original.getCapability(PECapabilities.ALCH_BAG_CAPABILITY).ifPresent(old -> {
+		PECapabilities.find(PECapabilities.ALCH_BAG_CAPABILITY, original).ifPresent(old -> {
 			CompoundTag bags = old.serializeNBT();
-			player.getCapability(PECapabilities.ALCH_BAG_CAPABILITY).ifPresent(c -> c.deserializeNBT(bags));
+			PECapabilities.find(PECapabilities.ALCH_BAG_CAPABILITY, player).ifPresent(c -> c.deserializeNBT(bags));
 		});
-		original.getCapability(PECapabilities.KNOWLEDGE_CAPABILITY).ifPresent(old -> {
+		PECapabilities.find(PECapabilities.KNOWLEDGE_CAPABILITY, original).ifPresent(old -> {
 			CompoundTag knowledge = old.serializeNBT();
-			player.getCapability(PECapabilities.KNOWLEDGE_CAPABILITY).ifPresent(c -> c.deserializeNBT(knowledge));
+			PECapabilities.find(PECapabilities.KNOWLEDGE_CAPABILITY, player).ifPresent(c -> c.deserializeNBT(knowledge));
 		});
-		//Re-invalidate the player's caps now that we copied ours over
-		original.invalidateCaps();
 	}
 
 	// On death or return from end, sync to the client
 	public static void respawnEvent(ServerPlayer player) {
-		player.getCapability(PECapabilities.KNOWLEDGE_CAPABILITY).ifPresent(c -> c.sync(player));
-		player.getCapability(PECapabilities.ALCH_BAG_CAPABILITY).ifPresent(c -> c.sync(null, player));
+		PECapabilities.find(PECapabilities.KNOWLEDGE_CAPABILITY, player).ifPresent(c -> c.sync(player));
+		PECapabilities.find(PECapabilities.ALCH_BAG_CAPABILITY, player).ifPresent(c -> c.sync(null, player));
 	}
 
 	public static void playerChangeDimension(ServerPlayer player) {
 		// Sync to the client for "normal" interdimensional teleports (nether portal, etc.)
-		player.getCapability(PECapabilities.KNOWLEDGE_CAPABILITY).ifPresent(c -> c.sync(player));
-		player.getCapability(PECapabilities.ALCH_BAG_CAPABILITY).ifPresent(c -> c.sync(null, player));
-		player.getCapability(InternalAbilities.CAPABILITY).ifPresent(InternalAbilities::onDimensionChange);
-	}
-
-	public static void attachCaps(AttachCapabilitiesEvent<Entity> evt) {
-		if (evt.getObject() instanceof Player player) {
-			attachCapability(evt, AlchBagImpl.Provider.NAME, new AlchBagImpl.Provider());
-			attachCapability(evt, KnowledgeImpl.Provider.NAME, new KnowledgeImpl.Provider(player));
-			attachCapability(evt, CommonInternalAbilities.NAME, new CommonInternalAbilities.Provider(player));
-			if (player instanceof ServerPlayer serverPlayer) {
-				attachCapability(evt, InternalTimers.NAME, new InternalTimers.Provider());
-				attachCapability(evt, InternalAbilities.NAME, new InternalAbilities.Provider(serverPlayer));
-			}
-		}
-	}
-
-	private static void attachCapability(AttachCapabilitiesEvent<Entity> evt, ResourceLocation name, BasicCapabilityResolver<?> cap) {
-		evt.addCapability(name, cap);
-		evt.addListener(cap::invalidateAll);
+		PECapabilities.find(PECapabilities.KNOWLEDGE_CAPABILITY, player).ifPresent(c -> c.sync(player));
+		PECapabilities.find(PECapabilities.ALCH_BAG_CAPABILITY, player).ifPresent(c -> c.sync(null, player));
+		PECapabilities.find(InternalAbilities.CAPABILITY, player).ifPresent(InternalAbilities::onDimensionChange);
 	}
 
 	public static void playerConnect(ServerPlayer player) {
 		PacketHandler.sendFragmentedEmcPacket(player);
 
-		player.getCapability(PECapabilities.KNOWLEDGE_CAPABILITY).ifPresent(knowledge -> {
+		PECapabilities.find(PECapabilities.KNOWLEDGE_CAPABILITY, player).ifPresent(knowledge -> {
 			knowledge.sync(player);
 			PlayerHelper.updateScore(player, PlayerHelper.SCOREBOARD_EMC, knowledge.getEmc());
 		});
 
-		player.getCapability(PECapabilities.ALCH_BAG_CAPABILITY).ifPresent(c -> c.sync(null, player));
+		PECapabilities.find(PECapabilities.ALCH_BAG_CAPABILITY, player).ifPresent(c -> c.sync(null, player));
 
 		PECore.debugLog("Sent knowledge and bag data to {}", player.getName());
 	}
@@ -143,7 +111,7 @@ public class PlayerEvents {
 		if (bag.isEmpty()) {
 			return false;
 		}
-		Optional<IAlchBagProvider> cap = player.getCapability(PECapabilities.ALCH_BAG_CAPABILITY).resolve();
+		Optional<IAlchBagProvider> cap = PECapabilities.find(PECapabilities.ALCH_BAG_CAPABILITY, player);
 		if (cap.isEmpty()) {
 			return false;
 		}

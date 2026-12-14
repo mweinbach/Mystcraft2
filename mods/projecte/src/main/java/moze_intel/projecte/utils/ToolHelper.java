@@ -599,11 +599,11 @@ public class ToolHelper {
 	}
 
 	private static int getCharge(ItemStack stack) {
-		return stack.getCapability(PECapabilities.CHARGE_ITEM_CAPABILITY).map(itemCharge -> itemCharge.getCharge(stack)).orElse(0);
+		return PECapabilities.find(PECapabilities.CHARGE_ITEM_CAPABILITY, stack).map(itemCharge -> itemCharge.getCharge(stack)).orElse(0);
 	}
 
 	private static byte getMode(ItemStack stack) {
-		return stack.getCapability(PECapabilities.MODE_CHANGER_ITEM_CAPABILITY).map(itemMode -> itemMode.getMode(stack)).orElse((byte) 0);
+		return PECapabilities.find(PECapabilities.MODE_CHANGER_ITEM_CAPABILITY, stack).map(itemMode -> itemMode.getMode(stack)).orElse((byte) 0);
 	}
 
 	private interface IToolAOEData {

@@ -8,9 +8,7 @@ import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.api.capabilities.block_entity.IEmcStorage.EmcAction;
 import moze_intel.projecte.api.capabilities.item.IExtraFunction;
 import moze_intel.projecte.api.capabilities.item.IItemEmcHolder;
-import moze_intel.projecte.capability.ExtraFunctionItemCapabilityWrapper;
-import moze_intel.projecte.capability.IItemCapabilitySerializable;
-import moze_intel.projecte.capability.ItemCapability;
+import moze_intel.projecte.capability.ItemHandlers;
 import moze_intel.projecte.gameObjs.container.MercurialEyeContainer;
 import moze_intel.projecte.gameObjs.registries.PESoundEvents;
 import moze_intel.projecte.utils.EMCHelper;
@@ -42,10 +40,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.items.ItemStackHandler;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.apache.commons.lang3.tuple.Pair;
@@ -64,8 +60,7 @@ public class MercurialEye extends ItemMode implements IExtraFunction {
 	public MercurialEye(Properties props) {
 		super(props, (byte) 4, PELang.MODE_MERCURIAL_EYE_1, PELang.MODE_MERCURIAL_EYE_2, PELang.MODE_MERCURIAL_EYE_3, PELang.MODE_MERCURIAL_EYE_4,
 				PELang.MODE_MERCURIAL_EYE_5, PELang.MODE_MERCURIAL_EYE_6);
-		addItemCapability(ExtraFunctionItemCapabilityWrapper::new);
-		addItemCapability(EyeInventoryHandler::new);
+		addItemCapability(PECapabilities.EXTRA_FUNCTION_ITEM_CAPABILITY);
 	}
 
 	@Override
@@ -108,13 +103,13 @@ public class MercurialEye extends ItemMode implements IExtraFunction {
 	}
 
 	private InteractionResult formBlocks(ItemStack eye, Player player, InteractionHand hand, BlockPos startingPos, @Nullable Direction facing) {
-		Optional<IItemHandler> inventoryCapability = eye.getCapability(ForgeCapabilities.ITEM_HANDLER).resolve();
+		Optional<IItemHandler> inventoryCapability = ItemHandlers.find(eye);
 		if (inventoryCapability.isEmpty()) {
 			return InteractionResult.FAIL;
 		}
 		IItemHandler inventory = inventoryCapability.get();
 		ItemStack klein = inventory.getStackInSlot(0);
-		if (klein.isEmpty() || !klein.getCapability(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY).isPresent()) {
+		if (klein.isEmpty() || !PECapabilities.find(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY, klein).isPresent()) {
 			playNoEMCSound(player);
 			return InteractionResult.FAIL;
 		}
@@ -255,7 +250,7 @@ public class MercurialEye extends ItemMode implements IExtraFunction {
 	}
 
 	private boolean doBlockPlace(Player player, BlockState oldState, BlockPos placePos, BlockState newState, ItemStack eye, long oldEMC, long newEMC, NonNullList<ItemStack> drops) {
-		Optional<IItemHandler> inventoryCapability = eye.getCapability(ForgeCapabilities.ITEM_HANDLER).resolve();
+		Optional<IItemHandler> inventoryCapability = ItemHandlers.find(eye);
 		if (inventoryCapability.isEmpty()) {
 			return false;
 		}
@@ -265,7 +260,7 @@ public class MercurialEye extends ItemMode implements IExtraFunction {
 			playNoEMCSound(player);
 			return false;
 		}
-		Optional<IItemEmcHolder> holderCapability = klein.getCapability(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY).resolve();
+		Optional<IItemEmcHolder> holderCapability = PECapabilities.find(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY, klein);
 		if (holderCapability.isEmpty()) {
 			playNoEMCSound(player);
 			return false;
@@ -294,6 +289,8 @@ public class MercurialEye extends ItemMode implements IExtraFunction {
 			} else if (oldEMC < newEMC) {
 				emcHolder.extractEmc(klein, newEMC - oldEMC, EmcAction.EXECUTE);
 			}
+			//The Klein Star changed in place; store it back in the eye's data
+			((IItemHandlerModifiable) inventory).setStackInSlot(0, klein);
 			return true;
 		}
 		return false;
@@ -354,36 +351,32 @@ public class MercurialEye extends ItemMode implements IExtraFunction {
 		return new ImmutablePair<>(start, end);
 	}
 
-	private static class EyeInventoryHandler extends ItemCapability<IItemHandler> implements IItemCapabilitySerializable {
+	/**
+	 * The eye's two slots (the Klein Star and the target block), kept in the eye's own item data. Upstream keeps them in a
+	 * serializable item capability; this handler reads the data when created and writes it back on every change.
+	 */
+	public static IItemHandlerModifiable getInventory(ItemStack eye) {
+		return new EyeInventory(eye);
+	}
 
-		private final ItemStackHandler inv = new ItemStackHandler(2);
-		private final LazyOptional<IItemHandler> invInst = LazyOptional.of(() -> inv);
+	private static class EyeInventory extends ItemStackHandler {
 
-		@Override
-		public Tag serializeNBT() {
-			return inv.serializeNBT();
-		}
+		private static final String KEY = "EyeInventory";
 
-		@Override
-		public void deserializeNBT(Tag nbt) {
-			if (nbt instanceof CompoundTag tag) {
-				inv.deserializeNBT(tag);
+		private final ItemStack eye;
+
+		private EyeInventory(ItemStack eye) {
+			super(2);
+			this.eye = eye;
+			CompoundTag tag = eye.getTag();
+			if (tag != null && tag.contains(KEY, Tag.TAG_COMPOUND)) {
+				deserializeNBT(tag.getCompound(KEY));
 			}
 		}
 
 		@Override
-		public Capability<IItemHandler> getCapability() {
-			return ForgeCapabilities.ITEM_HANDLER;
-		}
-
-		@Override
-		public LazyOptional<IItemHandler> getLazyCapability() {
-			return invInst;
-		}
-
-		@Override
-		public String getStorageKey() {
-			return "EyeInventory";
+		protected void onContentsChanged(int slot) {
+			eye.getOrCreateTag().put(KEY, serializeNBT());
 		}
 	}
 }

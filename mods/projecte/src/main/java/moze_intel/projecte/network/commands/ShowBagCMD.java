@@ -18,6 +18,7 @@ import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.gameObjs.container.AlchBagContainer;
 import moze_intel.projecte.gameObjs.registries.PEItems;
 import moze_intel.projecte.impl.capability.AlchBagImpl;
+import moze_intel.projecte.impl.capability.PlayerData;
 import moze_intel.projecte.network.commands.argument.ColorArgument;
 import moze_intel.projecte.utils.LogicalSides;
 import moze_intel.projecte.utils.MenuHelper;
@@ -76,7 +77,7 @@ public class ShowBagCMD {
 	}
 
 	private static MenuProvider createContainer(ServerPlayer sender, ServerPlayer target, DyeColor color) {
-		IItemHandlerModifiable inv = (IItemHandlerModifiable) target.getCapability(PECapabilities.ALCH_BAG_CAPABILITY)
+		IItemHandlerModifiable inv = (IItemHandlerModifiable) PECapabilities.find(PECapabilities.ALCH_BAG_CAPABILITY, target)
 				.orElseThrow(NullPointerException::new)
 				.getBag(color);
 		Component name = PELang.SHOWBAG_NAMED.translate(PEItems.getBag(color), target.getDisplayName());
@@ -127,7 +128,7 @@ public class ShowBagCMD {
 			if (player.exists() && player.isFile()) {
 				try (FileInputStream in = new FileInputStream(player)) {
 					CompoundTag playerDat = NbtIo.readCompressed(in);
-					CompoundTag bagProvider = playerDat.getCompound("ForgeCaps").getCompound(AlchBagImpl.Provider.NAME.toString());
+					CompoundTag bagProvider = PlayerData.savedData(playerDat, AlchBagImpl.NAME);
 
 					IAlchBagProvider provider = AlchBagImpl.getDefault();
 					provider.deserializeNBT(bagProvider);

@@ -9,6 +9,7 @@ import static moze_intel.projecte.gametest.PEGameTestSupport.check;
 
 import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.api.capabilities.item.IItemEmcHolder;
+import moze_intel.projecte.capability.ItemHandlers;
 import moze_intel.projecte.gameObjs.block_entities.AlchBlockEntityChest;
 import moze_intel.projecte.gameObjs.block_entities.CollectorMK1BlockEntity;
 import moze_intel.projecte.gameObjs.block_entities.CondenserBlockEntity;
@@ -22,7 +23,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
 
@@ -71,7 +71,7 @@ public class EmcBlockGameTests {
         ItemHandlerHelper.insertItemStacked(relay.getInput(), new ItemStack(Items.DIAMOND), false);
         helper.succeedWhen(() -> {
             ItemStack charging = relay.getOutput().getStackInSlot(0);
-            IItemEmcHolder holder = charging.getCapability(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY).orElse(null);
+            IItemEmcHolder holder = PECapabilities.find(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY, charging).orElse(null);
             PEGameTestSupport.require(holder != null, "The Klein Star has no EMC holder");
             PEGameTestSupport.require(holder.getStoredEmc(charging) > 0, "The Klein Star was not charged");
         });
@@ -101,7 +101,7 @@ public class EmcBlockGameTests {
     }
 
     private static IItemHandler itemHandler(net.minecraft.world.level.block.entity.BlockEntity blockEntity) {
-        return blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER, null)
+        return ItemHandlers.find(blockEntity)
               .orElseThrow(() -> new IllegalStateException(blockEntity + " exposes no item handler"));
     }
 

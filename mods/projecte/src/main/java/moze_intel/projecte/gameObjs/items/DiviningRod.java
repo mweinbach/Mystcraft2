@@ -4,7 +4,7 @@ import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongComparators;
 import it.unimi.dsi.fastutil.longs.LongList;
 import java.util.List;
-import moze_intel.projecte.capability.ModeChangerItemCapabilityWrapper;
+import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.gameObjs.registries.PEItems;
 import moze_intel.projecte.utils.EMCHelper;
 import moze_intel.projecte.utils.WorldHelper;
@@ -36,7 +36,7 @@ public class DiviningRod extends ItemPE implements IItemMode {
 		super(props);
 		modes = modeDesc;
 		maxModes = modes.length;
-		addItemCapability(ModeChangerItemCapabilityWrapper::new);
+		addItemCapability(PECapabilities.MODE_CHANGER_ITEM_CAPABILITY);
 	}
 
 	@NotNull

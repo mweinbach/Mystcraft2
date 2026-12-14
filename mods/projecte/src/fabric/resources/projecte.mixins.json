@@ -41,6 +41,7 @@
     "MushroomCowMixin",
     "PlantableBlocksMixin",
     "PlayerConstructionMixin",
+    "PlayerDataMixin",
     "PlayerMixin",
     "ReloadableServerResourcesMixin",
     "ServerPlayerGameModeMixin",

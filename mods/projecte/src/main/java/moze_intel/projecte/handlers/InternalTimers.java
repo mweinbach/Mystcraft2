@@ -1,18 +1,15 @@
 package moze_intel.projecte.handlers;
 
 import moze_intel.projecte.PECore;
-import moze_intel.projecte.capability.managing.BasicCapabilityResolver;
+import net.fabricmc.fabric.api.lookup.v1.entity.EntityApiLookup;
 import moze_intel.projecte.config.ProjectEConfig;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.CapabilityManager;
-import net.minecraftforge.common.capabilities.CapabilityToken;
-import org.jetbrains.annotations.NotNull;
 
 public class InternalTimers {
 
-	public static final Capability<InternalTimers> CAPABILITY = CapabilityManager.get(new CapabilityToken<>(){});
-	public static final ResourceLocation NAME = PECore.rl("internal_timers");
+	/**
+	 * Players answer this lookup with their InternalTimers. ProjectE-internal, kept with the player and never saved.
+	 */
+	public static final EntityApiLookup<InternalTimers, Void> CAPABILITY = EntityApiLookup.get(PECore.rl("internal_timers"), InternalTimers.class, Void.class);
 
 	private final Timer repair = new Timer();
 	private final Timer heal = new Timer();
@@ -63,18 +60,6 @@ public class InternalTimers {
 		return false;
 	}
 
-	public static class Provider extends BasicCapabilityResolver<InternalTimers> {
-
-		public Provider() {
-			super(InternalTimers::new);
-		}
-
-		@NotNull
-		@Override
-		public Capability<InternalTimers> getMatchingCapability() {
-			return CAPABILITY;
-		}
-	}
 
 	private static class Timer {
 

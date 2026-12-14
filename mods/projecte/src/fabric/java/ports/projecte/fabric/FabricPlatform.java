@@ -16,7 +16,6 @@ import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder;
 import net.fabricmc.fabric.api.event.registry.RegistryAttribute;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.core.Direction;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
@@ -26,13 +25,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jetbrains.annotations.Nullable;
 import ports.projecte.lib.api.distmarker.Dist;
-import ports.projecte.lib.common.capabilities.Capability;
-import ports.projecte.lib.common.util.LazyOptional;
 import ports.projecte.lib.fluids.FluidStack;
 import ports.projecte.lib.fluids.FluidTypes;
 import ports.projecte.lib.registries.IForgeRegistry;
@@ -161,15 +156,5 @@ public final class FabricPlatform implements Platform.Backend {
      */
     public static boolean usesForgeTagDirectory(ResourceKey<? extends Registry<?>> registry) {
         return FORGE_TAG_DIRECTORIES.contains(registry);
-    }
-
-    @Override
-    public <T> LazyOptional<T> foreignCapability(Object provider, Capability<T> capability, @Nullable Direction side) {
-        if (provider instanceof BlockEntity blockEntity) {
-            return FabricTransfer.foreignCapability(blockEntity, capability, side);
-        } else if (provider instanceof ItemStack stack) {
-            return FabricTransfer.foreignCapability(stack, capability);
-        }
-        return LazyOptional.empty();
     }
 }

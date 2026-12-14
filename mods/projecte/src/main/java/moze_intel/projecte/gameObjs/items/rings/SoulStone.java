@@ -3,12 +3,11 @@ package moze_intel.projecte.gameObjs.items.rings;
 import java.util.ArrayList;
 import java.util.List;
 import moze_intel.projecte.api.block_entity.IDMPedestal;
+import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.api.capabilities.item.IPedestalItem;
-import moze_intel.projecte.capability.PedestalItemCapabilityWrapper;
 import moze_intel.projecte.config.ProjectEConfig;
 import moze_intel.projecte.gameObjs.registries.PESoundEvents;
 import moze_intel.projecte.handlers.InternalTimers;
-import moze_intel.projecte.integration.IntegrationHelper;
 import moze_intel.projecte.utils.Constants;
 import moze_intel.projecte.utils.MathUtils;
 import moze_intel.projecte.utils.text.PELang;
@@ -30,8 +29,8 @@ public class SoulStone extends PEToggleItem implements IPedestalItem {
 
 	public SoulStone(Properties props) {
 		super(props);
-		addItemCapability(PedestalItemCapabilityWrapper::new);
-		addItemCapability(IntegrationHelper.CURIO_MODID, IntegrationHelper.CURIO_CAP_SUPPLIER);
+		addItemCapability(PECapabilities.PEDESTAL_ITEM_CAPABILITY);
+		addCurioCapability();
 	}
 
 	@Override
@@ -45,7 +44,7 @@ public class SoulStone extends PEToggleItem implements IPedestalItem {
 			if (getEmc(stack) < 64 && !consumeFuel(player, stack, 64, false)) {
 				nbt.putBoolean(Constants.NBT_KEY_ACTIVE, false);
 			} else {
-				player.getCapability(InternalTimers.CAPABILITY, null).ifPresent(timers -> {
+				PECapabilities.find(InternalTimers.CAPABILITY, player).ifPresent(timers -> {
 					timers.activateHeal();
 					if (player.getHealth() < player.getMaxHealth() && timers.canHeal()) {
 						level.playSound(null, player.getX(), player.getY(), player.getZ(), PESoundEvents.HEAL.get(), SoundSource.PLAYERS, 1.0F, 1.0F);

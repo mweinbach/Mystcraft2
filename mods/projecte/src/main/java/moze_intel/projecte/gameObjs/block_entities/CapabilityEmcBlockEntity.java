@@ -1,19 +1,16 @@
 package moze_intel.projecte.gameObjs.block_entities;
 
+import moze_intel.projecte.capability.IItemHandlerProvider;
 import moze_intel.projecte.capability.managing.ICapabilityResolver;
 import moze_intel.projecte.gameObjs.registration.impl.BlockEntityTypeRegistryObject;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.items.IItemHandler;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Range;
 
-public abstract class CapabilityEmcBlockEntity extends EmcBlockEntity {
+public abstract class CapabilityEmcBlockEntity extends EmcBlockEntity implements IItemHandlerProvider {
 
 	@Nullable
 	protected ICapabilityResolver<IItemHandler> itemHandlerResolver;
@@ -27,22 +24,18 @@ public abstract class CapabilityEmcBlockEntity extends EmcBlockEntity {
 		super(type, pos, state, maxAmount);
 	}
 
+	@Nullable
 	@Override
-	public void invalidateCaps() {
-		super.invalidateCaps();
-		if (itemHandlerResolver != null) {
-			//Should never be null but just in case
-			itemHandlerResolver.invalidateAll();
-		}
+	public IItemHandler getItemHandler(@Nullable Direction side) {
+		//Should never be null but just in case
+		return itemHandlerResolver == null ? null : itemHandlerResolver.resolve(side);
 	}
 
-	@NotNull
 	@Override
-	public <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, Direction side) {
-		if (cap == ForgeCapabilities.ITEM_HANDLER && itemHandlerResolver != null) {
-			//Should never be null but just in case
-			return itemHandlerResolver.getCapabilityUnchecked(cap, side);
+	public void setRemoved() {
+		super.setRemoved();
+		if (itemHandlerResolver != null) {
+			itemHandlerResolver.invalidateAll();
 		}
-		return super.getCapability(cap, side);
 	}
 }

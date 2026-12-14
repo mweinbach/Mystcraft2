@@ -6,10 +6,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
+import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.api.capabilities.item.IExtraFunction;
 import moze_intel.projecte.api.capabilities.item.IProjectileShooter;
-import moze_intel.projecte.capability.ExtraFunctionItemCapabilityWrapper;
-import moze_intel.projecte.capability.ProjectileShooterItemCapabilityWrapper;
 import moze_intel.projecte.gameObjs.container.PhilosStoneContainer;
 import moze_intel.projecte.gameObjs.entity.EntityMobRandomizer;
 import moze_intel.projecte.gameObjs.registries.PESoundEvents;
@@ -48,8 +47,8 @@ public class PhilosophersStone extends ItemMode implements IProjectileShooter, I
 
 	public PhilosophersStone(Properties props) {
 		super(props, (byte) 4, PELang.MODE_PHILOSOPHER_1, PELang.MODE_PHILOSOPHER_2, PELang.MODE_PHILOSOPHER_3);
-		addItemCapability(ExtraFunctionItemCapabilityWrapper::new);
-		addItemCapability(ProjectileShooterItemCapabilityWrapper::new);
+		addItemCapability(PECapabilities.EXTRA_FUNCTION_ITEM_CAPABILITY);
+		addItemCapability(PECapabilities.PROJECTILE_SHOOTER_ITEM_CAPABILITY);
 	}
 
 	@Override

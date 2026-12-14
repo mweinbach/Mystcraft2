@@ -5,9 +5,15 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 import moze_intel.projecte.PECore;
+import moze_intel.projecte.capability.ItemHandlers;
 import moze_intel.projecte.config.ProjectEConfig;
 import moze_intel.projecte.gameObjs.PETags;
 import moze_intel.projecte.gameObjs.registries.PESoundEvents;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -71,7 +77,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.IForgeShearable;
 import net.minecraftforge.common.IPlantable;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.fluids.IFluidBlock;
 import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 import net.minecraftforge.items.IItemHandler;
@@ -189,6 +194,28 @@ public final class WorldHelper {
 	}
 
 	/**
+	 * Pours a bucket of {@code fluid} into the fluid storage a block entity offers on {@code side}, as upstream fills the
+	 * block entity's fluid handler.
+	 *
+	 * @return Whether the block entity offers a fluid storage on that side, whether or not it took any fluid.
+	 */
+	public static boolean fillFluidStorage(BlockEntity blockEntity, Direction side, Fluid fluid) {
+		Level level = blockEntity.getLevel();
+		if (level == null) {
+			return false;
+		}
+		Storage<FluidVariant> storage = FluidStorage.SIDED.find(level, blockEntity.getBlockPos(), blockEntity.getBlockState(), blockEntity, side);
+		if (storage == null) {
+			return false;
+		}
+		try (Transaction transaction = Transaction.openOuter()) {
+			storage.insert(FluidVariant.of(fluid), FluidConstants.BUCKET, transaction);
+			transaction.commit();
+		}
+		return true;
+	}
+
+	/**
 	 * Attempts to place a fluid in a specific spot if the spot is a {@link LiquidBlockContainer} that supports the fluid otherwise try to place it in the block that is
 	 * on the given side of the clicked block.
 	 */
@@ -237,7 +264,7 @@ public final class WorldHelper {
 	 */
 	@Nullable
 	public static IItemHandler getItemHandler(@NotNull BlockEntity blockEntity, @Nullable Direction direction) {
-		Optional<IItemHandler> capability = blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER, direction).resolve();
+		Optional<IItemHandler> capability = ItemHandlers.find(blockEntity, direction);
 		if (capability.isPresent()) {
 			return capability.get();
 		} else if (blockEntity instanceof WorldlyContainer container) {

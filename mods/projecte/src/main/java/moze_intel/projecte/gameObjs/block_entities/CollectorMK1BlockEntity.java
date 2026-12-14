@@ -142,7 +142,7 @@ public class CollectorMK1BlockEntity extends CapabilityEmcBlockEntity implements
 	private void checkFuelOrKlein() {
 		ItemStack upgrading = getUpgrading();
 		if (!upgrading.isEmpty()) {
-			Optional<IItemEmcHolder> emcHolder = upgrading.getCapability(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY).resolve();
+			Optional<IItemEmcHolder> emcHolder = PECapabilities.find(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY, upgrading);
 			if (emcHolder.isPresent()) {
 				if (emcHolder.get().getNeededEmc(upgrading) > 0) {
 					hasChargeableItem = true;
@@ -174,7 +174,7 @@ public class CollectorMK1BlockEntity extends CapabilityEmcBlockEntity implements
 		if (this.getStoredEmc() > 0) {
 			ItemStack upgrading = getUpgrading();
 			if (hasChargeableItem) {
-				upgrading.getCapability(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY).ifPresent(emcHolder -> {
+				PECapabilities.find(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY, upgrading).ifPresent(emcHolder -> {
 					long actualInserted = emcHolder.insertEmc(upgrading, Math.min(getStoredEmc(), emcGen), EmcAction.EXECUTE);
 					forceExtractEmc(actualInserted, EmcAction.EXECUTE);
 				});
@@ -226,7 +226,7 @@ public class CollectorMK1BlockEntity extends CapabilityEmcBlockEntity implements
 	public long getItemCharge() {
 		ItemStack upgrading = getUpgrading();
 		if (!upgrading.isEmpty()) {
-			return upgrading.getCapability(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY).map(emcHolder -> emcHolder.getStoredEmc(upgrading)).orElse(-1L);
+			return PECapabilities.find(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY, upgrading).map(emcHolder -> emcHolder.getStoredEmc(upgrading)).orElse(-1L);
 		}
 		return -1;
 	}
@@ -237,7 +237,7 @@ public class CollectorMK1BlockEntity extends CapabilityEmcBlockEntity implements
 		if (upgrading.isEmpty() || charge <= 0) {
 			return -1;
 		}
-		Optional<IItemEmcHolder> emcHolder = upgrading.getCapability(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY).resolve();
+		Optional<IItemEmcHolder> emcHolder = PECapabilities.find(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY, upgrading);
 		if (emcHolder.isPresent()) {
 			long max = emcHolder.get().getMaximumEmc(upgrading);
 			if (charge >= max) {
@@ -340,8 +340,8 @@ public class CollectorMK1BlockEntity extends CapabilityEmcBlockEntity implements
 					return ItemStack.EMPTY;
 				}
 			});
-			this.automationInput = BasicCapabilityResolver.getBasicItemHandlerResolver(automationInput);
-			this.automationAuxSlots = BasicCapabilityResolver.getBasicItemHandlerResolver(automationAuxSlots);
+			this.automationInput = BasicCapabilityResolver.getBasicItemHandlerResolver(automationInput::get);
+			this.automationAuxSlots = BasicCapabilityResolver.getBasicItemHandlerResolver(automationAuxSlots::get);
 			this.joined = BasicCapabilityResolver.getBasicItemHandlerResolver(() -> new CombinedInvWrapper((IItemHandlerModifiable) automationInput.get(),
 					(IItemHandlerModifiable) automationAuxSlots.get()));
 		}

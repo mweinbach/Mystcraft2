@@ -2,7 +2,7 @@ package moze_intel.projecte.gameObjs.items.tools;
 
 import com.google.common.collect.Multimap;
 import java.util.List;
-import moze_intel.projecte.capability.ModeChangerItemCapabilityWrapper;
+import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.config.ProjectEConfig;
 import moze_intel.projecte.gameObjs.EnumMatterType;
 import moze_intel.projecte.gameObjs.PETags;
@@ -46,7 +46,7 @@ public class PEMorningStar extends PETool implements IItemMode {
 	public PEMorningStar(EnumMatterType matterType, int numCharges, Properties props) {
 		super(matterType, PETags.Blocks.MINEABLE_WITH_PE_MORNING_STAR, 16, -3, numCharges, props);
 		modeDesc = new ILangEntry[]{PELang.MODE_MORNING_STAR_1, PELang.MODE_MORNING_STAR_2, PELang.MODE_MORNING_STAR_3, PELang.MODE_MORNING_STAR_4};
-		addItemCapability(ModeChangerItemCapabilityWrapper::new);
+		addItemCapability(PECapabilities.MODE_CHANGER_ITEM_CAPABILITY);
 	}
 
 	@Override

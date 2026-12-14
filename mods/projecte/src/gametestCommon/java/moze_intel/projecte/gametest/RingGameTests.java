@@ -168,10 +168,10 @@ public class RingGameTests {
         ItemStack ring = new ItemStack(PEItems.SWIFTWOLF_RENDING_GALE.get());
         ItemPE.setEmc(ring, 1_000);
         hotbarTick(helper, player, ring);
-        player.getCapability(InternalAbilities.CAPABILITY).ifPresent(InternalAbilities::tick);
+        PECapabilities.find(InternalAbilities.CAPABILITY, player).ifPresent(InternalAbilities::tick);
         check(helper, player.getAbilities().mayfly, "The player cannot fly");
         player.getInventory().clearContent();
-        player.getCapability(InternalAbilities.CAPABILITY).ifPresent(InternalAbilities::tick);
+        PECapabilities.find(InternalAbilities.CAPABILITY, player).ifPresent(InternalAbilities::tick);
         check(helper, !player.getAbilities().mayfly, "Flight stayed after the ring was removed");
         helper.succeed();
     }
@@ -266,7 +266,7 @@ public class RingGameTests {
         usePedestal(helper, player);
         DMPedestalBlockEntity pedestal = (DMPedestalBlockEntity) helper.getBlockEntity(CENTER);
         check(helper, pedestal.getInventory().getStackInSlot(0).is(PEItems.ZERO_RING.get()), "The ring was not placed on the pedestal");
-        check(helper, pedestal.getInventory().getStackInSlot(0).getCapability(PECapabilities.PEDESTAL_ITEM_CAPABILITY).isPresent(),
+        check(helper, PECapabilities.find(PECapabilities.PEDESTAL_ITEM_CAPABILITY, pedestal.getInventory().getStackInSlot(0)).isPresent(),
               "The ring has no pedestal capability");
         usePedestal(helper, player);
         check(helper, pedestal.getActive(), "An empty-handed click did not switch the pedestal on");

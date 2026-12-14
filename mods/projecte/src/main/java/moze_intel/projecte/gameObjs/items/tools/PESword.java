@@ -4,20 +4,17 @@ import com.google.common.collect.Multimap;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
+import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.api.capabilities.item.IExtraFunction;
 import moze_intel.projecte.api.capabilities.item.IItemCharge;
-import moze_intel.projecte.capability.ChargeItemCapabilityWrapper;
-import moze_intel.projecte.capability.ExtraFunctionItemCapabilityWrapper;
-import moze_intel.projecte.capability.ItemCapability;
-import moze_intel.projecte.capability.ItemCapabilityWrapper;
+import moze_intel.projecte.capability.ItemCapabilities;
 import moze_intel.projecte.gameObjs.EnumMatterType;
 import moze_intel.projecte.gameObjs.PETags;
 import moze_intel.projecte.gameObjs.items.IBarHelper;
 import moze_intel.projecte.utils.PlayerHelper;
 import moze_intel.projecte.utils.ToolHelper;
 import moze_intel.projecte.utils.ToolHelper.ChargeAttributeCache;
-import net.minecraft.nbt.CompoundTag;
+import net.fabricmc.fabric.api.lookup.v1.item.ItemApiLookup;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -31,12 +28,11 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.TierSortingRegistry;
-import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import org.jetbrains.annotations.NotNull;
 
-public class PESword extends SwordItem implements IExtraFunction, IItemCharge, IBarHelper {
+public class PESword extends SwordItem implements ItemCapabilities.Provider, IExtraFunction, IItemCharge, IBarHelper {
 
-	private final List<Supplier<ItemCapability<?>>> supportedCapabilities = new ArrayList<>();
+	private final List<ItemApiLookup<?, Void>> supportedCapabilities = new ArrayList<>();
 	private final ChargeAttributeCache attributeCache = new ChargeAttributeCache();
 	private final EnumMatterType matterType;
 	private final int numCharges;
@@ -45,12 +41,17 @@ public class PESword extends SwordItem implements IExtraFunction, IItemCharge, I
 		super(matterType, damage, -2.4F, props);
 		this.matterType = matterType;
 		this.numCharges = numCharges;
-		addItemCapability(ChargeItemCapabilityWrapper::new);
-		addItemCapability(ExtraFunctionItemCapabilityWrapper::new);
+		addItemCapability(PECapabilities.CHARGE_ITEM_CAPABILITY);
+		addItemCapability(PECapabilities.EXTRA_FUNCTION_ITEM_CAPABILITY);
 	}
 
-	protected void addItemCapability(Supplier<ItemCapability<?>> capabilitySupplier) {
-		supportedCapabilities.add(capabilitySupplier);
+	protected void addItemCapability(ItemApiLookup<?, Void> capability) {
+		supportedCapabilities.add(capability);
+	}
+
+	@Override
+	public List<ItemApiLookup<?, Void>> getItemCapabilities() {
+		return supportedCapabilities;
 	}
 
 	@Override
@@ -113,13 +114,6 @@ public class PESword extends SwordItem implements IExtraFunction, IItemCharge, I
 		return numCharges;
 	}
 
-	@Override
-	public ICapabilityProvider initCapabilities(ItemStack stack, CompoundTag nbt) {
-		if (supportedCapabilities.isEmpty()) {
-			return super.initCapabilities(stack, nbt);
-		}
-		return new ItemCapabilityWrapper(stack, supportedCapabilities);
-	}
 
 	@Override
 	public boolean hurtEnemy(@NotNull ItemStack stack, @NotNull LivingEntity damaged, @NotNull LivingEntity damager) {

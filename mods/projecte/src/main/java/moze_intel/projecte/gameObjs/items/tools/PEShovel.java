@@ -1,15 +1,16 @@
 package moze_intel.projecte.gameObjs.items.tools;
 
+import java.util.List;
 import java.util.function.Consumer;
+import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.api.capabilities.item.IItemCharge;
-import moze_intel.projecte.capability.ChargeItemCapabilityWrapper;
-import moze_intel.projecte.capability.ItemCapabilityWrapper;
+import moze_intel.projecte.capability.ItemCapabilities;
 import moze_intel.projecte.gameObjs.EnumMatterType;
 import moze_intel.projecte.gameObjs.items.IBarHelper;
 import moze_intel.projecte.utils.ToolHelper;
+import net.fabricmc.fabric.api.lookup.v1.item.ItemApiLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -22,10 +23,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.Tags;
-import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import org.jetbrains.annotations.NotNull;
 
-public class PEShovel extends ShovelItem implements IItemCharge, IBarHelper {
+public class PEShovel extends ShovelItem implements ItemCapabilities.Provider, IItemCharge, IBarHelper {
 
 	private final EnumMatterType matterType;
 	private final int numCharges;
@@ -86,10 +86,6 @@ public class PEShovel extends ShovelItem implements IItemCharge, IBarHelper {
 		return numCharges;
 	}
 
-	@Override
-	public ICapabilityProvider initCapabilities(ItemStack stack, CompoundTag nbt) {
-		return new ItemCapabilityWrapper(stack, new ChargeItemCapabilityWrapper());
-	}
 
 	@NotNull
 	@Override
@@ -112,5 +108,10 @@ public class PEShovel extends ShovelItem implements IItemCharge, IBarHelper {
 					}
 					return InteractionResult.PASS;
 				}, () -> ToolHelper.digAOE(level, player, hand, stack, pos, sideHit, false, 0));
+	}
+
+	@Override
+	public List<ItemApiLookup<?, Void>> getItemCapabilities() {
+		return List.of(PECapabilities.CHARGE_ITEM_CAPABILITY);
 	}
 }

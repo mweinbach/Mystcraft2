@@ -1,9 +1,8 @@
 package moze_intel.projecte.gameObjs.items;
 
+import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.api.capabilities.block_entity.IEmcStorage.EmcAction;
 import moze_intel.projecte.api.capabilities.item.IItemEmcHolder;
-import moze_intel.projecte.capability.EmcHolderItemCapabilityWrapper;
-import moze_intel.projecte.integration.IntegrationHelper;
 import moze_intel.projecte.utils.EMCHelper;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.world.InteractionHand;
@@ -21,8 +20,8 @@ public class KleinStar extends ItemPE implements IItemEmcHolder, IBarHelper {
 	public KleinStar(Properties props, EnumKleinTier tier) {
 		super(props);
 		this.tier = tier;
-		addItemCapability(EmcHolderItemCapabilityWrapper::new);
-		addItemCapability(IntegrationHelper.CURIO_MODID, IntegrationHelper.CURIO_CAP_SUPPLIER);
+		addItemCapability(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY);
+		addCurioCapability();
 	}
 
 	@Override

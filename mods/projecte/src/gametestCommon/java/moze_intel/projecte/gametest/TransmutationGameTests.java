@@ -9,15 +9,20 @@ import static moze_intel.projecte.gametest.PEGameTestSupport.check;
 
 import java.math.BigInteger;
 import moze_intel.projecte.api.capabilities.IKnowledgeProvider;
+import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.gameObjs.container.TransmutationContainer;
 import moze_intel.projecte.gameObjs.container.inventory.TransmutationInventory;
 import moze_intel.projecte.gameObjs.registries.PEItems;
+import moze_intel.projecte.impl.capability.PlayerData;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraftforge.items.IItemHandlerModifiable;
 
 /**
  * The transmutation table's server side, driven through its menu as a player's clicks would: burning items teaches
@@ -93,5 +98,50 @@ public class TransmutationGameTests {
         check(helper, player.containerMenu instanceof TransmutationContainer, "Using the tablet opened " + player.containerMenu);
         player.closeContainer();
         helper.succeed();
+    }
+
+    /** Knowledge, EMC and alchemical bags are saved with the player, under ProjectE's own key, and load back. */
+    @GameTest(template = TEMPLATE)
+    public static void playerDataSurvivesSaveAndLoad(GameTestHelper helper) {
+        ServerPlayer saved = PEGameTestSupport.player(helper, "data_saved");
+        PEGameTestSupport.knowledge(saved).addKnowledge(new ItemStack(Items.DIAMOND));
+        PEGameTestSupport.knowledge(saved).setEmc(BigInteger.valueOf(4_321));
+        bag(saved).setStackInSlot(0, new ItemStack(Items.EMERALD, 3));
+        CompoundTag tag = saved.saveWithoutId(new CompoundTag());
+        check(helper, tag.getCompound(PlayerData.TAG_KEY).contains("projecte:knowledge"), "The save has no ProjectE knowledge: " + tag.getAllKeys());
+
+        ServerPlayer loaded = PEGameTestSupport.player(helper, "data_loaded");
+        bag(loaded).setStackInSlot(0, ItemStack.EMPTY);
+        loaded.load(tag);
+        IKnowledgeProvider knowledge = PEGameTestSupport.knowledge(loaded);
+        check(helper, knowledge.hasKnowledge(new ItemStack(Items.DIAMOND)), "Loading lost the learned diamond");
+        check(helper, knowledge.getEmc().equals(BigInteger.valueOf(4_321)), "Loading changed EMC to " + knowledge.getEmc());
+        ItemStack bagged = bag(loaded).getStackInSlot(0);
+        check(helper, bagged.is(Items.EMERALD) && bagged.getCount() == 3, "Loading changed the bag's first slot to " + bagged);
+        helper.succeed();
+    }
+
+    /** A player last saved by the port's earlier versions, which kept the same data under Forge's capability key, keeps it. */
+    @GameTest(template = TEMPLATE)
+    public static void playerDataSavedUnderForgeCapsStillLoads(GameTestHelper helper) {
+        ServerPlayer source = PEGameTestSupport.player(helper, "legacy_source");
+        PEGameTestSupport.knowledge(source).addKnowledge(new ItemStack(Items.GOLD_INGOT));
+        PEGameTestSupport.knowledge(source).setEmc(BigInteger.valueOf(777));
+        CompoundTag tag = source.saveWithoutId(new CompoundTag());
+        CompoundTag legacy = new CompoundTag();
+        legacy.put("projecte:knowledge", tag.getCompound(PlayerData.TAG_KEY).getCompound("projecte:knowledge"));
+        tag.remove(PlayerData.TAG_KEY);
+        tag.put("ForgeCaps", legacy);
+
+        ServerPlayer loaded = PEGameTestSupport.player(helper, "legacy_loaded");
+        loaded.load(tag);
+        IKnowledgeProvider knowledge = PEGameTestSupport.knowledge(loaded);
+        check(helper, knowledge.hasKnowledge(new ItemStack(Items.GOLD_INGOT)), "The ForgeCaps save lost the learned gold ingot");
+        check(helper, knowledge.getEmc().equals(BigInteger.valueOf(777)), "The ForgeCaps save loaded EMC " + knowledge.getEmc());
+        helper.succeed();
+    }
+
+    private static IItemHandlerModifiable bag(ServerPlayer player) {
+        return (IItemHandlerModifiable) PECapabilities.find(PECapabilities.ALCH_BAG_CAPABILITY, player).orElseThrow().getBag(DyeColor.WHITE);
     }
 }

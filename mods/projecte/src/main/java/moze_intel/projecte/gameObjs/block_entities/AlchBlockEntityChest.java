@@ -52,7 +52,7 @@ public class AlchBlockEntityChest extends EmcChestBlockEntity {
 		for (int i = 0; i < alchChest.inventory.getSlots(); i++) {
 			ItemStack stack = alchChest.inventory.getStackInSlot(i);
 			if (!stack.isEmpty()) {
-				stack.getCapability(PECapabilities.ALCH_CHEST_ITEM_CAPABILITY).ifPresent(alchChestItem -> alchChestItem.updateInAlchChest(level, pos, stack));
+				PECapabilities.find(PECapabilities.ALCH_CHEST_ITEM_CAPABILITY, stack).ifPresent(alchChestItem -> alchChestItem.updateInAlchChest(level, pos, stack));
 			}
 		}
 		EmcChestBlockEntity.lidAnimateTick(level, pos, state, alchChest);
@@ -63,7 +63,7 @@ public class AlchBlockEntityChest extends EmcChestBlockEntity {
 			ItemStack stack = alchChest.inventory.getStackInSlot(i);
 			if (!stack.isEmpty()) {
 				int slotId = i;
-				stack.getCapability(PECapabilities.ALCH_CHEST_ITEM_CAPABILITY).ifPresent(alchChestItem -> {
+				PECapabilities.find(PECapabilities.ALCH_CHEST_ITEM_CAPABILITY, stack).ifPresent(alchChestItem -> {
 					if (alchChestItem.updateInAlchChest(level, pos, stack)) {
 						alchChest.inventory.onContentsChanged(slotId);
 					}

@@ -1,11 +1,9 @@
 package moze_intel.projecte.gameObjs.items.rings;
 
 import java.util.List;
+import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.api.capabilities.item.IExtraFunction;
 import moze_intel.projecte.api.capabilities.item.IProjectileShooter;
-import moze_intel.projecte.capability.ExtraFunctionItemCapabilityWrapper;
-import moze_intel.projecte.capability.ModeChangerItemCapabilityWrapper;
-import moze_intel.projecte.capability.ProjectileShooterItemCapabilityWrapper;
 import moze_intel.projecte.gameObjs.entity.EntityFireProjectile;
 import moze_intel.projecte.gameObjs.entity.EntitySWRGProjectile;
 import moze_intel.projecte.gameObjs.items.IFireProtector;
@@ -13,7 +11,6 @@ import moze_intel.projecte.gameObjs.items.IFlightProvider;
 import moze_intel.projecte.gameObjs.items.IItemMode;
 import moze_intel.projecte.gameObjs.items.ItemPE;
 import moze_intel.projecte.gameObjs.registries.PESoundEvents;
-import moze_intel.projecte.integration.IntegrationHelper;
 import moze_intel.projecte.utils.Constants;
 import moze_intel.projecte.utils.ItemHelper;
 import moze_intel.projecte.utils.PlayerHelper;
@@ -55,10 +52,10 @@ public class Arcana extends ItemPE implements IItemMode, IFlightProvider, IFireP
 
 	public Arcana(Properties props) {
 		super(props);
-		addItemCapability(ExtraFunctionItemCapabilityWrapper::new);
-		addItemCapability(ProjectileShooterItemCapabilityWrapper::new);
-		addItemCapability(ModeChangerItemCapabilityWrapper::new);
-		addItemCapability(IntegrationHelper.CURIO_MODID, IntegrationHelper.CURIO_CAP_SUPPLIER);
+		addItemCapability(PECapabilities.EXTRA_FUNCTION_ITEM_CAPABILITY);
+		addItemCapability(PECapabilities.PROJECTILE_SHOOTER_ITEM_CAPABILITY);
+		addItemCapability(PECapabilities.MODE_CHANGER_ITEM_CAPABILITY);
+		addCurioCapability();
 	}
 
 	@Override

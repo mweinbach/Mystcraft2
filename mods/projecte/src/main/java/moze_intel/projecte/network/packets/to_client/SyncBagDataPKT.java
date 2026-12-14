@@ -13,7 +13,7 @@ public record SyncBagDataPKT(CompoundTag nbt) implements IPEPacket {
 	@Override
 	public void handle(PacketContext context) {
 		if (Minecraft.getInstance().player != null) {
-			Minecraft.getInstance().player.getCapability(PECapabilities.ALCH_BAG_CAPABILITY).ifPresent(cap -> cap.deserializeNBT(nbt));
+			ClientCapabilities.find(PECapabilities.ALCH_BAG_CAPABILITY).ifPresent(cap -> cap.deserializeNBT(nbt));
 		}
 		PECore.debugLog("** RECEIVED BAGS CLIENTSIDE **");
 	}

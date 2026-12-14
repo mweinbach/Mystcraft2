@@ -56,7 +56,7 @@ public class SlotLock extends InventoryContainerSlot {
 				if (EMCHelper.doesItemHaveEmc(stack)) {
 					inv.handleKnowledge(stack);
 				}
-				Optional<IItemEmcHolder> capability = stack.getCapability(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY).resolve();
+				Optional<IItemEmcHolder> capability = PECapabilities.find(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY, stack);
 				if (capability.isPresent()) {
 					IItemEmcHolder emcHolder = capability.get();
 					long actualExtracted = emcHolder.extractEmc(stack, emcHolder.getStoredEmc(stack), EmcAction.EXECUTE);
