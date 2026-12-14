@@ -11,7 +11,7 @@ crafting window, and OpenComputers 2 computer access. What exists for Minecraft 
 
 ### Flux Networks
 
-Forge: upstream's `FNEnergyCompat`, `FNIntegration` and `FNStrictEnergyHandler` are in `src/forge`, unchanged.
+Forge: upstream's `FNEnergyCompat`, `FNIntegration` and `FNStrictEnergyHandler` are in `src/forge` (removed with the Forge build), unchanged.
 `EnergyCompatUtils` loads the compat by name in upstream's position, after Mekanism's own capability and before Forge
 Energy, so Mekanism blocks offer Flux's long-based `IFNEnergyStorage` and read it from Flux blocks. A Flux Plug or Point
 then moves more than `Integer.MAX_VALUE` FE per operation. `blacklistFluxNetworks` and `blacklistForge` turn it off as
@@ -44,12 +44,12 @@ own machine recipe types, so the Mekanism blocks it affects are the ones that ru
   left the assemblicator to those rules alone; Recipe Stages finds no player in its grid and never crafted staged recipes
   there.
 
-The Recipe Stages and Game Stages types are in `src/forge` behind `RecipeStagesCompat`. The Fabric JAR has no bridge, and
+The Recipe Stages and Game Stages types are in `src/forge` (removed with the Forge build) behind `RecipeStagesCompat`. The Fabric JAR has no bridge, and
 every call behaves as if no recipe were staged.
 
 `ForgeRecipeStagesGameTests` adds a staged recipe to the recipe manager, as Recipe Stages' `recipestages:stage` serializer
 would from a data pack, and checks the assemblicator with no owner, an owner without the stage and an owner with it, and
-the QIO window's assemble and stage checks. These tests are Forge-only and listed in `gametest-loader-only.txt`.
+the QIO window's assemble and stage checks. These tests were Forge-only and were removed with the Forge build.
 `-PwithRecipeStages` installs Recipe Stages, Game Stages and Bookshelf on Forge.
 
 ### OpenComputers 2

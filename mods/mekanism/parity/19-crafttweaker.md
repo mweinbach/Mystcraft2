@@ -73,7 +73,7 @@ recipe dumps and recipe-to-script handlers for the non-fluid types; and the exam
   Removal works on both loaders through `<recipetype:mekanism:...>`. The upstream example scripts for evaporating,
   rotary gas to fluid and the `<fluid:>` forms in separating, washing and reaction only work on Forge.
   Shared files mark this code with `// region forge-only` ... `// endregion forge-only`, which the Fabric build
-  blanks. Whole Forge-only classes are in `src/forge`.
+  blanks. Whole Forge-only classes are in `src/forge` (removed with the Forge build).
 - **Custom content.** `#loader mekanismcontent` scripts (custom gases, infuse types, pigments, slurries and robit
   skins) run inside Mekanism's first registry event, from a listener on CraftTweaker's Forge mod bus. Fabric posts the
   same registry events, but CraftTweaker for Fabric initialises in its own entrypoint with no ordering against
@@ -105,10 +105,9 @@ array, and round-trips both over the network.
 
 ## Tests
 
-`CraftTweakerGameTests` (both loaders) and `ForgeCraftTweakerGameTests` (Forge only, listed in
-`gametest-loader-only.txt`) read `-Dmekanism.gametest.crafttweaker`, which the GameTest runs set only for
-`-PwithCraftTweaker`. With the flag, Gradle copies `src/gametestCommon/crafttweaker/*.zs` (and on Forge
-`src/gametestForge/crafttweaker/*.zs`) into the run's `scripts/` folder; without it, that folder is deleted. The tests
+`CraftTweakerGameTests` reads `-Dmekanism.gametest.crafttweaker`, which the GameTest run sets only for
+`-PwithCraftTweaker`. (The Forge-only `ForgeCraftTweakerGameTests` were removed with the Forge build.) With the flag,
+Gradle copies `src/gametestCommon/crafttweaker/*.zs` into the run's `scripts/` folder; without it, that folder is deleted. The tests
 then expect either the scripted recipes (`crafttweaker:gametest/<type>`) and the removed upstream recipes gone, or the
 reverse.
 

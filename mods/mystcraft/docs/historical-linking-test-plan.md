@@ -25,8 +25,8 @@ Do not migrate a 1.12 world or install this into a production save.
 5. Keep server and both clients' `logs/latest.log`. Record the JAR SHA-256, Java,
    Forge version, mod list and the test world backup when reporting a problem.
 
-From this source checkout, use `./scripts/gradle.sh :mystcraft:runServer` and
-`./scripts/gradle.sh :mystcraft:runClient`; these use separate ignored `run/`
+From this source checkout, use `./scripts/gradle.sh -p mods/mystcraft/fabric runServer` and
+`./scripts/gradle.sh -p mods/mystcraft/fabric runClient`; these use separate ignored `run/`
 folders under `mods/mystcraft`. For Fabric, add `-p mods/mystcraft/fabric` and
 use `runServer` / `runClient`; run folders are `run/fabric-server` and
 `run/fabric-client`. The graphical client needs a display.
@@ -82,7 +82,7 @@ JARs do not include its classes or command.
 From the repository root, build the loader-specific helper explicitly:
 
 ```sh
-./scripts/gradle.sh :mystcraft:smokeJar -PenableSmokeTests
+./scripts/gradle.sh -p mods/mystcraft/fabric smokeJar -PenableSmokeTests
 ./scripts/gradle.sh -p mods/mystcraft/fabric remapSmokeJar -PenableSmokeTests
 ```
 
@@ -107,15 +107,12 @@ CI runs the same command without a dedicated server. `SmokeGameTestRun` issues
 suite reports `MYSTCRAFT_SMOKE_COMPLETE`, failing on any `MYSTCRAFT_SMOKE_FAILURE`:
 
 ```sh
-./scripts/gradle.sh :mystcraft:runSmokeGameTestServer -PenableSmokeTests
 ./scripts/gradle.sh -p mods/mystcraft/fabric runSmokeGametest -PenableSmokeTests
 ```
 
-Both use the loader's GameTest server, the same one `runGameTestServer` and
-`runGametest` use. It does not read `eula.txt`, so neither run accepts the Minecraft
-EULA. The world is the GameTest server's flat world in `run/smokeGameTestServer`
-(Forge) or `fabric/build/smokegametest` (Fabric) and is deleted before each run. It
-reports the same counts as a dedicated server: 150 on Forge and 145 on Fabric.
+Both use the GameTest server, the same one `runGametest` uses. It does not read `eula.txt`, so neither run accepts the Minecraft
+EULA. The world is the GameTest server's flat world in `fabric/build/smokegametest` and
+is deleted before each run. It reports the same count as a dedicated server: 145.
 
 ## Survival crafting and mixer
 

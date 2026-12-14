@@ -8,8 +8,7 @@ the same port, so this script copies a module into ``mods/mekanism/src/<module>`
 - ``src/<module>/java`` from upstream ``src/<module>/java``
 - ``src/<module>/resources`` from upstream resources plus the checked-in datagen output
   ``src/datagen/generated/mekanism<module>`` (the datagen ``.cache`` directory is skipped)
-- ``src/<module>/forge/resources/META-INF/mods.toml`` from upstream's ``mods.toml``, with
-  the port's version token and Forge loader range written in
+- upstream's Forge ``mods.toml`` is not copied; each module's ``fabric.mod.json`` is port-owned
 - ``pack.mcmeta`` with the 1.19.2 pack formats written in, because the port builds do not
   expand upstream's template variables
 
@@ -45,13 +44,6 @@ def normalize_pack_mcmeta(text):
         text = text.replace("${" + name + "}", value).replace(f"${name}", value)
     if "$" in text:
         raise ValueError(f"pack.mcmeta still has a template token: {text}")
-    return text
-
-
-def normalize_mods_toml(text):
-    """Upstream expands ``version`` and ``loader_version`` in its build. This port expands port.properties."""
-    text = text.replace("${loader_version}", "[43,44)")
-    text = text.replace("${version}", "${mod_version}")
     return text
 
 
@@ -111,10 +103,6 @@ def import_module(upstream, module, destination=None):
     for path in _files(resources_src):
         relative = path.relative_to(resources_src)
         if relative.as_posix() == "META-INF/mods.toml":
-            toml = normalize_mods_toml(path.read_text(encoding="utf-8"))
-            target = destination / "forge" / "resources" / "META-INF" / "mods.toml"
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(toml, encoding="utf-8")
             continue
         if relative.as_posix() == "pack.mcmeta":
             text = normalize_pack_mcmeta(path.read_text(encoding="utf-8"))

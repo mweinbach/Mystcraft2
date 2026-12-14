@@ -1,8 +1,8 @@
 # Classic Mystcraft for Minecraft 1.19.2
 
-An unofficial, in-progress port of XCompWiz’s classic Mystcraft 1.12.2 for **Fabric and Forge**, with shared gameplay, assets and save data. The target remains Minecraft 1.19.2 because **Tekxit 4 uses Fabric 1.19.2**. No Mystcraft2 stability design is included.
+An unofficial, in-progress port of XCompWiz’s classic Mystcraft 1.12.2 for **Fabric**. The Forge build was removed in December 2026. The target remains Minecraft 1.19.2 because **Tekxit 4 uses Fabric 1.19.2**. No Mystcraft2 stability design is included.
 
-Use Java 17. The standalone baselines are Forge 43.5.0 or Fabric Loader 0.16.14 with Fabric API 0.77.0+1.19.2. Tekxit 4 server 20.0.0 supplies Fabric Loader 0.18.4 and the same API version. Install the matching loader’s JAR on the server and every client; this does not provide cross-loader multiplayer or 1.12 save migration.
+Use Java 17. The standalone baseline is Fabric Loader 0.16.14 with Fabric API 0.77.0+1.19.2. Tekxit 4 server 20.0.0 supplies Fabric Loader 0.18.4 and the same API version. Install the JAR on the server and every client; 1.12 saves are not migrated.
 
 ## Implemented development scope
 
@@ -27,13 +27,12 @@ Version **0.4.0-dev** adds the remaining source-derived shop, lectern, book life
 
 ```sh
 ./scripts/gradle.sh -p mods/mystcraft/fabric build
-./scripts/gradle.sh :mystcraft:build
-python3 mods/mystcraft/scripts/check_loader_parity.py
+python3 mods/mystcraft/scripts/check_jar.py
 ```
 
-Server GameTests (`./scripts/gradle.sh -p mods/mystcraft/fabric runGametest -PwithItemAlchemy -PwithProjectE`, `./scripts/gradle.sh :mystcraft:runGameTestServer -PwithProjectE`) run 14 shared tests covering EMC coverage, mixin compatibility, black-ink transfer and fluid physics, biome tags and the Agewriter's Guide. With `-PwithItemAlchemy -PwithProjectE` (Fabric) or `-PwithProjectE` (Forge) they also compare against the real EMC mods. Every item has an EMC value or a documented exclusion; linking and descriptive books, decay and the link modifier get none. See [emc/README.md](emc/README.md) and [docs/emc.md](../../docs/emc.md).
+Server GameTests (`./scripts/gradle.sh -p mods/mystcraft/fabric runGametest -PwithItemAlchemy -PwithProjectE`) run 14 shared tests covering EMC coverage, mixin compatibility, black-ink transfer and fluid physics, biome tags and the Agewriter's Guide. With `-PwithItemAlchemy -PwithProjectE` they also compare against the real EMC mods. Every item has an EMC value or a documented exclusion; linking and descriptive books, decay and the link modifier get none. See [emc/README.md](emc/README.md) and [docs/emc.md](../../docs/emc.md).
 
-Production artifacts are generated under `build/libs/` (Forge) and `fabric/build/libs/` (Fabric). Use a fresh disposable world for development testing. The optional smoke helpers are separate artifacts, enabled by `-PenableSmokeTests`; they are not included in the production JARs. See [server-testing.md](docs/server-testing.md) and the repository’s [Tekxit evidence](../../docs/tekxit4-testing.md).
+The production JAR is generated under `fabric/build/libs/`. Use a fresh disposable world for development testing. The optional smoke helpers are separate artifacts, enabled by `-PenableSmokeTests`; they are not included in the production JARs. See [server-testing.md](docs/server-testing.md) and the repository’s [Tekxit evidence](../../docs/tekxit4-testing.md).
 
 ## Reference and attribution
 

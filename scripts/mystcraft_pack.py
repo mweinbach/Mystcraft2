@@ -7,7 +7,7 @@ from pathlib import Path
 import tempfile
 import zipfile
 
-import loader_parity as parity
+import jar_checks as checks
 import tekxit4 as ports
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,10 +40,10 @@ def check_assets(jar, shared, fabric):
             for file in (root / folder).rglob("*"):
                 if file.is_file():
                     assets[file.relative_to(root).as_posix()] = file
-    changed = parity.gameplay_paths(jar, roots=folders) ^ assets.keys()
-    parity.require(not changed, f"{jar.filename}: missing or unexpected assets {sorted(changed)[:5]}. Rebuild.")
+    changed = checks.gameplay_paths(jar, roots=folders) ^ assets.keys()
+    checks.require(not changed, f"{jar.filename}: missing or unexpected assets {sorted(changed)[:5]}. Rebuild.")
     for name, file in assets.items():
-        parity.require(jar.read(name) == file.read_bytes(), f"{jar.filename}: stale asset {name}. Rebuild.")
+        checks.require(jar.read(name) == file.read_bytes(), f"{jar.filename}: stale asset {name}. Rebuild.")
 
 
 def verify_jar(path, descriptor, version):
@@ -52,23 +52,23 @@ def verify_jar(path, descriptor, version):
     build = path.parents[2]
     module = descriptor.parents[2]
     shared = src / "main" if module == src else module
-    nested = parity.included_libraries(build) if module == src else ()
-    parity.require(path.is_file(), f"Missing production jar {path}. Run without --skip-build.")
+    nested = checks.included_libraries(build) if module == src else ()
+    checks.require(path.is_file(), f"Missing production jar {path}. Run without --skip-build.")
     with zipfile.ZipFile(path) as jar:
-        parity.require(jar.testzip() is None, f"{path}: corrupt archive")
-        parity.require("fabric.mod.json" in jar.namelist(), f"{path}: missing Fabric descriptor")
+        checks.require(jar.testzip() is None, f"{path}: corrupt archive")
+        checks.require("fabric.mod.json" in jar.namelist(), f"{path}: missing Fabric descriptor")
         meta = json.loads(jar.read("fabric.mod.json"))
-        parity.require((meta["id"], meta["version"]) == (source["id"], version),
+        checks.require((meta["id"], meta["version"]) == (source["id"], version),
                        f"{path}: expected {source['id']} {version}")
-        parity.require("META-INF/mods.toml" not in jar.namelist(), f"{path}: contains a Forge descriptor")
-        parity.require(meta.get("entrypoints") == source["entrypoints"], f"{path}: unexpected entrypoints")
-        parity.check_entrypoints(jar, meta, label=path.name)
-        parity.check_mixin_refmaps(jar, fabric_mod=meta, label=path.name, markers=parity.FABRIC_REFMAP_MARKERS)
-        parity.check_depends_floor(meta, build, label=path.name)
-        parity.check_access_widener(None, jar, meta, label=path.name)
-        parity.check_nested_libraries(None, jar, meta, nested)
-        parity.check_gametests((jar,), *src.glob("gametest*/java"), class_substrings=("gametest",))
-        parity.check_gametest_fixtures((jar,), src)
+        checks.require("META-INF/mods.toml" not in jar.namelist(), f"{path}: contains a Forge descriptor")
+        checks.require(meta.get("entrypoints") == source["entrypoints"], f"{path}: unexpected entrypoints")
+        checks.check_entrypoints(jar, meta, label=path.name)
+        checks.check_mixin_refmaps(jar, fabric_mod=meta, label=path.name, markers=checks.FABRIC_REFMAP_MARKERS)
+        checks.check_depends_floor(meta, build, label=path.name)
+        checks.check_access_widener(jar, meta, label=path.name)
+        checks.check_nested_libraries(jar, meta, nested)
+        checks.check_gametests((jar,), *src.glob("gametest*/java"), class_substrings=("gametest",))
+        checks.check_gametest_fixtures((jar,), src)
         check_assets(jar, shared / "resources", descriptor.parent)
 
 
@@ -78,7 +78,7 @@ def dependencies(directory):
         cache = ROOT / ".local/gradle/caches/modules-2/files-2.1"
         candidates = []
         for mod_id, version in EXTERNAL.items():
-            group, artifact = parity.DEPENDENCY_COORDINATES[mod_id].split(":")
+            group, artifact = checks.DEPENDENCY_COORDINATES[mod_id].split(":")
             candidates.extend((cache / group / artifact / version).glob(f"*/{artifact}-{version}.jar"))
     else:
         candidates = directory.glob("*.jar")
@@ -90,11 +90,11 @@ def dependencies(directory):
             meta = json.loads(jar.read("fabric.mod.json"), strict=False)
             mod_id = meta["id"]
             if mod_id in EXTERNAL and meta["version"] == EXTERNAL[mod_id]:
-                parity.require(jar.testzip() is None, f"{path}: corrupt library")
-                parity.require(mod_id not in found, f"Multiple copies of {mod_id} found. Use --deps with one copy.")
+                checks.require(jar.testzip() is None, f"{path}: corrupt library")
+                checks.require(mod_id not in found, f"Multiple copies of {mod_id} found. Use --deps with one copy.")
                 found[mod_id] = path
     for mod_id, version in EXTERNAL.items():
-        parity.require(mod_id in found, f"Missing {mod_id} {version}. Use --deps with both external Fabric jars.")
+        checks.require(mod_id in found, f"Missing {mod_id} {version}. Use --deps with both external Fabric jars.")
     return [found[mod_id] for mod_id in EXTERNAL]
 
 
@@ -105,7 +105,7 @@ def stage(output, deps):
             verify_jar(path, descriptor, version)
             jars.append(path)
     checked = jars + dependencies(deps)
-    parity.require(len({p.name.casefold() for p in checked}) == len(checked), "Duplicate JAR filename")
+    checks.require(len({p.name.casefold() for p in checked}) == len(checked), "Duplicate JAR filename")
     ports.reject_duplicate_mods(checked)
     unmet, conflicts, _ = ports.check_against_pack(checked, {}, environment=ENVIRONMENT)
     if unmet or conflicts:

@@ -1,4 +1,4 @@
-"""Ensure each loader's GameTests resolve their named structures from GameTest-only resources."""
+"""Ensure the GameTests resolve their named structures from GameTest-only resources."""
 from pathlib import Path
 import re
 import unittest
@@ -29,16 +29,8 @@ class GameTestStructureResourcesTest(unittest.TestCase):
                 missing.append(f"{name}: {resource.relative_to(MOD)} (referenced by {sources})")
         self.assertFalse(missing, "Missing Fabric GameTest structures:\n" + "\n".join(missing))
 
-    def test_forge_templates_have_nbt_resources(self):
-        structures = MOD / "src/gametestForge/resources/data/jurassicraft/structures"
-        found = references("gametestForge")
-        self.assertTrue(found, "No explicitly named Forge GameTest templates were found")
-        missing = [f"{name} (referenced by {sources})" for name, sources in found.items()
-                   if not (structures / f"{name}.nbt").is_file()]
-        self.assertFalse(missing, "Missing Forge GameTest structures:\n" + "\n".join(missing))
-
     def test_production_resources_hold_no_test_structures(self):
-        for root in ("main", "forge", "fabric"):
+        for root in ("main", "fabric"):
             resources = MOD / "src" / root / "resources"
             leaked = [path.relative_to(MOD) for pattern in ("*_test.nbt", "*_test.snbt")
                       for path in resources.rglob(pattern)]

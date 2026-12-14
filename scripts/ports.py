@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""List and validate ports; create new ports from the Fabric or Forge template."""
+"""List and validate ports; create new ports from the Fabric template."""
 import argparse
 from pathlib import Path
 import re
@@ -35,8 +35,8 @@ def read_metadata(path):
         raise ValueError(f"{path}: mod_id must be a valid ID matching its directory")
     if metadata["port_status"] not in STATUSES:
         raise ValueError(f"{path}: invalid port_status")
-    if metadata.get("mod_loader", "forge") not in {"forge", "fabric"}:
-        raise ValueError(f"{path}: unsupported mod_loader")
+    if metadata.get("mod_loader", "fabric") != "fabric":
+        raise ValueError(f"{path}: unsupported mod_loader; every port is Fabric")
     if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+", metadata["mod_group"]):
         raise ValueError(f"{path}: mod_group must be a Java package")
     address = urlsplit(metadata["upstream_url"])
@@ -54,24 +54,17 @@ def ports(root):
         if not path.is_file():
             raise ValueError(f"{directory}: missing port.properties")
         metadata = read_metadata(path)
-        loader = metadata.get("mod_loader", "forge")
-        resources = ["build.gradle", "README.md"]
-        if loader == "fabric":
-            resources.append("settings.gradle")
-            descriptor = "fabric.mod.json"
-        else:
-            resources.append("src/main/resources/pack.mcmeta")
-            descriptor = "META-INF/mods.toml"
-        for resource in resources:
-            if not (directory / resource).is_file():
-                raise ValueError(f"{directory}: missing {resource}")
-        # Multi-loader ports keep each loader's descriptor in that loader's resource overlay.
-        if not any((directory / root / descriptor).is_file() for root in ("src/main/resources", f"src/{loader}/resources")):
-            raise ValueError(f"{directory}: missing src/main/resources/{descriptor}")
+        # A port's Loom build is its own directory, or fabric/ for ports that keep upstream's source layout.
+        build = directory / "fabric" if (directory / "fabric/build.gradle").is_file() else directory
+        for resource in (build / "build.gradle", build / "settings.gradle", directory / "README.md"):
+            if not resource.is_file():
+                raise ValueError(f"{directory}: missing {resource.relative_to(directory)}")
+        if not any((directory / root / "fabric.mod.json").is_file() for root in ("src/main/resources", "src/fabric/resources")):
+            raise ValueError(f"{directory}: missing src/main/resources/fabric.mod.json")
         if not list((directory / "src/main/java").rglob("*.java")):
             raise ValueError(f"{directory}: missing Java source")
-        gradle_props = directory / "gradle.properties"
-        if loader == "fabric" and gradle_props.is_file():
+        gradle_props = build / "gradle.properties"
+        if gradle_props.is_file():
             props = {}
             for line in gradle_props.read_text(encoding="utf-8").splitlines():
                 stripped = line.strip()
@@ -92,11 +85,9 @@ def ports(root):
     return found
 
 
-def create_port(root, mod_id, name, upstream, license_name, loader="fabric"):
+def create_port(root, mod_id, name, upstream, license_name):
     if not MOD_ID.fullmatch(mod_id):
         raise ValueError("Mod ID must contain 2-64 lowercase letters, digits, or underscores and start with a letter.")
-    if loader not in {"fabric", "forge"}:
-        raise ValueError(f"Unsupported mod_loader: {loader}")
     values = {"MOD_ID": mod_id, "MOD_NAME": name, "UPSTREAM_URL": upstream, "MOD_LICENSE": license_name}
     for value in values.values():
         if not value.strip() or any(char in value for char in ('\n', '\r', '\\', '"', "'", '$', '@@')) or not value.isascii():
@@ -104,7 +95,7 @@ def create_port(root, mod_id, name, upstream, license_name, loader="fabric"):
     destination = root / "mods" / mod_id
     if destination.exists():
         raise ValueError(f"Port already exists: {mod_id}")
-    template = root / "templates" / f"{loader}-mod"
+    template = root / "templates" / "fabric-mod"
     with tempfile.TemporaryDirectory(dir=root / "mods", prefix=".new-port-") as staging:
         port = Path(staging) / mod_id
         shutil.copytree(template, port)
@@ -132,13 +123,11 @@ def main():
     new.add_argument("--name", required=True)
     new.add_argument("--upstream", required=True)
     new.add_argument("--license", required=True, dest="license_name")
-    new.add_argument("--loader", choices=("fabric", "forge"), default="fabric",
-                     help="Mod loader template to scaffold (default: fabric).")
     args = parser.parse_args()
     try:
         if args.command == "new":
-            result = create_port(ROOT, args.mod_id, args.name, args.upstream, args.license_name, loader=args.loader)
-            print(f"Created {result.relative_to(ROOT)} ({args.loader}). Add upstream license text before importing code.")
+            result = create_port(ROOT, args.mod_id, args.name, args.upstream, args.license_name)
+            print(f"Created {result.relative_to(ROOT)}. Add upstream license text before importing code.")
         else:
             entries = ports(ROOT)
             if args.command == "list":

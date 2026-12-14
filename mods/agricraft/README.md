@@ -1,8 +1,7 @@
 # AgriCraft
 
-AgriCraft 4.0.6 for Minecraft 1.19.2 on **Fabric (Loader 0.16.14, Fabric API 0.77.0+1.19.2)** and
-**Forge 43.5.0**, backported from upstream's `1.20.1` branch and built from one shared core. Fabric is the
-main target (Tekxit 4); the Forge build follows the repository's dual-loader convention.
+AgriCraft 4.0.6 for Minecraft 1.19.2 on **Fabric (Loader 0.16.14, Fabric API 0.77.0+1.19.2)**,
+backported from upstream's `1.20.1` branch, for Tekxit 4. The Forge build was removed in December 2026.
 
 Read [`NOTICE.md`](NOTICE.md) for provenance: the code, assets and data are upstream AgriCraft (MIT,
 [`LICENSE`](LICENSE)), with the 1.19.2 changes listed in [`PARITY.md`](PARITY.md).
@@ -35,33 +34,28 @@ Read [`NOTICE.md`](NOTICE.md) for provenance: the code, assets and data are upst
 | Botania | Botania (optional) | Plants with the `agricraft:botania_mana` modifier (Botania's flowers in the bundled Botania datapack) grow only within 16 blocks of a mana pool holding enough mana, and each growth step drains it; the Horn of the Wild harvests mature crops. Disable with `compat.botania`. |
 | Mod compatibility data | `datapacks/<modid>`, `resourcepacks/<modid>` | Plant data and models for other mods' crops, registered only when that mod is loaded. |
 
-Configuration uses [ResourcefulConfig](https://modrinth.com/mod/resourceful-config) 1.0.20 (required on
-both loaders; Tekxit 4 ships it). Commands: `/agricraft seed …` and `/agricraft dump …`.
+Configuration uses [ResourcefulConfig](https://modrinth.com/mod/resourceful-config) 1.0.20 (required;
+Tekxit 4 ships it). Commands: `/agricraft seed …` and `/agricraft dump …`.
 
 ## Build and test
 
 ```sh
-./scripts/gradle.sh :agricraft:build
 ./scripts/gradle.sh -p mods/agricraft/fabric build
-python3 mods/agricraft/scripts/check_loader_parity.py
-./scripts/gradle.sh :agricraft:runGameTestServer -PwithProjectE
-./scripts/gradle.sh -p mods/agricraft/fabric runGametest -PwithItemAlchemy
-./scripts/gradle.sh :agricraft:runGameTestServer -PwithEmi -PwithJei -PwithRei -PwithJade
+python3 mods/agricraft/scripts/check_jar.py
+./scripts/gradle.sh -p mods/agricraft/fabric runGametest -PwithItemAlchemy -PwithProjectE
 ./scripts/gradle.sh -p mods/agricraft/fabric runGametest -PwithEmi -PwithJei -PwithRei -PwithJade -PwithWthit
 python3 scripts/emc.py check
 ```
 
-JARs: `build/libs/agricraft-forge-1.19.2-<version>.jar` and
-`fabric/build/libs/agricraft-fabric-1.19.2-<version>.jar`. Install one, never both, with Fabric API on Fabric
-and ResourcefulConfig on either loader.
+JAR: `fabric/build/libs/agricraft-fabric-1.19.2-<version>.jar`. Install it with Fabric API and
+ResourcefulConfig.
 
 ## Layout
 
 ```text
 src/main            upstream common/: gameplay, API, client code, assets and data
-src/forge           upstream forge/ adapters, ported to Forge 43
 src/fabric          upstream fabric/ adapters, ported to Fabric API 0.77
-src/gametest*       shared GameTests and the per-loader runners (never in the JARs)
+src/gametest*       shared GameTests and the Fabric runner (never in the JAR)
 fabric/             the Loom build for the Fabric JAR
 emc/                EMC policy and generated values (see emc/README.md)
 ```

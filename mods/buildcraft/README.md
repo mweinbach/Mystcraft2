@@ -1,17 +1,15 @@
 # BuildCraft for Minecraft 1.19.2
 
 An unofficial, in-progress port of [BuildCraft](https://github.com/BuildCraft/BuildCraft) 8.0.x
-(1.12.2) to Minecraft 1.19.2 for **Fabric and Forge**. Tekxit 4 runs on Fabric, so the Fabric build
-is the primary target; the Forge build shares the same gameplay.
+(1.12.2) to Minecraft 1.19.2 for **Fabric**, which Tekxit 4 runs on. The Forge build was removed in
+December 2026.
 
 | Loader | Requirements | Energy | Items and fluids |
 | --- | --- | --- | --- |
 | Fabric | Loader 0.16.14+, Fabric API 0.77.0+1.19.2 | Team Reborn Energy (bundled) | Transfer API |
-| Forge | Forge 43.5.0 | Forge Energy | Forge capabilities |
 
-Both loaders use 1 MJ = 10 energy units (FE or E), upstream's default conversion. Install the JAR
-for your loader on the server and every client; the two builds cannot be mixed in one game, and
-worlds do not migrate between them or from 1.12.
+Power uses 1 MJ = 10 energy units, upstream's default conversion. Install the JAR on the server
+and every client; worlds do not migrate from 1.12.
 
 ## What works
 
@@ -106,19 +104,16 @@ details, deliberate differences and the full list of gaps.
 ## Build and test
 
 ```sh
-./scripts/gradle.sh :buildcraft:build
 ./scripts/gradle.sh -p mods/buildcraft/fabric build
-python3 mods/buildcraft/scripts/check_loader_parity.py
-./scripts/gradle.sh :buildcraft:runGameTestServer
+python3 mods/buildcraft/scripts/check_jar.py
 ./scripts/gradle.sh -p mods/buildcraft/fabric runGametest
 ```
 
-JARs are written to `build/libs/` (Forge) and `fabric/build/libs/` (Fabric). The parity script checks
-that both JARs share identical gameplay classes and resources and that no loader code leaks into
-the other.
+The JAR is written to `fabric/build/libs/`. `check_jar.py` checks its descriptor, mixins and
+nested libraries, and that it carries no GameTest or Forge code.
 
-The GameTests run the same gameplay checks on both loaders plus loader adapter checks, and audit EMC
-coverage. With `-PwithProjectE` (Forge) or `-PwithItemAlchemy` (Fabric) they also compare against
+The GameTests run the gameplay checks plus Fabric adapter checks, and audit EMC
+coverage. With `-PwithItemAlchemy -PwithProjectE` they also compare against
 the real EMC mod. Every item has an EMC value derived from its recipe, except the creative-only
 frame, oil spring, water spring and volume box, fragile fluid shards (whose fluid is in their NBT), the map location (which upstream gives no recipe) and the refinery's
 by-products and intermediate heats. Paintbrushes and the zone planner take their value from their recipes. Oil is valued like lava,

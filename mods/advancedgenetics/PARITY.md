@@ -1,5 +1,9 @@
 # Loader parity and known gaps
 
+> **Fabric only.** The Forge build and its adapters were removed in December 2026. Where this file
+> still describes Forge behaviour or results "on both loaders", it records the removed Forge build and
+> past validation, kept as history and as the reference the Fabric port matches.
+
 Advanced Genetics 1.19.2 ships as one gameplay implementation with two thin loader
 adapters. This file records how each loader service is provided on Forge and on Fabric,
 and the differences that remain. Shared code reaches loader services only through
@@ -12,9 +16,8 @@ counterpart, listed below.
 | --- | --- |
 | `src/main` | All gameplay, registries, recipes, assets, data and the shared mixins. |
 | `src/main/java/com/technovision/advancedgenetics/platform/Platform.java` | The `Platform` service interface. Each loader installs its backend (`forge.ForgePlatform`, `fabric.FabricPlatform`) before any registry class loads. |
-| `src/forge` | `AdvancedGeneticsForge`, the client entrypoint, `ForgeConfig` (a `ForgeConfigSpec`), `ForgeCapabilityEvents` (player genetics, machine energy and item handlers, respawn copy, ticking, sync), `ForgeGeneticsEvents` (gameplay events), `ForgeNetwork`, `mods.toml`, and the Forge-only `ArrowItemMixin`. |
 | `src/fabric` | `AdvancedGeneticsFabric`, the client entrypoint, `FabricConfig`, `FabricTransfer` (Team Reborn Energy and Transfer API), `FabricEvents` (Fabric API callbacks), `fabric.mod.json`, and two Fabric-only mixins: `PlayerFabricMixin` stores player genetics and adds the player hooks Fabric API lacks; `ServerPlayerFabricMixin` is the death hook. |
-| `src/gametestCommon`, `src/gametestForge`, `src/gametestFabric` | Development-only GameTest mods and fixtures; never packaged. |
+| `src/gametestCommon`, `src/gametestFabric` | Development-only GameTest mods and fixtures; never packaged. |
 
 ## Loader services
 
@@ -85,12 +88,10 @@ See the README for gameplay status and upstream differences.
 Run after any change to either adapter or the shared code:
 
 ```
-./scripts/gradle.sh :advancedgenetics:build
 ./scripts/gradle.sh -p mods/advancedgenetics/fabric build
-python3 mods/advancedgenetics/scripts/check_loader_parity.py
+python3 mods/advancedgenetics/scripts/check_jar.py
 python3 scripts/emc.py check
-./scripts/gradle.sh :advancedgenetics:runGameTestServer -PwithProjectE
-./scripts/gradle.sh -p mods/advancedgenetics/fabric runGametest -PwithItemAlchemy
+./scripts/gradle.sh -p mods/advancedgenetics/fabric runGametest -PwithItemAlchemy -PwithProjectE
 ```
 
 The parity check confirms descriptor isolation, matching mod ID, version, description and

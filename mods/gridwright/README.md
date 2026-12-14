@@ -1,8 +1,7 @@
 # Gridwright
 
 A clean-room, Extra Utilities 2–style utility mod for Minecraft 1.19.2 on **Fabric (Loader 0.16.14,
-Fabric API 0.77.0+1.19.2)**, the primary loader, with an optional **Forge 43.5.0** variant built from
-the same shared core. Phase 1 adds a
+Fabric API 0.77.0+1.19.2)**. The Forge build was removed in December 2026. Phase 1 adds a
 player-owned, cable-free power grid ("Grid Power", GP), the GP producers, a family of fuel generators
 that make the pack's normal energy, and the resonator, the first GP consumer. Phase 2a adds transfer
 nodes and pipes for items and fluids, their upgrades, retrieval nodes and filters. Phase 2c adds the
@@ -308,26 +307,19 @@ Mystcraft without changes:
 ## Layout
 
 - `src/main` — shared gameplay, registries, recipes, assets and data.
-- `src/forge`, `src/fabric` — the loader adapters behind [`Platform`](src/main/java/ports/gridwright/platform/Platform.java):
-  registration, menus, fuel times, energy push, Forge capabilities / Fabric Transfer + TR Energy.
-- `fabric/` — the isolated Loom build; the root Gradle build compiles Forge.
-- `src/gametestCommon` — GameTests shared by both loaders, with small loader adapters in
-  `src/gametestForge` and `src/gametestFabric`. [`gametest-loader-only.txt`](gametest-loader-only.txt)
-  is empty: every test runs on both loaders.
+- `src/fabric` — the Fabric adapters behind [`Platform`](src/main/java/ports/gridwright/platform/Platform.java):
+  registration, menus, fuel times, energy push, the Transfer API and Team Reborn Energy.
+- `fabric/` — the Loom build. The Forge build was removed in December 2026.
+- `src/gametestCommon` — the GameTests, with a small Fabric adapter in `src/gametestFabric`.
 
 ## Build and test
-
-Fabric is the primary loader (see [AGENTS.md](AGENTS.md)); run its build and GameTests first.
 
 ```sh
 ./scripts/gradle.sh -p mods/gridwright/fabric build
 ./scripts/gradle.sh -p mods/gridwright/fabric runGametest -PwithItemAlchemy -PwithProjectE
-./scripts/gradle.sh :gridwright:build
-./scripts/gradle.sh :gridwright:runGameTestServer -PwithProjectE
-python3 mods/gridwright/scripts/check_loader_parity.py
-# Optional recipe viewers, alone or together (CI runs all three on both loaders):
+python3 mods/gridwright/scripts/check_jar.py
+# Optional recipe viewers, alone or together (CI runs all three):
 ./scripts/gradle.sh -p mods/gridwright/fabric runGametest -PwithJei -PwithEmi -PwithRei
-./scripts/gradle.sh :gridwright:runGameTestServer -PwithJei -PwithEmi -PwithRei
 python3 scripts/emc.py check
 ```
 

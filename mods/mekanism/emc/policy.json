@@ -13,7 +13,7 @@
   "resources": {
     "projecte": [
       "src/main/resources",
-      "src/forge/resources",
+      "src/fabric/resources",
       "src/generators/resources",
       "src/tools/resources",
       "src/additions/resources"
