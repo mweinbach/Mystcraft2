@@ -151,7 +151,7 @@ public interface IModuleHelper {
      * @param location Asset location assumed to be for an obj file. The {@link ResourceLocation} for the modules Mekanism adds is
      *                 {@code mekanism:models/entity/mekasuit_modules.obj}
      *
-     * @apiNote Must only be called on the client side and from {@link net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent}.
+     * @apiNote Must only be called on the client side and during client setup.
      */
     void addMekaSuitModuleModels(ResourceLocation location);
 
@@ -163,7 +163,7 @@ public interface IModuleHelper {
      * @param moduleDataProvider {@link ModuleData} to associate this spec with.
      * @param slotType           Equipment position the spec will be used for.
      *
-     * @apiNote Must only be called on the client side and from {@link net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent}.
+     * @apiNote Must only be called on the client side and during client setup.
      * @see #addMekaSuitModuleModelSpec(String, IModuleDataProvider, EquipmentSlot, Predicate)
      */
     default void addMekaSuitModuleModelSpec(String name, IModuleDataProvider<?> moduleDataProvider, EquipmentSlot slotType) {
@@ -178,7 +178,7 @@ public interface IModuleHelper {
      * @param slotType           Equipment position the spec will be used for.
      * @param isActive           Predicate to check if an entity should use the active or inactive model.
      *
-     * @apiNote Must only be called on the client side and from {@link net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent}.
+     * @apiNote Must only be called on the client side and during client setup.
      */
     void addMekaSuitModuleModelSpec(String name, IModuleDataProvider<?> moduleDataProvider, EquipmentSlot slotType, Predicate<LivingEntity> isActive);
 }

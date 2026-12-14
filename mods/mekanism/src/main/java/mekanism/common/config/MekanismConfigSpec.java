@@ -1,8 +1,8 @@
 /*
- * Mekanism 1.19.2 port - Fabric implementation of the Forge API shapes Mekanism uses.
+ * Mekanism 1.19.2 port - native Fabric config.
  * Copyright (c) 2026 Mekanism 1.19.2 port contributors. MIT License, see licenses/PORT-LICENSE.txt.
  */
-package ports.mekanism.lib.common;
+package mekanism.common.config;
 
 import com.electronwill.nightconfig.core.CommentedConfig;
 import com.electronwill.nightconfig.core.Config;
@@ -24,14 +24,14 @@ import org.jetbrains.annotations.Nullable;
  * A typed, commented TOML config layout. Values are validated against their definition when a file is loaded;
  * missing or invalid entries are reset to their defaults and the file is rewritten.
  */
-public class ForgeConfigSpec {
+public class MekanismConfigSpec {
 
     private final List<ValueSpec<?>> values;
     private final List<LevelComment> levelComments;
     @Nullable
     private Config childConfig;
 
-    private ForgeConfigSpec(List<ValueSpec<?>> values, List<LevelComment> levelComments) {
+    private MekanismConfigSpec(List<ValueSpec<?>> values, List<LevelComment> levelComments) {
         this.values = List.copyOf(values);
         this.levelComments = List.copyOf(levelComments);
     }
@@ -385,8 +385,8 @@ public class ForgeConfigSpec {
                   List.class, ConfigValue::new);
         }
 
-        public ForgeConfigSpec build() {
-            ForgeConfigSpec spec = new ForgeConfigSpec(values, levelComments);
+        public MekanismConfigSpec build() {
+            MekanismConfigSpec spec = new MekanismConfigSpec(values, levelComments);
             values.forEach(value -> value.configValue.spec = spec);
             return spec;
         }
@@ -399,7 +399,7 @@ public class ForgeConfigSpec {
     public static class ConfigValue<T> implements Supplier<T> {
 
         private final ValueSpec<T> valueSpec;
-        private ForgeConfigSpec spec;
+        private MekanismConfigSpec spec;
         @Nullable
         private T cachedValue;
 
@@ -434,7 +434,7 @@ public class ForgeConfigSpec {
             return valueSpec.defaultSupplier.get();
         }
 
-        public ForgeConfigSpec.Builder next() {
+        public MekanismConfigSpec.Builder next() {
             throw new UnsupportedOperationException();
         }
 

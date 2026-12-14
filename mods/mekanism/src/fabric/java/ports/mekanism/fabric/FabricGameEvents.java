@@ -53,9 +53,9 @@ import ports.mekanism.lib.event.server.ServerStoppedEvent;
 import ports.mekanism.lib.event.server.ServerStoppingEvent;
 import ports.mekanism.lib.eventbus.api.Event;
 import ports.mekanism.lib.fml.LogicalSide;
-import ports.mekanism.lib.fml.config.ConfigTracker;
-import ports.mekanism.lib.fml.config.ModConfig;
-import ports.mekanism.lib.fml.loading.FMLPaths;
+import mekanism.common.config.MekanismConfigTracker;
+import mekanism.common.config.MekanismModConfig;
+import net.fabricmc.loader.api.FabricLoader;
 import ports.mekanism.lib.server.permission.PermissionAPI;
 
 /**
@@ -119,14 +119,14 @@ public final class FabricGameEvents {
         FabricPlatform.INSTANCE.setServer(server);
         Path serverConfigs = server.getWorldPath(LevelResource.ROOT).resolve("serverconfig");
         copyDefaultServerConfigs(serverConfigs);
-        ConfigTracker.INSTANCE.loadConfigs(ModConfig.Type.SERVER, serverConfigs);
+        MekanismConfigTracker.INSTANCE.loadConfigs(MekanismModConfig.Type.SERVER, serverConfigs);
         PermissionAPI.initializePermissionAPI();
         post(new ServerStartingEvent(server));
     }
 
     private static void serverStopped(MinecraftServer server) {
         post(new ServerStoppedEvent(server));
-        ConfigTracker.INSTANCE.unloadConfigs(ModConfig.Type.SERVER, server.getWorldPath(LevelResource.ROOT).resolve("serverconfig"));
+        MekanismConfigTracker.INSTANCE.unloadConfigs(MekanismModConfig.Type.SERVER, server.getWorldPath(LevelResource.ROOT).resolve("serverconfig"));
         FabricPlatform.INSTANCE.setServer(null);
     }
 
@@ -134,8 +134,8 @@ public final class FabricGameEvents {
      * Forge seeds a world's server configs from {@code defaultconfigs/} the first time the world loads.
      */
     private static void copyDefaultServerConfigs(Path serverConfigs) {
-        Path defaults = FMLPaths.GAMEDIR.get().resolve("defaultconfigs");
-        for (ModConfig config : ConfigTracker.INSTANCE.configs(ModConfig.Type.SERVER)) {
+        Path defaults = FabricLoader.getInstance().getGameDir().resolve("defaultconfigs");
+        for (MekanismModConfig config : MekanismConfigTracker.INSTANCE.configs(MekanismModConfig.Type.SERVER)) {
             Path source = defaults.resolve(config.getFileName());
             Path target = serverConfigs.resolve(config.getFileName());
             if (Files.isRegularFile(source) && !Files.exists(target)) {
@@ -159,7 +159,7 @@ public final class FabricGameEvents {
         if (handler.connection.isMemoryConnection()) {
             return;
         }
-        for (Map.Entry<String, byte[]> entry : ConfigTracker.INSTANCE.syncConfigs().entrySet()) {
+        for (Map.Entry<String, byte[]> entry : MekanismConfigTracker.INSTANCE.syncConfigs().entrySet()) {
             FriendlyByteBuf payload = PacketByteBufs.create();
             payload.writeUtf(entry.getKey());
             payload.writeByteArray(entry.getValue());

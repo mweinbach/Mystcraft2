@@ -5,11 +5,12 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import mekanism.common.Mekanism;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper.UnableToFindFieldException;
 
 /**
  * Helper  to make reflecting and grabbing the value of fields in a cached way easier
+ * <p>
+ * Port note: Forge's {@code ObfuscationReflectionHelper} remapped SRG names. Mekanism only reflects into its own and the port's
+ * classes, whose names are not remapped, so the field is looked up by name.
  *
  * @param <CLASS> Class the field is in.
  * @param <TYPE>  Type of the field.
@@ -30,8 +31,10 @@ public class FieldReflectionHelper<CLASS, TYPE> {
     public TYPE getValue(CLASS input) {
         if (field == null) {
             try {
-                field = ObfuscationReflectionHelper.findField(clazz, fieldName);
-            } catch (UnableToFindFieldException e) {
+                Field found = clazz.getDeclaredField(fieldName);
+                found.setAccessible(true);
+                field = found;
+            } catch (ReflectiveOperationException | RuntimeException e) {
                 Mekanism.logger.error("Error getting {} {} field.", clazz.getSimpleName(), fieldName, e);
                 return fallback.get();
             }

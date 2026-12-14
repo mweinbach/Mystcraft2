@@ -2,7 +2,7 @@ package mekanism.common.config.value;
 
 import java.util.function.Supplier;
 import mekanism.common.config.IMekanismConfig;
-import net.minecraftforge.common.ForgeConfigSpec.ConfigValue;
+import mekanism.common.config.MekanismConfigSpec.ConfigValue;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

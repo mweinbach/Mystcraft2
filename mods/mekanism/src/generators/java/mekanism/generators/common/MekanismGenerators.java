@@ -4,10 +4,11 @@ import mekanism.api.MekanismIMC;
 import mekanism.api.chemical.gas.attribute.GasAttributes.Fuel;
 import mekanism.api.math.FloatingLong;
 import mekanism.common.Mekanism;
+import mekanism.generators.client.GeneratorsClientRegistration;
+import mekanism.common.base.IModLifecycle;
 import mekanism.common.base.IModModule;
 import mekanism.common.command.builders.BuildCommand;
 import mekanism.common.config.MekanismConfig;
-import mekanism.common.config.MekanismModConfig;
 import mekanism.common.config.listener.ConfigBasedCachedFLSupplier;
 import mekanism.common.lib.Version;
 import mekanism.common.lib.multiblock.MultiblockManager;
@@ -34,18 +35,12 @@ import mekanism.generators.common.registries.GeneratorsItems;
 import mekanism.generators.common.registries.GeneratorsModules;
 import mekanism.generators.common.registries.GeneratorsSounds;
 import mekanism.generators.common.registries.GeneratorsTileEntityTypes;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
-@Mod(MekanismGenerators.MODID)
-public class MekanismGenerators implements IModModule {
+public class MekanismGenerators implements IModModule, IModLifecycle {
 
     public static final String MODID = "mekanismgenerators";
     private static final ConfigBasedCachedFLSupplier ETHENE_ENERGY_DENSITY = new ConfigBasedCachedFLSupplier(() -> {
@@ -69,13 +64,9 @@ public class MekanismGenerators implements IModModule {
     public static final MultiblockManager<FissionReactorMultiblockData> fissionReactorManager = new MultiblockManager<>("fissionReactor", FissionReactorCache::new, FissionReactorValidator::new);
     public static final MultiblockManager<FusionReactorMultiblockData> fusionReactorManager = new MultiblockManager<>("fusionReactor", FusionReactorCache::new, FusionReactorValidator::new);
 
-    public MekanismGenerators() {
+    public MekanismGenerators(IEventBus modEventBus) {
         Mekanism.addModule(instance = this);
-        MekanismGeneratorsConfig.registerConfigs(ModLoadingContext.get());
-        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
-        modEventBus.addListener(this::commonSetup);
-        modEventBus.addListener(this::onConfigLoad);
-        modEventBus.addListener(this::imcQueue);
+        MekanismGeneratorsConfig.registerConfigs();
 
         GeneratorsItems.ITEMS.register();
         GeneratorsBlocks.BLOCKS.register();
@@ -86,8 +77,12 @@ public class MekanismGenerators implements IModModule {
         GeneratorsGases.GASES.register();
         GeneratorsModules.MODULES.register();
         //Set our version number to match the mods.toml file, which matches the one in our build.gradle
-        versionNumber = new Version(ModLoadingContext.get().getActiveContainer());
+        versionNumber = new Version(MODID);
         packetHandler = new GeneratorsPacketHandler();
+        if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
+            //Port: Forge found this client mod bus subscriber by its @Mod.EventBusSubscriber annotation
+            modEventBus.register(GeneratorsClientRegistration.class);
+        }
     }
 
     public static GeneratorsPacketHandler packetHandler() {
@@ -98,19 +93,23 @@ public class MekanismGenerators implements IModModule {
         return new ResourceLocation(MekanismGenerators.MODID, path);
     }
 
-    private void commonSetup(FMLCommonSetupEvent event) {
-        event.enqueueWork(() -> {
-            //Ensure our tags are all initialized
-            GeneratorTags.init();
-            //Add fuel attribute to ethene
-            MekanismGases.ETHENE.get().addAttribute(new Fuel(MekanismGeneratorsConfig.generators.ethyleneBurnTicks, ETHENE_ENERGY_DENSITY));
-            //Register dispenser behaviors
-            GeneratorsFluids.FLUIDS.registerBucketDispenserBehavior();
-            //Register extended build commands (in enqueue as it is not thread safe)
-            BuildCommand.register("turbine", GeneratorsLang.TURBINE, new TurbineBuilder());
-            BuildCommand.register("fission", GeneratorsLang.FISSION_REACTOR, new FissionReactorBuilder());
-            BuildCommand.register("fusion", GeneratorsLang.FUSION_REACTOR, new FusionReactorBuilder());
-        });
+    @Override
+    public void clientSetup() {
+        GeneratorsClientRegistration.init();
+    }
+
+    @Override
+    public void commonSetup() {
+        //Ensure our tags are all initialized
+        GeneratorTags.init();
+        //Add fuel attribute to ethene
+        MekanismGases.ETHENE.get().addAttribute(new Fuel(MekanismGeneratorsConfig.generators.ethyleneBurnTicks, ETHENE_ENERGY_DENSITY));
+        //Register dispenser behaviors
+        GeneratorsFluids.FLUIDS.registerBucketDispenserBehavior();
+        //Register extended build commands (in enqueue as it is not thread safe)
+        BuildCommand.register("turbine", GeneratorsLang.TURBINE, new TurbineBuilder());
+        BuildCommand.register("fission", GeneratorsLang.FISSION_REACTOR, new FissionReactorBuilder());
+        BuildCommand.register("fusion", GeneratorsLang.FUSION_REACTOR, new FusionReactorBuilder());
 
         packetHandler.initialize();
 
@@ -118,7 +117,8 @@ public class MekanismGenerators implements IModModule {
         Mekanism.logger.info("Loaded 'Mekanism: Generators' module.");
     }
 
-    private void imcQueue(InterModEnqueueEvent event) {
+    @Override
+    public void enqueueIMC() {
         MekanismIMC.addMekaSuitHelmetModules(GeneratorsModules.SOLAR_RECHARGING_UNIT);
         MekanismIMC.addMekaSuitPantsModules(GeneratorsModules.GEOTHERMAL_GENERATOR_UNIT);
     }
@@ -136,15 +136,5 @@ public class MekanismGenerators implements IModModule {
     @Override
     public void resetClient() {
         TurbineMultiblockData.clientRotationMap.clear();
-    }
-
-    private void onConfigLoad(ModConfigEvent configEvent) {
-        //Note: We listen to both the initial load and the reload, to make sure that we fix any accidentally
-        // cached values from calls before the initial loading
-        ModConfig config = configEvent.getConfig();
-        //Make sure it is for the same modid as us
-        if (config.getModId().equals(MODID) && config instanceof MekanismModConfig mekConfig) {
-            mekConfig.clearCache();
-        }
     }
 }

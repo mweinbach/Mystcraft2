@@ -22,7 +22,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.util.Lazy;
-import net.minecraftforge.fml.ModList;
+import net.fabricmc.loader.api.FabricLoader;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 
@@ -353,7 +353,7 @@ public class MekanismAPI {
      * @throws IllegalStateException if JEI is not loaded.
      */
     public static IMekanismJEIHelper getJeiHelper() {
-        if (!ModList.get().isLoaded("jei")) {
+        if (!FabricLoader.getInstance().isModLoaded("jei")) {
             throw new IllegalStateException("JEI is not loaded.");
         }
         if (JEI_HELPER == null) {//Harmless race

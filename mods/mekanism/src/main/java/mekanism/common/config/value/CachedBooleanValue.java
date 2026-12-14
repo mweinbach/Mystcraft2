@@ -2,7 +2,7 @@ package mekanism.common.config.value;
 
 import java.util.function.BooleanSupplier;
 import mekanism.common.config.IMekanismConfig;
-import net.minecraftforge.common.ForgeConfigSpec.ConfigValue;
+import mekanism.common.config.MekanismConfigSpec.ConfigValue;
 
 public class CachedBooleanValue extends CachedValue<Boolean> implements BooleanSupplier {
 

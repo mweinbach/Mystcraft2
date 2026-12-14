@@ -67,12 +67,22 @@ build compiles them against Forge itself. The Fabric build (`fabric/build.gradle
 port's equivalents in `ports.mekanism.lib.patched`. The rule list is `forgeOnlyVanillaMembers` in that build file.
 
 `ports.mekanism.lib` (in `src/fabric/java`) reimplements the subset of Forge API shapes Mekanism uses: fluid stacks,
-capabilities and lazy optionals, item/fluid/energy handlers, the deferred register fluids still use, config specs, the
+capabilities and lazy optionals, item/fluid/energy handlers, the deferred register fluids still use, the
 event bus and the events Mekanism listens to, including `ServerStartingEvent` and `ServerStoppingEvent` for the
 walkie-talkie voice server, networking channels, client model and render hooks, and the methods
 Forge adds to vanilla classes (injected interfaces in `lib.common.extensions` and `lib.client.extensions`, applied by
 the mixins in `ports.mekanism.fabric.mixin`). It was written from the API shapes Mekanism calls, not copied from
 Forge. Fabric loader services sit behind `ports.mekanism.platform.Platform`.
+
+### Native Fabric rewrite
+
+The Forge API mirror is being removed one subsystem at a time (Forge support is gone, see AGENTS.md). Each step moves the
+shared sources onto Fabric Loader, Fabric API or vanilla directly and edits upstream files to do it; the build-time
+rewrite keeps mapping whatever Forge references remain onto `ports.mekanism.lib`.
+
+| Step | Upstream files changed | Change |
+| --- | --- | --- |
+| Loader basics and config | `common/Mekanism`, `generators/common/MekanismGenerators`, `tools/common/MekanismTools`, `additions/common/MekanismAdditions`, the client registrations (`client/ClientRegistration`, `GeneratorsClientRegistration`, `ToolsClientRegistration`, `AdditionsClientRegistration`, `client/sound/SoundHandler`, `client/render/MekanismShaders`, `client/render/MekanismRenderer`), `common/config/**` and the modules' config classes, `common/world/height/ConfigurableHeightRange`, `ConfigurableVerticalAnchor`, `tools/common/material/MaterialCreator`, `VanillaPaxelMaterialCreator`, `api/MekanismIMC`, `api/MekanismAPI`, `api/gear/IModuleHelper`, `api/event/MekanismTeleportEvent`, `common/content/gear/ModuleHelper`, `common/integration/MekanismHooks`, `common/integration/computer/ComputerMethodMapper`, `common/inventory/container/sync/dynamic/SyncMapper`, `common/inventory/container/type/MekanismContainerType`, `common/lib/MekAnnotationScanner`, `common/lib/FieldReflectionHelper`, `common/lib/Version`, `common/lib/transmitter/DynamicNetwork`, `common/recipe/MekanismRecipeType`, `common/recipe/condition/ModVersionLoadedCondition`, `common/util/MekanismUtils`, `common/util/FluidUtils`, `common/util/text/OwnerDisplay`, gametest `FluxNetworksGameTests`; new `common/base/IModLifecycle`, `common/config/MekanismConfigSpec`, `common/config/MekanismConfigTracker`, `common/lib/ModuleScanData`, `common/util/LogicalSides` | `@Mod` constructors take their mod event bus; common setup, client setup and IMC are `IModLifecycle` methods the loader adapter calls directly, and enqueued work runs inline. Client mod-bus subscribers are registered by their module on the physical client instead of found through `@Mod.EventBusSubscriber`. `ForgeConfigSpec` became `MekanismConfigSpec` (same builder calls, value types and correction), and `MekanismModConfig`/`MekanismConfigTracker` load, unload and sync the files (same paths, server configs still in `config/Mekanism` and sent to remote clients); a load, reload or unload clears the cached values where upstream listened to `ModConfigEvent`. `ModList`, `FMLEnvironment`, `FMLPaths` and the mod version became `FabricLoader`; `DistExecutor`, `EffectiveSide` and `Dist` became `LogicalSides`; `ObfuscationReflectionHelper` is a plain field lookup. Forge's annotation scan data became `ModuleScanData`, an ASM scan of the loaded Mekanism modules. `MekanismIMC` queues messages itself; the IMC to Dark Mode Everywhere and The One Probe is gone (neither reads it on Fabric). |
 
 ## Hand edits to upstream files
 
