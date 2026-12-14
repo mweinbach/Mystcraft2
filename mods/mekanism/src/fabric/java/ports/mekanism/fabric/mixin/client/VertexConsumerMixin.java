@@ -4,10 +4,10 @@
  */
 package ports.mekanism.fabric.mixin.client;
 
-import ports.mekanism.lib.client.extensions.IForgeVertexConsumer;
+import ports.mekanism.fabric.client.extensions.vanilla.IMekVertexConsumer;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(VertexConsumer.class)
-public interface VertexConsumerMixin extends IForgeVertexConsumer {
+public interface VertexConsumerMixin extends IMekVertexConsumer {
 }

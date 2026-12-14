@@ -4,9 +4,10 @@ These fire at the same points Forge 43.5.0 does. Upstream's client code no longe
 where Fabric API has the callback it registers there directly, and the rest are Mekanism-owned Fabric events in
 `ports.mekanism.fabric.client.MekanismClientEvents`, fired by the port's mixins (rewrite step 7).
 
-- Client tick start and end, and the client level tick, from Fabric's client tick events.
-- Render tick start immediately before `GameRenderer.render`, and render tick end after the toast pass. The radiation
-  overlay and the fading item-mode line are drawn on the render tick end.
+- Client tick start from Fabric's `START_CLIENT_TICK`; `ClientTickHandler` registers there directly.
+- `RENDER_TICK_END` after the toast pass, with the partial tick cached just before `GameRenderer.render`, where Forge
+  fired its render tick end. The radiation overlay and the fading item-mode line are drawn there. Nothing listened to
+  the start phase, so it is not fired.
 - HUD overlays: Mekanism's two overlays (MekaSuit energy, the MekaSuit HUD) go through `MekanismHudOverlays`, drawn
   above the hotbar and above the armor row with the left and right heights Forge's GUI tracks. `HIDE_CROSSHAIR` can
   skip the crosshair. Vanilla draws the rest of its HUD unchanged.
@@ -39,7 +40,13 @@ where Fabric API has the callback it registers there directly, and the rest are 
 - `ATLAS_STITCHED` after a texture atlas is stitched. Sprites are added with Fabric's `ClientSpriteRegistryCallback`.
 - Item decorators (MekaSuit energy, chemical and fluid bars) are drawn after vanilla's item decorations through
   `MekanismItemDecorators`. Before step 7 the port registered them but never drew them.
-- Registration is direct: block entity and entity renderers, model layers, particle providers, block and item colors,
+- `REGISTER_ADDITIONAL_MODELS` while Fabric's model loading registry asks for extra models, and `MODELS_BAKED` after
+  all models are baked and before the block and item model shapers cache them (Forge's `ModelEvent.RegisterAdditional`
+  and `BakingCompleted`). Mekanism's and Additions' model caches and custom baked model wrappers listen there. Each
+  module registers its geometry loaders (`mekanism:robit`, `energy_cube`, `transmitter`) during client
+  initialization, and the loaders upstream's model JSON names as `forge:obj`, `forge:composite`,
+  `forge:fluid_container`, `forge:separate_transforms` and `forge:elements` keep those ids so the JSON stays unchanged.
+- Registration is direct: menu screens, block entity and entity renderers, model layers, particle providers, block and item colors,
   render layers, key bindings, core shaders (`CoreShaderRegistrationCallback`), item properties and client reload
   listeners go to Fabric API or vanilla from each module's client entrypoint or client setup.
 
@@ -60,5 +67,5 @@ configurator mode and compass draw, and the survival energy bar draws above the 
 the client dose. That dose is synced from the player tick. The player tick was unwired when the client was checked,
 so the tint was not seen. `ArmorRenderer` is the only armor draw. What that draw shows is in the armor rendering section.
 
-Step 7 (Mekanism-owned client events, direct registration, native key bindings) was compiled and run through the
-server GameTests only. No development client has been started since, so none of it has been seen drawing yet.
+Step 7 (Mekanism-owned client events, direct registration, native key bindings, model hooks) was compiled and run
+through the server GameTests only. No development client has been started since, so none of it has been seen drawing yet.

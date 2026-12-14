@@ -22,14 +22,14 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import ports.mekanism.lib.client.extensions.IForgeElytraLayer;
+import ports.mekanism.fabric.client.extensions.vanilla.IMekElytraLayer;
 
 /**
- * Draws wings for whatever chest item {@link IForgeElytraLayer#shouldRender} accepts, with the texture
- * {@link IForgeElytraLayer#getElytraTexture} gives when the player has no elytra skin of their own.
+ * Draws wings for whatever chest item {@link IMekElytraLayer#shouldRender} accepts, with the texture
+ * {@link IMekElytraLayer#getElytraTexture} gives when the player has no elytra skin of their own.
  */
 @Mixin(ElytraLayer.class)
-public abstract class ElytraLayerMixin<T extends LivingEntity> implements IForgeElytraLayer<T> {
+public abstract class ElytraLayerMixin<T extends LivingEntity> implements IMekElytraLayer<T> {
 
     @Unique
     private T mekanism$entity;
@@ -41,14 +41,14 @@ public abstract class ElytraLayerMixin<T extends LivingEntity> implements IForge
         mekanism$entity = entity;
     }
 
-    /** Whether a layer class overrides {@link IForgeElytraLayer#shouldRender}; the default is the vanilla elytra check. */
+    /** Whether a layer class overrides {@link IMekElytraLayer#shouldRender}; the default is the vanilla elytra check. */
     @Unique
     private static final Map<Class<?>, Boolean> mekanism$customShouldRender = new ConcurrentHashMap<>();
 
     @Unique
     private static boolean mekanism$overridesShouldRender(Class<?> type) {
         try {
-            return type.getMethod("shouldRender", ItemStack.class, LivingEntity.class).getDeclaringClass() != IForgeElytraLayer.class;
+            return type.getMethod("shouldRender", ItemStack.class, LivingEntity.class).getDeclaringClass() != IMekElytraLayer.class;
         } catch (NoSuchMethodException e) {
             return false;
         }

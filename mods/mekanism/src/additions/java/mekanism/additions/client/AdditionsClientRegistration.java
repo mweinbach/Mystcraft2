@@ -23,9 +23,9 @@ import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.renderer.entity.SkeletonRenderer;
 import net.minecraft.client.renderer.entity.StrayRenderer;
 import net.minecraft.client.renderer.entity.WitherSkeletonRenderer;
-import net.minecraftforge.client.event.ModelEvent.BakingCompleted;
-import net.minecraftforge.client.event.ModelEvent.RegisterAdditional;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import ports.mekanism.fabric.client.MekanismClientEvents;
+import ports.mekanism.fabric.client.model.ModelEvent.BakingCompleted;
+import ports.mekanism.fabric.client.model.ModelEvent.RegisterAdditional;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 
@@ -54,6 +54,8 @@ public class AdditionsClientRegistration {
         registerLayer();
         registerBlockColorHandlers();
         registerItemColorHandlers();
+        MekanismClientEvents.REGISTER_ADDITIONAL_MODELS.register(AdditionsClientRegistration::registerAdditionalModels);
+        MekanismClientEvents.MODELS_BAKED.register(AdditionsClientRegistration::onModelBake);
     }
 
     private static void registerRenderers() {
@@ -72,13 +74,11 @@ public class AdditionsClientRegistration {
         EntityModelLayerRegistry.registerModelLayer(ModelBabyCreeper.ARMOR_LAYER, () -> ModelBabyCreeper.createBodyLayer(new CubeDeformation(1)));
     }
 
-    @SubscribeEvent
-    public static void registerAdditionalModels(RegisterAdditional event) {
+    private static void registerAdditionalModels(RegisterAdditional event) {
         AdditionsModelCache.INSTANCE.setup(event);
     }
 
-    @SubscribeEvent
-    public static void onModelBake(BakingCompleted event) {
+    private static void onModelBake(BakingCompleted event) {
         AdditionsModelCache.INSTANCE.onBake(event);
     }
 

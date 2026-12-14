@@ -4,10 +4,10 @@
  */
 package ports.mekanism.fabric.mixin.client;
 
-import ports.mekanism.lib.client.extensions.IForgeVector3f;
+import ports.mekanism.fabric.client.extensions.vanilla.IMekVector3f;
 import com.mojang.math.Vector3f;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(Vector3f.class)
-public abstract class Vector3fMixin implements IForgeVector3f {
+public abstract class Vector3fMixin implements IMekVector3f {
 }

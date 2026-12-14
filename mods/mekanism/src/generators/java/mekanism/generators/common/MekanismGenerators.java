@@ -35,8 +35,6 @@ import mekanism.generators.common.registries.GeneratorsItems;
 import mekanism.generators.common.registries.GeneratorsModules;
 import mekanism.generators.common.registries.GeneratorsSounds;
 import mekanism.generators.common.registries.GeneratorsTileEntityTypes;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.eventbus.api.IEventBus;
 
@@ -79,10 +77,6 @@ public class MekanismGenerators implements IModModule, IModLifecycle {
         //Set our version number to match the mods.toml file, which matches the one in our build.gradle
         versionNumber = new Version(MODID);
         packetHandler = new GeneratorsPacketHandler();
-        if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
-            //Port: Forge found this client mod bus subscriber by its @Mod.EventBusSubscriber annotation
-            modEventBus.register(GeneratorsClientRegistration.class);
-        }
     }
 
     public static GeneratorsPacketHandler packetHandler() {

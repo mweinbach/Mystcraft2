@@ -4,10 +4,10 @@
  */
 package ports.mekanism.fabric.mixin.client;
 
-import ports.mekanism.lib.client.extensions.IForgeAbstractWidget;
+import ports.mekanism.fabric.client.extensions.vanilla.IMekAbstractWidget;
 import net.minecraft.client.gui.components.AbstractWidget;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(AbstractWidget.class)
-public abstract class AbstractWidgetMixin implements IForgeAbstractWidget {
+public abstract class AbstractWidgetMixin implements IMekAbstractWidget {
 }

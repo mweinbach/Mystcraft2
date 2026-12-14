@@ -4,10 +4,10 @@
  */
 package ports.mekanism.fabric.mixin.client;
 
-import ports.mekanism.lib.client.extensions.IForgeBakedModel;
+import ports.mekanism.fabric.client.extensions.vanilla.IMekBakedModel;
 import net.minecraft.client.resources.model.BakedModel;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(BakedModel.class)
-public interface BakedModelMixin extends IForgeBakedModel {
+public interface BakedModelMixin extends IMekBakedModel {
 }

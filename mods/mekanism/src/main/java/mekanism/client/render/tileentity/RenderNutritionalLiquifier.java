@@ -37,7 +37,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.client.model.data.ModelData;
+import ports.mekanism.fabric.model.data.ModelData;
 import mekanism.api.fluid.FluidStack;
 
 @NothingNullByDefault

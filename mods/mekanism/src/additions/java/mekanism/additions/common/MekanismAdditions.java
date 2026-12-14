@@ -22,8 +22,6 @@ import mekanism.common.registration.impl.EntityTypeRegistryObject;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.MinecraftServer;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
@@ -76,10 +74,6 @@ public class MekanismAdditions implements IModModule, IModLifecycle {
         //Set our version number to match the mods.toml file, which matches the one in our build.gradle
         versionNumber = new Version(MODID);
         packetHandler = new AdditionsPacketHandler();
-        if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
-            //Port: Forge found this client mod bus subscriber by its @Mod.EventBusSubscriber annotation
-            modEventBus.register(AdditionsClientRegistration.class);
-        }
     }
 
     public static AdditionsPacketHandler packetHandler() {

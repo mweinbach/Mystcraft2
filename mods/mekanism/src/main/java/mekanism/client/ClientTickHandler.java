@@ -37,6 +37,7 @@ import mekanism.common.recipe.MekanismRecipeType;
 import mekanism.common.registries.MekanismModules;
 import mekanism.common.util.ChemicalUtil;
 import mekanism.common.util.MekanismUtils;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.model.ArmorStandModel;
@@ -53,9 +54,6 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.FogType;
-import net.minecraftforge.event.TickEvent.ClientTickEvent;
-import net.minecraftforge.event.TickEvent.Phase;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import ports.mekanism.fabric.client.MekanismClientEvents;
 import ports.mekanism.fabric.client.MekanismClientEvents.FogColorContext;
 import ports.mekanism.fabric.client.MekanismClientEvents.FogContext;
@@ -134,13 +132,6 @@ public class ClientTickHandler {
             Mekanism.packetHandler().sendToServer(new PacketPortableTeleporterTeleport(hand, identity));
         } else {
             portableTeleports.put(player, new TeleportData(hand, identity, minecraft.level.getGameTime() + delay));
-        }
-    }
-
-    @SubscribeEvent
-    public void onTick(ClientTickEvent event) {
-        if (event.phase == Phase.START) {
-            tickStart();
         }
     }
 
@@ -273,6 +264,8 @@ public class ClientTickHandler {
      * Port note: upstream subscribed these to Forge's client events; on Fabric they listen to the port's client hooks.
      */
     public void registerClientHooks() {
+        //Port note: upstream listened to Forge's client tick event and ran tickStart in its start phase
+        ClientTickEvents.START_CLIENT_TICK.register(client -> tickStart());
         MekanismClientEvents.MOUSE_SCROLL.register(this::onMouseEvent);
         MekanismClientEvents.FOG_COLOR.register(this::onFogLighting);
         MekanismClientEvents.RENDER_FOG.register(this::onFog);

@@ -17,7 +17,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import ports.mekanism.lib.client.model.data.ModelData;
+import ports.mekanism.fabric.model.data.ModelData;
 import mekanism.common.capabilities.AttachedCapabilities;
 import mekanism.api.capabilities.Capability;
 import mekanism.api.capabilities.ICapabilitySerializable;

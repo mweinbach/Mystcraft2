@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import org.jetbrains.annotations.Nullable;
-import ports.mekanism.lib.client.extensions.common.IClientFluidTypeExtensions;
+import ports.mekanism.fabric.client.extensions.IClientFluidTypeExtensions;
 import ports.mekanism.lib.common.SoundActions;
 
 /**

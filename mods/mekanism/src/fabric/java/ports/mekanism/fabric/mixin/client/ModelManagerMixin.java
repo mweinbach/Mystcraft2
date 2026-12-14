@@ -20,16 +20,17 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import ports.mekanism.fabric.FabricLifecycle;
-import ports.mekanism.lib.client.event.ModelEvent;
-import ports.mekanism.lib.client.extensions.IForgeModelManager;
-import ports.mekanism.lib.client.model.ExtendedBlockModelJson;
+import ports.mekanism.fabric.client.MekanismClientEvents;
+import ports.mekanism.fabric.client.model.ModelEvent;
+import ports.mekanism.fabric.client.extensions.vanilla.IMekModelManager;
+import ports.mekanism.fabric.client.model.ExtendedBlockModelJson;
 
 /**
- * Keeps the model bakery of the last resource reload, which Forge's model manager exposes, and fires Forge's
- * baking completed event before the model shapers cache the baked models.
+ * Keeps the model bakery of the last resource reload, which Forge's model manager exposes, and fires
+ * {@link MekanismClientEvents#MODELS_BAKED} before the model shapers cache the baked models.
  */
 @Mixin(ModelManager.class)
-public abstract class ModelManagerMixin implements IForgeModelManager {
+public abstract class ModelManagerMixin implements IMekModelManager {
 
     @Shadow
     private Map<ResourceLocation, BakedModel> bakedRegistry;
@@ -54,6 +55,6 @@ public abstract class ModelManagerMixin implements IForgeModelManager {
         Set<String> namespaces = new HashSet<>();
         FabricLifecycle.forEachMod(container -> namespaces.add(container.namespace()));
         ExtendedBlockModelJson.applyBlockRenderTypes(bakedRegistry, namespaces);
-        FabricLifecycle.postToMods(new ModelEvent.BakingCompleted((ModelManager) (Object) this, bakedRegistry, modelBakery));
+        MekanismClientEvents.MODELS_BAKED.invoker().onModelsBaked(new ModelEvent.BakingCompleted((ModelManager) (Object) this, bakedRegistry, modelBakery));
     }
 }

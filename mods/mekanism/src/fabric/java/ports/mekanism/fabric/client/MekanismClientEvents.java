@@ -22,6 +22,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.material.FogType;
 import org.jetbrains.annotations.Nullable;
+import ports.mekanism.fabric.client.model.ModelEvent;
 
 /**
  * Client hooks Mekanism needs where Fabric API has no callback. Each is fired by one of the port's client mixins, at the
@@ -151,6 +152,35 @@ public final class MekanismClientEvents {
               }
           });
 
+    /**
+     * After a frame rendered (the level, the GUI and the toasts), with that frame's partial tick. Upstream used the end
+     * phase of Forge's render tick event.
+     */
+    public static final Event<RenderTickEnd> RENDER_TICK_END = EventFactory.createArrayBacked(RenderTickEnd.class, listeners -> partialTick -> {
+        for (RenderTickEnd listener : listeners) {
+            listener.onRenderTickEnd(partialTick);
+        }
+    });
+
+    /**
+     * While the model bakery loads models, to request models that no block state or item references.
+     */
+    public static final Event<RegisterAdditionalModels> REGISTER_ADDITIONAL_MODELS = EventFactory.createArrayBacked(RegisterAdditionalModels.class,
+          listeners -> event -> {
+              for (RegisterAdditionalModels listener : listeners) {
+                  listener.registerModels(event);
+              }
+          });
+
+    /**
+     * After all models are baked and before the block and item model shapers cache them. The model map may be modified.
+     */
+    public static final Event<ModelsBaked> MODELS_BAKED = EventFactory.createArrayBacked(ModelsBaked.class, listeners -> event -> {
+        for (ModelsBaked listener : listeners) {
+            listener.onModelsBaked(event);
+        }
+    });
+
     private MekanismClientEvents() {
     }
 
@@ -227,6 +257,24 @@ public final class MekanismClientEvents {
     public interface AtlasStitched {
 
         void onStitched(TextureAtlas atlas);
+    }
+
+    @FunctionalInterface
+    public interface RenderTickEnd {
+
+        void onRenderTickEnd(float partialTick);
+    }
+
+    @FunctionalInterface
+    public interface RegisterAdditionalModels {
+
+        void registerModels(ModelEvent.RegisterAdditional event);
+    }
+
+    @FunctionalInterface
+    public interface ModelsBaked {
+
+        void onModelsBaked(ModelEvent.BakingCompleted event);
     }
 
     @FunctionalInterface

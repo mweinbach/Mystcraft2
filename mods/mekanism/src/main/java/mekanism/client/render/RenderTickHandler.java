@@ -85,12 +85,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import net.minecraftforge.client.model.data.ModelData;
+import ports.mekanism.fabric.client.extensions.IClientItemExtensions;
+import ports.mekanism.fabric.model.data.ModelData;
 import net.minecraftforge.common.util.Lazy;
-import net.minecraftforge.event.TickEvent.Phase;
-import net.minecraftforge.event.TickEvent.RenderTickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
@@ -148,6 +145,7 @@ public class RenderTickHandler {
             return event.canceled;
         });
         WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register(this::beforeBlockOutline);
+        MekanismClientEvents.RENDER_TICK_END.register(this::tickEnd);
     }
 
     private boolean beforeBlockOutline(WorldRenderContext context, @Nullable HitResult hit) {
@@ -264,123 +262,121 @@ public class RenderTickHandler {
         }
     }
 
-    @SubscribeEvent
-    public void tickEnd(RenderTickEvent event) {
-        if (event.phase == Phase.END) {
-            //Note: We check that the game mode is not null as if it is that means the world is unloading, and we don't actually want to be rendering
-            // as our data may be out of date or invalid. For example configs could unload while it is still unloading
-            if (minecraft.player != null && minecraft.player.level != null && !minecraft.isPaused() && minecraft.gameMode != null) {
-                Player player = minecraft.player;
-                Level world = minecraft.player.level;
-                //TODO: Check if we have another matrix stack we should use
-                PoseStack matrix = new PoseStack();
-                renderStatusBar(matrix, player);
-                //Traverse active jetpacks and do animations
-                for (UUID uuid : Mekanism.playerState.getActiveJetpacks()) {
-                    Player p = world.getPlayerByUUID(uuid);
-                    if (p != null) {
-                        float bodyYaw = Mth.rotLerp(event.renderTickTime, p.yBodyRotO, p.yBodyRot);
-                        double renderX = Mth.lerp(event.renderTickTime, p.xo, p.getX());
-                        double renderY = Mth.lerp(event.renderTickTime, p.yo, p.getY());
-                        double renderZ = Mth.lerp(event.renderTickTime, p.zo, p.getZ());
-                        Pos3D playerPos = new Pos3D(renderX, renderY, renderZ).translate(0, p.getEyeHeight(), 0);
-                        Vec3 playerMotion = p.getDeltaMovement();
-                        float random = (world.random.nextFloat() - 0.5F) * 0.1F;
-                        //This positioning code is somewhat cursed, but it seems to be mostly working and entity pose code seems cursed in general
-                        float xRot;
-                        if (p.isCrouching()) {
-                            xRot = 20;
-                            playerPos = playerPos.translate(0, 0.125, 0);
+    //Port note: upstream listened to Forge's render tick event and returned early for its start phase
+    private void tickEnd(float renderTickTime) {
+        //Note: We check that the game mode is not null as if it is that means the world is unloading, and we don't actually want to be rendering
+        // as our data may be out of date or invalid. For example configs could unload while it is still unloading
+        if (minecraft.player != null && minecraft.player.level != null && !minecraft.isPaused() && minecraft.gameMode != null) {
+            Player player = minecraft.player;
+            Level world = minecraft.player.level;
+            //TODO: Check if we have another matrix stack we should use
+            PoseStack matrix = new PoseStack();
+            renderStatusBar(matrix, player);
+            //Traverse active jetpacks and do animations
+            for (UUID uuid : Mekanism.playerState.getActiveJetpacks()) {
+                Player p = world.getPlayerByUUID(uuid);
+                if (p != null) {
+                    float bodyYaw = Mth.rotLerp(renderTickTime, p.yBodyRotO, p.yBodyRot);
+                    double renderX = Mth.lerp(renderTickTime, p.xo, p.getX());
+                    double renderY = Mth.lerp(renderTickTime, p.yo, p.getY());
+                    double renderZ = Mth.lerp(renderTickTime, p.zo, p.getZ());
+                    Pos3D playerPos = new Pos3D(renderX, renderY, renderZ).translate(0, p.getEyeHeight(), 0);
+                    Vec3 playerMotion = p.getDeltaMovement();
+                    float random = (world.random.nextFloat() - 0.5F) * 0.1F;
+                    //This positioning code is somewhat cursed, but it seems to be mostly working and entity pose code seems cursed in general
+                    float xRot;
+                    if (p.isCrouching()) {
+                        xRot = 20;
+                        playerPos = playerPos.translate(0, 0.125, 0);
+                    } else {
+                        float f = p.getSwimAmount(renderTickTime);
+                        if (p.isFallFlying()) {
+                            float f1 = (float) p.getFallFlyingTicks() + renderTickTime;
+                            float f2 = Mth.clamp(f1 * f1 / 100.0F, 0.0F, 1.0F);
+                            xRot = f2 * (-90.0F - p.getXRot());
                         } else {
-                            float f = p.getSwimAmount(event.renderTickTime);
-                            if (p.isFallFlying()) {
-                                float f1 = (float) p.getFallFlyingTicks() + event.renderTickTime;
-                                float f2 = Mth.clamp(f1 * f1 / 100.0F, 0.0F, 1.0F);
-                                xRot = f2 * (-90.0F - p.getXRot());
-                            } else {
-                                float f3 = p.isInWater() ? -90.0F - p.getXRot() : -90.0F;
-                                xRot = Mth.lerp(f, 0.0F, f3);
-                            }
-                            xRot = -xRot;
-                            Pos3D eyeAdjustments;
-                            if (p.isFallFlying() && (p != player || !minecraft.options.getCameraType().isFirstPerson())) {
-                                eyeAdjustments = new Pos3D(0, p.getEyeHeight(Pose.STANDING), 0).xRot(xRot).yRot(bodyYaw);
-                            } else if (p.isVisuallySwimming()) {
-                                eyeAdjustments = new Pos3D(0, p.getEyeHeight(), 0).xRot(xRot).yRot(bodyYaw).translate(0, 0.5, 0);
-                            } else {
-                                eyeAdjustments = new Pos3D(0, p.getEyeHeight(), 0).xRot(xRot).yRot(bodyYaw);
-                            }
-                            playerPos = new Pos3D(renderX + eyeAdjustments.x, renderY + eyeAdjustments.y, renderZ + eyeAdjustments.z);
+                            float f3 = p.isInWater() ? -90.0F - p.getXRot() : -90.0F;
+                            xRot = Mth.lerp(f, 0.0F, f3);
                         }
-                        Pos3D vLeft = new Pos3D(-0.43, -0.55, -0.54).xRot(xRot).yRot(bodyYaw);
-                        renderJetpackSmoke(world, playerPos.translate(vLeft, playerMotion), vLeft.scale(0.2).translate(playerMotion, vLeft.scale(random)));
-                        Pos3D vRight = new Pos3D(0.43, -0.55, -0.54).xRot(xRot).yRot(bodyYaw);
-                        renderJetpackSmoke(world, playerPos.translate(vRight, playerMotion), vRight.scale(0.2).translate(playerMotion, vRight.scale(random)));
-                        Pos3D vCenter = new Pos3D((world.random.nextFloat() - 0.5) * 0.4, -0.86, -0.30).xRot(xRot).yRot(bodyYaw);
-                        renderJetpackSmoke(world, playerPos.translate(vCenter, playerMotion), vCenter.scale(0.2).translate(playerMotion));
+                        xRot = -xRot;
+                        Pos3D eyeAdjustments;
+                        if (p.isFallFlying() && (p != player || !minecraft.options.getCameraType().isFirstPerson())) {
+                            eyeAdjustments = new Pos3D(0, p.getEyeHeight(Pose.STANDING), 0).xRot(xRot).yRot(bodyYaw);
+                        } else if (p.isVisuallySwimming()) {
+                            eyeAdjustments = new Pos3D(0, p.getEyeHeight(), 0).xRot(xRot).yRot(bodyYaw).translate(0, 0.5, 0);
+                        } else {
+                            eyeAdjustments = new Pos3D(0, p.getEyeHeight(), 0).xRot(xRot).yRot(bodyYaw);
+                        }
+                        playerPos = new Pos3D(renderX + eyeAdjustments.x, renderY + eyeAdjustments.y, renderZ + eyeAdjustments.z);
+                    }
+                    Pos3D vLeft = new Pos3D(-0.43, -0.55, -0.54).xRot(xRot).yRot(bodyYaw);
+                    renderJetpackSmoke(world, playerPos.translate(vLeft, playerMotion), vLeft.scale(0.2).translate(playerMotion, vLeft.scale(random)));
+                    Pos3D vRight = new Pos3D(0.43, -0.55, -0.54).xRot(xRot).yRot(bodyYaw);
+                    renderJetpackSmoke(world, playerPos.translate(vRight, playerMotion), vRight.scale(0.2).translate(playerMotion, vRight.scale(random)));
+                    Pos3D vCenter = new Pos3D((world.random.nextFloat() - 0.5) * 0.4, -0.86, -0.30).xRot(xRot).yRot(bodyYaw);
+                    renderJetpackSmoke(world, playerPos.translate(vCenter, playerMotion), vCenter.scale(0.2).translate(playerMotion));
+                }
+            }
+
+            if (world.getGameTime() % 4 == 0) {
+                //Traverse active scuba masks and do animations
+                for (UUID uuid : Mekanism.playerState.getActiveScubaMasks()) {
+                    Player p = world.getPlayerByUUID(uuid);
+                    if (p != null && p.isInWater()) {
+                        Pos3D vec = new Pos3D(0.4, 0.4, 0.4).multiply(p.getViewVector(1)).translate(0, -0.2, 0);
+                        Pos3D motion = vec.scale(0.2).translate(p.getDeltaMovement());
+                        Pos3D v = new Pos3D(p).translate(0, p.getEyeHeight(), 0).translate(vec);
+                        world.addParticle(MekanismParticleTypes.SCUBA_BUBBLE.get(), v.x, v.y, v.z, motion.x, motion.y + 0.2, motion.z);
                     }
                 }
-
-                if (world.getGameTime() % 4 == 0) {
-                    //Traverse active scuba masks and do animations
-                    for (UUID uuid : Mekanism.playerState.getActiveScubaMasks()) {
-                        Player p = world.getPlayerByUUID(uuid);
-                        if (p != null && p.isInWater()) {
-                            Pos3D vec = new Pos3D(0.4, 0.4, 0.4).multiply(p.getViewVector(1)).translate(0, -0.2, 0);
-                            Pos3D motion = vec.scale(0.2).translate(p.getDeltaMovement());
-                            Pos3D v = new Pos3D(p).translate(0, p.getEyeHeight(), 0).translate(vec);
-                            world.addParticle(MekanismParticleTypes.SCUBA_BUBBLE.get(), v.x, v.y, v.z, motion.x, motion.y + 0.2, motion.z);
-                        }
-                    }
-                    //Traverse players and do animations for idle flame throwers
-                    for (Player p : world.players()) {
-                        if (!p.swinging && !Mekanism.playerState.isFlamethrowerOn(p)) {
-                            ItemStack currentItem = p.getMainHandItem();
-                            if (!currentItem.isEmpty() && currentItem.getItem() instanceof ItemFlamethrower && ChemicalUtil.hasGas(currentItem)) {
-                                Pos3D flameVec;
-                                boolean rightHanded = p.getMainArm() == HumanoidArm.RIGHT;
-                                if (player == p && minecraft.options.getCameraType().isFirstPerson()) {
-                                    flameVec = new Pos3D(1, 1, 1)
-                                          .multiply(p.getViewVector(event.renderTickTime))
-                                          .yRot(rightHanded ? 15 : -15)
-                                          .translate(0, p.getEyeHeight() - 0.1, 0);
-                                } else {
-                                    double flameXCoord = rightHanded ? -0.2 : 0.2;
-                                    double flameYCoord = 1;
-                                    double flameZCoord = 1.2;
-                                    if (p.isCrouching()) {
-                                        flameYCoord -= 0.65;
-                                        flameZCoord -= 0.15;
-                                    }
-                                    flameVec = new Pos3D(flameXCoord, flameYCoord, flameZCoord).yRot(p.yBodyRot);
+                //Traverse players and do animations for idle flame throwers
+                for (Player p : world.players()) {
+                    if (!p.swinging && !Mekanism.playerState.isFlamethrowerOn(p)) {
+                        ItemStack currentItem = p.getMainHandItem();
+                        if (!currentItem.isEmpty() && currentItem.getItem() instanceof ItemFlamethrower && ChemicalUtil.hasGas(currentItem)) {
+                            Pos3D flameVec;
+                            boolean rightHanded = p.getMainArm() == HumanoidArm.RIGHT;
+                            if (player == p && minecraft.options.getCameraType().isFirstPerson()) {
+                                flameVec = new Pos3D(1, 1, 1)
+                                      .multiply(p.getViewVector(renderTickTime))
+                                      .yRot(rightHanded ? 15 : -15)
+                                      .translate(0, p.getEyeHeight() - 0.1, 0);
+                            } else {
+                                double flameXCoord = rightHanded ? -0.2 : 0.2;
+                                double flameYCoord = 1;
+                                double flameZCoord = 1.2;
+                                if (p.isCrouching()) {
+                                    flameYCoord -= 0.65;
+                                    flameZCoord -= 0.15;
                                 }
-                                Vec3 motion = p.getDeltaMovement();
-                                Vec3 flameMotion = new Vec3(motion.x(), p.isOnGround() ? 0 : motion.y(), motion.z());
-                                Vec3 mergedVec = p.position().add(flameVec);
-                                world.addParticle(MekanismParticleTypes.JETPACK_FLAME.get(), mergedVec.x, mergedVec.y, mergedVec.z, flameMotion.x,
-                                      flameMotion.y, flameMotion.z);
+                                flameVec = new Pos3D(flameXCoord, flameYCoord, flameZCoord).yRot(p.yBodyRot);
                             }
+                            Vec3 motion = p.getDeltaMovement();
+                            Vec3 flameMotion = new Vec3(motion.x(), p.isOnGround() ? 0 : motion.y(), motion.z());
+                            Vec3 mergedVec = p.position().add(flameVec);
+                            world.addParticle(MekanismParticleTypes.JETPACK_FLAME.get(), mergedVec.x, mergedVec.y, mergedVec.z, flameMotion.x,
+                                  flameMotion.y, flameMotion.z);
                         }
                     }
                 }
+            }
 
-                if (MekanismAPI.getRadiationManager().isRadiationEnabled() && MekanismUtils.isPlayingMode(player)) {
-                    player.getCapability(Capabilities.RADIATION_ENTITY).ifPresent(c -> {
-                        double radiation = c.getRadiation();
-                        double severity = RadiationScale.getScaledDoseSeverity(radiation) * 0.8;
-                        if (prevRadiation < severity) {
-                            prevRadiation = Math.min(severity, prevRadiation + 0.01);
-                        }
-                        if (prevRadiation > severity) {
-                            prevRadiation = Math.max(severity, prevRadiation - 0.01);
-                        }
-                        if (severity > RadiationManager.BASELINE) {
-                            int effect = (int) (prevRadiation * 255);
-                            int color = (0x701E1E << 8) + effect;
-                            MekanismRenderer.renderColorOverlay(matrix, 0, 0, minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight(), color);
-                        }
-                    });
-                }
+            if (MekanismAPI.getRadiationManager().isRadiationEnabled() && MekanismUtils.isPlayingMode(player)) {
+                player.getCapability(Capabilities.RADIATION_ENTITY).ifPresent(c -> {
+                    double radiation = c.getRadiation();
+                    double severity = RadiationScale.getScaledDoseSeverity(radiation) * 0.8;
+                    if (prevRadiation < severity) {
+                        prevRadiation = Math.min(severity, prevRadiation + 0.01);
+                    }
+                    if (prevRadiation > severity) {
+                        prevRadiation = Math.max(severity, prevRadiation - 0.01);
+                    }
+                    if (severity > RadiationManager.BASELINE) {
+                        int effect = (int) (prevRadiation * 255);
+                        int color = (0x701E1E << 8) + effect;
+                        MekanismRenderer.renderColorOverlay(matrix, 0, 0, minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight(), color);
+                    }
+                });
             }
         }
     }

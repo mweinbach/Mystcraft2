@@ -4,10 +4,10 @@
  */
 package ports.mekanism.fabric.mixin.client;
 
-import ports.mekanism.lib.client.extensions.IForgeParticleEngine;
+import ports.mekanism.fabric.client.extensions.vanilla.IMekParticleEngine;
 import net.minecraft.client.particle.ParticleEngine;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(ParticleEngine.class)
-public abstract class ParticleEngineMixin implements IForgeParticleEngine {
+public abstract class ParticleEngineMixin implements IMekParticleEngine {
 }

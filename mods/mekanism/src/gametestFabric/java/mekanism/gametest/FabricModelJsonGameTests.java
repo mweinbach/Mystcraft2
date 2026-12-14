@@ -15,7 +15,7 @@ import java.util.Map;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
-import ports.mekanism.lib.client.model.ModelLoaderKey;
+import ports.mekanism.fabric.client.model.ModelLoaderKey;
 
 /**
  * The port reads the Forge {@code loader} key of every model JSON, from every mod. In Tekxit 4 it failed the models of

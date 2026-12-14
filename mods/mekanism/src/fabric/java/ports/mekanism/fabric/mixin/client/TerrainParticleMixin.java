@@ -4,10 +4,10 @@
  */
 package ports.mekanism.fabric.mixin.client;
 
-import ports.mekanism.lib.client.extensions.IForgeTerrainParticle;
+import ports.mekanism.fabric.client.extensions.vanilla.IMekTerrainParticle;
 import net.minecraft.client.particle.TerrainParticle;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(TerrainParticle.class)
-public abstract class TerrainParticleMixin implements IForgeTerrainParticle {
+public abstract class TerrainParticleMixin implements IMekTerrainParticle {
 }

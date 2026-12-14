@@ -25,17 +25,17 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ports.mekanism.lib.client.extensions.IForgeBlockModel;
-import ports.mekanism.lib.client.model.ExtendedBlockModelJson;
-import ports.mekanism.lib.client.model.SimpleModelState;
-import ports.mekanism.lib.client.model.geometry.BlockGeometryBakingContext;
+import ports.mekanism.fabric.client.extensions.vanilla.IMekBlockModel;
+import ports.mekanism.fabric.client.model.ExtendedBlockModelJson;
+import ports.mekanism.fabric.client.model.SimpleModelState;
+import ports.mekanism.fabric.client.model.geometry.BlockGeometryBakingContext;
 
 /**
  * Gives every block model the Forge geometry context Forge keeps in {@code BlockModel.customData}, and bakes and
  * collects the textures of models with custom geometry through it.
  */
 @Mixin(BlockModel.class)
-public abstract class BlockModelMixin implements IForgeBlockModel {
+public abstract class BlockModelMixin implements IMekBlockModel {
 
     private static final String mekanism$BAKE = "bake(Lnet/minecraft/client/resources/model/ModelBakery;Lnet/minecraft/client/renderer/block/model/BlockModel;Ljava/util/function/Function;Lnet/minecraft/client/resources/model/ModelState;Lnet/minecraft/resources/ResourceLocation;Z)Lnet/minecraft/client/resources/model/BakedModel;";
 

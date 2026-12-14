@@ -4,10 +4,10 @@
  */
 package ports.mekanism.fabric.mixin.client;
 
-import ports.mekanism.lib.client.extensions.IForgeScreen;
+import ports.mekanism.fabric.client.extensions.vanilla.IMekScreen;
 import net.minecraft.client.gui.screens.Screen;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(Screen.class)
-public abstract class ScreenMixin implements IForgeScreen {
+public abstract class ScreenMixin implements IMekScreen {
 }
