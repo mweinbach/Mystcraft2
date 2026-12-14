@@ -73,6 +73,19 @@ Merged like the eight modules above, with upstream packages and namespaces; prov
   Mekanism and Redstone Arsenal (the integrations for Forge-only mods are not shipped). `ThermalIntegrationGameTests`
   cover registration, tags, recipes, compat gating and the config file.
 
+Optional integrations (all shipped in Tekxit 4; GameTests cover each with the mod loaded):
+
+- **Trinkets** 3.4.2: the satchel, potion quiver, flux capacitor, flux magnet, fluid reservoir and potion infuser go in
+  Trinkets slots (back, belt and a `chest/charm` slot the port adds) and work there; Redstone Arsenal's flux shielding
+  and CoFH quivers are found in them, as upstream did with Curios.
+- **Reach Entity Attributes** (nested in Create Fabric) and **Pehkui**: Ensorcellation's Reach and the Flux Trident's
+  attack range use REA's attributes when it is installed and CoFH's own reach hooks otherwise; Pehkui's reach scales
+  apply on top.
+- **Create** and **Farmer's Delight [Fabric]**: Thermal Integration's compat recipes.
+
+CoFH Core also exposes Fabric events for shield blocks (partial blocks), projectile impacts and death drops
+(`cofh.lib.api.event`).
+
 ## Layout
 
 - `src/main/java`, `src/main/resources`: upstream sources and assets, edited where Forge was used.
@@ -107,3 +120,10 @@ python3 mods/thermal/scripts/generate_duct_textures.py --check
 python3 mods/thermal/scripts/generate_td_recipes.py --check
 ./scripts/gradle.sh -p mods/thermal/fabric runGametest
 ```
+
+Development runs can add optional mods: `-PwithTrinkets`, `-PwithPehkui`, `-PwithReachEntityAttributes`,
+`-PwithCreate` (Create Fabric 0.5.1-i with its nested libraries, including Porting Lib and Reach Entity Attributes) and
+`-PwithFarmersDelight`; `-PwithItemAlchemy -PwithProjectE` run the live EMC audit. Pehkui 3.8.3 does not start in a
+Mojang-mapped run by itself; the GameTest mod carries a development-only shim mixin for it. `runAddonShowcaseClient`
+opens a development client that photographs the CoFH add-ons' renderers, HUD, FOV, creative tabs and tooltips
+(`-PshowcaseDir=<dir>`; not in the jar).

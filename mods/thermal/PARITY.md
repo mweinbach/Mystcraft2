@@ -16,8 +16,9 @@ come.
   `ThermalAddonGameTests` (registration, recipes, powered CoFH rails, crop and mushroom soils, grass seed drops, drill
   harvest level), but not played through. Their gaps:
   - Upstream left the Flux Pump, Flux Grapple and wireless charger unregistered; they are not ported.
-  - The quiver, capacitor, magnet and reservoir work from the inventory only; upstream's Curios (worn slot) support is
-    gone, as for the satchel.
+  - The quiver, capacitor, magnet, reservoir and potion infuser work from Trinkets slots when Trinkets is installed
+    (quiver: back or belt; the others: a `chest/charm` slot the port adds), as upstream did from Curios slots, and from
+    the inventory otherwise. The capacitor and reservoir also fill items worn in Trinkets slots.
   - Energy, fluid and TNT minecarts expose no Fabric storages to other mods (upstream offered entity capabilities); a
     cart's own interface and its pickup item work.
   - The Flux Drill and Saw no longer answer Forge `ToolAction` queries (other mods asking "can this dig or strip?").
@@ -29,7 +30,10 @@ come.
   charge bench, hive extractor and soil infuser are craftable, but they have not been played through. The rockwool
   centrifuge recipes stay off, as upstream.
 - **Recipe viewers.** Upstream's JEI plugin is Forge-only and was dropped; no EMI/REI/JEI-Fabric categories yet.
-- **Curios.** The satchel's Curios slot and Curios-based pickup are gone (no Curios on 1.19.2 Fabric).
+- **Curios → Trinkets.** With Trinkets (optional, 3.4.2) the satchel goes in the back or belt slot and picks up items
+  there. Curios' `charm` slot type has no Trinkets counterpart, so the port adds `chest/charm` (another mod adding a
+  charm slot in a different group gives players two). Trinkets has no cosmetic slots or per-slot render toggle; worn
+  items are not drawn on the player (upstream drew none either).
 - **Quark and Patchouli** integration: recipes gated on them stay disabled; the guidebook recipe needs Patchouli.
 - **Fog.** Upstream's fluid fog colors and densities (Forge client fluid extensions) are not applied yet.
 - **Boats in modded fluids**: vanilla only floats boats on water.
@@ -42,45 +46,68 @@ come.
 ## CoFH add-ons
 
 Status: **in progress**, like the rest of the jar. Every add-on compiles, its data loads and its GameTests pass (see
-[`README.md`](README.md#cofh-add-ons) for what each covers), but none has been played through, and client-side behaviour
-(renderers, HUD overlays, tooltips, FOV, key handling, elytra flight) has no automated coverage.
+[`README.md`](README.md#cofh-add-ons) for what each covers); none has been played through. Client rendering was checked
+once in the dev client (`runAddonShowcaseClient`): all 15 Archer's Paradox arrows in flight and stuck in blocks, the
+flux arrow, the thrown and held Flux Trident (third and first person), flux armor and the Flux Elytra wings, the nine
+Tools Complement armor sets, the Flux Shield, Bow and Crossbow poses, the flux shielding HUD row, Phalanx's FOV, the
+creative tabs and tooltips (no untranslated keys on the 178 add-on items). Flux Elytra fall-flying and first-person bow
+views were not photographed.
+
+Optional integrations, each tested with the mod in the GameTest run (Tekxit 4 ships all of them):
+
+- **Trinkets** (`-PwithTrinkets`): worn-slot support in place of upstream's Curios, see below and the Thermal bullets
+  above.
+- **Reach Entity Attributes** (nested in Create Fabric; `-PwithReachEntityAttributes`) and **Pehkui**
+  (`-PwithPehkui`): Ensorcellation's Reach and the Flux Trident's attack range.
+- **Create** (`-PwithCreate`) and **Farmer's Delight [Fabric]** (`-PwithFarmersDelight`): Thermal Integration's compat
+  recipes.
 
 ### Tools Complement
 
 - Upstream's tool and armor config groups are commented out upstream; every tool and armor flag is on, as upstream.
-- Mobs holding a hammer do not disable shields: vanilla's `Mob#maybeDisableShield` only checks axes. Players' hammer
-  attacks do (`PlayerMixin`).
 
 ### Thermal Integration
 
-- Not shipped, because the integrated mods have no Fabric 1.19.2 release: Biomes O' Plenty, Dyenamics, Immersive
-  Engineering (and `create_ie`), Mystical Agriculture, Quark, Refined Storage, Tinkers' Construct (and `tconstruct_ie`).
-- The Create, Farmer's Delight and Mekanism recipes load only when that mod is installed and its config switch is on;
-  they have not been tested with those mods installed (Create Fabric and Farmer's Delight Fabric are assumed to keep the
-  Forge item and fluid ids). EMC counts them as not loaded.
+- Not shipped, because the integrated mods have no Fabric 1.19.2 release on Modrinth or CurseForge (checked 2026-12;
+  Biomes O' Plenty's Fabric builds start at 1.20.1, Refined Storage's at 1.21.1, the others have none, and none is in
+  Tekxit 4): Biomes O' Plenty, Dyenamics, Immersive Engineering (and `create_ie`), Mystical Agriculture, Quark,
+  Refined Storage, Tinkers' Construct (and `tconstruct_ie`).
+- The Create (Create Fabric 0.5.1-i) and Farmer's Delight [Fabric] 1.3.10.2 recipes are tested with those mods loaded
+  (`ThermalIntegrationCompatGameTests`: each loads only with its mod, and every ingredient, fluid and result resolves).
+  With Farmer's Delight but no mod providing a milk fluid (Create's Milk Lib does), the milk bottle recipe stays out.
+  The Mekanism recipes are not tested with Mekanism loaded (Thermal's build has no `-PwithMekanism`). EMC counts all
+  three as not loaded.
 
 ### Archer's Paradox
 
 - Upstream has no per-arrow enable flags (only damage, strength, radius and similar options) and no recipe conditions;
-  the port keeps that. Fletcher trades were commented out upstream and are not added.
-- The server config is global (`config/archers_paradox-server.toml`), not per world, and is not synced to clients.
-- No `ProjectileImpactEvent` is posted for the arrows with custom `tick`s, so other mods cannot cancel their impacts.
+  the port keeps that.
+- Not registered because they are unfinished upstream: the quiver (commented out and does not compile upstream; no
+  model, recipe or lang) and fletcher trades (handler body commented out, its config switch missing).
+  `CoFHAddonUnshippedContentGameTests` keeps them out.
+- The server config is global (`config/archers_paradox-server.toml`), not per world, and is not synced to clients
+  (true of every CoFH module's server config in the port); the arrows run on the server, so only a client's tooltip
+  numbers can differ.
 - The Potion Quiver only takes plain arrows, as upstream.
 
 ### Ensorcellation
 
-- Untested in-world: Gourmand, Quick Draw, Trueshot, Angler's Bounty, Hunter's Bounty, Pilfering, Vorpal, Outlaw,
-  Vigilante, Cavalier, Frost Aspect, Magic Edge, Instigating, Bulwark, Phalanx (FOV is client-only), Displacement,
-  Flaming/Chilling Rebuke, Insight, Frost Walker's lava freezing and horse armor, Preservation.
+- Untested in-world: Gourmand, Quick Draw, Trueshot, Angler's Bounty, Hunter's Bounty, Vorpal, Outlaw, Vigilante, Cavalier, Frost
+  Aspect, Magic Edge, Instigating, Bulwark, Displacement, Flaming/Chilling Rebuke, Insight, Frost Walker's lava freezing
+  and horse armor, Preservation.
 - Vanilla enchantments are not replaced in the registry; mods that check `instanceof` against Ensorcellation's override
   classes, or replace the same vanilla enchantments themselves, see the vanilla classes.
-- Reach adds to the block pick range and the server's block break/use distance checks only; there is no reach attribute
-  for other mods to read, and entity reach is unchanged (as upstream's block-reach attribute).
-- Pilfering fires once per right click that reaches the fishing rod (`UseItemCallback`); upstream fired on
-  RightClickBlock, RightClickItem and the client-only RightClickEmpty.
-- Extra death drops (Hunter's Bounty, Outlaw, Vorpal heads) are spawned directly, not added to a drop list other mods
-  can edit; block experience is only changed when it drops through `Block#popExperience`.
-- Shields from other mods that are neither a `ShieldItem` nor use the `BLOCK` animation are not treated as shields.
+- Reach raises Reach Entity Attributes' reach attribute when that mod is installed (Tekxit 4 has it through Create
+  Fabric), as upstream raised Forge's; otherwise CoFH's own hooks add it to the block pick range and the server's block
+  break and use checks, and there is no attribute for other mods to read. With Pehkui, its block reach scale multiplies
+  it. Container distance checks (a chest's 8 blocks) stay vanilla's unless REA is installed. Entity reach is unchanged
+  (as upstream's block-reach attribute).
+- Block experience is only changed when it drops through `Block#popExperience`.
+- Shields from other mods that are neither a `ShieldItem` nor use the `BLOCK` animation are not treated as shields
+  (Forge's `ToolActions.SHIELD_BLOCK`).
+- The `nyi` enchantments (Mob Capture, Prospecting, Smashing, Smelting, Soul Speed override) are unfinished upstream
+  (commented-out 1.16 stubs without effect code; the Soul Speed override is not in upstream's overrides) and stay
+  unregistered.
 - Preservation keeps upstream's cost rule; an item with no prior-work penalty gives a 0-level result, which vanilla's
   anvil does not hand out. Not verified against Forge's anvil.
 - Books for the custom-category enchantments are listed in the creative tab of their base vanilla category (Forge
@@ -88,17 +115,19 @@ Status: **in progress**, like the rest of the jar. Every add-on compiles, its da
 
 ### Redstone Arsenal
 
-- No Curios on Fabric: flux shielding and the Flux Quiver are found in armor slots and the inventory only.
-- The Flux Trident's extra attack reach while charged (Forge's `ATTACK_RANGE` attribute) is dropped.
-- Shields: vanilla always blocks the whole hit, so a partial block from `IShieldItem#onBlock` is not applied (the Flux
-  Shield always blocks fully, as upstream).
-- The flux shielding HUD row is placed from vanilla's right-hand HUD rows; other mods' rows are not accounted for.
-- Other mods cannot cancel Flux Slash or Flux Wrench impacts (no `ProjectileImpactEvent`).
+- Flux shielding and CoFH ammo (the Flux Quiver) are also found in Trinkets slots, as upstream searched Curios slots.
+  Upstream tags no Redstone Arsenal item for a Curios slot and neither does the port, so this covers items a pack tags
+  into a Trinkets slot.
+- Shields: CoFH's `ShieldBlockCallback` (Forge's ShieldBlockEvent) lets shields and other mods block part of a hit,
+  keep the shield undamaged or cancel the block; the Flux Shield always blocks fully, as upstream. The
+  `DAMAGE_BLOCKED_BY_SHIELD` statistic still counts the whole hit.
+- The flux shielding HUD row is placed from vanilla's right-hand HUD rows; Fabric has no shared counter like Forge's
+  `ForgeGui.rightHeight`, so other mods' rows are not accounted for.
 - Uncharged Flux Pickaxe/Hammer/Excavator no longer refuse Forge tool actions (nothing in vanilla asks); their harvest
   checks and dig speeds still need energy.
-- The cape still renders under a worn Flux Elytra (vanilla's `CapeLayer` only hides it for the vanilla elytra).
-- The Flux Hoe is ported but, as upstream, not registered. The Flux Elytra has no EMC (ProjectE leaves the vanilla
-  elytra unvalued).
+- The Flux Hoe is ported but, as upstream, not registered (registration commented out upstream, no recipe, empowered
+  mode without behaviour). The Flux Elytra has no EMC (ProjectE leaves the vanilla elytra unvalued). Its chest texture
+  is transparent and the empowered elytra uses the same wings, as upstream.
 
 ## Thermal Dynamics 1.12 (classic ducts)
 

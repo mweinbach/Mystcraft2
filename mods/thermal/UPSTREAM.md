@@ -55,7 +55,7 @@ Forge API call was rewritten onto vanilla and Fabric API; nothing in the jar ref
 - Item models for items the five mods do not register (biocrude, seed oil and refined biofuel buckets, florb) and
   their `forge:bucket` model loader.
 - `MobEffectEvent.Remove` and `EntityTeleportEvent` posts (no Fabric equivalents for other mods to listen to).
-- Compatibility modules for Forge-only mods (Curios, Quark, Patchouli, JEI plugin, IMC).
+- Compatibility modules for Forge-only mods (Quark, Patchouli, JEI plugin, IMC). Curios became Trinkets (CoFH add-ons section).
 - Thermal Innovation's Flux Pump, Flux Grapple (and its hook entity and renderer) and wireless charger block entity,
   which upstream ships but never registers, and their item models stay unused.
 - The data folders of the three addon modules' `forge` and `thermal` global loot modifiers (replaced in Java, above).
@@ -127,29 +127,34 @@ commented out and every tool and armor flag is switched on in its constructor), 
 | `LivingAttackEvent` (Ensorcellation, Redstone Arsenal) | Each add-on's `LivingEntityMixin`, at the start of `LivingEntity#hurt` on the server |
 | `LivingHurtEvent` / `LivingDamageEvent` | Ensorcellation: `@ModifyArg` on the amount passed to `getDamageAfterArmorAbsorb` and `@ModifyVariable` before `getHealth()` in `LivingEntity#actuallyHurt` and `Player#actuallyHurt`; Redstone Arsenal: `@WrapMethod` around both `actuallyHurt`s |
 | `LivingDeathEvent`, `PlayerEvent.Clone`, `TickEvent.ServerTickEvent` | Fabric `ServerLivingEntityEvents.AFTER_DEATH`, `ServerPlayerEvents.COPY_FROM`, `ServerTickEvents.END_SERVER_TICK` |
-| `LivingDropsEvent` | End of `LivingEntity#dropAllDeathLoot` (extra drops are spawned into the level); Soulbound wraps `Inventory#dropAll` in `Player#dropEquipment` |
+| `LivingDropsEvent` (and Forge's drop capture in `dropAllDeathLoot`) | `cofh.lib.api.event.LivingDropsCallback` over the captured drops: `cofh.core.mixin.LivingDropsMixin` (head and return of `dropAllDeathLoot`) and `EntityDropCaptureMixin` (`@WrapWithCondition` on `addFreshEntity` in `Entity#spawnAtLocation`), driven by `cofh.core.event.LivingDropsEvents`. With Porting Lib installed CoFH fires its event over Porting Lib's capture list instead of capturing itself. Ensorcellation's Hunter's Bounty, Outlaw and Vorpal drops are added to that list, as upstream; Soulbound wraps `Inventory#dropAll` in `Player#dropEquipment` |
 | `LivingExperienceDropEvent`, `BlockEvent.BreakEvent` experience | `getExperienceReward()` in `LivingEntity#dropExperience`; `ServerPlayerGameModeMixin` remembers the breaking player around `Block#playerDestroy` and `BlockMixin` changes the amount in `Block#popExperience` |
 | `LivingEquipmentChangeEvent`, `LivingTickEvent`, `LivingEntityUseItemEvent.Finish`/`.Tick` | Mixins on `LivingEntity#collectEquipmentChanges`, the start of `tick`, `completeUsingItem` and `updateUsingItem` |
 | `ItemFishedEvent`, `PlayerXpEvent.PickupXp` (Ensorcellation) | Ensorcellation's `FishingHookMixin` and `ExperienceOrbMixin` (priority 900, so it runs before CoFH Core's Improved Mending, as upstream's listener priorities did) |
 | `PlayerEvent.BreakSpeed` | `@ModifyReturnValue` on `Player#getDestroySpeed` (Ensorcellation); `BlockBehaviourMixin` in `getDestroyProgress` (Redstone Arsenal's empowered sickle, which needs the position) |
-| `PlayerInteractEvent.RightClickItem/Block/Empty` (Pilfering) | Fabric `UseItemCallback` |
+| `PlayerInteractEvent.RightClickItem/Block/Empty` (Pilfering) | Fabric `UseItemCallback` and `UseBlockCallback` (RightClickEmpty was client-only and did nothing on the server) |
 | `AnvilUpdateEvent` / `AnvilRepairEvent` (Preservation) | `AnvilMenuMixin` in `createResult` and `onTake` |
 | `ComputeFovModifierEvent` (Phalanx) | Client `AbstractClientPlayerMixin` on `getFieldOfViewModifier` |
-| `ForgeMod.REACH_DISTANCE` (Reach) | No reach attribute on Fabric: `MultiPlayerGameModeMixin` (client pick range), `ServerPlayerGameModeMixin` (block break distance) and `ServerGamePacketListenerImplMixin` (block use distance) add the Reach level |
+| `ForgeMod.REACH_DISTANCE` (Ensorcellation Reach) and `ForgeMod.ATTACK_RANGE` (Flux Trident) | `cofh.core.reach.ReachHelper`. With Reach Entity Attributes installed (Create Fabric nests it), upstream's modifiers go on its `reach-entity-attributes:reach` and `:attack_range` attributes (Reach: transient modifier on equipment change; Flux Trident: main-hand item modifier, as upstream), and Pehkui, if installed, scales them. Without REA, `cofh_reach.mixins.json` (package `cofh.core.reach.mixin`; its plugin `ReachMixinPlugin` skips the whole config when REA is loaded) adds the registered bonuses to the client pick ranges (`MultiPlayerGameMode#getPickRange`, `GameRenderer#pick`) and the server checks (`handleUseItemOn`, `handleInteract`, `handleBlockBreakAction`), with MixinExtras `@ModifyExpressionValue`/`@ModifyReturnValue`/`@ModifyVariable` only, which chain with Pehkui's reach injectors. Nothing uses `@ModifyConstant` or `@Redirect` on the vanilla reach constants, which REA claims |
 | CoFH Core `ArrowLooseEvent`/`ArcheryEvents` (Volley, Trueshot, Quick Draw on every valid bow) | Ensorcellation's `BowItemMixin` fires any `ArcheryHelper.validBow` bow with Volley or Trueshot through `ArcheryHelper.fireArrow`, for any arrow; Quick Draw and Volley's invulnerability reset run from Ensorcellation's use-tick and hurt handlers |
 | Archery bow capability (`ArcheryBowItemWrapper`) | `IArcheryBowItem`, implemented by `BowItemCoFH`; `ArcheryHelper` applies its accuracy, damage and velocity modifiers and `onArrowLoosed`, and `BowItemMixin` hands every shot of such a bow to `fireArrow` |
-| Shield capability (`CapabilityShieldItem`, `ShieldBlockEvent`) | `IShieldItem`; `LivingEntityMixin` asks `canBlock` in `isDamageSourceBlocked` and calls `onBlock` where vanilla damages the shield; `PlayerMixin` puts a disabled CoFH shield on cooldown |
+| Shield capability (`CapabilityShieldItem`) and `ShieldBlockEvent` | `IShieldItem`; `LivingEntityMixin` asks `canBlock` in `isDamageSourceBlocked`; `cofh.lib.api.event.ShieldBlockCallback` (blocked damage, `shieldTakesDamage`, cancel) is fired from `LivingEntity#hurt` and `cofh.core.event.ShieldEvents` asks `IShieldItem#onBlock` in its high phase, as upstream, so partial blocks apply; `PlayerMixin` puts a disabled CoFH shield on cooldown |
 | Flux item energy capability (`EnergyContainerItemWrapper`) | `IFluxItem#exposesEnergyStorage()`, so `FabricTransfer.registerItems()` exposes every flux item as a Team Reborn Energy item storage (1 RF = 1 unit, 10000 RF/t); Thermal's charge bench and other mods' chargers fill them |
 | `CapabilityFluxShielding` | `cofh.redstonearsenal.capability.IFluxShieldedItem` (stack-based), implemented by `FluxArmorItem` |
 | `ToolActions` / `canPerformAction` on flux tools | Flux Shield: no `BLOCK` use animation without energy; Flux Sword: Redstone Arsenal's `PlayerMixin` stops an uncharged sword sweeping; Axe/Shovel/Hoe: `useOn` checks energy |
 | `getToolModifiedState`, `BlockToolModificationEvent` (Flux Shovel paths) | Vanilla's strippable, weathering, wax, flattenable and tillable tables; `FluxShovelItem#getFlattenedState` |
+| `ForgeEventFactory.onProjectileImpact` / `ProjectileImpactEvent` | `cofh.lib.api.event.ProjectileImpactCallback` (return true to cancel; MISS is never posted), fired where the add-ons fired Forge's (Phantasmal, Prismarine and Frost Arrow ticks, Flux Slash and Flux Wrench collisions) and where Forge fired it in vanilla ticks (`ArrowImpactMixin`, `ThrowableImpactMixin`, `HurtingProjectileImpactMixin`: `@WrapOperation` on `onHit`) |
+| `Mob#maybeDisableShield` (Forge: `IForgeItem#canDisableShield`, cooldown on the shield used) | `cofh.core.mixin.MobMixin`: CoFH items whose `IItemHooks#canDisableShield` says so (hammers) or axes, against any `ShieldItem`, `IShieldItem` or `BLOCK`-animation item; vanilla's axe-against-vanilla-shield case is left to vanilla |
+| `IForgeItem#damageItem` | `IItemHooks#damageItemCoFH` (renamed: Porting Lib adds `damageItem` to `Item`), asked by `ItemStackMixin` in `hurtAndBreak` for damageable items, as Forge; `IFluxItem` restores upstream's override |
+| Curios (worn slots: `CuriosProxy`/`CuriosIntegration`, IMC slot presets, `data/curios/tags`) | Optional Trinkets 3.4.2: `cofh.core.compat.trinkets.TrinketsProxy`/`TrinketsIntegration` (no-op without Trinkets); slots and tags in `data/trinkets` (back → `chest/back`, belt → `legs/belt`, charm → a new `chest/charm`); the six worn Thermal items get a Trinket that calls `inventoryTick`, as Curios does for every worn stack. `ArcheryHelper.findAmmo`, `FluxShieldingHelper`, the capacitor, the reservoir and the satchel pickup search Trinkets slots where upstream searched Curios slots |
+| Vanilla `CapeLayer` hiding the cape only for the vanilla elytra | `redstone_arsenal` `CapeLayerMixin` (`@WrapOperation` on `ItemStack#is`): the Flux Elytra hides it too |
 | `AttackEntityEvent`, `IForgeItem#onLeftClickEntity` (Flux Trident plunge, Flux Sickle) | Fabric `AttackEntityCallback` |
 | `LivingFallEvent`/`PlayerFlyableFallEvent` (Flux Trident) | `@WrapMethod` around `Player#causeFallDamage` |
 | `IForgeItem#makesPiglinsNeutral` (flux armor) | `PiglinAiMixin` on `PiglinAi.isWearingGold` |
 | `canElytraFly`/`elytraFlightTick` (Flux Elytra) | Fabric `FabricElytraItem#useCustomElytra` |
 | `InputEvent.InteractionKeyMappingTriggered` (flux sword/sickle/trident/crossbow attack key) | Client `MinecraftMixin` in `startAttack` |
 | `EntityRenderersEvent`, `AddLayers`, `RegisterGuiOverlaysEvent`, `IClientItemExtensions` | `EntityRendererRegistry`, `LivingEntityFeatureRendererRegistrationCallback` (Flux Elytra), `HudRenderCallback` (flux shielding), `BuiltinItemRendererRegistry` (Flux Trident) |
-| `forge:separate_transforms` item models (Flux Trident) | `SeparateTransformsModel` geometry loader registered under the same id, and `ItemRendererMixin` swapping in the perspective's model |
+| `forge:separate_transforms` item models (Flux Trident) | `SeparateTransformsModel` geometry loader registered under the same id (`item/generated` parts are expanded with `ItemModelGenerator`, as Forge's `UnbakedGeometryHelper`), and `ItemRendererMixin` swapping in the perspective's model |
 | Forge's renderer treating every `BowItem`/`CrossbowItem` like the vanilla ones | `ItemInHandRendererBowMixin` and `PlayerRendererMixin` |
 | `FishingHook#shouldStopFishing` (made public and overridden by `FluxFishingHook`) | `FishingHookMixin` keeps a hook alive while a `FishingRodItemCoFH` is held |
 | `IForgeMobEffect#getCurativeItems` (Archer's Paradox training effects) | `IMilkImmuneEffect`; `MilkBucketItemMixin` keeps those effects when milk is drunk |
@@ -175,13 +180,18 @@ commented out and every tool and armor flag is switched on in its constructor), 
   and config switches for Biomes O' Plenty, Dyenamics, Immersive Engineering, Mystical Agriculture, Quark, Refined Storage
   and Tinkers' Construct (and `create_ie`, `tconstruct_ie`) are not copied. The uranium and aluminum textures upstream
   ships for its commented-out metal sets stay unused.
+- `bottler_farmersdelight_milk_bottle` and `bottler_create_sweet_roll` also require a fluid in `forge:milk`
+  (`fabric:tags_populated`): Forge always had a milk fluid, Fabric only when a mod such as Create (Milk Lib) adds one.
+  `generate_fabric_tags.py` also bridges `forge:` tags that recipes reference but neither Forge nor Thermal defines
+  (`forge:nuggets/zinc` → `c:zinc_nuggets`). `CropBlockMushroom#mayPlaceOn` is public, because Porting Lib (nested in
+  Create) widens `BushBlock#mayPlaceOn`.
 
 ### Archer's Paradox
 
 - `ArchersParadox` owns `ConfigManager("archers_paradox")` with upstream's per-arrow options.
 - `ArrowItemCoFH#isInfinite` is a plain method (vanilla bows let Infinity cover only `minecraft:arrow`, which matches
   Forge's default for every arrow that does not opt in, i.e. all of them).
-- `ForgeEventFactory.onProjectileImpact` calls in the copied `tick`s (Phantasmal, Prismarine, Frost) are removed.
+- `ForgeEventFactory.onProjectileImpact` calls in the copied `tick`s (Phantasmal, Prismarine, Frost) are `ProjectileImpactCallback`.
 - Removed: `APCommonSetupEvents` (its villager-trade body is commented out upstream), and `QuiverItem`,
   `QuiverContainer`, `QuiverScreen` (commented out and never registered upstream; their texture and lang key stay
   unused, as do those of the unregistered redstone, bonemeal, displacement, magma and glowstone arrows).
@@ -196,18 +206,23 @@ commented out and every tool and armor flag is switched on in its constructor), 
 - Event classes are static handlers called from the hooks in the table, logic kept; `CommonEvents` also holds the
   Reach helpers and CoFH Core's Volley/Quick Draw handlers.
 - The `nyi` package (unregistered upstream) compiles unchanged except two commented-out Forge imports.
+- Reach moved to `cofh.core.reach` (Ensorcellation's own reach mixins removed); `CommonEvents` registers the Reach
+  bonus with `ReachHelper` and, with Reach Entity Attributes, puts upstream's `UUID_ENCH_REACH_DISTANCE` modifier on its
+  reach attribute; its death drops are a `LivingDropsCallback` listener.
+- Lang: Redstone Arsenal and Tools Complement carry the Fabric creative tab key `itemGroup.<modid>.<modid>` beside
+  upstream's, as Archer's Paradox does.
 
 ### Redstone Arsenal
 
 - Registries through `DeferredRegisterCoFH`; `Item.Properties#setNoRepair` dropped (flux items have no durability).
 - `IFluxItem`/`IMultiModeFluxItem`/`FluxArmorItem`: `initCapabilities` became `exposesEnergyStorage()`; Forge's
-  `damageItem` overrides removed (never called on Forge for durability-less items, and a `damageItem` default would
-  clash with the one Porting Lib adds to `Item`). `FluxArmorItem`'s Forge damage methods removed.
+  `damageItem` default restored as `damageItemCoFH` (a `damageItem` default would clash with the one Porting Lib adds
+  to `Item`). `FluxArmorItem`'s Forge damage methods removed.
 - `FluxShieldedEnergyItemWrapper` reads the recharge time from NBT on each call (upstream cached it per capability).
-- `FluxShieldingHelper`: Curios slots dropped. `FluxBowItem`'s Forge `customArrow` call dropped.
+- `FluxShieldingHelper`: Curios slots are Trinkets slots. `FluxBowItem`'s Forge `customArrow` call dropped.
 - `FluxCrossbowItem`/`FluxSickleItem`: `onBlockStartBreak` became vanilla `canAttackBlock`. `FluxTridentItem`:
-  Forge's `ATTACK_RANGE` modifier dropped. `FluxHammerItem`: positional `getSoundType` became `getSoundType()`.
-- Projectiles: `onProjectileImpact` checks removed; `FluxFishingHook#shouldStopFishing` override removed (see table).
+  Forge's `ATTACK_RANGE` modifier is REA's attack range (see table); `getHeldAttackRangeBonus` feeds CoFH's own reach hooks. `FluxHammerItem`: positional `getSoundType` became `getSoundType()`.
+- Projectiles: `onProjectileImpact` checks are `ProjectileImpactCallback.isCanceled`; `FluxFishingHook#shouldStopFishing` override removed (see table).
 - `FluxElytraLayer` draws the elytra model itself; `FluxTridentBEWLR` is a `DynamicItemRenderer`;
   `FluxShieldingOverlay` places its row from vanilla's right-hand HUD rows.
 - Not copied: `capability/CapabilityFluxShielding.java` and the unreferenced `textures/tmp` files.
