@@ -113,8 +113,8 @@ public final class PackValueFiller {
 	}
 
 	/**
-	 * Pack values behind any conversion that makes an item ProjectE valued on its own from newly valued items for less than
-	 * that value.
+	 * Pack values behind any conversion through newly valued items that returns more than it costs: an item ProjectE valued on
+	 * its own made for less than that value, or returned containers worth more than the ingredients.
 	 */
 	static <T> Set<T> findLoopSources(List<RecordedConversion<T>> conversions, Map<T, Long> own, Map<T, Long> values, Set<T> pack) {
 		Map<T, List<RecordedConversion<T>>> producers = new HashMap<>();
@@ -123,10 +123,8 @@ public final class PackValueFiller {
 		}
 		Set<T> culprits = new HashSet<>();
 		for (RecordedConversion<T> conversion : conversions) {
-			long outputValue = own.getOrDefault(conversion.output(), 0L);
-			if (outputValue <= 0) {
-				continue;
-			}
+			//An output ProjectE did not value earns nothing, but the conversion can still profit from its refunds
+			long outputValue = Math.max(0, own.getOrDefault(conversion.output(), 0L));
 			long cost = 0;
 			long refund = 0;
 			boolean priced = true;
@@ -155,8 +153,8 @@ public final class PackValueFiller {
 				}
 			}
 			//Refunds are totalled apart from costs so the ingredients' order cannot change the result
-			cost = cost == Long.MAX_VALUE ? cost : Math.max(0, cost - refund);
-			if (priced && !newIngredients.isEmpty() && cost < saturatedMultiply(outputValue, conversion.outnumber())) {
+			long earned = saturatedAdd(refund, saturatedMultiply(outputValue, conversion.outnumber()));
+			if (priced && !newIngredients.isEmpty() && earned > 0 && cost < earned) {
 				culprits.addAll(packSources(newIngredients, producers, own, values, pack));
 			}
 		}

@@ -150,4 +150,14 @@ class PackValueFillerTest {
 		PackValueFiller.Result<String> result = fill(pack);
 		Assertions.assertEquals(Set.of("a_filled", "z_filled"), result.dropped());
 	}
+
+	@Test
+	@DisplayName("A returned container worth more than the ingredients is dropped even when the output has no value")
+	void dropsProfitableRefundWithUnvaluedOutput() {
+		recorder.setValueBefore("water", 10L);
+		recorder.addConversion(1, "mystery", ingredients("water", 1, "flask", -1));
+		PackValueFiller.Result<String> result = fill(Map.of("flask", 20L));
+		Assertions.assertNull(result.values().get("flask"));
+		Assertions.assertEquals(Set.of("flask"), result.dropped());
+	}
 }
