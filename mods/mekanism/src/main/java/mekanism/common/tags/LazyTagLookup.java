@@ -2,22 +2,21 @@ package mekanism.common.tags;
 
 import mekanism.api.chemical.Chemical;
 import mekanism.api.chemical.ChemicalTags;
+import net.minecraft.core.Registry;
 import net.minecraft.tags.TagKey;
 import net.minecraftforge.common.util.Lazy;
-import net.minecraftforge.registries.IForgeRegistry;
-import net.minecraftforge.registries.tags.ITag;
 
-public record LazyTagLookup<TYPE>(TagKey<TYPE> key, Lazy<ITag<TYPE>> lazyTag) {
+public record LazyTagLookup<TYPE>(TagKey<TYPE> key, Lazy<RegistryTag<TYPE>> lazyTag) {
 
-    public static <TYPE> LazyTagLookup<TYPE> create(IForgeRegistry<TYPE> registry, TagKey<TYPE> key) {
-        return new LazyTagLookup<>(key, Lazy.of(() -> TagUtils.manager(registry).getTag(key)));
+    public static <TYPE> LazyTagLookup<TYPE> create(Registry<TYPE> registry, TagKey<TYPE> key) {
+        return new LazyTagLookup<>(key, Lazy.of(() -> TagUtils.tag(registry, key)));
     }
 
     public static <CHEMICAL extends Chemical<CHEMICAL>> LazyTagLookup<CHEMICAL> create(ChemicalTags<CHEMICAL> registry, TagKey<CHEMICAL> key) {
-        return new LazyTagLookup<>(key, Lazy.of(() -> registry.getManager().orElseThrow().getTag(key)));
+        return new LazyTagLookup<>(key, Lazy.of(() -> TagUtils.tag(registry.getRegistry().orElseThrow(), key)));
     }
 
-    public ITag<TYPE> tag() {
+    public RegistryTag<TYPE> tag() {
         return lazyTag.get();
     }
 

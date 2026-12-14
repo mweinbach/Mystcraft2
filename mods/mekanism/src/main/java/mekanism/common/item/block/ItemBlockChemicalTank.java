@@ -21,13 +21,13 @@ import mekanism.common.util.ChemicalUtil;
 import mekanism.common.util.StorageUtils;
 import mekanism.common.util.text.TextUtils;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.registries.IForgeRegistry;
 import org.jetbrains.annotations.NotNull;
 
 public class ItemBlockChemicalTank extends ItemBlockTooltip<BlockTileModel<TileEntityChemicalTank, Machine<TileEntityChemicalTank>>> implements IItemSustainedInventory {
@@ -68,10 +68,10 @@ public class ItemBlockChemicalTank extends ItemBlockTooltip<BlockTileModel<TileE
         }
     }
 
-    private <CHEMICAL extends Chemical<CHEMICAL>> void fillItemGroup(BooleanSupplier shouldAdd, IForgeRegistry<CHEMICAL> registry, @NotNull NonNullList<ItemStack> items,
+    private <CHEMICAL extends Chemical<CHEMICAL>> void fillItemGroup(BooleanSupplier shouldAdd, Registry<CHEMICAL> registry, @NotNull NonNullList<ItemStack> items,
           long capacity) {
         if (shouldAdd.getAsBoolean()) {
-            for (CHEMICAL type : registry.getValues()) {
+            for (CHEMICAL type : registry) {
                 if (!type.isHidden()) {
                     items.add(ChemicalUtil.getFilledVariant(new ItemStack(this), capacity, type));
                 }

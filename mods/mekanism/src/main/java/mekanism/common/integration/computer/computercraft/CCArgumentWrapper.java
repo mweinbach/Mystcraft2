@@ -42,6 +42,7 @@ import mekanism.common.tile.machine.TileEntityOredictionificator;
 import mekanism.common.util.RegistryUtils;
 import mekanism.common.util.text.InputValidator;
 import net.minecraft.Util;
+import net.minecraft.core.Registry;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.ByteArrayTag;
 import net.minecraft.nbt.ByteTag;
@@ -68,7 +69,6 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.VisibleForTesting;
 
@@ -418,7 +418,7 @@ public class CCArgumentWrapper extends ComputerArgumentHandler<LuaException, Met
         if (rawName instanceof String name) {
             ResourceLocation itemName = ResourceLocation.tryParse(name);
             if (itemName != null) {
-                Item item = ForgeRegistries.ITEMS.getValue(itemName);
+                Item item = Registry.ITEM.get(itemName);
                 if (item != null) {
                     return item;
                 }

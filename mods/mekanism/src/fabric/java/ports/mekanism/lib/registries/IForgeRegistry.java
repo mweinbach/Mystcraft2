@@ -14,7 +14,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import ports.mekanism.lib.registries.tags.ITagManager;
 
 /**
  * A registry as Mekanism reads it. Vanilla registries and every Fabric registry are views over the vanilla
@@ -54,9 +53,6 @@ public interface IForgeRegistry<V> extends Iterable<V> {
 
     @NotNull
     Set<Map.Entry<ResourceKey<V>, V>> getEntries();
-
-    @Nullable
-    ITagManager<V> tags();
 
     @NotNull
     Optional<Holder<V>> getHolder(ResourceKey<V> key);

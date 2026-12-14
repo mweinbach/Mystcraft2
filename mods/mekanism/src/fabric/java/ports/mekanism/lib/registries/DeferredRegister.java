@@ -16,7 +16,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import ports.mekanism.lib.eventbus.api.EventPriority;
 import ports.mekanism.lib.eventbus.api.IEventBus;
 
@@ -29,10 +28,6 @@ public class DeferredRegister<T> {
     private final String modid;
     private final Map<RegistryObject<T>, Supplier<? extends T>> entries = new LinkedHashMap<>();
     private final Set<RegistryObject<T>> entriesView = Collections.unmodifiableSet(entries.keySet());
-    @Nullable
-    private Supplier<RegistryBuilder<?>> registryFactory;
-    @Nullable
-    private IForgeRegistry<T> customRegistry;
     private boolean seenRegisterEvent;
 
     private DeferredRegister(ResourceKey<? extends Registry<T>> registryKey, String modid) {
@@ -65,14 +60,6 @@ public class DeferredRegister<T> {
         return object;
     }
 
-    public Supplier<IForgeRegistry<T>> makeRegistry(Supplier<RegistryBuilder<T>> sup) {
-        if (registryFactory != null) {
-            throw new IllegalStateException("Cannot create a registry for a type that already exists");
-        }
-        registryFactory = (Supplier) sup;
-        return () -> customRegistry != null ? customRegistry : RegistryManager.ACTIVE.getRegistry(registryKey);
-    }
-
     @NotNull
     public TagKey<T> createTagKey(@NotNull String path) {
         return TagKey.create(registryKey, new ResourceLocation(modid, path));
@@ -85,16 +72,6 @@ public class DeferredRegister<T> {
 
     public void register(IEventBus bus) {
         bus.addListener(EventPriority.NORMAL, false, RegisterEvent.class, this::addEntries);
-        if (registryFactory != null) {
-            bus.addListener(EventPriority.NORMAL, false, NewRegistryEvent.class, this::createRegistry);
-        }
-    }
-
-    @SuppressWarnings("unchecked")
-    private void createRegistry(NewRegistryEvent event) {
-        RegistryBuilder<T> builder = (RegistryBuilder<T>) registryFactory.get();
-        builder.setName(registryKey.location());
-        customRegistry = event.create(builder).get();
     }
 
     private void addEntries(RegisterEvent event) {

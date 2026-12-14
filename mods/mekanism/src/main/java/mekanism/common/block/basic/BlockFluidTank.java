@@ -14,6 +14,7 @@ import mekanism.common.util.FluidUtils;
 import mekanism.common.util.WorldUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.Registry;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -25,7 +26,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 
 public class BlockFluidTank extends BlockTileModel<TileEntityFluidTank, Machine<TileEntityFluidTank>> implements IColoredBlock {
@@ -89,7 +89,7 @@ public class BlockFluidTank extends BlockTileModel<TileEntityFluidTank, Machine<
         FluidTankTier tier = Attribute.getTier(this, FluidTankTier.class);
         if (tier == FluidTankTier.CREATIVE && MekanismConfig.general.isLoaded() && MekanismConfig.general.prefilledFluidTanks.get()) {
             int capacity = tier.getStorage();
-            for (Fluid fluid : ForgeRegistries.FLUIDS.getValues()) {
+            for (Fluid fluid : Registry.FLUID) {
                 if (fluid.isSource(fluid.defaultFluidState())) {//Only add sources
                     items.add(FluidUtils.getFilledVariant(new ItemStack(this), capacity, () -> fluid));
                 }

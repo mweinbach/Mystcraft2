@@ -1,5 +1,6 @@
 package mekanism.common.registration.impl;
 
+import net.minecraft.core.Registry;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -18,7 +19,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraftforge.common.ForgeSpawnEggItem;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 
 public class ItemDeferredRegister extends WrappedDeferredRegister<Item> {
@@ -28,7 +28,7 @@ public class ItemDeferredRegister extends WrappedDeferredRegister<Item> {
     private final List<IItemProvider> allItems = new ArrayList<>();
 
     public ItemDeferredRegister(String modid) {
-        super(modid, ForgeRegistries.ITEMS);
+        super(modid, Registry.ITEM);
     }
 
     public static Item.Properties getMekBaseProperties() {

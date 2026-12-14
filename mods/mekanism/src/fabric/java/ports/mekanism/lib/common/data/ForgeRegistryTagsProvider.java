@@ -4,11 +4,11 @@
  */
 package ports.mekanism.lib.common.data;
 
+import net.minecraft.core.Registry;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
 import org.jetbrains.annotations.Nullable;
-import ports.mekanism.lib.registries.IForgeRegistry;
 
 /**
  * Shape of Forge's tag provider for custom registries, so Mekanism's datagen API compiles on Fabric. Mekanism's data
@@ -17,12 +17,12 @@ import ports.mekanism.lib.registries.IForgeRegistry;
 public abstract class ForgeRegistryTagsProvider<T> implements DataProvider {
 
     protected final DataGenerator generator;
-    protected final IForgeRegistry<T> registry;
+    protected final Registry<T> registry;
     protected final String modId;
     @Nullable
     protected final ExistingFileHelper existingFileHelper;
 
-    protected ForgeRegistryTagsProvider(DataGenerator generator, IForgeRegistry<T> registry, String modId, @Nullable ExistingFileHelper existingFileHelper) {
+    protected ForgeRegistryTagsProvider(DataGenerator generator, Registry<T> registry, String modId, @Nullable ExistingFileHelper existingFileHelper) {
         this.generator = generator;
         this.registry = registry;
         this.modId = modId;

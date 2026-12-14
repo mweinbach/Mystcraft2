@@ -95,6 +95,7 @@ import mekanism.common.tags.MekanismTags;
 import mekanism.common.tile.component.TileComponentChunkLoader.ChunkValidationCallback;
 import mekanism.common.tile.machine.TileEntityOredictionificator.ODConfigValueInvalidationListener;
 import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.core.Registry;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.resources.ResourceLocation;
@@ -122,8 +123,6 @@ import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent;
 import net.minecraftforge.fml.event.lifecycle.InterModProcessEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegisterEvent;
 import org.slf4j.Logger;
 
 @Mod(Mekanism.MODID)
@@ -199,31 +198,33 @@ public class Mekanism {
         modEventBus.addListener(this::onConfigLoad);
         modEventBus.addListener(this::imcQueue);
         modEventBus.addListener(this::imcHandle);
-        MekanismItems.ITEMS.register(modEventBus);
-        MekanismBlocks.BLOCKS.register(modEventBus);
+        MekanismItems.ITEMS.register();
+        MekanismBlocks.BLOCKS.register();
         MekanismFluids.FLUIDS.register(modEventBus);
-        MekanismContainerTypes.CONTAINER_TYPES.register(modEventBus);
-        MekanismEntityTypes.ENTITY_TYPES.register(modEventBus);
-        MekanismTileEntityTypes.TILE_ENTITY_TYPES.register(modEventBus);
-        MekanismGameEvents.GAME_EVENTS.register(modEventBus);
-        MekanismSounds.SOUND_EVENTS.register(modEventBus);
-        MekanismParticleTypes.PARTICLE_TYPES.register(modEventBus);
-        MekanismHeightProviderTypes.HEIGHT_PROVIDER_TYPES.register(modEventBus);
-        MekanismIntProviderTypes.INT_PROVIDER_TYPES.register(modEventBus);
-        MekanismPlacementModifiers.PLACEMENT_MODIFIERS.register(modEventBus);
-        MekanismFeatures.FEATURES.register(modEventBus);
-        MekanismFeatures.SETUP_FEATURES.register(modEventBus);
-        MekanismBiomeModifierSerializers.BIOME_MODIFIER_SERIALIZERS.register(modEventBus);
-        MekanismRecipeType.RECIPE_TYPES.register(modEventBus);
-        MekanismRecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
-        MekanismDataSerializers.DATA_SERIALIZERS.register(modEventBus);
-        MekanismGases.GASES.createAndRegisterChemical(modEventBus);
-        MekanismInfuseTypes.INFUSE_TYPES.createAndRegisterChemical(modEventBus);
-        MekanismPigments.PIGMENTS.createAndRegisterChemical(modEventBus);
-        MekanismSlurries.SLURRIES.createAndRegisterChemical(modEventBus);
-        MekanismRobitSkins.ROBIT_SKINS.createAndRegister(modEventBus, builder -> builder.setDefaultKey(rl("robit")));
-        MekanismModules.MODULES.createAndRegister(modEventBus);
-        modEventBus.addListener(this::registerEventListener);
+        MekanismContainerTypes.CONTAINER_TYPES.register();
+        MekanismEntityTypes.ENTITY_TYPES.register();
+        MekanismTileEntityTypes.TILE_ENTITY_TYPES.register();
+        MekanismGameEvents.GAME_EVENTS.register();
+        MekanismSounds.SOUND_EVENTS.register();
+        MekanismParticleTypes.PARTICLE_TYPES.register();
+        MekanismHeightProviderTypes.HEIGHT_PROVIDER_TYPES.register();
+        MekanismIntProviderTypes.INT_PROVIDER_TYPES.register();
+        MekanismPlacementModifiers.PLACEMENT_MODIFIERS.register();
+        MekanismFeatures.FEATURES.register();
+        MekanismFeatures.SETUP_FEATURES.register();
+        MekanismBiomeModifierSerializers.BIOME_MODIFIER_SERIALIZERS.register();
+        MekanismRecipeType.RECIPE_TYPES.register();
+        MekanismRecipeSerializers.RECIPE_SERIALIZERS.register();
+        MekanismDataSerializers.DATA_SERIALIZERS.register();
+        MekanismGases.GASES.createAndRegisterChemical();
+        MekanismInfuseTypes.INFUSE_TYPES.createAndRegisterChemical();
+        MekanismPigments.PIGMENTS.createAndRegisterChemical();
+        MekanismSlurries.SLURRIES.createAndRegisterChemical();
+        MekanismRobitSkins.ROBIT_SKINS.createAndRegister(rl("robit"), false);
+        MekanismModules.MODULES.createAndRegister();
+        registerEmptyChemicals();
+        //Register our custom serializer condition
+        CraftingHelper.register(ModVersionLoadedCondition.Serializer.INSTANCE);
         //Set our version number to match the mods.toml file, which matches the one in our build.gradle
         versionNumber = new Version(ModLoadingContext.get().getActiveContainer());
         packetHandler = new PacketHandler();
@@ -239,17 +240,15 @@ public class Mekanism {
         return instance.packetHandler;
     }
 
-    private void registerEventListener(RegisterEvent event) {
-        //Register the empty chemicals
+    /**
+     * Port: registers the empty chemicals as soon as their registries exist, instead of from Forge's RegisterEvent.
+     */
+    private static void registerEmptyChemicals() {
         ResourceLocation emptyName = rl("empty");
-        event.register(MekanismAPI.gasRegistryName(), emptyName, () -> MekanismAPI.EMPTY_GAS);
-        event.register(MekanismAPI.infuseTypeRegistryName(), emptyName, () -> MekanismAPI.EMPTY_INFUSE_TYPE);
-        event.register(MekanismAPI.pigmentRegistryName(), emptyName, () -> MekanismAPI.EMPTY_PIGMENT);
-        event.register(MekanismAPI.slurryRegistryName(), emptyName, () -> MekanismAPI.EMPTY_SLURRY);
-        //Register our custom serializer condition
-        if (event.getRegistryKey().equals(ForgeRegistries.Keys.RECIPE_SERIALIZERS)) {
-            CraftingHelper.register(ModVersionLoadedCondition.Serializer.INSTANCE);
-        }
+        Registry.register(MekanismAPI.gasRegistry(), emptyName, MekanismAPI.EMPTY_GAS);
+        Registry.register(MekanismAPI.infuseTypeRegistry(), emptyName, MekanismAPI.EMPTY_INFUSE_TYPE);
+        Registry.register(MekanismAPI.pigmentRegistry(), emptyName, MekanismAPI.EMPTY_PIGMENT);
+        Registry.register(MekanismAPI.slurryRegistry(), emptyName, MekanismAPI.EMPTY_SLURRY);
     }
 
     public static ResourceLocation rl(String path) {

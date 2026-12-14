@@ -144,8 +144,10 @@ registration, crafting, block behaviour, baby mobs and balloons) pass on both lo
   afterwards loads its own files even if a server's values were somehow still held. The integrated server's owner
   shares the server's config objects and is sent nothing. No GameTest joins a dedicated server, so this handshake is
   checked by joining one from a client.
-- Tags of Mekanism's own registries (gases, infuse types, pigments, slurries) load from Forge's
-  `tags/<namespace>/<path>` directories; those registries are synced and saved as Forge's are.
+- Mekanism's own registries (gases, infuse types, pigments, slurries, modules, robit skins) are vanilla registries
+  created with Fabric's `FabricRegistryBuilder`, synced and saved as Forge's are. Their tags load from Forge's
+  `tags/<namespace>/<path>` directories (`TagManagerMixin`), so upstream's data is unchanged. Registry ids are the
+  same as on Forge.
 - Chunk tickets. The digital miner, dimensional stabilizer, teleporter and quantum entangloporter use
   `TileComponentChunkLoader`, and any machine with an anchor upgrade does too. Fabric saves those tickets with the
   level and, when the level loads, asks Mekanism to validate them before the chunks are loaded again. The ticket is

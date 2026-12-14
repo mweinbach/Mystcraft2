@@ -21,7 +21,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import ports.mekanism.lib.registries.tags.ITagManager;
 
 /**
  * An in-memory registry without holders or tags, for registries that exist only on one loader (such as Forge's
@@ -116,12 +115,6 @@ public class SimpleForgeRegistry<V> implements IForgeRegistry<V> {
         return entries.entrySet().stream()
               .map(entry -> new AbstractMap.SimpleImmutableEntry<>(ResourceKey.create(key, entry.getKey()), entry.getValue()))
               .collect(Collectors.toUnmodifiableSet());
-    }
-
-    @Nullable
-    @Override
-    public ITagManager<V> tags() {
-        return null;
     }
 
     @NotNull

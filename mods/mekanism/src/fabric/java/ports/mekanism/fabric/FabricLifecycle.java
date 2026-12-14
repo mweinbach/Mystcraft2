@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import mekanism.common.registration.MekanismDeferredRegister;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
@@ -40,7 +41,6 @@ import ports.mekanism.lib.forgespi.language.ModFileScanData;
 import ports.mekanism.lib.event.entity.EntityAttributeCreationEvent;
 import ports.mekanism.lib.registries.ForgeRegistries;
 import ports.mekanism.lib.registries.IForgeRegistry;
-import ports.mekanism.lib.registries.NewRegistryEvent;
 import ports.mekanism.lib.registries.RegisterEvent;
 import ports.mekanism.lib.registries.RegistryManager;
 import ports.mekanism.lib.registries.SimpleForgeRegistry;
@@ -114,7 +114,6 @@ public final class FabricLifecycle {
             CONTAINERS.add(container);
         }
         registerAutomaticSubscribers();
-        postToMods(new NewRegistryEvent(builder -> Platform.backend().createRegistry(builder)));
         registerContent();
         FabricFluidPhysics.registerAll(MODS.stream().map(OwnMod::modId).collect(Collectors.toSet()));
         FabricTransfer.registerBlockEntityLookups(MODS.stream().map(OwnMod::modId).collect(Collectors.toSet()));
@@ -216,8 +215,12 @@ public final class FabricLifecycle {
               .sorted(Comparator.comparing(entry -> entry.getKey().location().toString()))
               .forEachOrdered(entry -> registrars.put(entry.getKey(), entry.getValue()));
 
-        registrars.forEach((key, registrar) -> postToMods(new RegisterEvent(key, registrar)));
+        registrars.forEach(FabricLifecycle::register);
         registerWorldgen();
+        List<ResourceKey<? extends Registry<?>>> missed = MekanismDeferredRegister.unregisteredRegistries();
+        if (!missed.isEmpty()) {
+            throw new IllegalStateException("Mekanism queued entries for registries that were never filled: " + missed);
+        }
     }
 
     /**
@@ -231,7 +234,17 @@ public final class FabricLifecycle {
 
     private static void registerWorldgen(Registry<?> registry) {
         RegistryManager.ACTIVE.add(new VanillaForgeRegistry<>(registry));
-        whileWritable(registry, () -> postToMods(new RegisterEvent(registry.key(), vanilla(registry))));
+        whileWritable(registry, () -> register(registry.key(), vanilla(registry)));
+    }
+
+    /**
+     * Fills one registry: first Mekanism's own registers in the order the mods queued them, then the {@link RegisterEvent}
+     * for the Forge-style registers and listeners still on the port's mirror. Listeners such as screen registration read
+     * the entries Mekanism just registered, as Forge's low-priority listeners did.
+     */
+    private static void register(ResourceKey<? extends Registry<?>> key, RegisterEvent.Registrar registrar) {
+        MekanismDeferredRegister.registerAll(key, registrar::register);
+        postToMods(new RegisterEvent(key, registrar));
     }
 
     /**

@@ -2,14 +2,13 @@ package mekanism.common.registration;
 
 import java.util.function.Supplier;
 import mekanism.api.annotations.NothingNullByDefault;
-import net.minecraftforge.registries.RegistryObject;
 
 @NothingNullByDefault
 public class WrappedRegistryObject<T> implements Supplier<T>, INamedEntry {
 
-    protected RegistryObject<T> registryObject;
+    protected MekanismRegistryEntry<T> registryObject;
 
-    protected WrappedRegistryObject(RegistryObject<T> registryObject) {
+    protected WrappedRegistryObject(MekanismRegistryEntry<T> registryObject) {
         this.registryObject = registryObject;
     }
 

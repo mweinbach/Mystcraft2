@@ -23,7 +23,7 @@ public class CrTGameExpansion {
     @ZenCodeType.Method
     @ZenCodeType.Getter("gases")
     public static Collection<Gas> getGases(Game _this) {
-        return MekanismAPI.gasRegistry().getValues();
+        return MekanismAPI.gasRegistry().stream().toList();
     }
 
     /**
@@ -32,7 +32,7 @@ public class CrTGameExpansion {
     @ZenCodeType.Method
     @ZenCodeType.Getter("infuseTypes")
     public static Collection<InfuseType> getInfuseTypes(Game _this) {
-        return MekanismAPI.infuseTypeRegistry().getValues();
+        return MekanismAPI.infuseTypeRegistry().stream().toList();
     }
 
     /**
@@ -41,7 +41,7 @@ public class CrTGameExpansion {
     @ZenCodeType.Method
     @ZenCodeType.Getter("pigments")
     public static Collection<Pigment> getPigments(Game _this) {
-        return MekanismAPI.pigmentRegistry().getValues();
+        return MekanismAPI.pigmentRegistry().stream().toList();
     }
 
     /**
@@ -50,7 +50,7 @@ public class CrTGameExpansion {
     @ZenCodeType.Method
     @ZenCodeType.Getter("slurries")
     public static Collection<Slurry> getSlurries(Game _this) {
-        return MekanismAPI.slurryRegistry().getValues();
+        return MekanismAPI.slurryRegistry().stream().toList();
     }
 
     /**
@@ -59,7 +59,7 @@ public class CrTGameExpansion {
     @ZenCodeType.Method
     @ZenCodeType.Getter("modules")
     public static Collection<ModuleData<?>> getModules(Game _this) {
-        return MekanismAPI.moduleRegistry().getValues();
+        return MekanismAPI.moduleRegistry().stream().toList();
     }
 
     /**
@@ -68,6 +68,6 @@ public class CrTGameExpansion {
     @ZenCodeType.Method
     @ZenCodeType.Getter("robitSkins")
     public static Collection<RobitSkin> getRobitSkins(Game _this) {
-        return MekanismAPI.robitSkinRegistry().getValues();
+        return MekanismAPI.robitSkinRegistry().stream().toList();
     }
 }
