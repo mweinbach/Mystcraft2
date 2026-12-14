@@ -47,6 +47,10 @@ Forge API call was rewritten onto vanilla and Fabric API; nothing in the jar ref
 
 ## Behaviour fixes
 
+- **Feature flags of the other Thermal modules.** Thermal Core registers the beekeeper, diving and hazmat armor, the
+  elemental and phytogro explosives, the potion augments, the charge bench, the hive extractor and the soil infuser,
+  but upstream only Thermal Innovation, Cultivation and Locomotion turn on the flags their recipes need.
+  `ThermalCore.setFeatureFlags` turns them on here, so they can be crafted without those modules.
 - **Improved Mending with merged experience orbs.** Upstream discarded a merged orb after one pickup, losing the
   rest of its count. The port uses one pickup and keeps the orb until its count runs out, as vanilla does.
 

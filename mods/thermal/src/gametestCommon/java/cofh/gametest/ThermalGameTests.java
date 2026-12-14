@@ -73,6 +73,20 @@ public class ThermalGameTests implements FabricGameTest {
     }
 
     @GameTest (template = EMPTY_STRUCTURE)
+    public void innovationCultivationAndLocomotionRecipesLoad(GameTestHelper helper) {
+
+        // Upstream's other Thermal modules turn these flags on; the port does it in ThermalCore.
+        var recipes = helper.getLevel().getRecipeManager();
+        for (String recipe : List.of("thermal:armor/diving_helmet", "thermal:armor/hazmat_chestplate",
+                "thermal:armor/beekeeper_boots", "thermal:earth_grenade_4", "thermal:fire_tnt", "thermal:phyto_grenade_4",
+                "thermal:augments/potion_amplifier_augment", "thermal:charge_bench", "thermal:device_hive_extractor",
+                "thermal:device_soil_infuser")) {
+            assertTrue(recipes.byKey(id(recipe)).isPresent(), recipe + " did not load");
+        }
+        helper.succeed();
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
     public void cellsExposeFabricStorages(GameTestHelper helper) {
 
         BlockPos energy = new BlockPos(1, 2, 1);
