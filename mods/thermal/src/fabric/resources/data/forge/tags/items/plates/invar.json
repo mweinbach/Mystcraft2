@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:invar_plate",
+    {
+      "id": "#c:invar_plates",
+      "required": false
+    }
+  ]
+}

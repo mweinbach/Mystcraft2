@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:electrum_plate",
+    {
+      "id": "#c:electrum_plates",
+      "required": false
+    }
+  ]
+}

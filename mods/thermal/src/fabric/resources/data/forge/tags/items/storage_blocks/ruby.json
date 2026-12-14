@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:ruby_block",
+    {
+      "id": "#c:ruby_blocks",
+      "required": false
+    }
+  ]
+}

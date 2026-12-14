@@ -30,6 +30,12 @@ public class CoreCommonEvents {
     public static void register() {
 
         ServerTickEvents.START_SERVER_TICK.register(server -> Utils.tickTimeConstants());
+        // Forge: BlockEntity#onLoad.
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((blockEntity, level) -> {
+            if (blockEntity instanceof cofh.core.block.entity.TileCoFH tile) {
+                tile.onLoad();
+            }
+        });
         // Forge: Item#onItemUseFirst, which runs before the targeted block is used.
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             net.minecraft.world.item.ItemStack stack = player.getItemInHand(hand);

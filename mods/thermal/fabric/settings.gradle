@@ -1,0 +1,15 @@
+pluginManagement {
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+rootProject.name = 'thermal-fabric'
+
+// The Fluid Physics library is bundled into this JAR and gives Thermal's fluids Forge FluidType entity physics.
+includeBuild('../../fluidphysics') {
+    dependencySubstitution {
+        substitute module('ports.fluidphysics:fluidphysics-fabric') using project(':')
+    }
+}

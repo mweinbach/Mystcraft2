@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:charcoal_block",
+    {
+      "id": "#c:charcoal_blocks",
+      "required": false
+    }
+  ]
+}

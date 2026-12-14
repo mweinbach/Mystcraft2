@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:lapis_gear",
+    {
+      "id": "#c:lapis_gears",
+      "required": false
+    }
+  ]
+}

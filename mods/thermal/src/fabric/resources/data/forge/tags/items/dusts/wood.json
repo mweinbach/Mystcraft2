@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:sawdust",
+    {
+      "id": "#c:wood_dusts",
+      "required": false
+    }
+  ]
+}

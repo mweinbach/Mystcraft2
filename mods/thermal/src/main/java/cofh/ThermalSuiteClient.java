@@ -15,6 +15,7 @@ public class ThermalSuiteClient implements ClientModInitializer {
     public void onInitializeClient() {
 
         FluidRenderRegistration.registerAll();
+        cofh.lib.client.RenderLayers.register();
 
         ThermalSuite.coreModule.clientSetup();
         ThermalSuite.thermalModule.clientSetup();

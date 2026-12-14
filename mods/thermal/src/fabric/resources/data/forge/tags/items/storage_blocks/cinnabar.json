@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:cinnabar_block",
+    {
+      "id": "#c:cinnabar_blocks",
+      "required": false
+    }
+  ]
+}

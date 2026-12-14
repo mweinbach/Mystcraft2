@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:glowstone",
+    {
+      "id": "#c:glowstone",
+      "required": false
+    }
+  ]
+}

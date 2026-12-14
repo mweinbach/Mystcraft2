@@ -1,4 +1,15 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:not",
+      "value": {
+        "condition": "fabric:all_mods_loaded",
+        "values": [
+          "quark"
+        ]
+      }
+    }
+  ],
   "type": "thermal:press",
   "ingredients": [
     {
@@ -14,14 +25,5 @@
       "count": 9
     }
   ],
-  "energy": 400,
-  "conditions": [
-    {
-      "type": "forge:not",
-      "value": {
-        "type": "quark:flag",
-        "flag": "nether_wart_sack"
-      }
-    }
-  ]
+  "energy": 400
 }

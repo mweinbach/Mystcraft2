@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:apatite_ore",
+    "thermal:deepslate_apatite_ore",
+    {
+      "id": "#c:apatite_ores",
+      "required": false
+    }
+  ]
+}

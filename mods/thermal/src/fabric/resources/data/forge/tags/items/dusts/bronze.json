@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:bronze_dust",
+    {
+      "id": "#c:bronze_dusts",
+      "required": false
+    }
+  ]
+}

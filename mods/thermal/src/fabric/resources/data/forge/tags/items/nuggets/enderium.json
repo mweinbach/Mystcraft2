@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:enderium_nugget",
+    {
+      "id": "#c:enderium_nuggets",
+      "required": false
+    }
+  ]
+}

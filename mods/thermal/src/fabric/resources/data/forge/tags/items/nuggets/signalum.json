@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:signalum_nugget",
+    {
+      "id": "#c:signalum_nuggets",
+      "required": false
+    }
+  ]
+}

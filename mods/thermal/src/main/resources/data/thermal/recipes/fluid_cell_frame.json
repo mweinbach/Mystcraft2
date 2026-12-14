@@ -1,11 +1,11 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "thermal:flag",
+      "condition": "thermal:flag",
       "flag": "fluid_cell_frame"
     }
   ],
+  "type": "minecraft:crafting_shaped",
   "key": {
     "E": {
       "tag": "forge:gears/bronze"

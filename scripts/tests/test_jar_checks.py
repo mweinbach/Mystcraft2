@@ -460,7 +460,7 @@ class RepositoryGateTests(unittest.TestCase):
     def test_every_upstream_layout_port_has_a_gate(self):
         self.assertEqual(GATED_PORTS, sorted(path.parents[1].name for path in (ROOT / 'mods').glob('*/fabric/build.gradle')))
         self.assertEqual(GATED_PORTS, ['advancedgenetics', 'agricraft', 'buildcraft', 'extremereactors', 'gridwright',
-                                       'jurassicraft', 'mekanism', 'mystcraft', 'projecte'])
+                                       'jurassicraft', 'mekanism', 'mystcraft', 'projecte', 'thermal'])
 
     def test_every_gate_calls_the_shared_checks(self):
         for port in GATED_PORTS:

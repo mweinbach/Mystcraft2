@@ -56,6 +56,11 @@ jobs:
         run: python3 mods/mekanism/scripts/generate_fabric_tags.py --check
       - name: Check ProjectE's Fabric tag bridges are up to date
         run: python3 mods/projecte/scripts/generate_fabric_tags.py --check
+      - name: Check the Thermal port's generated Fabric data
+        run: |
+          python3 mods/thermal/scripts/generate_fabric_tags.py --check
+          python3 mods/thermal/scripts/generate_render_layers.py --check
+          python3 mods/thermal/scripts/convert_conditions.py --check
       - name: List Gradle ports
         run: ./gradlew --no-daemon listPorts
 
@@ -87,6 +92,13 @@ jobs:
             reports: |
               mods/extremereactors/fabric/build/gametest-results.xml
               mods/extremereactors/fabric/build/gametest/logs/latest.log
+          - id: thermal
+            kind: split
+            # EMC data is not generated yet (see mods/thermal/PARITY.md), so the EMC mods stay out of the run.
+            emc_props: ""
+            reports: |
+              mods/thermal/fabric/build/gametest-results.xml
+              mods/thermal/fabric/build/gametest/logs/latest.log
           - id: gridwright
             kind: split
             emc_props: -PwithItemAlchemy -PwithProjectE

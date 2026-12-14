@@ -1,11 +1,11 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "thermal:flag",
+      "condition": "thermal:flag",
       "flag": "charge_bench"
     }
   ],
+  "type": "minecraft:crafting_shaped",
   "key": {
     "C": {
       "tag": "forge:storage_blocks/redstone"

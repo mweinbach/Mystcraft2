@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:cinnabar_dust",
+    {
+      "id": "#c:cinnabar_dusts",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:niter_ore",
+    "thermal:deepslate_niter_ore",
+    {
+      "id": "#c:niter_ores",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:iron_dust",
+    {
+      "id": "#c:iron_dusts",
+      "required": false
+    }
+  ]
+}

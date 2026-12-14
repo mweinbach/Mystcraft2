@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:tin_gear",
+    {
+      "id": "#c:tin_gears",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:lead_ingot",
+    {
+      "id": "#c:lead_ingots",
+      "required": false
+    }
+  ]
+}

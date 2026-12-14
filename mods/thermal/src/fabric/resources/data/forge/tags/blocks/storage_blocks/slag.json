@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:slag_block",
+    {
+      "id": "#c:slag_blocks",
+      "required": false
+    }
+  ]
+}

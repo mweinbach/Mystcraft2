@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class EntityMixin implements IPersistentDataHolder {
 
     @Unique
-    private static final String COFH_DATA = "CoFHData";
+    private static final String cofh$DATA_KEY = "CoFHData";
 
     @Unique
     private CompoundTag cofh$persistentData;
@@ -36,15 +36,15 @@ public abstract class EntityMixin implements IPersistentDataHolder {
     private void cofh$savePersistentData(CompoundTag tag, CallbackInfoReturnable<CompoundTag> cir) {
 
         if (cofh$persistentData != null && !cofh$persistentData.isEmpty()) {
-            tag.put(COFH_DATA, cofh$persistentData.copy());
+            tag.put(cofh$DATA_KEY, cofh$persistentData.copy());
         }
     }
 
     @Inject (method = "load", at = @At ("HEAD"))
     private void cofh$loadPersistentData(CompoundTag tag, CallbackInfo ci) {
 
-        if (tag.contains(COFH_DATA, Tag.TAG_COMPOUND)) {
-            cofh$persistentData = tag.getCompound(COFH_DATA);
+        if (tag.contains(cofh$DATA_KEY, Tag.TAG_COMPOUND)) {
+            cofh$persistentData = tag.getCompound(cofh$DATA_KEY);
         }
     }
 

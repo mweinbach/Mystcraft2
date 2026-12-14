@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:sugar_cane_block",
+    {
+      "id": "#c:sugar_cane_blocks",
+      "required": false
+    }
+  ]
+}

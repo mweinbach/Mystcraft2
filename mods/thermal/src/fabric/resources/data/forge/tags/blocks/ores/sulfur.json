@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:sulfur_ore",
+    "thermal:deepslate_sulfur_ore",
+    {
+      "id": "#c:sulfur_ores",
+      "required": false
+    }
+  ]
+}

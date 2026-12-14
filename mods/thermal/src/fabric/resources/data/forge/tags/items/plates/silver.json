@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:silver_plate",
+    {
+      "id": "#c:silver_plates",
+      "required": false
+    }
+  ]
+}

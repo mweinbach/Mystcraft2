@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:electrum_block",
+    {
+      "id": "#c:electrum_blocks",
+      "required": false
+    }
+  ]
+}

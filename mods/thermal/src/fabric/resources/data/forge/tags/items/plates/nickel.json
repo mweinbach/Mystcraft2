@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:nickel_plate",
+    {
+      "id": "#c:nickel_plates",
+      "required": false
+    }
+  ]
+}

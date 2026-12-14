@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:ruby",
+    {
+      "id": "#c:ruby_gems",
+      "required": false
+    }
+  ]
+}

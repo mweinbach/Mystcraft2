@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:electrum_gear",
+    {
+      "id": "#c:electrum_gears",
+      "required": false
+    }
+  ]
+}

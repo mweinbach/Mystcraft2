@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:emerald_gear",
+    {
+      "id": "#c:emerald_gears",
+      "required": false
+    }
+  ]
+}

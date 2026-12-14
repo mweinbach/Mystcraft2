@@ -1,4 +1,10 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "cofh_core:tag_exists",
+      "tag": "forge:armor/nickel"
+    }
+  ],
   "type": "thermal:smelter_recycle",
   "ingredient": {
     "tag": "forge:armor/nickel"
@@ -9,11 +15,5 @@
       "count": 3
     }
   ],
-  "experience": 1.2,
-  "conditions": [
-    {
-      "tag": "forge:armor/nickel",
-      "type": "cofh_core:tag_exists"
-    }
-  ]
+  "experience": 1.2
 }

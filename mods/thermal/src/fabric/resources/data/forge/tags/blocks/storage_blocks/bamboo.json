@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:bamboo_block",
+    {
+      "id": "#c:bamboo_blocks",
+      "required": false
+    }
+  ]
+}

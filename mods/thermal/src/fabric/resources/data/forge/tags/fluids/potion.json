@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "cofh_core:potion",
+    {
+      "id": "#c:potion",
+      "required": false
+    }
+  ]
+}

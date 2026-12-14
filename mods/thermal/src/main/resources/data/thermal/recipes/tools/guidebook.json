@@ -1,4 +1,12 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "patchouli"
+      ]
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
@@ -11,11 +19,5 @@
   "result": {
     "item": "patchouli:guide_book",
     "nbt": "{\"patchouli:book\":\"thermal:guidebook\"}"
-  },
-  "conditions": [
-    {
-      "type": "forge:mod_loaded",
-      "modid": "patchouli"
-    }
-  ]
+  }
 }

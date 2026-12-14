@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:constantan_dust",
+    {
+      "id": "#c:constantan_dusts",
+      "required": false
+    }
+  ]
+}

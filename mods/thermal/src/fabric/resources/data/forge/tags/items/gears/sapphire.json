@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:sapphire_gear",
+    {
+      "id": "#c:sapphire_gears",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:crude_oil",
+    {
+      "id": "#c:crude_oil",
+      "required": false
+    }
+  ]
+}

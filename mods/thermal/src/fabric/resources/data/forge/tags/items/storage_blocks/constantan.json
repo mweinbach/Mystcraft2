@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:constantan_block",
+    {
+      "id": "#c:constantan_blocks",
+      "required": false
+    }
+  ]
+}

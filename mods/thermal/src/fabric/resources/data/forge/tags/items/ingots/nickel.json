@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:nickel_ingot",
+    {
+      "id": "#c:nickel_ingots",
+      "required": false
+    }
+  ]
+}

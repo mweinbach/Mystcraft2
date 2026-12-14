@@ -1,11 +1,11 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "thermal:flag",
+      "condition": "thermal:flag",
       "flag": "basic_explosives"
     }
   ],
+  "type": "minecraft:crafting_shaped",
   "key": {
     "G": {
       "tag": "forge:gunpowder"

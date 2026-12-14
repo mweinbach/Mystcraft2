@@ -1,0 +1,36 @@
+# Thermal Series port: notice and provenance
+
+This directory contains a port of Team CoFH's Thermal Series for Minecraft 1.19.2 from Forge to Fabric.
+
+## Upstream
+
+All code and assets come from Team CoFH's public repositories, branch `1.19.x`:
+
+| Mod | Repository | Revision | Upstream version |
+| --- | --- | --- | --- |
+| CoFH Core | https://github.com/CoFH/CoFHCore | `58b83bd0ef16` | 10.3.x |
+| Thermal Core | https://github.com/CoFH/ThermalCore | `a6844ec60c81` | 10.3.x |
+| Thermal Foundation | https://github.com/CoFH/ThermalFoundation | `55fdee67b26b` | 10.3.x |
+| Thermal Expansion | https://github.com/CoFH/ThermalExpansion | `dd34d744a219` | 10.3.1 |
+| Thermal Dynamics | https://github.com/CoFH/ThermalDynamics | `1cb824003705` | 10.3.1 |
+
+©2012-2021 Cult of the Full Hub / Team CoFH / CoFH. Original authors: King Lemming, covers1624 and the Team CoFH
+contributors.
+
+## License and permission
+
+Team CoFH publishes these repositories under the CoFH "Don't Be a Jerk" License v2 (`LICENSE`, copied verbatim from
+upstream). That license reserves all rights and does not on its own allow redistributing the code in its entirety.
+
+This port is distributed with Team CoFH's permission. On 2026-12-14 the repository owner (Max) asked Team CoFH on the
+CoFH Discord (https://discord.gg/uRKrnbH) whether the Thermal Series could be ported to Fabric in this repository and
+reported that Team CoFH agreed. A copy or link of that message should be added here when available.
+
+Per the license, this port's source stays public in this repository, Team CoFH keeps every right to its code and art,
+and this port claims no ownership of either. Only the Fabric adaptation work (the changes listed in `UPSTREAM.md`)
+was written for this repository.
+
+## Bundled libraries
+
+The Fabric jar nests Team Reborn Energy 2.3.0 (MIT), MixinExtras 0.4.1 (MIT), night-config 3.6.6 (LGPL-3.0) and this
+repository's Fluid Physics library (`mods/fluidphysics`).

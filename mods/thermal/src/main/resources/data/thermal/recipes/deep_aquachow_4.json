@@ -1,11 +1,11 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "thermal:flag",
+      "condition": "thermal:flag",
       "flag": "device_fisher"
     }
   ],
+  "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
       "item": "minecraft:wheat"

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:gunpowder_block",
+    {
+      "id": "#c:gunpowder_blocks",
+      "required": false
+    }
+  ]
+}

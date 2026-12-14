@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:bronze_nugget",
+    {
+      "id": "#c:bronze_nuggets",
+      "required": false
+    }
+  ]
+}

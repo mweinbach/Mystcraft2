@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:enderium_gear",
+    {
+      "id": "#c:enderium_gears",
+      "required": false
+    }
+  ]
+}

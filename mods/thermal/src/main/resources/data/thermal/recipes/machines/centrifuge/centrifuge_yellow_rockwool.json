@@ -1,4 +1,10 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "thermal:flag",
+      "flag": "rockwool"
+    }
+  ],
   "type": "thermal:centrifuge",
   "ingredient": {
     "item": "thermal:yellow_rockwool"
@@ -11,11 +17,5 @@
       "item": "minecraft:yellow_dye"
     }
   ],
-  "energy": 1600,
-  "conditions": [
-    {
-      "flag": "rockwool",
-      "type": "thermal:flag"
-    }
-  ]
+  "energy": 1600
 }

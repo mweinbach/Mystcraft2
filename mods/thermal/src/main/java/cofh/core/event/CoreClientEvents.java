@@ -80,6 +80,13 @@ public class CoreClientEvents {
 
     public static void register() {
 
+        // Forge: BlockEntity#onLoad.
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register((blockEntity, level) -> {
+            if (blockEntity instanceof cofh.core.block.entity.TileCoFH tile) {
+                tile.onLoad();
+            }
+        });
+
         ItemTooltipCallback.EVENT.register(CoreClientEvents::handleItemTooltipEvent);
         ClientTickEvents.END_CLIENT_TICK.register(client -> renderTime++);
         WorldRenderEvents.START.register(context -> renderFrame = context.tickDelta());

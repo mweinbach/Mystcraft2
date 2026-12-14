@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:apatite_block",
+    {
+      "id": "#c:apatite_blocks",
+      "required": false
+    }
+  ]
+}

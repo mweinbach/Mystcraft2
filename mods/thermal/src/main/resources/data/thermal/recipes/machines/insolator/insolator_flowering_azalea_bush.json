@@ -1,4 +1,13 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:not",
+      "value": {
+        "condition": "thermal:flag",
+        "flag": "mod_quark"
+      }
+    }
+  ],
   "type": "thermal:insolator",
   "ingredient": {
     "item": "minecraft:flowering_azalea"
@@ -18,14 +27,5 @@
     }
   ],
   "energy_mod": 3.25,
-  "water_mod": 3.0,
-  "conditions": [
-    {
-      "type": "forge:not",
-      "value": {
-        "type": "thermal:flag",
-        "flag": "mod_quark"
-      }
-    }
-  ]
+  "water_mod": 3.0
 }

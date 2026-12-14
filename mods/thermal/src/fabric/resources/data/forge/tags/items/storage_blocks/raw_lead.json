@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:raw_lead_block",
+    {
+      "id": "#c:raw_lead_blocks",
+      "required": false
+    }
+  ]
+}

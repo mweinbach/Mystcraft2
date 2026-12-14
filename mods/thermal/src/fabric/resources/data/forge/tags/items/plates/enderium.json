@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:enderium_plate",
+    {
+      "id": "#c:enderium_plates",
+      "required": false
+    }
+  ]
+}

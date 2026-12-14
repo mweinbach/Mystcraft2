@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:sulfur_dust",
+    {
+      "id": "#c:sulfur_dusts",
+      "required": false
+    }
+  ]
+}

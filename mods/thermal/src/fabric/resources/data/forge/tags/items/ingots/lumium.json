@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:lumium_ingot",
+    {
+      "id": "#c:lumium_ingots",
+      "required": false
+    }
+  ]
+}

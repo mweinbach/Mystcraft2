@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:sulfur_block",
+    {
+      "id": "#c:sulfur_blocks",
+      "required": false
+    }
+  ]
+}

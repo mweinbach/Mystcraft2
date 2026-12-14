@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:ruby_ore",
+    "thermal:deepslate_ruby_ore",
+    {
+      "id": "#c:ruby_ores",
+      "required": false
+    }
+  ]
+}

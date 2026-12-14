@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:sapphire_block",
+    {
+      "id": "#c:sapphire_blocks",
+      "required": false
+    }
+  ]
+}

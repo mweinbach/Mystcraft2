@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:bronze_ingot",
+    {
+      "id": "#c:bronze_ingots",
+      "required": false
+    }
+  ]
+}

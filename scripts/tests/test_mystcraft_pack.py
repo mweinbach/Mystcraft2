@@ -24,7 +24,7 @@ class PackTests(unittest.TestCase):
     def test_workspace_inventory_includes_every_gameplay_module(self):
         expected = {"advancedgenetics", "agricraft", "bigreactors", "buildcraft", "gridwright", "icbm_port",
                     "jurassicraft", "mekanism", "mekanismadditions", "mekanismgenerators", "mekanismtools",
-                    "mystcraft", "projecte"}
+                    "mystcraft", "projecte", "thermal"}
         entries = [json.loads(src.read_text())["id"] for port in pack.ports.all_ports()
                    for _, src, _ in pack.artifacts(port)]
         self.assertCountEqual(entries, expected)

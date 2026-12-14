@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:signalum_gear",
+    {
+      "id": "#c:signalum_gears",
+      "required": false
+    }
+  ]
+}

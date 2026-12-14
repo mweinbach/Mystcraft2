@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:bronze_gear",
+    {
+      "id": "#c:bronze_gears",
+      "required": false
+    }
+  ]
+}

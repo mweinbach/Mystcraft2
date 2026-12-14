@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:coal_coke_block",
+    {
+      "id": "#c:coal_coke_blocks",
+      "required": false
+    }
+  ]
+}
