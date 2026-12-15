@@ -33,10 +33,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Shearable;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -97,12 +99,8 @@ public class RFSawItem extends EnergyContainerItemAugmentable implements IColora
     @Override
     protected void tooltipDelegate(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, TooltipFlag flagIn) {
 
-        int radius = getMode(stack) * 2 + 1;
-        if (radius <= 1) {
-            tooltip.add(Component.translatable("info.cofh.single_block").withStyle(ChatFormatting.ITALIC));
-        } else {
-            tooltip.add(Component.translatable("info.cofh.area").append(": " + radius + "x" + radius).withStyle(ChatFormatting.ITALIC));
-        }
+        // Port: 1.12's tunnel and 3x3x3 modes follow the square areas (AreaToolModes).
+        tooltip.add(AreaToolModes.describe(getMode(stack), getRadius(stack), true).withStyle(ChatFormatting.ITALIC));
         if (getNumModes(stack) > 1) {
             addModeChangeTooltip(this, stack, worldIn, tooltip, flagIn);
         }
@@ -173,6 +171,27 @@ public class RFSawItem extends EnergyContainerItemAugmentable implements IColora
 
         setActive(stack, entity);
         return true;
+    }
+
+    /**
+     * Port: Thermal Innovation 1.12's Fluxsaw sheared shearable entities on use ({@code itemInteractionForEntity} on
+     * Forge's {@code IShearable}); here vanilla's {@link Shearable} (sheep, mooshrooms, snow golems). Vanilla's
+     * {@code shear} has no fortune parameter, so 1.12's Fortune bonus on wool is not reproduced.
+     */
+    @Override
+    public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity entity, InteractionHand hand) {
+
+        if (!(entity instanceof Shearable shearable) || !hasEnergy(stack) || !shearable.readyForShearing()) {
+            return InteractionResult.PASS;
+        }
+        if (!entity.level.isClientSide) {
+            shearable.shear(SoundSource.PLAYERS);
+            entity.gameEvent(GameEvent.SHEAR, player);
+            if (!player.abilities.instabuild) {
+                extractEnergy(stack, getEnergyPerUse(stack), false);
+            }
+        }
+        return InteractionResult.sidedSuccess(entity.level.isClientSide);
     }
 
     @Override
@@ -309,7 +328,7 @@ public class RFSawItem extends EnergyContainerItemAugmentable implements IColora
     @Override
     public int getNumModes(ItemStack stack) {
 
-        return 1 + getRadius(stack);
+        return AreaToolModes.getNumModes(getRadius(stack));
     }
 
     @Override
@@ -319,12 +338,7 @@ public class RFSawItem extends EnergyContainerItemAugmentable implements IColora
             return;
         }
         player.level.playSound(null, player.blockPosition(), SoundEvents.LEVER_CLICK, SoundSource.PLAYERS, 0.4F, 1.0F - 0.1F * getMode(stack));
-        int radius = getMode(stack) * 2 + 1;
-        if (radius <= 1) {
-            ProxyUtils.setOverlayMessage(player, Component.translatable("info.cofh.single_block"));
-        } else {
-            ProxyUtils.setOverlayMessage(player, Component.translatable("info.cofh.area").append(": " + radius + "x" + radius));
-        }
+        ProxyUtils.setOverlayMessage(player, AreaToolModes.describe(getMode(stack), getRadius(stack), true));
     }
     // endregion
 
@@ -333,7 +347,7 @@ public class RFSawItem extends EnergyContainerItemAugmentable implements IColora
     @Override
     public ImmutableList<BlockPos> getAreaEffectBlocks(ItemStack stack, BlockPos pos, Player player) {
 
-        return AreaEffectHelper.getBreakableBlocksRadius(stack, pos, player, getMode(stack));
+        return AreaToolModes.getAreaEffectBlocks(stack, pos, player, getMode(stack), getRadius(stack), true);
     }
     // endregion
 }

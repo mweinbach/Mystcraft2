@@ -3,6 +3,8 @@ package cofh.thermal.cultivation.init;
 import cofh.core.item.BlockNamedItemCoFH;
 import cofh.core.item.ItemCoFH;
 import cofh.thermal.cultivation.item.JarredItem;
+import cofh.thermal.cultivation.item.HarvestScytheItem;
+import cofh.thermal.cultivation.item.SeedBagItem;
 import cofh.thermal.cultivation.item.WateringCanItem;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -134,6 +136,8 @@ public class TCulItems {
         CreativeModeTab group = THERMAL_TOOLS;
 
         ITEMS.register(ID_WATERING_CAN, () -> new WateringCanItem(new Item.Properties().stacksTo(1).tab(group), 8000).setModId(ID_THERMAL_CULTIVATION));
+        ITEMS.register(ID_HARVEST_SCYTHE, () -> new HarvestScytheItem(new Item.Properties().stacksTo(1).tab(group), 50000, 1000).setModId(ID_THERMAL_CULTIVATION));
+        ITEMS.register(ID_SEED_BAG, () -> new SeedBagItem(new Item.Properties().stacksTo(1).tab(group), 9).setModId(ID_THERMAL_CULTIVATION));
     }
 
 }

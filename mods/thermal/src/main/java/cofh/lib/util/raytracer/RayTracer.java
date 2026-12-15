@@ -1,5 +1,8 @@
 package cofh.lib.util.raytracer;
 
+import cofh.core.reach.ReachHelper;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
@@ -64,7 +67,15 @@ public class RayTracer {
 
     public static double getBlockReachDistance(Player player) {
 
-        return player.getAbilities().instabuild ? 5.0D : 4.5D;
+        // Port: upstream used Forge's Player#getReachDistance (the REACH_DISTANCE attribute, which Reach and the
+        // Excavation Beam raise); here vanilla's pick range plus cofh.core.reach's block reach bonus.
+        double base = player.getAbilities().instabuild ? 5.0D : 4.5D;
+        Attribute attribute = ReachHelper.blockReachAttribute();
+        if (attribute != null) {
+            AttributeInstance instance = player.getAttribute(attribute);
+            return base + (instance == null ? 0.0D : instance.getValue());
+        }
+        return base + ReachHelper.getBlockReachBonus(player);
     }
 
 }
