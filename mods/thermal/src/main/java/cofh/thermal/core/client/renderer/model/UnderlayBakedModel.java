@@ -51,6 +51,12 @@ public class UnderlayBakedModel extends BakedModelWrapper<BakedModel> implements
     }
 
     // region HELPERS
+    /** Whether the level overlay covers each face whole (dynamos' short faces) rather than following its UVs. */
+    protected boolean stretchTierOverlay() {
+
+        return false;
+    }
+
     protected List<BakedQuad> addUnderlayQuads(LinkedList<BakedQuad> quads, @Nullable BlockState state, @Nullable Direction side, @Nonnull RandomSource rand, @Nonnull ModelData extraData, @Nullable RenderType renderType) {
 
         if (side == null || quads.isEmpty()) {
@@ -58,6 +64,12 @@ public class UnderlayBakedModel extends BakedModelWrapper<BakedModel> implements
         }
         BakedQuad baseQuad = quads.get(underlayQuadLevel);
         int sideIndex = side.get3DDataValue();
+
+        // Port: Thermal Expansion 1.12 level overlay.
+        Integer tier = extraData.get(ModelUtils.TIER);
+        if (tier != null && tier > 0) {
+            quads.add(TierOverlays.quad(baseQuad, tier, stretchTierOverlay()));
+        }
 
         // FLUID
         if (extraData.has(ModelUtils.FLUID)) {

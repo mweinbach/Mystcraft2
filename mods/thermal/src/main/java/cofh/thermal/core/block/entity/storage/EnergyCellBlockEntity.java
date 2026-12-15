@@ -224,6 +224,13 @@ public class EnergyCellBlockEntity extends StorageCellBlockEntity implements ITi
     }
 
     // region AUGMENTS
+    /** Port: modern cell; the Integral Component mapping. */
+    @Override
+    public cofh.thermal.lib.util.ThermalTiers.Profile tierProfile() {
+
+        return cofh.thermal.lib.util.ThermalTiers.INTEGRAL;
+    }
+
     @Override
     protected Predicate<ItemStack> augValidator() {
 

@@ -29,6 +29,8 @@ public class ModelUtils {
     public static final ModelProperty<FluidStack> FLUID = new ModelProperty<>();
     public static final ModelProperty<Integer> LEVEL = new ModelProperty<>();
     public static final ModelProperty<byte[]> SIDES = new ModelProperty<>();
+    /** Port: Thermal Expansion 1.12 level overlay of a block (1-4 Hardened..Resonant, 5 Creative; absent for Basic). */
+    public static final ModelProperty<Integer> TIER = new ModelProperty<>();
     public static final ModelProperty<ResourceLocation> UNDERLAY = new ModelProperty<>();
 
     public static class WrappedBakedModelBuilder {

@@ -172,8 +172,25 @@ public final class RegistrationHelper {
 
     public static void registerAugmentableBlock(String name, Supplier<Block> sup, IntSupplier numSlots, BiPredicate<ItemStack, List<ItemStack>> validAugment, CreativeModeTab group, Rarity rarity, Supplier<Boolean> showInGroups, String modId) {
 
+        registerAugmentableBlock(null, name, sup, numSlots, validAugment, group, rarity, showInGroups, modId);
+    }
+
+    /** Port: an augmentable block whose item has Thermal Expansion 1.12 levels of the given kind. */
+    public static void registerAugmentableBlock(cofh.thermal.lib.util.ThermalTiers.Profile tierProfile, String name, Supplier<Block> sup, IntSupplier numSlots, BiPredicate<ItemStack, List<ItemStack>> validAugment, Supplier<Boolean> showInGroups) {
+
+        registerAugmentableBlock(tierProfile, name, sup, numSlots, validAugment, THERMAL_DEVICES, Rarity.COMMON, showInGroups, ID_THERMAL);
+    }
+
+    /** Port: an augmentable block whose item has Thermal Expansion 1.12 levels of the given kind. */
+    public static void registerAugmentableBlock(cofh.thermal.lib.util.ThermalTiers.Profile tierProfile, String name, Supplier<Block> sup, IntSupplier numSlots, BiPredicate<ItemStack, List<ItemStack>> validAugment, Supplier<Boolean> showInGroups, String modId) {
+
+        registerAugmentableBlock(tierProfile, name, sup, numSlots, validAugment, THERMAL_DEVICES, Rarity.COMMON, showInGroups, modId);
+    }
+
+    public static void registerAugmentableBlock(cofh.thermal.lib.util.ThermalTiers.Profile tierProfile, String name, Supplier<Block> sup, IntSupplier numSlots, BiPredicate<ItemStack, List<ItemStack>> validAugment, CreativeModeTab group, Rarity rarity, Supplier<Boolean> showInGroups, String modId) {
+
         BLOCKS.register(name, sup);
-        ITEMS.register(name, (Supplier<Item>) () -> new BlockItemAugmentable(BLOCKS.get(name), new Item.Properties().tab(group).rarity(rarity)).setNumSlots(numSlots).setAugValidator(validAugment).setShowInGroups(showInGroups).setModId(modId));
+        ITEMS.register(name, (Supplier<Item>) () -> new BlockItemAugmentable(BLOCKS.get(name), new Item.Properties().tab(group).rarity(rarity)).setNumSlots(numSlots).setAugValidator(validAugment).setTierProfile(tierProfile).setShowInGroups(showInGroups).setModId(modId));
     }
     // endregion
 

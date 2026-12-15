@@ -25,6 +25,7 @@ public class EnergyMinecartItem extends AugmentableMinecartItem implements IFlex
     public EnergyMinecartItem(Properties builder) {
 
         super(EnergyMinecart::new, builder);
+        tierProfile = cofh.thermal.lib.util.ThermalTiers.INTEGRAL; // Port: took Integral Components; now has levels.
         setEnchantability(10);
     }
 

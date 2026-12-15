@@ -441,7 +441,10 @@
     "thermalexpansion:frame_cell_signalum": "1.12 classic-crafting cell frame: its recipes load only with the ClassicCrafting option (off by default), so it has no default recipe to price it.",
     "thermalexpansion:frame_cell_signalum_filled": "1.12 classic-crafting cell frame: its recipes load only with the ClassicCrafting option (off by default), so it has no default recipe to price it.",
     "thermalexpansion:frame_cell_resonant": "1.12 classic-crafting cell frame: its recipes load only with the ClassicCrafting option (off by default), so it has no default recipe to price it.",
-    "thermalexpansion:frame_cell_resonant_filled": "1.12 classic-crafting cell frame: its recipes load only with the ClassicCrafting option (off by default), so it has no default recipe to price it."
+    "thermalexpansion:frame_cell_resonant_filled": "1.12 classic-crafting cell frame: its recipes load only with the ClassicCrafting option (off by default), so it has no default recipe to price it.",
+    "thermal:upgrade_augment_1": "Deprecated Integral Component: no recipe, and it turns into its Thermal Foundation kit in a player's inventory (block levels replace Integral Components).",
+    "thermal:upgrade_augment_2": "Deprecated Integral Component: no recipe, and it turns into its Thermal Foundation kit in a player's inventory (block levels replace Integral Components).",
+    "thermal:upgrade_augment_3": "Deprecated Integral Component: no recipe, and it turns into its Thermal Foundation kit in a player's inventory (block levels replace Integral Components)."
   },
   "conversions": [
     {

@@ -559,5 +559,16 @@
   "info.thermalexpansion.emi.tesseract.2": "Public Tesseracts share one list of frequencies; private, friends and team Tesseracts use their owner's own. Name frequencies in the Tesseract's screen; the names are saved with the world.",
   "info.cofh.tutorial.tabRedstone": "The Redstone Control tab configures how this device reacts to redstone signals.",
   "info.cofh.tutorial.tabConfiguration.2": "The Configuration tab determines the operation modes for this device.",
-  "info.cofh.tutorial.tabSecurity": "The Security tab allows the owner to control who can access this device."
+  "info.cofh.tutorial.tabSecurity": "The Security tab allows the owner to control who can access this device.",
+  "info.thermalexpansion.emi.tiers.machine": "Machines have Thermal Expansion 1.12's levels: Upgrade and Conversion Kits raise a placed machine in place (broken machines keep their level). Each level scales RF/t (speed), energy storage and transfer, and unlocks augment slots:",
+  "info.thermalexpansion.emi.tiers.dynamo": "Dynamos have Thermal Expansion 1.12's levels: Upgrade and Conversion Kits raise a placed dynamo in place (broken dynamos keep their level). Each level scales RF/t generation, energy storage and transfer, and unlocks augment slots:",
+  "info.thermalexpansion.emi.tiers.integral": "These blocks and items took Integral Components, which levels replace: Upgrade and Conversion Kits raise a placed block, or an item in a crafting grid. Each level scales the base attributes like the matching Integral Component (Hardened 2x, Reinforced 3x, Resonant 4x):",
+  "info.thermalexpansion.emi.tiers.augments": "%s augments",
+  "info.thermalexpansion.emi.tiers.creative.machine": "Resonant stats, never runs out of energy (Creative Conversion Kit).",
+  "info.thermalexpansion.emi.tiers.creative.dynamo": "Resonant stats, generates its full output without fuel (Creative Conversion Kit).",
+  "info.thermalexpansion.emi.tiers.creative.integral": "Resonant stats (Creative Conversion Kit).",
+  "info.thermalexpansion.upgrade_augment.deprecated": "Integral Components are replaced by levels. In your inventory this becomes a %s.",
+  "info.thermalexpansion.emi.tiers.header.machine": "Machine levels (power, storage):",
+  "info.thermalexpansion.emi.tiers.header.dynamo": "Dynamo levels (power, storage):",
+  "info.thermalexpansion.emi.tiers.header.integral": "Levels (base attributes):"
 }

@@ -172,7 +172,20 @@ public class DeviceRockGenTile extends DeviceBlockEntity implements ITickableTil
             return;
         }
         process = processMax;
-        outputSlot.modify((int) (genAmount * baseMod));
+        // Port: 1.12 Extruder levels scale the rate by 1.5x steps; the fraction carries over to the next cycle.
+        genRemainder += genAmount * baseMod;
+        int amount = (int) genRemainder;
+        genRemainder -= amount;
+        outputSlot.modify(amount);
+    }
+
+    protected float genRemainder;
+
+    /** Port: modern's Igneous Extruder took only Integral Components, which are now its level; no augment fits. */
+    @Override
+    public int getActiveAugmentSlots() {
+
+        return 0;
     }
 
     @Nonnull
@@ -280,6 +293,13 @@ public class DeviceRockGenTile extends DeviceBlockEntity implements ITickableTil
     // endregion
 
     // region AUGMENTS
+    /** The Igneous Extruder is 1.12's Igneous Extruder machine: its levels scale the output rate. */
+    @Override
+    public cofh.thermal.lib.util.ThermalTiers.Profile tierProfile() {
+
+        return cofh.thermal.lib.util.ThermalTiers.MACHINE;
+    }
+
     @Override
     protected Predicate<ItemStack> augValidator() {
 

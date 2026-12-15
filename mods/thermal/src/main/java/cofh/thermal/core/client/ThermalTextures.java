@@ -32,6 +32,9 @@ public class ThermalTextures {
     private static void preStitch(ClientSpriteRegistryCallback.Registry event) {
 
         event.register(DEVICE_COLLECTOR_UNDERLAY_LOC);
+        for (int i = 1; i <= 5; ++i) {
+            event.register(cofh.thermal.core.client.renderer.model.TierOverlays.LOCATIONS[i]);
+        }
 
         event.register(MACHINE_CONFIG_NONE_LOC);
         event.register(MACHINE_CONFIG_INPUT_LOC);
@@ -60,6 +63,7 @@ public class ThermalTextures {
         UnderlayBakedModel.clearCache();
         DynamoBakedModel.clearCache();
         ReconfigurableBakedModel.clearCache();
+        cofh.thermal.core.client.renderer.model.TierOverlays.stitch(map);
         EnergyCellBakedModel.clearCache();
         FluidCellBakedModel.clearCache();
         ItemCellBakedModel.clearCache();
