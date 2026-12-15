@@ -57,6 +57,12 @@ public class ItemBlockStrongbox extends BlockItemCoFH implements IUpgradeableIte
     }
 
     @Override
+    public boolean allowsCreative(ItemStack stack) {
+
+        return TileStrongbox.enableCreative;
+    }
+
+    @Override
     public boolean allowsGridUpgrade(ItemStack stack, ItemStack kit) {
 
         boolean creativeKit = kit.getItem() instanceof IUpgradeItem upgrade && upgrade.getUpgradeType(kit) == UpgradeType.CREATIVE;

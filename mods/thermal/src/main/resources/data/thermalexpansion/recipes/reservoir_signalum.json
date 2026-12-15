@@ -10,7 +10,7 @@
       "tag": "forge:ingots/signalum"
     },
     "R": {
-      "item": "thermal:blizz_powder"
+      "tag": "forge:dusts/cryotheum"
     },
     "X": {
       "item": "thermalexpansion:reservoir",

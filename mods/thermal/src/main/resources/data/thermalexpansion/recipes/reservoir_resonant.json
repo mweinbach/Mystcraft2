@@ -10,7 +10,7 @@
       "tag": "forge:ingots/enderium"
     },
     "R": {
-      "item": "minecraft:blaze_powder"
+      "tag": "forge:dusts/pyrotheum"
     },
     "X": {
       "item": "thermalexpansion:reservoir",

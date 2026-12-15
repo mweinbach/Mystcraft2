@@ -68,6 +68,12 @@ public class ItemBlockTank extends BlockItemCoFH implements IFluidContainerItem,
     }
 
     @Override
+    public boolean allowsCreative(ItemStack stack) {
+
+        return TileTank.enableCreative;
+    }
+
+    @Override
     public boolean allowsGridUpgrade(ItemStack stack, ItemStack kit) {
 
         boolean creativeKit = kit.getItem() instanceof IUpgradeItem upgrade && upgrade.getUpgradeType(kit) == UpgradeType.CREATIVE;

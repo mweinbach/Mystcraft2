@@ -17,7 +17,7 @@
       "nbt": "{Level:3b}"
     },
     "Y": {
-      "item": "minecraft:blaze_powder"
+      "tag": "forge:dusts/pyrotheum"
     }
   },
   "result": {

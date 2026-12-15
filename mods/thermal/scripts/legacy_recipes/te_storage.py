@@ -3,8 +3,7 @@
 
 Substitutions: 1.12's Redstone Servo is modern Thermal's ``thermal:redstone_servo``; ``blockGlassHardened`` is
 ``#thermal:glass/hardened``; ``blockRockwool`` is ``#thermal:rockwool``; ``chestWood`` is ``#forge:chests/wooden``;
-until the classic elemental dusts exist, Cryotheum dust is Blizz Powder and Pyrotheum dust is Blaze Powder (as for
-the Upgrade Kits). Higher levels of the tools are crafted around the lower level (``thermalfoundation:shaped_upgrade``,
+``dustCryotheum``/``dustPyrotheum`` are ``#forge:dusts/cryotheum``/``pyrotheum`` (Thermal Foundation's legacy dusts). Higher levels of the tools are crafted around the lower level (``thermalfoundation:shaped_upgrade``,
 1.12 ``addShapedUpgradeRecipe``, keeping charge, fluid, contents, colour and enchantments); the blocks are raised with
 Upgrade/Conversion Kits, or with the ``ClassicCrafting`` option by 1.12's classic recipes.
 """
@@ -13,8 +12,8 @@ from generate_legacy_recipes import tag, item, stack, config
 TE = 'thermalexpansion'
 SERVO = item('thermal:redstone_servo')
 HARDENED_GLASS = {'tag': 'thermal:glass/hardened'}
-CRYOTHEUM = item('thermal:blizz_powder')
-PYROTHEUM = item('minecraft:blaze_powder')
+CRYOTHEUM = tag('dusts/cryotheum')
+PYROTHEUM = tag('dusts/pyrotheum')
 TIERS = ['basic', 'hardened', 'reinforced', 'signalum', 'resonant']
 
 

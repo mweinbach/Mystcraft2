@@ -17,7 +17,7 @@
       "nbt": "{Level:2b}"
     },
     "Y": {
-      "item": "thermal:blizz_powder"
+      "tag": "forge:dusts/cryotheum"
     }
   },
   "result": {
