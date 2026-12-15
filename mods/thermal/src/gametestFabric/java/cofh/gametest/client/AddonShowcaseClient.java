@@ -95,10 +95,12 @@ public final class AddonShowcaseClient implements ClientModInitializer {
     private int wait;
 
     // Per-tick state the script sets.
-    private boolean holdUse;
+    boolean holdUse;
     private float yaw = 180.0F;
     private float pitch;
     boolean ownScreen;
+    /** Leave whatever screen the server opened (an item or block GUI) open for the next shots. */
+    boolean keepScreen;
     Consumer<ServerPlayer> everyTick;
     /** Where the last scene put the player (set on the server thread), so shots wait for the client to get there. */
     private static volatile Vec3 target;
@@ -136,6 +138,12 @@ public final class AddonShowcaseClient implements ClientModInitializer {
         // -PshowcaseScenes=smallmods photographs only Oh My Gourd, Uneffectual and No Night Vision Flashing.
         if ("smallmods".equals(System.getProperty("thermal.showcase.scenes"))) {
             SmallModsShowcase.script(this);
+            client(Minecraft::stop, 1);
+            return;
+        }
+        // -PshowcaseScenes=legacy photographs only the Team CoFH legacy additions (LegacyShowcase).
+        if ("legacy".equals(System.getProperty("thermal.showcase.scenes"))) {
+            LegacyShowcase.script(this);
             client(Minecraft::stop, 1);
             return;
         }
@@ -376,6 +384,7 @@ public final class AddonShowcaseClient implements ClientModInitializer {
             ownScreen = false;
         }, 5);
         SmallModsShowcase.script(this);
+        LegacyShowcase.script(this);
         client(Minecraft::stop, 1);
     }
 
@@ -444,7 +453,7 @@ public final class AddonShowcaseClient implements ClientModInitializer {
     }
 
     @SafeVarargs
-    private void tooltip(String tabName, String name, boolean details, Supplier<ItemStack>... stacks) {
+    final void tooltip(String tabName, String name, boolean details, Supplier<ItemStack>... stacks) {
 
         client(mc -> {
             CoreClientConfig.alwaysShowDetails = () -> details;
@@ -770,7 +779,7 @@ public final class AddonShowcaseClient implements ClientModInitializer {
         player.setDeltaMovement(Vec3.ZERO);
     }
 
-    private static void tp(ServerLevel level, ServerPlayer player, double x, double y, double z, float yaw, float pitch) {
+    static void tp(ServerLevel level, ServerPlayer player, double x, double y, double z, float yaw, float pitch) {
 
         player.teleportTo(level, x, y, z, yaw, pitch);
         target = new Vec3(x, y, z);
@@ -1000,7 +1009,7 @@ public final class AddonShowcaseClient implements ClientModInitializer {
             }
             return;
         }
-        if (mc.screen != null && !(ownScreen && (mc.screen instanceof CreativeModeInventoryScreen || mc.screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen))) {
+        if (mc.screen != null && !keepScreen && !(ownScreen && (mc.screen instanceof CreativeModeInventoryScreen || mc.screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen))) {
             if (!(mc.screen instanceof ReceivingLevelScreen) || ready) {
                 mc.setScreen(null);
             }
