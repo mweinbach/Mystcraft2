@@ -346,7 +346,7 @@ Activator, Breaker) come from the `1.7.10` branch of the same repository. Modern
 | Upgrade / Conversion / Creative Conversion Kits | `thermalfoundation:*_kit` | Done: 1.12 rules (incremental needs the level below, conversion any lower level), used on any leveled block; grid upgrades behind each kind's UpgradeKitCrafting option (off by default, as 1.12) |
 | Tiered modern machines, dynamos and devices (1.12 machine levels) | modern ids | Planned (next phase) |
 | Portable Tanks, Caches, Strongboxes, Flux Capacitors, Satchels, Reservoirs | | Planned |
-| Tesseract (1.7.10) | | Planned |
+| Tesseract (1.7.10) | `thermalexpansion:tesseract`, frames `thermalexpansion:frame_tesseract_empty`, `frame_tesseract_full` | Done: energy, items and fluids between every loaded Tesseract on the same frequency (0-999) and channel, in any dimension; per-resource send / receive / send-receive / blocked modes; public channel or the owner's (private, friends, team); named frequencies saved with the world; redstone control (default low, as 1.7.10); security; frequency and modes kept on the item; 1.7.10 screen and configuration panel; animated frame and starfield core. Looks checked in-game. See [Tesseract](#tesseract) |
 | Item Buffer, Fluid Buffer, Lexicon, Factorizer, Mob Catcher, Heat Sink; Florbs and Morbs | | Planned |
 | Reactant and Enervation dynamos | | Planned |
 | Sponge, Plates, Illuminators, Workbench, Activator, Breaker (1.7.10) | | Planned |
@@ -361,3 +361,40 @@ Activator, Breaker) come from the `1.7.10` branch of the same repository. Modern
 | `dustCryotheum` (Signalum Upgrade Kit), `dustPyrotheum` (Resonant Upgrade Kit) | Blizz Powder, Blaze Powder until the classic elemental dusts are ported |
 | `blockGlassHardened` | `#thermal:glass/hardened` |
 | Classic cell frames and classic cell recipes (`ClassicCrafting`) | Not ported; the option only stops kits working in the world |
+| Tesseract Frame fill: Fluid Transposer, 16,000 RF + 1,000 mB `fluidEnder` (1.7.10) | Fluid Encapsulator (`thermal:bottler`), 16,000 RF + 1,000 mB `thermal:ender` |
+| `gemDiamond`, `ingotEnderium`, `ingotSilver`, `ingotBronze` (Tesseract, Tesseract Frame) | `#forge:gems/diamond`, `#forge:ingots/enderium`, `#forge:ingots/silver`, `#forge:ingots/bronze` |
+| Tesseract secure recipe (`TECraftingHandler.addSecureRecipe`) | cofh_core's lock recipe (Tesseract added to `#cofh_core:crafting/securable`), or a Lock used on the placed Tesseract |
+
+### Tesseract
+
+Ported from Thermal Expansion 4 (`TE_1.7.10`: `block/ender/{BlockEnder,TileTesseract,ItemBlockEnder}`,
+`gui/client/ender/GuiTesseract`, `gui/element/{TabConfigTesseract,ListBoxElementEnderText}`,
+`render/{RenderTesseract,RenderTesseractStarfield}`) and the CoFH Core / CoFH Lib 1.7.10 ender registry
+(`RegistryEnderAttuned`, `cofh.lib.transport.{EnderRegistry,ServerEnderChannelRegistry}`).
+
+| 1.7.10 | 1.19.2 Fabric |
+| --- | --- |
+| `EnderRegistry`: input/output lists per channel and frequency, filled when a Tesseract registers | `TesseractRegistry`: one list of loaded Tesseracts per channel and frequency (all dimensions); modes are read when sending, so a mode change needs no re-registration. Tesseracts register on load/tuning and leave when broken, retuned or unloaded (`setRemoved`), and re-check their registration every tick |
+| Channel `_public_` or the owner's lower-case name | `_public_` or the owner's UUID (private, friends and team share the owner's channel, as all non-public modes did in 1.7.10); unowned Tesseracts are public |
+| `EnderFrequencies.cfg` in the save | `TesseractFrequencies` saved data (`data/thermalexpansion_tesseract.dat`, overworld storage); names up to 30 characters |
+| `RegistryEnderAttuned.Packet`, tile info packets | `thermalexpansion:tesseract` channel: the screen sends settings and name changes; the server applies them only for a player with that Tesseract's screen open and access to it, and sends the channel's names to players whose open screen uses it (1.7.10 marked this FIXME) |
+| Items: one slot; a stack is sent at once and an undeliverable rest waits in the slot (retried every 32 ticks, lost when broken) | The Tesseract is a Fabric Transfer API participant: an insert goes to the receivers' neighbours inside the caller's transaction, so it takes only what they can take now and stores nothing. Only a cofh.lib handler asked to execute inside a transaction's close callbacks (which may not open transactions) keeps what it was given and sends it next tick, refusing more of that resource meanwhile; waiting items drop when broken |
+| `isSendingEnergy` etc. stop a Tesseract receiving its own send | Kept, plus a global guard: while any Tesseract sends a resource, no Tesseract may start sending that resource, so loops through other blocks cannot recurse (1.7.10 could) |
+| Receivers skip adjacent Tesseracts; round robin over receivers and sides (`*TrackerRemote`, `*TrackerAdjacent`) | Same; trackers advance only when the transaction commits |
+| Tesseract Frame (Empty/Full) metadata frame blocks | Items `frame_tesseract_empty`/`frame_tesseract_full` (crafting components only), drawn as the frame without / with the Ender core |
+| CCL block renderer, starfield shader (or end-portal texture layers) | Fabric renderer API model (`render/TesseractModel`: frame outside, inner walls 0.1875 in, animated active textures when tuned and enabled, still Resonant Ender core when untuned); tuned cores are drawn by a block entity renderer with vanilla's end portal render type (`render/RenderTesseract`) |
+| `GuiTesseract` (GuiBaseAdv text fields, list box, slider), `TabConfigTesseract`, `TabRedstone`, `TabSecurity`, `TabInfo` | `GuiTesseract` on the 1.7.10 background with vanilla text fields and the 1.7.10 buttons; list rows drawn in code (tuned frequency on Resonant Ender); `TesseractConfigPanel` with the 1.7.10 mode icons; cofh.core redstone, security and info panels; the info panel also carries 1.7.10's tutorial tab text |
+
+Finished by the port: 1.7.10 only told the player who changed a frequency name about it (its `ALTER_NAME_LIST`
+handler is marked FIXME); every player with a screen on that channel now gets the new list.
+
+Gaps and differences:
+- Unloaded Tesseracts are not linked (as in 1.7.10); nothing force-loads chunks.
+- Throughput is unlimited per call, as in 1.7.10; the sender's neighbour decides how much it pushes.
+- 1.7.10's `IEnderAttuned#setFrequency` API for other mods (only for public Tesseracts) has no counterpart.
+- 1.7.10 shipped BuildCraft gate trigger textures (`Trigger_Tesseract_*`) but no trigger code; they are not ported (this
+  jar has no BuildCraft gate integration).
+- 1.7.10's `Sky_Ender` texture (the starfield without shaders) is not needed: the end portal render type always works.
+- A cofh.lib adapter that simulated an item insert into the Tesseract and executes it in a close callback gets the
+  items accepted into the waiting list even if the receivers filled up in between; they are delivered when there is
+  room.

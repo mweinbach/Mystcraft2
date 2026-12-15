@@ -269,6 +269,14 @@ namespaces). Adaptations shared by every part:
   `render/CellModel` (Fabric renderer API); `GuiCell` keeps the 1.12 background and layout on cofh.core panels.
 - **Lang.** The 1.12 `.lang` files are copied verbatim (1.12 keys) to JSON; blocks and items return their 1.12 key.
 - **Recipes** come from `scripts/generate_legacy_recipes.py`, one module per part in `scripts/legacy_recipes/`.
+- **Tesseract (1.7.10).** `TileTesseract` extends modern `AugmentableBlockEntity` (security, redstone control,
+  panels) with default redstone mode low; CoFH Lib's `EnderRegistry`/`ServerEnderChannelRegistry` became
+  `TesseractRegistry` (loaded Tesseracts, a global recursion guard) and `TesseractFrequencies` (world saved data);
+  `RegistryEnderAttuned.Packet` and the tile info packets became `network/TesseractPackets` (checked against the open
+  screen). The Tesseract registers its own Fabric storages for its block entity type and sends inside the caller's
+  transaction instead of buffering; its cofh.lib handlers wrap a transaction (or, in a close callback, defer to the
+  next tick). Frames are items; `RenderTesseract`/`RenderTesseractStarfield` are a renderer API model and an end-portal
+  block entity renderer; `GuiTesseract` uses vanilla text fields on the 1.7.10 background.
 
 ## Thermal Dynamics 1.12
 
