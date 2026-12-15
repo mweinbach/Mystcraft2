@@ -667,5 +667,6 @@
   "item.thermalfoundation.tool.mithrilSickle.name": "Mana Infused Sickle",
   "item.thermalfoundation.tool.mithrilHammer.name": "Mana Infused Hammer",
   "item.thermalfoundation.tool.mithrilExcavator.name": "Mana Infused Excavator",
-  "item.thermalfoundation.tool.mithrilShield.name": "Mana Infused Shield"
+  "item.thermalfoundation.tool.mithrilShield.name": "Mana Infused Shield",
+  "info.thermalfoundation.emi.tome_lexicon": "Knowledge: choose the preferred item of each item group (an item tag such as forge:ingots/copper). Press the mode key to empower it; the empowered Lexicon transmutes items between equivalent forms and turns items you pick up into your preferred forms."
 }

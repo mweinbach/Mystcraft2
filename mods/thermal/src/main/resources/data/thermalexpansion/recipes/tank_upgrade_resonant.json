@@ -1,0 +1,28 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermalexpansion:config",
+      "option": "TankClassicCrafting"
+    }
+  ],
+  "type": "thermalfoundation:shaped_upgrade",
+  "pattern": [
+    " I ",
+    "ICI",
+    " I "
+  ],
+  "key": {
+    "C": {
+      "item": "thermalexpansion:tank",
+      "nbt": "{Level:3b,BlockEntityTag:{Level:3b}}"
+    },
+    "I": {
+      "tag": "forge:ingots/enderium"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:tank"
+  },
+  "level": 4,
+  "from": 3
+}

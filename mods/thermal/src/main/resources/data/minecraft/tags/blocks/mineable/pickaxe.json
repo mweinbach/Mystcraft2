@@ -1,5 +1,8 @@
 {
   "values": [
+    "thermalexpansion:tank",
+    "thermalexpansion:cache",
+    "thermalexpansion:strongbox",
     "thermal:charcoal_block",
     "thermal:signalum_block",
     "thermal:lumium_block",
@@ -96,6 +99,12 @@
     "thermalexpansion:tesseract",
     "thermalexpansion:dynamo_reactant",
     "thermalexpansion:dynamo_enervation",
-    "thermalexpansion:machine_enchanter"
+    "thermalexpansion:machine_enchanter",
+    "thermalexpansion:device_heat_sink",
+    "thermalexpansion:device_item_buffer",
+    "thermalexpansion:device_fluid_buffer",
+    "thermalexpansion:device_lexicon",
+    "thermalexpansion:device_factorizer",
+    "thermalexpansion:device_mob_catcher"
   ]
 }

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " R ",
+    "IXI",
+    " Y "
+  ],
+  "key": {
+    "I": {
+      "tag": "forge:ingots/copper"
+    },
+    "R": {
+      "tag": "forge:ingots/tin"
+    },
+    "X": {
+      "item": "minecraft:bucket"
+    },
+    "Y": {
+      "item": "thermal:redstone_servo"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:reservoir"
+  }
+}

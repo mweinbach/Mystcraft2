@@ -1,0 +1,28 @@
+{
+  "type": "thermalfoundation:shaped_upgrade",
+  "pattern": [
+    " R ",
+    "IXI",
+    " Y "
+  ],
+  "key": {
+    "I": {
+      "tag": "forge:ingots/electrum"
+    },
+    "R": {
+      "tag": "thermal:glass/hardened"
+    },
+    "X": {
+      "item": "thermalexpansion:reservoir",
+      "nbt": "{Level:1b}"
+    },
+    "Y": {
+      "tag": "forge:ingots/invar"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:reservoir"
+  },
+  "level": 2,
+  "from": 1
+}

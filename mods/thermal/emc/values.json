@@ -3030,9 +3030,49 @@
       "itemalchemy": 254,
       "source": "recipe"
     },
+    "thermalexpansion:cache": {
+      "projecte": 1015,
+      "itemalchemy": 1011,
+      "source": "recipe"
+    },
+    "thermalexpansion:capacitor": {
+      "projecte": 1016,
+      "itemalchemy": 1016,
+      "source": "recipe"
+    },
     "thermalexpansion:cell": {
       "projecte": 5292,
       "itemalchemy": 5271,
+      "source": "recipe"
+    },
+    "thermalexpansion:device_factorizer": {
+      "projecte": 4240,
+      "itemalchemy": 4204,
+      "source": "recipe"
+    },
+    "thermalexpansion:device_fluid_buffer": {
+      "projecte": 3961,
+      "itemalchemy": 3925,
+      "source": "recipe"
+    },
+    "thermalexpansion:device_heat_sink": {
+      "projecte": 4408,
+      "itemalchemy": 4372,
+      "source": "recipe"
+    },
+    "thermalexpansion:device_item_buffer": {
+      "projecte": 4146,
+      "itemalchemy": 4110,
+      "source": "recipe"
+    },
+    "thermalexpansion:device_lexicon": {
+      "projecte": 7600,
+      "itemalchemy": 7555,
+      "source": "recipe"
+    },
+    "thermalexpansion:device_mob_catcher": {
+      "projecte": 4327,
+      "itemalchemy": 4291,
       "source": "recipe"
     },
     "thermalexpansion:dynamo_enervation": {
@@ -3043,6 +3083,16 @@
     "thermalexpansion:dynamo_reactant": {
       "projecte": 4264,
       "itemalchemy": 4251,
+      "source": "recipe"
+    },
+    "thermalexpansion:florb": {
+      "projecte": 25,
+      "itemalchemy": 25,
+      "source": "recipe"
+    },
+    "thermalexpansion:florb_magmatic": {
+      "projecte": 217,
+      "itemalchemy": 121,
       "source": "recipe"
     },
     "thermalexpansion:frame_cell": {
@@ -3071,6 +3121,11 @@
     "thermalexpansion:frame_cell_signalum_filled": {
       "excluded": "1.12 classic-crafting cell frame: its recipes load only with the ClassicCrafting option (off by default), so it has no default recipe to price it."
     },
+    "thermalexpansion:frame_device": {
+      "projecte": 1272,
+      "itemalchemy": 1272,
+      "source": "recipe"
+    },
     "thermalexpansion:frame_tesseract_empty": {
       "projecte": 31452,
       "itemalchemy": 12756,
@@ -3089,6 +3144,41 @@
     "thermalexpansion:machine_enchanter_empowered_augment": {
       "projecte": 26024,
       "itemalchemy": 13743,
+      "source": "recipe"
+    },
+    "thermalexpansion:morb": {
+      "projecte": 138,
+      "itemalchemy": 138,
+      "source": "recipe"
+    },
+    "thermalexpansion:morb_reusable": {
+      "projecte": 231,
+      "itemalchemy": 231,
+      "source": "recipe"
+    },
+    "thermalexpansion:morb_stasis": {
+      "projecte": 1840,
+      "itemalchemy": 1840,
+      "source": "recipe"
+    },
+    "thermalexpansion:reservoir": {
+      "projecte": 1597,
+      "itemalchemy": 1593,
+      "source": "recipe"
+    },
+    "thermalexpansion:satchel": {
+      "projecte": 438,
+      "itemalchemy": 438,
+      "source": "recipe"
+    },
+    "thermalexpansion:strongbox": {
+      "projecte": 820,
+      "itemalchemy": 820,
+      "source": "recipe"
+    },
+    "thermalexpansion:tank": {
+      "projecte": 515,
+      "itemalchemy": 511,
       "source": "recipe"
     },
     "thermalexpansion:tesseract": {
@@ -3751,6 +3841,11 @@
     "thermalfoundation:tin_shield": {
       "projecte": 1438,
       "itemalchemy": 1434,
+      "source": "recipe"
+    },
+    "thermalfoundation:tome_lexicon": {
+      "projecte": 3392,
+      "itemalchemy": 3383,
       "source": "recipe"
     },
     "tools_complement:bronze_axe": {

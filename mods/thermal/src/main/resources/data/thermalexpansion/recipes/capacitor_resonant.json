@@ -1,0 +1,28 @@
+{
+  "type": "thermalfoundation:shaped_upgrade",
+  "pattern": [
+    " R ",
+    "IXI",
+    "RYR"
+  ],
+  "key": {
+    "I": {
+      "tag": "forge:ingots/enderium"
+    },
+    "R": {
+      "tag": "forge:dusts/redstone"
+    },
+    "X": {
+      "item": "thermalexpansion:capacitor",
+      "nbt": "{Level:3b}"
+    },
+    "Y": {
+      "tag": "forge:dusts/pyrotheum"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:capacitor"
+  },
+  "level": 4,
+  "from": 3
+}

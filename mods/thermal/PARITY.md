@@ -232,6 +232,13 @@ same repository, and the parts no version had are the port's design:
 | Ensorcellator reagents `FISH:3`, `FISH:2`, `CHORUS_FRUIT_POPPED`, `REEDS`, `DOUBLE_PLANT:4`, `SKULL:1` | pufferfish, tropical fish, popped chorus fruit, sugar cane, rose bush, wither skeleton skull |
 | Ensorcellator CoFH enchantments `cofhcore:holding`, `insight`, `leech`, `multishot`, `soulbound`, `vorpal` | `cofh_core:holding`, Ensorcellation's `xp_boost`, `leech`, `volley`, `soulbound`, `vorpal`; `smashing` and `smelting` have no 1.19 enchantment and are left out |
 | Liquid Experience (`fluidExperience`) | `cofh_core:experience` (same 20 mB per point) |
+| Redstone Servo (`ItemMaterial.redstoneServo`: tank, cache, reservoir) | `thermal:redstone_servo` |
+| `chestWood` (cache, strongbox), `blockGlass`, `blockWool`, `leather`, `cobblestone` | `#forge:chests/wooden`, `#forge:glass`, `#minecraft:wool`, `#forge:leather`, `#forge:cobblestone` |
+| `blockRockwool` (satchel, void satchel) | `#thermal:rockwool` |
+| `dustCryotheum`, `dustPyrotheum` (Signalum/Resonant Flux Capacitor and Reservoir) | `#forge:dusts/cryotheum`, `#forge:dusts/pyrotheum` (Thermal Foundation's legacy dusts) |
+| Shaped upgrade recipes of the metadata tools (`addShapedUpgradeRecipe`) | `thermalfoundation:shaped_upgrade` with the input level checked (`from`) and shown (key `nbt`) |
+| Colour recipes (`ShapelessColorRecipe`, `ShapelessColorRemoveRecipe`) | `thermalexpansion:color` special recipe (EMI shows examples) |
+| Satchel lock recipe (`addShapelessSecureRecipe`) | cofh_core's securable recipe (`thermalexpansion:satchel` in `#cofh_core:crafting/securable`) |
 | Fluid Transposer: Viaduct Frame + 100 mB Aerotheum, 800 RF | Fluid Encapsulator with 100 mB of `thermalfoundation:aerotheum`, 800 RF; with `UseFluidTransposer` off, eight frames + an Aerotheum bucket → eight. The interim blitz powder crafting recipe was removed |
 | Fluid Transposer: Viaduct + 1,000 mB Resonant Ender, 8,000 RF | Fluid Encapsulator with 1,000 mB `thermal:ender`, 8,000 RF |
 | Fluid Transposer: Itemduct / Signalum-Plated Itemduct + 200 mB Energized Glowstone, 800 RF | Fluid Encapsulator with 200 mB `thermal:glowstone`, 800 RF |
@@ -352,9 +359,14 @@ Activator, Breaker) come from the `1.7.10` branch of the same repository. Modern
 | Energy Cells (Basic, Hardened, Reinforced, Signalum, Resonant, Creative) | `thermalexpansion:cell`, frame `thermalexpansion:frame_cell` | Done: 2M RF x 1/4/9/16/25 and 1,000 RF/t x the same, sends from its output sides every tick (default bottom), receive/send limits in the 1.12 GUI, side configuration, redstone control, security, Holding, kits in place (creative: full, sends on every side without draining), level and energy kept on the item, item charge/drain. 1.12 "classic crafting" (`Storage.Cell.ClassicCrafting`): Hardened/Reinforced/Signalum/Resonant frames (empty and filled), classic cell recipes and shaped upgrades (`thermalfoundation:shaped_upgrade`, level-checked, contents kept) load instead of in-world kits. Looks checked in-game |
 | Upgrade / Conversion / Creative Conversion Kits | `thermalfoundation:*_kit` | Done: 1.12 rules (incremental needs the level below, conversion any lower level), used on any leveled block; grid upgrades behind each kind's UpgradeKitCrafting option (off by default, as 1.12) |
 | Tiered modern machines, dynamos and devices (1.12 machine levels) | modern ids (`thermal:machine_*`, `thermal:dynamo_*`, `thermal:charge_bench`, `thermal:device_rock_gen`; every other block or item that took Integral Components) | Done: one block per machine type with 1.12 levels Basic..Resonant (+ Creative, off by default as in 1.12): RF/t, energy storage and transfer x1/1.5/2/2.5/3 and 0/1/2/3/4 augment slots, the same kits upgrade in place, level kept on the item ("Redstone Furnace (Resonant)", 1.12 rarity), 1.12 level overlays on the modern models; Integral Components deprecated (become the level or the kit). See [Machine levels](#machine-levels). Looks checked in-game |
-| Portable Tanks, Caches, Strongboxes, Flux Capacitors, Satchels, Reservoirs | | Planned |
+| Portable Tanks (Basic .. Resonant, Creative) | `thermalexpansion:tank` | Done: 20,000 mB x 1/4/9/16/25 (+50% per Holding level), auto-output into the block below (1,000/1,000/3,000/6,000/10,000 mB/t; wrench or GUI; on automatically when placed on another tank), surplus passed up to a tank above, lock (sneak-use empty-handed or GUI; keeps the fluid type when emptied), redstone control, security, kits in place and in a grid (UpgradeKitCrafting), classic recipes (ClassicCrafting), fluid, lock and settings kept on the item, which is a fluid container; creative: endless source of the fluid it is given. Fluid drawn at 100 levels (gases fade); 1.12 GUI. Looks checked in-game |
+| Caches (Basic .. Resonant, Creative) | `thermalexpansion:cache` | Done: one item type, 20,000 x 1/4/9/16/25 (+50% per Holding level), item shown on the front with the fill meter (and a Lock while locked), use to insert (twice within 15 ticks: every matching stack), hit to take one (a stack sneaking/creative; no hand-breaking, creative players break it sneaking), lock, automation one slot / a stack at a time, kits, classic recipes, contents kept on the item; creative: endless copies. Finished by the port: its screen (1.12 `GuiCache`, unused) with lock and item limit, and the Securable option. Looks checked in-game |
+| Strongboxes (Basic .. Resonant, Creative) | `thermalexpansion:strongbox` | Done: 18/36/54/72/90 slots (+9 per Holding level, up to 126), CoFH Core 1.12 storage GUIs, lid animation and sounds, access knob colour, contents kept when broken (nothing spills), automation and comparator only while public, no inventory-holding items inside, kits, classic recipes; creative: one slot of endless copies. Looks checked in-game |
+| Flux Capacitors (Basic .. Resonant, Creative) | `thermalexpansion:capacitor` | Done: 1M RF x 1/4/9/16/25 (+50% per Holding level), receive 2,000 / send 1,000 RF/t x the same, sneak-use to activate, mode key: charge equipment (hands, armour, trinkets), inventory or both, Team Reborn Energy item storage, wearable as a trinket (1.12 Bauble), dye colour; creative: 250,000 RF/t without draining. Higher levels crafted around the lower one (charge kept). Looks checked in-game |
+| Reservoirs (Basic .. Resonant, Creative) | `thermalexpansion:reservoir` | Done: 10,000 mB x 1/4/9/16/25 (+50% per Holding level), mode key: pick up / place a bucket of fluid in the world, sneak-use to activate: refill held, worn and trinket fluid containers (1,000 mB/t, not buckets), Fabric fluid item storage, fluid drawn through the 1.12 mask, dye colour, trinket; creative: endless source. Kept beside modern's single-tier `thermal:fluid_reservoir` (a different item: levels, bucket modes, colour). Looks checked in-game |
+| Satchels (Basic .. Resonant, Void, Creative) | `thermalexpansion:satchel` | Done: 9/18/27/36/45 slots (+9 per Holding level), filter of 3/6/9/12/15 ghost slots (white/blacklist, tags, damage, NBT), auto-collect (mode key) through Thermal's pickup hook, sneak-use on an inventory empties it there, security (Lock in a grid, claimed on first use), two dye colours, CoFH Core 1.12 storage and filter GUIs; Void destroys what it collects or is given; creative: endless copies of one item. Kept beside modern's `thermal:satchel`. Looks checked in-game |
 | Tesseract (1.7.10) | `thermalexpansion:tesseract`, frames `thermalexpansion:frame_tesseract_empty`, `frame_tesseract_full` | Done: energy, items and fluids between every loaded Tesseract on the same frequency (0-999) and channel, in any dimension; per-resource send / receive / send-receive / blocked modes; public channel or the owner's (private, friends, team); named frequencies saved with the world; redstone control (default low, as 1.7.10); security; frequency and modes kept on the item; 1.7.10 screen and configuration panel; animated frame and starfield core. Looks checked in-game. See [Tesseract](#tesseract) |
-| Item Buffer, Fluid Buffer, Lexicon, Factorizer, Mob Catcher, Heat Sink; Florbs and Morbs | | Planned |
+| Item Buffer, Fluid Buffer, Lexicon, Factorizer, Mob Catcher, Heat Sink; Florbs and Morbs; Forge Lexicon (TF) | `thermalexpansion:device_{item_buffer,fluid_buffer,lexicon,factorizer,mob_catcher,heat_sink}`, `thermalexpansion:frame_device`, `thermalexpansion:florb`, `florb_magmatic`, `morb`, `morb_reusable`, `morb_stasis`, `thermalfoundation:tome_lexicon` | Done (GameTests, looks checked in the autotest client): 1.12 transfer timings and amounts, side types, redstone control, security, the 1.12 GUIs; Factorizer and Coolant EMI categories; Florbs place fluids, Morbs catch and release mobs, dispensers throw both; the Stasis Morb is finished by the port. See [Devices, Florbs, Morbs and the Forge Lexicon](#devices-florbs-morbs-and-the-forge-lexicon) |
 | Reactant and Enervation dynamos | `thermalexpansion:dynamo_reactant`, `thermalexpansion:dynamo_enervation` | Done: modern dynamo blocks with 1.12 levels, 40 RF/t base, 1.12 fuels as recipes (`thermalexpansion:reactant_fuel`, `enervation_fuel`) with EMI categories, Enervation drains Redstone Flux items, 1.12 GUI backgrounds; see [Reactant and Enervation Dynamos](#reactant-and-enervation-dynamos). Looks checked in-game |
 | Sponge, Plates, Illuminators, Workbench, Activator, Breaker (1.7.10) | | Planned |
 | Metal tools/armor Tools Complement lacks (TFEquipment) | `thermalfoundation:<metal>_<kind>` | Done: aluminum, platinum and steel tool and armor sets; bows, fishing rods, shears, shields and horse armor of all twelve 1.12 metals; iron/gold/diamond bows, rods, shields and gold/diamond shears; 1.12 numbers, textures, models and recipes. Iridium and Mana Infused (mithril) sets, commented out in 1.12, finished by the port. Looks checked in-game. See [Equipment](#equipment) |
@@ -374,12 +386,24 @@ Activator, Breaker) come from the `1.7.10` branch of the same repository. Modern
 | Fluid Transposer cryotheum fills (`TransposerManager`) | Fluid Encapsulator (`thermal:bottler`) recipes under `thermalexpansion`, same amounts and energy; the crystal fills are not ported (modern Thermal has no 1.12 crystals) |
 | Mana Dust, Primal Mana (no recipe in 1.12) | Finished by the port: one of each elemental dust and lapis lazuli craft a Mana Dust; the Magma Crucible melts it into 250 mB |
 | `blockGlassHardened` | `#thermal:glass/hardened` |
+| Redstone Servo (`ItemMaterial.redstoneServo`: tank, cache, reservoir) | `thermal:redstone_servo` |
+| `chestWood` (cache, strongbox), `blockGlass`, `blockWool`, `leather`, `cobblestone` | `#forge:chests/wooden`, `#forge:glass`, `#minecraft:wool`, `#forge:leather`, `#forge:cobblestone` |
+| `blockRockwool` (satchel, void satchel) | `#thermal:rockwool` |
+| `dustCryotheum`, `dustPyrotheum` (Signalum/Resonant Flux Capacitor and Reservoir) | `#forge:dusts/cryotheum`, `#forge:dusts/pyrotheum` (Thermal Foundation's legacy dusts) |
+| Shaped upgrade recipes of the metadata tools (`addShapedUpgradeRecipe`) | `thermalfoundation:shaped_upgrade` with the input level checked (`from`) and shown (key `nbt`) |
+| Colour recipes (`ShapelessColorRecipe`, `ShapelessColorRemoveRecipe`) | `thermalexpansion:color` special recipe (EMI shows examples) |
+| Satchel lock recipe (`addShapelessSecureRecipe`) | cofh_core's securable recipe (`thermalexpansion:satchel` in `#cofh_core:crafting/securable`) |
 | Fluid Transposer frame fills (4,000 mB Destabilized Redstone, 16,000 RF) | Fluid Encapsulator with 4,000 mB `thermal:redstone`, 16,000 RF |
 | Tesseract Frame fill: Fluid Transposer, 16,000 RF + 1,000 mB `fluidEnder` (1.7.10) | Fluid Encapsulator (`thermal:bottler`), 16,000 RF + 1,000 mB `thermal:ender` |
 | `gemDiamond`, `ingotEnderium`, `ingotSilver`, `ingotBronze` (Tesseract, Tesseract Frame) | `#forge:gems/diamond`, `#forge:ingots/enderium`, `#forge:ingots/silver`, `#forge:ingots/bronze` |
 | Tesseract secure recipe (`TECraftingHandler.addSecureRecipe`) | cofh_core's lock recipe (Tesseract added to `#cofh_core:crafting/securable`), or a Lock used on the placed Tesseract |
 | `ingotAluminum`, `ingotPlatinum`, `ingotIridium`, `ingotMithril` (equipment) | `forge:ingots/<metal>` (bridged to `c:<metal>_ingots`); the recipes load only when a mod fills the tag (`fabric:tags_populated`) |
 | `stickWood`, `string`, `blockWool`, `gemDiamond` (equipment) | `forge:rods/wooden`, `forge:string`, `#minecraft:wool`, `forge:gems/diamond` |
+| Device Frame (`ItemFrame.frameDevice`) | Ported as `thermalexpansion:frame_device` (1.12 recipe; modern Thermal has no device frame) |
+| Redstone Servo (`ItemMaterial.redstoneServo`), Crystal Slag, Rosin glob, `dustWood` | `thermal:redstone_servo`, `thermal:slag`, `thermal:rosin`, `#forge:dusts/wood` |
+| `chestWood`, `blockGlass`, `workbench`, `gearIron`/`gearCopper` | `#forge:chests/wooden`, `#forge:glass`, the vanilla Crafting Table, `#forge:gears/iron`/`#forge:gears/copper` |
+| Florb fills (Fluid Transposer, 1,600 RF, every placeable fluid) | Fluid Encapsulator default fill recipes made at every reload for every placeable fluid (1,600 RF times the Encapsulator's energy scale), shown in EMI like the bucket fills |
+| Stasis Morb (no 1.12 recipe) | Designed: Reusable Morb + 2 Cryotheum Dust (`#forge:dusts/cryotheum`) + Packed Ice |
 
 ### Tesseract
 
@@ -658,3 +682,97 @@ Integration's steel and rose gold are materials only, so `cofh.thermalfoundation
   the ingots, so the recipes would gain EMC.
 - **Gaps.** Shears do not carve pumpkins, harvest beehives or disarm tripwire (vanilla checks `minecraft:shears`;
   1.12's shears did not do these either).
+
+### Tiered storage
+
+Thermal Expansion 1.12's `block/storage/{BlockTank,TileTank,ItemBlockTank,BlockCache,TileCache,ItemBlockCache,
+BlockStrongbox,TileStrongbox,ItemBlockStrongbox}`, `item/{ItemCapacitor,ItemReservoir,ItemSatchel}`,
+`gui/{client,container}/storage/*` and `render/{BakeryTank,BakeryCache,RenderCache,RenderStrongbox,item/ModelReservoir}`,
+registered by `TEStorage`/`TEStorageItems` (one line in `TELegacyParts`); classes in `cofh.thermalexpansion.block.storage`,
+`.item`, `.gui` and `.render`.
+- **Blocks.** Tank, cache and strongbox block entities extend modern `AugmentableBlockEntity` (levels, kits, security,
+  redstone control, Holding); 1.12's per-kind options are `[Storage.Tank|Cache|Strongbox]` (`Creative`, `Securable`,
+  `ClassicCrafting`, `UpgradeKitCrafting`, `BaseCapacity`). Each drops itself with its level and contents
+  (`cofh_core:nbt_sync`) and is mined with a pickaxe. Fluids and items cross through CoFH handlers, which the Fabric
+  Transfer API sees (`FabricTransfer`): the tank from every side (fill from below refused while auto-output is on),
+  the cache as one slot, a public strongbox as its slots.
+- **Opening screens.** 1.12 opened the tank's (and, had it been enabled, the cache's) configuration screen with
+  Thermal Foundation's Multimeter, which the port does not have: an empty-handed use opens the tank's screen (which
+  did nothing in 1.12), and an empty-handed use on a cache side other than the front opens the cache's (the front keeps
+  1.12's insert and double-click insert-all).
+- **Rendering.** The tank and cache are Fabric renderer API models (`TankModel`, `CacheModel`) with the 1.12 textures;
+  the tank's fluid is part of its model at one of 100 levels (re-rendered when the level changes, as 1.12 re-baked
+  it). The cache's item (drawn flat as in an inventory, 1.12 `renderItemOnBlockSide`) and the strongbox (1.12's
+  `ModelStrongbox` as a `ModelPart`, lid angle, access knob) are block entity renderers; the strongbox item uses the
+  same renderer. The tools are layered generated-item models chosen per stack (`LegacyItemModel`, 1.12's mesh
+  definitions and `ModelReservoir`), with the dye colours as tints. 1.12 showed no count on the cache; neither does
+  the port (its screen does).
+- **Tools.** 1.12's metadata variants are the `Level`/`Creative` tags (and `Void` for the Void Satchel); EMI tells them
+  apart (`IUpgradeableItem#getItemVariant`). They take Holding (`IContainerItem`). Higher levels are crafted around the
+  lower level, as in 1.12; Upgrade Kits do not apply to them (1.12 had no kit recipes for them). The mode key is
+  CoFH Core's multimode key; 1.12's chat messages are overlay messages. The capacitor and reservoir tick while worn as
+  Trinkets (1.12 Baubles, `TRINKET`).
+- **Satchel.** Inventory in the item tag (`Inventory`, 1.12's layout); filter in `Filter` (1.12's `ItemFilter` flags);
+  pickup through Thermal's `ItemEntityMixin` hook (`TCoreCommonEvents.addPickupHandler`) before modern satchels; the
+  ore-dictionary flag matches any shared item tag and the metadata flag compares damage. The filter flag buttons are
+  vanilla menu buttons. The hotbar slot holding the satchel is locked while it is open.
+- **EMI.** Three information pages per kind (use, upgrading, and what each level holds: EMI does not scroll long text), examples of
+  the colour, wash and lock recipes, and the leveled recipes with the input level shown.
+- **Gaps.** 1.12's `Enable` options are not ported (every kind is registered). The cache does not offer Storage
+  Drawers' API (1.12 had compat; no Storage Drawers port is in the pack). The strongbox's Quark drop-off support and
+  Inventory Tweaks callbacks are not ported.
+
+### Devices, Florbs, Morbs and the Forge Lexicon
+1.12's single `thermalexpansion:device` meta block is one block per device, named by its 1.12 tile entity id. The
+devices ported are the ones modern Thermal lacks (the 1.12 Aqueous Accumulator, Nullifier, Arboreal Extractor, Fisher,
+Insightful Condenser, Decoctive Diffuser and Item Collector have modern counterparts; so does the unfinished 1.12 chunk
+loader). 1.12 devices had no levels or augments, so these have none either.
+- **Base** (`TileDeviceBase` on modern's `Reconfigurable4WayBlockEntity`, no augment slots): side configuration is always
+  on; 1.12's side types None, Input, Output, Open and Omni are modern's None, Input, Output, Accessible and Both. The
+  Securable, DisableAutoInput and DisableAutoOutput options of `[Device]` are kept. Devices keep side configuration,
+  redstone control and owner on the item through modern's block entity item data; with modern's keep options, also
+  their contents (1.12 dropped contents). Hardness 15/25 and the 1.12 light levels while active. The model is
+  `render/DeviceModel` (1.12 `BakeryDevice`: casing, face or active face, config overlays); the screens use the 1.12
+  backgrounds with cofh.core panels, and 1.12's sprite-sheet buttons are `ElementSheetButton`.
+- **Item Allocator**: 9 slots; every 16 ticks pushes up to `amountOutput` (default 4, 0-64) from its last slots and pulls
+  up to `amountInput` into its first free slot per side, round-robin; comparator output. The 1.12 9-slot filter is
+  cofh.core's item filter with 9 slots (allow/deny list and NBT; the ore dictionary and metadata options have no 1.19
+  meaning). It opens with sneak-use, as in 1.12, or the filter tab.
+- **Fluid Allocator**: three 8,000 mB tanks filled in order and drained from the last, 1,000 mB (0-8,000) per operation
+  both ways, every 8 ticks; tank locks keep their fluid when empty.
+- **Thermal Mediator** (Heat Sink): coolants from `CoolantManager` (Water 250,000 RF/1,000 mB factor 20, Gelid
+  Cryotheum `thermalfoundation:cryotheum` 3,000,000/60); 100 mB at a time; with the factor as percent
+  chance per tick it runs every adjacent block implementing `cofh.lib.api.block.entity.IAccelerable` for one extra
+  process tick and spends 5 cooling RF per RF used. Modern `MachineBlockEntity` and `DynamoBlockEntity` implement it (1.12:
+  machines, dynamos and apparatus). Sides are None or Input only. 1.12's Forestry and IndustrialCraft 2 coolants have no
+  Fabric 1.19.2 counterparts. The face shows the coolant under the active texture.
+- **Factorizer**: `FactorizerManager` is a Thermal recipe manager rebuilt on every reload (server and client): 1.12's
+  sandstone, red sandstone and glowstone Combine recipes, quartz both ways, and every 3x3 crafting recipe of nine
+  identical items both ways (1.12 also scanned ore names; their storage blocks and nuggets come from those crafting
+  recipes). Recipes match by item. EMI shows Combine and Split on the 1.12 background.
+- **Creature Encaptulator**: every 60 ticks (random offset) moves Morbs in/out (16 at a time) and catches mobs within
+  `Radius` (default 5) into its four outputs by mode (all, hostile, passive). Change: only empty Morbs are accepted as
+  input (1.12 accepted filled ones and overwrote them).
+- **Lexical Transmuter** and **Forge Lexicon**: 1.12's ore dictionary groups are item tags `forge:<kind>/<material>` for
+  1.12's prefixes (`storage_blocks`, `ores`, `dusts`, `ingots`, `nuggets`, `gems`, `plates`); an item's group is its
+  first such tag. 1.12's whitelist/blacklist files are the `[Lexicon]` options `Kinds` and `Blacklist` (in
+  `thermalexpansion-server.toml`, with `[Tome.Lexicon]`, since the Thermal Foundation module has no config file). The
+  transmuter's nine array slots are ghost copies kept outside its inventory, so they never drop. The tome's Knowledge
+  screen lists tag ids instead of ore names (search, scroll, set/clear preference); Transmutation is 1.12's screen.
+  1.12 converted picked-up items in `EntityItemPickupEvent`; Fabric has no such event, so an empowered Lexicon in the
+  inventory converts items within the player's pickup box on the tick before pickup (no mixin). Preferences live in
+  the player's persistent data and survive respawning.
+- **Florbs**: `ItemFlorb` keeps 1.12's `Fluid` tag (now the fluid id); a source fluid with a block can be held, hot
+  fluids (1,000 K or more by Fabric's fluid temperature) need the Magmatic Florb. The model is cofh.core's fluid
+  container model with the 1.12 mask. A thrown Florb places the source block (not water in ultra-warm dimensions, 1.12:
+  Nether biomes) or drops back; gaseous fluids fall slower. Recipes need `EnableRecipe`; `Blacklist` takes fluid ids.
+- **Morbs**: the entity's save data with its `id` at the top of the item tag (1.12 layout; position, motion and UUID
+  removed); valid mobs are those with spawn eggs minus `Blacklist`; tinted by the egg's colours. Standard Morbs return
+  25% of the time, Reusable always. The Morbs tab lists a generic Morb per valid mob.
+- **Stasis Morb** (finished by the port): 1.12 shipped a "stasis" variant in `morb.json` and its texture but no item,
+  behaviour or name (none in the 1.10.2, 1.11.2 or dev branches either). It is a Reusable Morb whose released mob gets
+  NoAI and is never despawned; named "Stasis Morb"; recipe as in the table above.
+- **Creative tabs**: 1.12's Florbs and Morbs tabs are `thermalexpansion:florbs` and `thermalexpansion:morbs`; the
+  devices and frame are in the Classic tab, the tome in Thermal Foundation's tab.
+- Not ported: per-device `Enable` options (1.12 hid disabled devices and their recipes), JEI's Factorizer/Coolant client
+  toggles, the 1.12 coolant shown on dynamo augments (modern augments are different).

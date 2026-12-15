@@ -34,7 +34,8 @@
       "cofh.thermaldynamics.compat.emi.TDEmiPlugin",
       "cofh.thermalexpansion.compat.emi.TELegacyEmiPlugin",
       "cofh.thermalexpansion.compat.emi.TEMachineEmiPlugin",
-      "cofh.thermalfoundation.compat.emi.TFEquipmentEmiPlugin"
+      "cofh.thermalfoundation.compat.emi.TFEquipmentEmiPlugin",
+      "cofh.thermalexpansion.compat.emi.TEDevicesEmiPlugin"
     ]
   },
   "mixins": [
