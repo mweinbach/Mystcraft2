@@ -45,6 +45,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -548,6 +549,244 @@ public class FinishedContentGameTests implements FabricGameTest {
         }
         villager.discard();
         helper.succeed();
+    }
+    // endregion
+
+    // region THERMAL INNOVATION: FLUXHOOK
+    private static ItemStack grapple(int energy) {
+
+        ItemStack grapple = new ItemStack(item("thermal:flux_grapple"));
+        ((cofh.lib.api.item.IEnergyContainerItem) grapple.getItem()).setEnergyStored(grapple, energy);
+        return grapple;
+    }
+
+    /** A stone wall across the test area at z = 8. */
+    private static void wall(GameTestHelper helper) {
+
+        for (int x = 0; x <= 4; ++x) {
+            for (int y = 1; y <= 6; ++y) {
+                helper.setBlock(new BlockPos(x, y, 8), Blocks.STONE);
+            }
+        }
+    }
+
+    private static ServerPlayer grappler(GameTestHelper helper, ItemStack grapple, float pitch) {
+
+        ServerPlayer player = serverPlayer(helper, new BlockPos(2, 2, 1));
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 1));
+        player.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, pitch);
+        player.setYHeadRot(0.0F);
+        player.setItemInHand(InteractionHand.MAIN_HAND, grapple);
+        return player;
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void fluxhookIsRegisteredAndCraftable(GameTestHelper helper) {
+
+        ItemStack grapple = new ItemStack(item("thermal:flux_grapple"));
+        assertTrue(grapple.getItem() instanceof cofh.thermal.innovation.item.RFGrappleItem, "thermal:flux_grapple is not the Fluxhook");
+        item("thermal:grapple_hook");
+        assertTrue(Registry.ENTITY_TYPE.containsKey(new ResourceLocation("thermal", "flux_grapple")), "The Fluxhook's hook entity is not registered");
+        for (String recipe : List.of("flux_grapple", "grapple_hook")) {
+            assertTrue(helper.getLevel().getRecipeManager().byKey(new ResourceLocation("thermal", recipe)).isPresent(), "Missing recipe thermal:" + recipe);
+        }
+        assertTrue(team.reborn.energy.api.EnergyStorage.ITEM.find(grapple, net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext.withInitial(grapple)) != null, "The Fluxhook exposes no energy storage");
+        helper.succeed();
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void fluxhookPullsTowardsTheBlockItHooks(GameTestHelper helper) {
+
+        wall(helper);
+        ItemStack grapple = grapple(50000);
+        cofh.thermal.innovation.item.RFGrappleItem item = (cofh.thermal.innovation.item.RFGrappleItem) grapple.getItem();
+        ServerPlayer player = grappler(helper, grapple, 0.0F);
+        assertTrue(grapple.use(helper.getLevel(), player, InteractionHand.MAIN_HAND).getResult().consumesAction(), "The Fluxhook did not fire");
+        assertTrue(energy(grapple) == 50000 - item.getEnergyPerUse(), "Firing should cost " + item.getEnergyPerUse() + " RF, left " + energy(grapple));
+        cofh.thermal.innovation.entity.GrappleHook hook = cofh.thermal.innovation.entity.GrappleHook.getHook(player);
+        assertTrue(hook != null, "No hook entity after firing");
+        helper.startSequence()
+                .thenWaitUntil(() -> assertTrue(hook.getState() == cofh.thermal.innovation.entity.GrappleHook.HookState.HOOKED_BLOCK, "The hook has not hooked the wall: " + hook.getState() + " at " + hook.position()))
+                .thenWaitUntil(() -> assertTrue(player.getDeltaMovement().z > 0.5D, "The hooked cable does not pull the player towards the wall: " + player.getDeltaMovement()))
+                .thenExecute(() -> {
+                    assertTrue(Math.abs(hook.getZ() - (helper.absolutePos(new BlockPos(2, 2, 8)).getZ())) < 0.2D, "The hook should sit on the wall's face, is at z " + hook.getZ());
+                    assertTrue(energy(grapple) < 50000 - item.getEnergyPerUse(), "Pulling should cost energy per tick");
+                    // Using it again recalls the hook.
+                    grapple.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+                    assertTrue(hook.getState() == cofh.thermal.innovation.entity.GrappleHook.HookState.RETRACT, "A second use should recall the hook");
+                })
+                .thenWaitUntil(() -> assertTrue(hook.isRemoved(), "The recalled hook did not come back"))
+                .thenExecute(() -> assertTrue(player.getCooldowns().isOnCooldown(item), "The Fluxhook should reload after its hook returns"))
+                .thenSucceed();
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void fluxhookNeedsEnergyAndComesBackAtItsReach(GameTestHelper helper) {
+
+        ServerPlayer empty = grappler(helper, grapple(100), 0.0F);
+        assertTrue(!empty.getMainHandItem().use(helper.getLevel(), empty, InteractionHand.MAIN_HAND).getResult().consumesAction(), "A Fluxhook without 200 RF fired");
+        assertTrue(cofh.thermal.innovation.entity.GrappleHook.getHook(empty) == null, "An uncharged Fluxhook made a hook");
+
+        // Fired up into the open sky: it flies out to its reach and returns.
+        ItemStack grapple = grapple(50000);
+        ServerPlayer player = grappler(helper, grapple, -60.0F);
+        grapple.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        cofh.thermal.innovation.entity.GrappleHook hook = cofh.thermal.innovation.entity.GrappleHook.getHook(player);
+        assertTrue(hook != null, "No hook");
+        Vec3 start = player.getEyePosition();
+        double[] farthest = {0};
+        helper.startSequence()
+                .thenWaitUntil(() -> {
+                    farthest[0] = Math.max(farthest[0], hook.position().distanceTo(start));
+                    assertTrue(hook.getState() == cofh.thermal.innovation.entity.GrappleHook.HookState.RETRACT, "The hook has not turned back yet");
+                })
+                .thenWaitUntil(() -> assertTrue(hook.isRemoved(), "The hook did not return"))
+                .thenExecute(() -> assertTrue(farthest[0] >= cofh.thermal.innovation.item.RFGrappleItem.BASE_REACH - 3 && farthest[0] <= cofh.thermal.innovation.item.RFGrappleItem.BASE_REACH + 3,
+                        "The hook should turn back at its 24 block reach, went " + farthest[0]))
+                .thenSucceed();
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void fluxhookPullsHookedMobsAndOwnerTogether(GameTestHelper helper) {
+
+        ItemStack grapple = grapple(50000);
+        ServerPlayer player = grappler(helper, grapple, 12.0F);
+        Cow cow = helper.spawn(EntityType.COW, new BlockPos(2, 2, 6));
+        cow.setNoAi(true);
+        grapple.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        cofh.thermal.innovation.entity.GrappleHook hook = cofh.thermal.innovation.entity.GrappleHook.getHook(player);
+        assertTrue(hook != null, "No hook");
+        double share = cofh.thermal.innovation.entity.GrappleHook.proportion(player, cow);
+        assertTrue(share > 0.0D && share < 1.0D, "A player and a cow should share the pull, got " + share);
+        helper.startSequence()
+                .thenWaitUntil(() -> assertTrue(hook.getState() == cofh.thermal.innovation.entity.GrappleHook.HookState.HOOKED_ENTITY && hook.getHookedEntity() == cow, "The hook did not catch the cow: " + hook.getState()))
+                .thenWaitUntil(() -> {
+                    assertTrue(player.getDeltaMovement().z > 0.0D, "The player is not pulled towards the cow: " + player.getDeltaMovement());
+                    assertTrue(cow.getDeltaMovement().z < 0.0D, "The cow is not pulled towards the player: " + cow.getDeltaMovement());
+                })
+                .thenSucceed();
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void fluxhookTetherHoldsAndReelsIn(GameTestHelper helper) {
+
+        wall(helper);
+        ItemStack grapple = grapple(50000);
+        cofh.thermal.innovation.item.RFGrappleItem item = (cofh.thermal.innovation.item.RFGrappleItem) grapple.getItem();
+        item.setMode(grapple, 1);
+        ServerPlayer player = grappler(helper, grapple, 0.0F);
+        grapple.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        cofh.thermal.innovation.entity.GrappleHook hook = cofh.thermal.innovation.entity.GrappleHook.getHook(player);
+        assertTrue(hook != null, "No hook");
+        double[] length = {0};
+        int[] energy = {0};
+        helper.startSequence()
+                .thenWaitUntil(() -> assertTrue(hook.getState() == cofh.thermal.innovation.entity.GrappleHook.HookState.HOOKED_BLOCK, "The hook has not hooked the wall"))
+                .thenExecuteAfter(3, () -> {
+                    // Slack: the player has not moved past the cable's length, so nothing pulls and nothing is spent.
+                    assertTrue(player.getDeltaMovement().lengthSqr() < 1.0E-6D, "A slack tether pulled the player: " + player.getDeltaMovement());
+                    length[0] = hook.getLength();
+                    energy[0] = energy(grapple);
+                    // Step back three blocks: the cable goes taut and pulls the player back.
+                    player.moveTo(player.getX(), player.getY(), player.getZ() - 3.0D, 0.0F, 0.0F);
+                })
+                .thenExecuteAfter(2, () -> {
+                    assertTrue(player.getDeltaMovement().z > 0.0D, "A taut tether did not pull the player back: " + player.getDeltaMovement());
+                    assertTrue(Math.abs(hook.getLength() - length[0]) < 1.0E-6D && energy(grapple) == energy[0], "Holding the tether should neither reel in nor use energy");
+                    player.setShiftKeyDown(true);
+                })
+                .thenExecuteAfter(4, () -> {
+                    assertTrue(hook.getLength() < length[0] - 0.5D, "Sneaking did not reel the tether in: " + hook.getLength() + " from " + length[0]);
+                    assertTrue(energy(grapple) < energy[0], "Reeling in should use energy");
+                    // Switching away from the Fluxhook drops the hook.
+                    player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                })
+                .thenWaitUntil(() -> assertTrue(hook.isRemoved(), "The hook stayed after the Fluxhook left the hand"))
+                .thenSucceed();
+    }
+    // endregion
+
+    // region THERMAL INNOVATION: WIRELESS CHARGER
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void wirelessChargerIsRegisteredAndCraftable(GameTestHelper helper) {
+
+        Block block = Registry.BLOCK.get(new ResourceLocation("thermal", "wireless_charger"));
+        assertTrue(block != Blocks.AIR, "thermal:wireless_charger is not registered");
+        item("thermal:wireless_charger");
+        assertTrue(Registry.BLOCK_ENTITY_TYPE.containsKey(new ResourceLocation("thermal", "wireless_charger")), "The Wireless Charger has no block entity type");
+        assertTrue(Registry.MENU.containsKey(new ResourceLocation("thermal", "wireless_charger")), "The Wireless Charger has no menu");
+        assertTrue(helper.getLevel().getRecipeManager().byKey(new ResourceLocation("thermal", "wireless_charger")).isPresent(), "The Wireless Charger has no recipe");
+        assertTrue(block.defaultBlockState().is(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE), "The Wireless Charger is not mineable with a pickaxe");
+        assertTrue(helper.getLevel().getServer().getLootTables().get(block.getLootTable()) != net.minecraft.world.level.storage.loot.LootTable.EMPTY, "The Wireless Charger has no loot table");
+        helper.setBlock(new BlockPos(1, 2, 1), block);
+        assertTrue(helper.getBlockEntity(new BlockPos(1, 2, 1)) instanceof cofh.thermal.innovation.block.entity.WirelessChargerBlockEntity, "The placed Wireless Charger has no block entity");
+        helper.succeed();
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE, timeoutTicks = 200)
+    public void wirelessChargerChargesItemsOfNearbyPlayers(GameTestHelper helper) {
+
+        BlockPos chargerPos = new BlockPos(2, 2, 2);
+        helper.setBlock(chargerPos, Registry.BLOCK.get(new ResourceLocation("thermal", "wireless_charger")));
+        cofh.thermal.innovation.block.entity.WirelessChargerBlockEntity charger = (cofh.thermal.innovation.block.entity.WirelessChargerBlockEntity) helper.getBlockEntity(chargerPos);
+        charger.getEnergyStorage().setEnergyStored(400000);
+        assertTrue(charger.getRadius() == cofh.thermal.innovation.block.entity.WirelessChargerBlockEntity.RADIUS, "The charger's base radius should be 4");
+
+        ServerPlayer near = serverPlayer(helper, new BlockPos(2, 2, 5));
+        near.getInventory().clearContent();
+        ItemStack capacitor = new ItemStack(item("thermal:flux_capacitor"));
+        ItemStack helmet = new ItemStack(item("redstone_arsenal:flux_helmet"));
+        ItemStack drill = new ItemStack(item("thermal:flux_drill"));
+        near.getInventory().setItem(12, capacitor);
+        near.setItemSlot(EquipmentSlot.HEAD, helmet);
+        near.setItemSlot(EquipmentSlot.OFFHAND, drill);
+        near.getInventory().setItem(13, new ItemStack(Items.DIRT));
+        ServerPlayer far = serverPlayer(helper, new BlockPos(2, 2, 12));
+        far.getInventory().clearContent();
+        ItemStack farCapacitor = new ItemStack(item("thermal:flux_capacitor"));
+        far.getInventory().setItem(9, farCapacitor);
+
+        ServerLevel level = helper.getLevel();
+        level.addNewPlayer(near);
+        level.addNewPlayer(far);
+        Runnable cleanup = () -> {
+            level.removePlayerImmediately(near, Entity.RemovalReason.DISCARDED);
+            level.removePlayerImmediately(far, Entity.RemovalReason.DISCARDED);
+        };
+        int[] maxTransfer = {0};
+        try {
+            helper.startSequence()
+                    .thenWaitUntil(() -> {
+                        maxTransfer[0] = Math.max(maxTransfer[0], charger.getLastTransfer());
+                        ItemStack heldCapacitor = near.getInventory().getItem(12);
+                        assertTrue(energy(heldCapacitor) > 0 && energy(near.getItemBySlot(EquipmentSlot.HEAD)) > 0 && energy(near.getItemBySlot(EquipmentSlot.OFFHAND)) > 0,
+                                "The charger has not charged the nearby player's inventory, helmet and off hand yet (charger " + charger.getEnergyStorage().getEnergyStored()
+                                        + " RF, max out " + charger.getEnergyStorage().getMaxExtract() + ", last " + charger.getLastTransfer() + ", players in area "
+                                        + level.getEntitiesOfClass(net.minecraft.world.entity.player.Player.class, charger.getArea()).size() + ", rs " + charger.redstoneControl().getState()
+                                        + ", items " + energy(near.getInventory().getItem(12)) + "/" + energy(near.getItemBySlot(EquipmentSlot.HEAD)) + "/" + energy(near.getItemBySlot(EquipmentSlot.OFFHAND)) + ")");
+                    })
+                    .thenExecute(() -> {
+                        assertTrue(energy(far.getInventory().getItem(9)) == 0, "A player 10 blocks away was charged (radius 4)");
+                        assertTrue(charger.getEnergyStorage().getEnergyStored() < 400000, "The charger did not spend energy");
+                        assertTrue(maxTransfer[0] <= charger.getMaxSpeed(), "The charger sent " + maxTransfer[0] + " RF in a tick, above its " + charger.getMaxSpeed() + " RF/t");
+                        assertTrue(charger.getLastPlayers() <= 1, "Only one player is in range");
+                        assertTrue(helper.getBlockState(chargerPos).getValue(cofh.lib.util.constants.BlockStatePropertiesCoFH.ACTIVE), "The charger should be active while charging");
+                        // An Area augment widens the cube by one block each way.
+                        charger.getItemInv().set(1, new ItemStack(item("thermal:area_radius_augment")));
+                        charger.onInventoryChanged(1);
+                        assertTrue(charger.getRadius() == cofh.thermal.innovation.block.entity.WirelessChargerBlockEntity.RADIUS + 1, "An Area augment should add 1 to the radius, got " + charger.getRadius());
+                        // Empty: nothing more is sent and it goes idle.
+                        charger.getEnergyStorage().setEnergyStored(0);
+                    })
+                    .thenExecuteAfter(3, () -> {
+                        assertTrue(charger.getLastTransfer() == 0 && !helper.getBlockState(chargerPos).getValue(cofh.lib.util.constants.BlockStatePropertiesCoFH.ACTIVE), "An empty charger should be idle");
+                        cleanup.run();
+                    })
+                    .thenSucceed();
+        } catch (RuntimeException e) {
+            cleanup.run();
+            throw e;
+        }
     }
     // endregion
 
