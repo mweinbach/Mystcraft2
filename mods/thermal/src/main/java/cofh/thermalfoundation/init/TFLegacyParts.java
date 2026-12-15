@@ -13,6 +13,7 @@ public final class TFLegacyParts {
 
         TFLegacyItems.register();
         TFElementals.register();
+        TFEquipment.register();
     }
 
 }

@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "thermalfoundation:aluminum_sword",
+    "thermalfoundation:aluminum_shovel",
+    "thermalfoundation:aluminum_pickaxe",
+    "thermalfoundation:aluminum_axe",
+    "thermalfoundation:aluminum_hoe",
+    "thermalfoundation:aluminum_sickle",
+    "thermalfoundation:aluminum_hammer",
+    "thermalfoundation:aluminum_excavator",
+    "thermalfoundation:aluminum_bow",
+    "thermalfoundation:aluminum_fishing_rod",
+    "thermalfoundation:aluminum_shears",
+    "thermalfoundation:aluminum_shield"
+  ]
+}

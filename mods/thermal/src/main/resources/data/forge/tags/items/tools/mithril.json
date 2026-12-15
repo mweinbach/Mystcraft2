@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "thermalfoundation:mithril_sword",
+    "thermalfoundation:mithril_shovel",
+    "thermalfoundation:mithril_pickaxe",
+    "thermalfoundation:mithril_axe",
+    "thermalfoundation:mithril_hoe",
+    "thermalfoundation:mithril_sickle",
+    "thermalfoundation:mithril_hammer",
+    "thermalfoundation:mithril_excavator",
+    "thermalfoundation:mithril_bow",
+    "thermalfoundation:mithril_fishing_rod",
+    "thermalfoundation:mithril_shears",
+    "thermalfoundation:mithril_shield"
+  ]
+}

@@ -1,6 +1,11 @@
 {
   "replace": false,
   "values": [
+    "thermalfoundation:aluminum_chestplate",
+    "thermalfoundation:platinum_chestplate",
+    "thermalfoundation:steel_chestplate",
+    "thermalfoundation:iridium_chestplate",
+    "thermalfoundation:mithril_chestplate",
     "minecraft:leather_chestplate",
     "minecraft:chainmail_chestplate",
     "minecraft:iron_chestplate",

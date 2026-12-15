@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermalfoundation:aluminum_chestplate",
+    "thermalfoundation:platinum_chestplate",
+    "thermalfoundation:steel_chestplate",
+    "thermalfoundation:iridium_chestplate",
+    "thermalfoundation:mithril_chestplate"
+  ]
+}

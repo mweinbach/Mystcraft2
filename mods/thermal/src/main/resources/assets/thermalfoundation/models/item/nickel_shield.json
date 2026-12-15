@@ -1,0 +1,15 @@
+{
+  "parent": "thermalfoundation:item/tool/shield",
+  "textures": {
+    "all": "thermalfoundation:item/tool/shield_nickel",
+    "particle": "thermalfoundation:item/tool/shield_nickel"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "blocking": 1
+      },
+      "model": "thermalfoundation:item/nickel_shield_blocking"
+    }
+  ]
+}

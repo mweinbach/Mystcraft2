@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermalfoundation:aluminum_hoe",
+    "thermalfoundation:platinum_hoe",
+    "thermalfoundation:steel_hoe",
+    "thermalfoundation:iridium_hoe",
+    "thermalfoundation:mithril_hoe"
+  ]
+}

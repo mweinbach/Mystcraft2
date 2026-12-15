@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "thermalfoundation:platinum_helmet",
+    "thermalfoundation:platinum_chestplate",
+    "thermalfoundation:platinum_leggings",
+    "thermalfoundation:platinum_boots"
+  ]
+}

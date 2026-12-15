@@ -9,6 +9,7 @@
     "AbstractTreeGrowerMixin",
     "ArrowImpactMixin",
     "BlockBehaviourMixin",
+    "BlockGetDropsMixin",
     "BlockLightEngineMixin",
     "BowItemMixin",
     "BushBlockMixin",
@@ -41,7 +42,9 @@
     "TntBlockMixin"
   ],
   "client": [
+    "client.AbstractClientPlayerFovMixin",
     "client.ClientPacketListenerMixin",
+    "client.FishingHookRendererMixin",
     "client.FogRendererMixin",
     "client.ItemInHandRendererBowMixin",
     "client.ItemInHandRendererMixin",

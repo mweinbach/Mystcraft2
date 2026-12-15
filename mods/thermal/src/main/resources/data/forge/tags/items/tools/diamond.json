@@ -9,6 +9,10 @@
     "tools_complement:diamond_excavator",
     "tools_complement:diamond_hammer",
     "tools_complement:diamond_sickle",
-    "tools_complement:diamond_knife"
+    "tools_complement:diamond_knife",
+    "thermalfoundation:diamond_bow",
+    "thermalfoundation:diamond_fishing_rod",
+    "thermalfoundation:diamond_shears",
+    "thermalfoundation:diamond_shield"
   ]
 }

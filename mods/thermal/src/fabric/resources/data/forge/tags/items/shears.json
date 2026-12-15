@@ -1,6 +1,22 @@
 {
   "replace": false,
   "values": [
+    "thermalfoundation:copper_shears",
+    "thermalfoundation:tin_shears",
+    "thermalfoundation:silver_shears",
+    "thermalfoundation:lead_shears",
+    "thermalfoundation:aluminum_shears",
+    "thermalfoundation:nickel_shears",
+    "thermalfoundation:platinum_shears",
+    "thermalfoundation:steel_shears",
+    "thermalfoundation:electrum_shears",
+    "thermalfoundation:invar_shears",
+    "thermalfoundation:bronze_shears",
+    "thermalfoundation:constantan_shears",
+    "thermalfoundation:gold_shears",
+    "thermalfoundation:diamond_shears",
+    "thermalfoundation:iridium_shears",
+    "thermalfoundation:mithril_shears",
     "minecraft:shears",
     {
       "id": "#c:shears",

@@ -1,0 +1,6 @@
+{
+  "parent": "item/handheld",
+  "textures": {
+    "layer0": "thermalfoundation:item/tool/shears_lead"
+  }
+}

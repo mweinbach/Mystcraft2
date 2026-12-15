@@ -8,6 +8,10 @@
     "tools_complement:tin_excavator",
     "tools_complement:tin_hammer",
     "tools_complement:tin_sickle",
-    "tools_complement:tin_knife"
+    "tools_complement:tin_knife",
+    "thermalfoundation:tin_bow",
+    "thermalfoundation:tin_fishing_rod",
+    "thermalfoundation:tin_shears",
+    "thermalfoundation:tin_shield"
   ]
 }
