@@ -1,6 +1,10 @@
 {
   "replace": false,
   "values": [
-    "minecraft:potato"
+    "minecraft:potato",
+    {
+      "id": "#c:crops/potato",
+      "required": false
+    }
   ]
 }

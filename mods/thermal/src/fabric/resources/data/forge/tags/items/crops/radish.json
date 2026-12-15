@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:radish",
+    {
+      "id": "#c:crops/radish",
+      "required": false
+    }
+  ]
+}

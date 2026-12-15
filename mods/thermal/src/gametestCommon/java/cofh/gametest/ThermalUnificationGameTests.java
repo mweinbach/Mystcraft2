@@ -138,6 +138,10 @@ public class ThermalUnificationGameTests implements FabricGameTest {
         put.accept("thermal:niter_dust", "saltpeter_dusts");
         put.accept("thermal:sawdust", "wood_dusts");
         put.accept("thermal:sawdust", "saw_dusts");
+        // Farmer's Delight's crop and seed names.
+        put.accept("thermal:tomato", "crops/tomato");
+        put.accept("thermal:onion", "crops/onion");
+        put.accept("thermal:rice_seeds", "seeds/rice");
         // Redstone Arsenal (ADDON_CONVENTION_TAGS).
         put.accept("redstone_arsenal:flux_ingot", "flux_infused_ingots");
         put.accept("redstone_arsenal:flux_nugget", "flux_infused_nuggets");
@@ -215,8 +219,9 @@ public class ThermalUnificationGameTests implements FabricGameTest {
     @GameTest (template = EMPTY_STRUCTURE)
     public void thermalRecipesAcceptOtherModsMaterialNames(GameTestHelper helper) {
 
-        // The forge: tags Thermal's recipes use reach the c: names, aliases included.
-        Map<String, String> bridges = Map.of("forge:dusts/niter", "#c:saltpeter_dusts", "forge:dusts/wood", "#c:saw_dusts", "forge:ingots/tin", "#c:tin_ingots");
+        // The forge: tags Thermal's recipes use reach the c: names, aliases included, and Farmer's Delight's crop names.
+        Map<String, String> bridges = Map.of("forge:dusts/niter", "#c:saltpeter_dusts", "forge:dusts/wood", "#c:saw_dusts", "forge:ingots/tin", "#c:tin_ingots",
+                "forge:crops/tomato", "#c:crops/tomato", "forge:seeds/rice", "#c:seeds/rice");
         RecipeManager manager = helper.getLevel().getRecipeManager();
         assertTrue(manager.byKey(new ResourceLocation("thermal", "storage/tin_block")).isPresent(), "thermal:storage/tin_block is missing");
         for (Map.Entry<String, String> bridge : bridges.entrySet()) {

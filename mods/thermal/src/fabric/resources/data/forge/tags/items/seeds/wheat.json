@@ -1,6 +1,10 @@
 {
   "replace": false,
   "values": [
-    "minecraft:wheat_seeds"
+    "minecraft:wheat_seeds",
+    {
+      "id": "#c:seeds/wheat",
+      "required": false
+    }
   ]
 }

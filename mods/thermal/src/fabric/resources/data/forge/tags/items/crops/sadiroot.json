@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:sadiroot",
+    {
+      "id": "#c:crops/sadiroot",
+      "required": false
+    }
+  ]
+}

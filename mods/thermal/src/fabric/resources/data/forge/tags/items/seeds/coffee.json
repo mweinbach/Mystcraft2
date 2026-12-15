@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:coffee_seeds",
+    {
+      "id": "#c:seeds/coffee",
+      "required": false
+    }
+  ]
+}

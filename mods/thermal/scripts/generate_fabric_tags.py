@@ -120,6 +120,9 @@ def convention_name(kind, path):
         return f'{material}_buckets'
     if form == 'tools' and material in TOOLS:
         return material
+    if form in ('crops', 'seeds'):
+        # Farmer's Delight (Fabric) names its crops and seeds c:crops/<crop> and c:seeds/<crop>.
+        return f'{form}/{material}'
     return None
 
 

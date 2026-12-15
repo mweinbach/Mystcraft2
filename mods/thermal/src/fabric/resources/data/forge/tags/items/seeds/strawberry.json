@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:strawberry_seeds",
+    {
+      "id": "#c:seeds/strawberry",
+      "required": false
+    }
+  ]
+}

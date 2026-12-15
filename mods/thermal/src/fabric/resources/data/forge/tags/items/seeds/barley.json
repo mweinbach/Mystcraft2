@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:barley_seeds",
+    {
+      "id": "#c:seeds/barley",
+      "required": false
+    }
+  ]
+}
