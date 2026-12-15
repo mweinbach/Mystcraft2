@@ -43,6 +43,10 @@ worlds that contain those blocks or items lose them.
 Thermal Expansion and Thermal Foundation 1.12 content that modern Thermal lacks (Energy Cells of every level, Upgrade
 and Conversion Kits, the elemental fluids and dusts, and more being ported) uses the 1.12 namespaces
 `thermalexpansion` and `thermalfoundation`; status, design and gaps are in [`PARITY.md`](PARITY.md#thermal-expansion--foundation-112-classic).
+Modern Thermal's own machines, dynamos and the other blocks and items that took Integral Components have 1.12's levels
+(Basic to Resonant, raised by the kits) instead; Integral Components are deprecated and turn into kits or levels. The
+1.12 Reactant and Enervation Dynamos and the Arcane Ensorcellator, which modern Thermal lacks, are ported as new tiered
+blocks.
 `./scripts/gradle.sh -p mods/thermal/fabric runLegacyAutotestClient [-PwithEmi]` builds a test scene of the legacy
 content and screenshots it to `fabric/build/autotest-legacy-client/autotest/`.
 

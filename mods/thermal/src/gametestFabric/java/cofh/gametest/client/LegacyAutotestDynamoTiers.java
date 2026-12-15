@@ -58,6 +58,9 @@ public class LegacyAutotestDynamoTiers implements LegacyAutotest.Section {
         }, 21.5, Y + 3.5, z + 11.5, 21.5, Y + 0.5, z + 5, 10);
         test.cam("tiers_devices_close_2", l -> {
         }, 31.5, Y + 3.5, z + 11.5, 31.5, Y + 0.5, z + 5, 10);
+        // Camera shots run before any GUI step so no screen is left open over them.
+        test.cam("dynamos_reactant_enervation", l -> {
+        }, 1.5, Y + 1.6, z - 0.8, 1.5, Y + 0.3, z + 1.5, 20);
         BlockPos dynamo = new BlockPos(2, Y, z + 6);
         test.gui("gui_tiers_dynamo_signalum", l -> {
             serverPlayer(l).closeContainer();
@@ -65,8 +68,6 @@ public class LegacyAutotestDynamoTiers implements LegacyAutotest.Section {
             cofh.lib.util.helpers.MenuHelper.openScreen(serverPlayer(l), (AugmentableBlockEntity) l.getBlockEntity(dynamo), dynamo);
         }, mc -> {
         }, 2.5, Y + 0.5, z + 9.5, 20);
-        test.cam("dynamos_reactant_enervation", l -> {
-        }, 1.5, Y + 1.6, z - 0.8, 1.5, Y + 0.3, z + 1.5, 20);
         BlockPos reactantPos = new BlockPos(0, Y, z + 1);
         test.gui("gui_dynamo_reactant", l -> {
             serverPlayer(l).closeContainer();
