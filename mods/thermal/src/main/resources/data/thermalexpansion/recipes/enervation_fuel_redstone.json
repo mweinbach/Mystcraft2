@@ -1,0 +1,7 @@
+{
+  "type": "thermalexpansion:enervation_fuel",
+  "ingredient": {
+    "tag": "forge:dusts/redstone"
+  },
+  "energy": 64000
+}

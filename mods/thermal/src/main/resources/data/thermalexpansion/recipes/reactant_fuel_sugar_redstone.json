@@ -1,0 +1,13 @@
+{
+  "type": "thermalexpansion:reactant_fuel",
+  "ingredients": [
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "fluid": "thermal:redstone",
+      "amount": 100
+    }
+  ],
+  "energy": 80000
+}

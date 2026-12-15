@@ -6,6 +6,8 @@
     "thermal:dynamo_numismatic",
     "thermal:dynamo_lapidary",
     "thermal:dynamo_disenchantment",
-    "thermal:dynamo_gourmand"
+    "thermal:dynamo_gourmand",
+    "thermalexpansion:dynamo_reactant",
+    "thermalexpansion:dynamo_enervation"
   ]
 }

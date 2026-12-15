@@ -91,6 +91,8 @@
     "thermal:rose_gold_block",
     "thermal:steel_block",
     "redstone_arsenal:flux_metal_block",
-    "redstone_arsenal:flux_gem_block"
+    "redstone_arsenal:flux_gem_block",
+    "thermalexpansion:dynamo_reactant",
+    "thermalexpansion:dynamo_enervation"
   ]
 }

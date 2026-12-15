@@ -1,0 +1,13 @@
+{
+  "type": "thermalexpansion:reactant_fuel",
+  "ingredients": [
+    {
+      "item": "minecraft:gunpowder"
+    },
+    {
+      "fluid": "thermal:glowstone",
+      "amount": 100
+    }
+  ],
+  "energy": 125000
+}

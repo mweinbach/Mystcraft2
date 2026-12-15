@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "forge:dusts/aerotheum"
+      ]
+    }
+  ],
+  "type": "thermalexpansion:reactant_fuel",
+  "ingredients": [
+    {
+      "tag": "forge:dusts/aerotheum"
+    },
+    {
+      "fluid_tag": "forge:petrotheum",
+      "amount": 100
+    }
+  ],
+  "energy": 400000
+}
