@@ -59,7 +59,7 @@ public class BlockTank extends TileBlockCoFH implements ILightEmissionBlock {
     @Override
     public int getLightEmission(BlockState state, BlockGetter world, BlockPos pos) {
 
-        return world.getBlockEntity(pos) instanceof TileTank tank ? tank.getLightValue() : 0;
+        return ILightEmissionBlock.blockEntityForLight(world, pos) instanceof TileTank tank ? tank.getLightValue() : 0;
     }
 
     @Override

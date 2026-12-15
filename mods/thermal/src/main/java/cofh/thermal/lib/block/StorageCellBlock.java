@@ -1,6 +1,7 @@
 package cofh.thermal.lib.block;
 
 import cofh.core.block.TileBlock4Way;
+import cofh.lib.api.block.ILightEmissionBlock;
 import cofh.lib.api.block.entity.ITileCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
@@ -9,7 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.function.Supplier;
 
-public class StorageCellBlock extends TileBlock4Way implements cofh.lib.api.block.ILightEmissionBlock {
+public class StorageCellBlock extends TileBlock4Way implements ILightEmissionBlock {
 
     public StorageCellBlock(Properties builder, Class<?> tileClass, Supplier<BlockEntityType<?>> blockEntityType) {
 
@@ -28,7 +29,7 @@ public class StorageCellBlock extends TileBlock4Way implements cofh.lib.api.bloc
         if (state.getLightEmission() > 0) {
             return state.getLightEmission();
         }
-        if (world.getBlockEntity(pos) instanceof ITileCallback tile) {
+        if (ILightEmissionBlock.blockEntityForLight(world, pos) instanceof ITileCallback tile) {
             return tile.getLightValue();
         }
         return state.getLightEmission();

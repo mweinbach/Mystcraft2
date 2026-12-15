@@ -284,7 +284,7 @@ public class BlockDuct extends Block implements EntityBlock, IDismantleable, ILi
     @Override
     public int getLightEmission(BlockState state, BlockGetter level, BlockPos pos) {
 
-        if (level.getBlockEntity(pos) instanceof TileGrid tile) {
+        if (ILightEmissionBlock.blockEntityForLight(level, pos) instanceof TileGrid tile) {
             return tile.getLightValue();
         }
         return 0;
