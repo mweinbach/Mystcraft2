@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " X ",
+    "ICI",
+    " P "
+  ],
+  "key": {
+    "C": {
+      "item": "thermalexpansion:frame_cell"
+    },
+    "I": {
+      "tag": "forge:ingots/lead"
+    },
+    "P": {
+      "item": "thermal:rf_coil"
+    },
+    "X": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:cell"
+  }
+}

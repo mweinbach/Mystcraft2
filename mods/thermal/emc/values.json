@@ -3036,6 +3036,54 @@
       "itemalchemy": 254,
       "source": "recipe"
     },
+    "thermalexpansion:cell": {
+      "projecte": 5292,
+      "itemalchemy": 5271,
+      "source": "recipe"
+    },
+    "thermalexpansion:frame_cell": {
+      "projecte": 2036,
+      "itemalchemy": 2020,
+      "source": "recipe"
+    },
+    "thermalfoundation:creative_conversion_kit": {
+      "excluded": "Creative item with no recipe (1.12 gave it none either); it makes any leveled block creative."
+    },
+    "thermalfoundation:hardened_upgrade_kit": {
+      "projecte": 1676,
+      "itemalchemy": 1676,
+      "source": "recipe"
+    },
+    "thermalfoundation:reinforced_conversion_kit": {
+      "projecte": 9418,
+      "itemalchemy": 9280,
+      "source": "recipe"
+    },
+    "thermalfoundation:reinforced_upgrade_kit": {
+      "projecte": 7742,
+      "itemalchemy": 7604,
+      "source": "recipe"
+    },
+    "thermalfoundation:resonant_conversion_kit": {
+      "projecte": 42478,
+      "itemalchemy": 29296,
+      "source": "recipe"
+    },
+    "thermalfoundation:resonant_upgrade_kit": {
+      "projecte": 25332,
+      "itemalchemy": 12288,
+      "source": "recipe"
+    },
+    "thermalfoundation:signalum_conversion_kit": {
+      "projecte": 17146,
+      "itemalchemy": 17008,
+      "source": "recipe"
+    },
+    "thermalfoundation:signalum_upgrade_kit": {
+      "projecte": 7728,
+      "itemalchemy": 7728,
+      "source": "recipe"
+    },
     "tools_complement:bronze_axe": {
       "projecte": 305,
       "itemalchemy": 305,

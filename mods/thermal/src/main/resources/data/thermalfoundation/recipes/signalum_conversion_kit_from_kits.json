@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermalfoundation:hardened_upgrade_kit"
+    },
+    {
+      "item": "thermalfoundation:reinforced_upgrade_kit"
+    },
+    {
+      "item": "thermalfoundation:signalum_upgrade_kit"
+    }
+  ],
+  "result": {
+    "item": "thermalfoundation:signalum_conversion_kit"
+  }
+}

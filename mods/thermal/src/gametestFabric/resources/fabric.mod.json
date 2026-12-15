@@ -10,6 +10,7 @@
     "client": [
       "cofh.gametest.client.AddonShowcaseClient",
       "cofh.gametest.client.ThermalDynamicsAutotest",
+      "cofh.gametest.client.LegacyAutotest",
       "cofh.gametest.client.ThermalAutotestClient"
     ],
     "fabric-gametest": [
@@ -28,6 +29,7 @@
       "cofh.gametest.ThermalTrinketsGameTests",
       "cofh.gametest.CombatGameTests",
       "cofh.gametest.ThermalDynamicsExtraDuctGameTests",
+      "cofh.gametest.ThermalExpansionLegacyGameTests",
       "cofh.gametest.ThermalDynamicsEmiGameTests",
       "cofh.gametest.ThermalCompatGameTests",
       "cofh.gametest.ThermalPlatformGameTests"

@@ -77,7 +77,7 @@ import static cofh.lib.util.constants.NBTTags.*;
 import static cofh.thermal.core.init.TCoreSounds.SOUND_TINKER;
 import static net.minecraft.nbt.Tag.TAG_COMPOUND;
 
-public abstract class AugmentableBlockEntity extends TileCoFH implements ISecurableTile, IRedstoneControllableTile, MenuProvider, IFilterable {
+public abstract class AugmentableBlockEntity extends TileCoFH implements ISecurableTile, IRedstoneControllableTile, MenuProvider, IFilterable, cofh.lib.api.upgrade.IUpgradeable {
 
     protected static final int BASE_ENERGY = 50000;
     protected static final int BASE_PROCESS_TICK = 20;
@@ -182,6 +182,10 @@ public abstract class AugmentableBlockEntity extends TileCoFH implements ISecura
 
         super.onPlacedBy(worldIn, pos, state, placer, stack);
 
+        if (isTierable() && stack.getTag() != null) {
+            tier = Math.max(0, Math.min(LEVEL_MAX, stack.getTag().getByte(TAG_TIER)));
+            creativeTier = stack.getTag().getBoolean(TAG_TIER_CREATIVE);
+        }
         enchantments = stack.getEnchantmentTags();
 
         updateAugmentState();
@@ -214,6 +218,8 @@ public abstract class AugmentableBlockEntity extends TileCoFH implements ISecura
     public ItemStack createItemStackTag(ItemStack stack) {
 
         CompoundTag nbt = stack.getOrCreateTagElement(TAG_BLOCK_ENTITY);
+        writeTier(nbt);
+        writeTier(stack.getOrCreateTag());
         if (keepEnergy()) {
             getEnergyStorage().writeWithParams(nbt);
         }
@@ -507,10 +513,113 @@ public abstract class AugmentableBlockEntity extends TileCoFH implements ISecura
     }
     // endregion
 
+    // region TIERS
+    /*
+     * Port: Thermal Expansion 1.12's block levels (0 Basic .. 4 Resonant, plus creative), raised in place by Thermal
+     * Foundation 1.12's Upgrade and Conversion Kits. A block entity opts in with isTierable(); its level then scales
+     * its stats through the tier hooks below and is kept on the item ("Level"/"Creative" at the top of the item tag,
+     * as in 1.12, and inside the block entity tag so it is known before stored contents load).
+     */
+    public static final String TAG_TIER = "Level";
+    public static final String TAG_TIER_CREATIVE = "Creative";
+
+    protected int tier;
+    protected boolean creativeTier;
+
+    /** Whether this block has 1.12 levels. */
+    public boolean isTierable() {
+
+        return false;
+    }
+
+    public int getTier() {
+
+        return tier;
+    }
+
+    public boolean isCreativeTier() {
+
+        return creativeTier;
+    }
+
+    /** 1.12 "Creative" config option of the block kind. */
+    protected boolean tierCreativeAllowed() {
+
+        return true;
+    }
+
+    /** 1.12 "ClassicCrafting" option of the block kind: only the creative kit works in the world. */
+    protected boolean tierClassicRecipes() {
+
+        return false;
+    }
+
+    public void setTier(int tier, boolean creative) {
+
+        int prevTier = this.tier;
+        boolean prevCreative = this.creativeTier;
+        this.tier = Math.max(0, Math.min(LEVEL_MAX, tier));
+        this.creativeTier = creative;
+        if (prevTier != this.tier || prevCreative != creative) {
+            onTierChanged(prevTier, prevCreative);
+        }
+    }
+
+    /** Recomputes tier-scaled attributes; subclasses also rescale transfer settings or side configs here. */
+    protected void onTierChanged(int prevTier, boolean prevCreative) {
+
+        updateAugmentState();
+        if (level != null && !level.isClientSide) {
+            markChunkUnsaved();
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+    }
+
+    @Override
+    public boolean canUpgrade(ItemStack upgrade) {
+
+        return isTierable() && cofh.lib.api.upgrade.IUpgradeable.canApply(upgrade, tier, creativeTier, tierClassicRecipes(), tierCreativeAllowed());
+    }
+
+    @Override
+    public boolean installUpgrade(ItemStack upgrade) {
+
+        if (!canUpgrade(upgrade)) {
+            return false;
+        }
+        cofh.lib.api.upgrade.IUpgradeItem kit = (cofh.lib.api.upgrade.IUpgradeItem) upgrade.getItem();
+        if (kit.getUpgradeType(upgrade) == cofh.lib.api.upgrade.UpgradeType.CREATIVE) {
+            setTier(LEVEL_MAX, true);
+        } else {
+            setTier(kit.getUpgradeLevel(upgrade), false);
+        }
+        return true;
+    }
+
+    protected void readTier(CompoundTag nbt) {
+
+        if (isTierable()) {
+            tier = Math.max(0, Math.min(LEVEL_MAX, nbt.getByte(TAG_TIER)));
+            creativeTier = nbt.getBoolean(TAG_TIER_CREATIVE);
+        }
+    }
+
+    protected void writeTier(CompoundTag nbt) {
+
+        if (isTierable()) {
+            nbt.putByte(TAG_TIER, (byte) tier);
+            if (creativeTier) {
+                nbt.putBoolean(TAG_TIER_CREATIVE, true);
+            }
+        }
+    }
+    // endregion
+
     // region NBT
     @Override
     public void load(CompoundTag nbt) {
 
+        readTier(nbt);
         super.load(nbt);
 
         isActive = nbt.getBoolean(TAG_ACTIVE);
@@ -540,6 +649,7 @@ public abstract class AugmentableBlockEntity extends TileCoFH implements ISecura
 
         super.saveAdditional(nbt);
 
+        writeTier(nbt);
         nbt.putBoolean(TAG_ACTIVE, isActive);
 
         nbt.put(TAG_ENCHANTMENTS, enchantments);

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermalfoundation:signalum_conversion_kit"
+    },
+    {
+      "item": "thermalfoundation:resonant_upgrade_kit"
+    }
+  ],
+  "result": {
+    "item": "thermalfoundation:resonant_conversion_kit"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    "IGI",
+    "DID"
+  ],
+  "key": {
+    "D": {
+      "tag": "thermal:glass/hardened"
+    },
+    "G": {
+      "tag": "forge:gears/silver"
+    },
+    "I": {
+      "tag": "forge:ingots/electrum"
+    }
+  },
+  "result": {
+    "item": "thermalfoundation:reinforced_upgrade_kit"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    "IGI",
+    "DID"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:blaze_powder"
+    },
+    "G": {
+      "tag": "forge:gears/lumium"
+    },
+    "I": {
+      "tag": "forge:ingots/enderium"
+    }
+  },
+  "result": {
+    "item": "thermalfoundation:resonant_upgrade_kit"
+  }
+}

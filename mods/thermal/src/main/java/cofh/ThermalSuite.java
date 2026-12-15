@@ -39,6 +39,8 @@ public class ThermalSuite implements ModInitializer {
     static Ensorcellation ensorcellationModule;
     static RedstoneArsenal redstoneArsenalModule;
     static cofh.thermaldynamics.ThermalDynamics legacyDynamicsModule;
+    static cofh.thermalfoundation.ThermalFoundationLegacy legacyFoundationModule;
+    static cofh.thermalexpansion.ThermalExpansionLegacy legacyExpansionModule;
 
     @Override
     public void onInitialize() {
@@ -58,6 +60,8 @@ public class ThermalSuite implements ModInitializer {
         ensorcellationModule = new Ensorcellation();
         redstoneArsenalModule = new RedstoneArsenal();
         legacyDynamicsModule = new cofh.thermaldynamics.ThermalDynamics();
+        legacyFoundationModule = new cofh.thermalfoundation.ThermalFoundationLegacy();
+        legacyExpansionModule = new cofh.thermalexpansion.ThermalExpansionLegacy();
 
         CoFHCore.CONFIG_MANAGER.setupCommon();
         ThermalCore.CONFIG_MANAGER.setupCommon();
@@ -90,6 +94,8 @@ public class ThermalSuite implements ModInitializer {
         ensorcellationModule.commonSetup();
         redstoneArsenalModule.commonSetup();
         legacyDynamicsModule.commonSetup();
+        legacyFoundationModule.commonSetup();
+        legacyExpansionModule.commonSetup();
     }
 
 }

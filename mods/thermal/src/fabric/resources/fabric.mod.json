@@ -31,7 +31,8 @@
       "cofh.core.compat.emi.CoreEmiPlugin",
       "cofh.thermal.core.compat.emi.TCoreEmiPlugin",
       "cofh.thermal.expansion.compat.emi.TExpEmiPlugin",
-      "cofh.thermaldynamics.compat.emi.TDEmiPlugin"
+      "cofh.thermaldynamics.compat.emi.TDEmiPlugin",
+      "cofh.thermalexpansion.compat.emi.TELegacyEmiPlugin"
     ]
   },
   "mixins": [
@@ -54,7 +55,9 @@
     "archers_paradox",
     "ensorcellation",
     "redstone_arsenal",
-    "thermaldynamics"
+    "thermaldynamics",
+    "thermalfoundation",
+    "thermalexpansion"
   ],
   "depends": {
     "fabricloader": ">=0.16.14",

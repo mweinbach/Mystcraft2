@@ -6,7 +6,9 @@
     "tools_complement",
     "archers_paradox",
     "redstone_arsenal",
-    "thermaldynamics"
+    "thermaldynamics",
+    "thermalfoundation",
+    "thermalexpansion"
   ],
   "loaders": {
     "projecte": "fabric",
@@ -29,7 +31,9 @@
     "tools_complement": "src/main/resources",
     "archers_paradox": "src/main/resources",
     "redstone_arsenal": "src/main/resources",
-    "thermaldynamics": "src/main/resources"
+    "thermaldynamics": "src/main/resources",
+    "thermalfoundation": "src/main/resources",
+    "thermalexpansion": "src/main/resources"
   },
   "conditions": {
     "thermal:flag": {
@@ -57,6 +61,14 @@
       "default": true,
       "holds": {},
       "why": "Thermal Dynamics' config options default to on (UseFluidTransposer, CoverRecipe), so the Fluid Encapsulator recipes load and the bucket crafting fallbacks do not."
+    },
+    "thermalexpansion:config": {
+      "field": "option",
+      "default": true,
+      "holds": {
+        "CellUpgradeKitCrafting": false
+      },
+      "why": "Thermal Expansion 1.12's legacy config options; upgrading in a crafting grid (UpgradeKitCrafting) is off by default as in 1.12."
     }
   },
   "remainders": {
@@ -420,7 +432,8 @@
     "thermal:nuke_tnt_minecart": "Crafted from a nuke TNT, which has no survival recipe.",
     "thermal:potion_cake": "Crafted with potions, whose NBT neither ProjectE nor Item Alchemy can price.",
     "redstone_arsenal:flux_elytra": "Crafted around a vanilla elytra, which ProjectE leaves unvalued; an elytra is a one-per-End-ship trophy, so neither system prices the flux version.",
-    "thermaldynamics:cover": "A cover's block lives in its NBT, which ProjectE and Item Alchemy do not price, so one value for every cover would let covers of cheap blocks be sold as dear ones (or the reverse). Covers have no EMC."
+    "thermaldynamics:cover": "A cover's block lives in its NBT, which ProjectE and Item Alchemy do not price, so one value for every cover would let covers of cheap blocks be sold as dear ones (or the reverse). Covers have no EMC.",
+    "thermalfoundation:creative_conversion_kit": "Creative item with no recipe (1.12 gave it none either); it makes any leveled block creative."
   },
   "conversions": [
     {

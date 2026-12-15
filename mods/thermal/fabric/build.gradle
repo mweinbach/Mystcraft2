@@ -247,6 +247,16 @@ loom {
             programArgs '--width', '1280', '--height', '720'
             vmArg '-Dthermaldynamics.autotest=true'
         }
+        // Development-only check of the Thermal Expansion / Foundation 1.12 legacy content (runLegacyAutotestClient):
+        // builds a row per part and screenshots it to build/autotest-legacy-client/autotest (opens a game window).
+        legacyAutotestClient {
+            client()
+            name 'Thermal Legacy Autotest Client'
+            source sourceSets.gametest
+            runDir 'build/autotest-legacy-client'
+            programArgs '--width', '1280', '--height', '720'
+            vmArg '-Dthermalexpansion.autotest=true'
+        }
         gametest {
             server()
             name 'Thermal Fabric Game Tests'
@@ -287,6 +297,9 @@ tasks.named('runAddonShowcaseClient') {
 }
 tasks.named('runDynamicsAutotestClient') {
     doFirst { delete layout.buildDirectory.dir('autotest-dynamics-client/saves'), layout.buildDirectory.dir('autotest-dynamics-client/autotest') }
+}
+tasks.named('runLegacyAutotestClient') {
+    doFirst { delete layout.buildDirectory.dir('autotest-legacy-client/saves'), layout.buildDirectory.dir('autotest-legacy-client/autotest') }
 }
 tasks.named('runGametest') {
     // Item Alchemy only reads default_emcs when it has no saved emc_config.json.

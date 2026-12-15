@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    "IGI",
+    "DID"
+  ],
+  "key": {
+    "D": {
+      "item": "thermal:blizz_powder"
+    },
+    "G": {
+      "tag": "forge:gears/electrum"
+    },
+    "I": {
+      "tag": "forge:ingots/signalum"
+    }
+  },
+  "result": {
+    "item": "thermalfoundation:signalum_upgrade_kit"
+  }
+}

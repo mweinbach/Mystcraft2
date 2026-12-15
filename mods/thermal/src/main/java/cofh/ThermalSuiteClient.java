@@ -28,6 +28,8 @@ public class ThermalSuiteClient implements ClientModInitializer {
         ThermalSuite.ensorcellationModule.clientSetup();
         ThermalSuite.redstoneArsenalModule.clientSetup();
         ThermalSuite.legacyDynamicsModule.clientSetup();
+        ThermalSuite.legacyFoundationModule.clientSetup();
+        ThermalSuite.legacyExpansionModule.clientSetup();
     }
 
 }

@@ -78,6 +78,27 @@ That arrangement was reported for porting the Thermal Series to Fabric; the repo
 Team CoFH that it also covers redistributing this 1.12 legacy code. This notice does not claim that Team CoFH
 approved the 1.12 port specifically.
 
+## Thermal Expansion / Foundation 1.12 (classic)
+
+The `thermalexpansion` and `thermalfoundation` content (packages `cofh.thermalexpansion`, `cofh.thermalfoundation`,
+assets and data under those namespaces) is a port of Team CoFH's Minecraft 1.12 Thermal Expansion and Thermal
+Foundation, with blocks 1.12 dropped taken from the 1.7.10 branch of the same repositories:
+
+| Mod | Repository | Revision |
+| --- | --- | --- |
+| Thermal Expansion (1.12 legacy) | https://github.com/CoFH/ThermalExpansion-1.12-Legacy | `92b52710c19f` (branch `1.12`); branch `1.7.10` (`5f673af7`) for the Tesseract and other 1.7.10 blocks |
+| Thermal Foundation (1.12 legacy) | https://github.com/CoFH/ThermalFoundation-1.12-Legacy | `4f088d8` (branch `1.12`) |
+| CoFH Core (1.12 legacy) | https://github.com/CoFH/CoFHCore-1.12-Legacy | `3119c11` (branch `1.12`) |
+
+Their code is © Team CoFH under the "Don't Be a Jerk" license; their art, sounds and translations (block, item and
+GUI textures, sounds, `.lang` files) are © Team CoFH under Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+(https://creativecommons.org/licenses/by-nc-sa/4.0/). Only Team CoFH's official repositories were used.
+
+As with Thermal Dynamics 1.12, this legacy code was added at the repository owner's request under the permission
+arrangement recorded above, which was reported for porting the Thermal Series to Fabric. The repository owner should
+confirm with Team CoFH that it also covers this 1.12 and 1.7.10 legacy code; this notice does not claim that Team
+CoFH approved it specifically.
+
 ## Bundled libraries
 
 The Fabric jar nests Team Reborn Energy 2.3.0 (MIT), MixinExtras 0.4.1 (MIT), night-config 3.6.6 (LGPL-3.0) and this

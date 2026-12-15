@@ -252,6 +252,24 @@ commented out and every tool and armor flag is switched on in its constructor), 
   penalties are lifted (as the diving armour fix above).
 - **Frost Walker's** per-tick freezing runs on the server only; upstream also changed blocks on the client.
 
+## Thermal Expansion / Foundation 1.12
+
+The 1.12 legacy content lives in `cofh.thermalexpansion` and `cofh.thermalfoundation` (assets and data under the 1.12
+namespaces). Adaptations shared by every part:
+- **Modules.** `ThermalExpansionLegacy` and `ThermalFoundationLegacy`, constructed by `ThermalSuite` after Thermal
+  Dynamics; each part registers through `TELegacyParts`/`TFLegacyParts` and its own registration class.
+- **Levels.** 1.12's `ILeveledItem`/`IUpgradeable` are `cofh.lib.api.upgrade`; modern Thermal's
+  `AugmentableBlockEntity` gained the level (`isTierable`, `setTier`, `canUpgrade`/`installUpgrade`, `Level`/`Creative`
+  NBT in the block entity and on the item) so legacy blocks and, later, modern machines share it.
+- **Kits.** `ItemUpgrade`'s metadata became eight items; `onItemUseFirst` is a Fabric `UseBlockCallback`; the shapeless
+  kit recipes are one special recipe, `UpgradeKitRecipe`, which asks the item (`IUpgradeableItem#allowsGridUpgrade`).
+- **Energy Cell.** `TileCell` extends modern `StorageCellBlockEntity`; the level scales storage and transfer through the
+  base-mod attribute (before the storage is resized); 1.12's per-level `Send`/`Recv` rescaling on upgrade and the
+  creative conversion (full, every side sending) are kept; Holding uses modern's multiplier. `BakeryCell` is
+  `render/CellModel` (Fabric renderer API); `GuiCell` keeps the 1.12 background and layout on cofh.core panels.
+- **Lang.** The 1.12 `.lang` files are copied verbatim (1.12 keys) to JSON; blocks and items return their 1.12 key.
+- **Recipes** come from `scripts/generate_legacy_recipes.py`, one module per part in `scripts/legacy_recipes/`.
+
 ## Thermal Dynamics 1.12
 
 Team CoFH's 1.12 Thermal Dynamics (classic ducts) lives in `cofh.thermaldynamics` with assets and data under the

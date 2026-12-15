@@ -316,3 +316,48 @@ Warp grid runs out of energy.
 - **Large ducts' hit boxes** are large on clients and servers alike. 1.12 sized them from texture registration, which
   only happened on clients, so its dedicated servers used small boxes that disagreed with what players saw; the port
   keeps the client-side (intended) size everywhere.
+
+## Thermal Expansion / Foundation 1.12 (classic)
+
+Team CoFH's ThermalExpansion-1.12-Legacy (`1.12`, `92b52710c19f`), ThermalFoundation-1.12-Legacy (`1.12`,
+`4f088d8`) and CoFHCore-1.12-Legacy (`1.12`, `3119c11`) content that modern Thermal lacks is ported into the same jar
+under the 1.12 namespaces `thermalexpansion` (package `cofh.thermalexpansion`) and `thermalfoundation` (package
+`cofh.thermalfoundation`); blocks 1.12 dropped after 1.7.10 (Tesseract, Sponge, Plates, Illuminators, Workbench,
+Activator, Breaker) come from the `1.7.10` branch of the same repository. Modern Thermal's own blocks and items stay.
+"Done" means covered by GameTests (and, for looks, checked in the legacy autotest client); nothing is "played through".
+
+### Design
+
+| 1.12 | 1.19.2 Fabric |
+| --- | --- |
+| One block per storage kind with the level in NBT (`Level`, `Creative`); `ILeveledItem`, `IUpgradeable`, `IUpgradeItem` | Same: one block per kind, the level in the block entity and at the top of the item tag (and in its block entity tag, so contents load at the right capacity). `cofh.lib.api.upgrade` holds `IUpgradeable`, `IUpgradeableItem`, `IUpgradeItem` and `UpgradeType`; modern Thermal's `AugmentableBlockEntity` implements the level system (opt-in with `isTierable()`), so legacy and modern blocks share it |
+| Thermal Foundation `upgrade` metadata item (incremental 1-4, full 2-4, creative) | Eight items `thermalfoundation:<tier>_upgrade_kit`, `<tier>_conversion_kit`, `creative_conversion_kit`, used on a block through Fabric's `UseBlockCallback` (1.12 `onItemUseFirst`); grid upgrades are one special recipe (`thermalfoundation:upgrade_kit_crafting`) that each block kind's UpgradeKitCrafting option gates |
+| `TilePowered`/`TileReconfigurable`/`TileAugmentableSecure`, GuiContainerCore tabs | Modern Thermal's block entity bases (side configuration, redstone control, security, Holding) and cofh.core screen panels with the 1.12 GUI backgrounds and element positions |
+| CCL bakeries (`BakeryCell`...) | Fabric renderer API models built in code (`cofh.thermalexpansion.render.LegacyModels`) from the block entity's model data, with the 1.12 textures |
+| `.lang` files | All 1.12 languages copied verbatim (1.12 keys); blocks and items name their 1.12 translation key |
+| Forge config (`common.cfg`) | `config/thermalexpansion-server.toml` / `-client.toml` (`TEConfig`); boolean options can be resource conditions (`thermalexpansion:config`) |
+| JEI plugin | EMI plugin `TELegacyEmiPlugin`: level comparison for every leveled item, kit recipes (world interaction), information pages |
+
+### Content
+
+| 1.12 content | Id | Status |
+| --- | --- | --- |
+| Energy Cells (Basic, Hardened, Reinforced, Signalum, Resonant, Creative) | `thermalexpansion:cell`, frame `thermalexpansion:frame_cell` | Done: 2M RF x 1/4/9/16/25 and 1,000 RF/t x the same, sends from its output sides every tick (default bottom), receive/send limits in the 1.12 GUI, side configuration, redstone control, security, Holding, kits in place (creative: full, sends on every side without draining), level and energy kept on the item, item charge/drain. Looks checked in-game |
+| Upgrade / Conversion / Creative Conversion Kits | `thermalfoundation:*_kit` | Done: 1.12 rules (incremental needs the level below, conversion any lower level), used on any leveled block; grid upgrades behind each kind's UpgradeKitCrafting option (off by default, as 1.12) |
+| Tiered modern machines, dynamos and devices (1.12 machine levels) | modern ids | Planned (next phase) |
+| Portable Tanks, Caches, Strongboxes, Flux Capacitors, Satchels, Reservoirs | | Planned |
+| Tesseract (1.7.10) | | Planned |
+| Item Buffer, Fluid Buffer, Lexicon, Factorizer, Mob Catcher, Heat Sink; Florbs and Morbs | | Planned |
+| Reactant and Enervation dynamos | | Planned |
+| Sponge, Plates, Illuminators, Workbench, Activator, Breaker (1.7.10) | | Planned |
+| Metal tools/armor Tools Complement lacks; elemental fluids and dusts | | Planned |
+| 1.12 machines with modern counterparts as separate blocks; machine augments; dynamos and devices modern already has | | Not ported by design: modern's machines get 1.12's levels instead (no duplicates) |
+
+### Recipe substitutions
+
+| 1.12 | 1.19.2 |
+| --- | --- |
+| Electrum Flux Transmission Coil (`powerCoilElectrum`) | `thermal:rf_coil` |
+| `dustCryotheum` (Signalum Upgrade Kit), `dustPyrotheum` (Resonant Upgrade Kit) | Blizz Powder, Blaze Powder until the classic elemental dusts are ported |
+| `blockGlassHardened` | `#thermal:glass/hardened` |
+| Classic cell frames and classic cell recipes (`ClassicCrafting`) | Not ported; the option only stops kits working in the world |
