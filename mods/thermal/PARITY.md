@@ -670,7 +670,8 @@ Magmatic Dynamo:
   (1.12); everything else keeps its old factor (below).
 - **Other blocks and items that took Integral Components** (devices except the Nullifier, the Tinker Bench, modern
   Energy and Fluid Cells, the Flux Drill, Saw, Magnet and Capacitor, Fluid Reservoir, Potion Infuser and Quiver,
-  Watering Can, Satchel, Energy and Fluid Minecarts) get levels on the port's `INTEGRAL` mapping: base mod
+  Watering Can, Satchel, Energy and Fluid Minecarts; the add-on round's Harvest Scythe, Seed Bag (through the Satchel),
+  Flux Pump, Fluxhook and Wireless Charger, which also took them) get levels on the port's `INTEGRAL` mapping: base mod
   x1/2/3/3.5/4 (the Integral Components' factors, Signalum between), modern slot counts, no Creative. 1.12 devices had
   no levels (`TileDeviceBase#setLevel` forces 0), so this is not 1.12 behaviour; it keeps one upgrade path instead of
   two. Placed blocks take kits in the world; tools and minecarts are upgraded with a kit in a crafting grid; their name

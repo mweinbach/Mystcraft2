@@ -31,7 +31,7 @@ public class TInoBlocks {
     public static void register() {
 
         // Port: upstream ships WirelessChargerBlockEntity unregistered and without a block; finished by the port.
-        registerAugmentableBlock(ID_WIRELESS_CHARGER, () -> new TileBlockActive(of(Material.METAL).sound(SoundType.LANTERN).strength(2.0F).lightLevel(lightValue(ACTIVE, 7)), WirelessChargerBlockEntity.class, WIRELESS_CHARGER_TILE),
+        registerAugmentableBlock(cofh.thermal.lib.util.ThermalTiers.INTEGRAL, ID_WIRELESS_CHARGER, () -> new TileBlockActive(of(Material.METAL).sound(SoundType.LANTERN).strength(2.0F).lightLevel(lightValue(ACTIVE, 7)), WirelessChargerBlockEntity.class, WIRELESS_CHARGER_TILE),
                 () -> ThermalCoreConfig.storageAugments, WirelessChargerBlockEntity.AUG_VALIDATOR, getFlag(ID_WIRELESS_CHARGER), ID_THERMAL_INNOVATION);
     }
 

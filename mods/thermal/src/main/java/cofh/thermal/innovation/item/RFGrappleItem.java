@@ -56,6 +56,7 @@ public class RFGrappleItem extends EnergyContainerItemAugmentable implements IMu
 
         numSlots = () -> ThermalCoreConfig.toolAugments;
         augValidator = createAllowValidator(TAG_AUGMENT_TYPE_UPGRADE, TAG_AUGMENT_TYPE_RF);
+        tierProfile = cofh.thermal.lib.util.ThermalTiers.INTEGRAL; // Port: took Integral Components; now has levels.
     }
 
     public RFGrappleItem setEnergyPerUse(int energyPerUse) {

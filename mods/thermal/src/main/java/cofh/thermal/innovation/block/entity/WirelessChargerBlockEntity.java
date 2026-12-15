@@ -217,6 +217,13 @@ public class WirelessChargerBlockEntity extends AugmentableBlockEntity implement
     // endregion
 
     // region AUGMENTS
+    /** Port: took Integral Components (Upgrade augments); levels through the kits instead. */
+    @Override
+    public cofh.thermal.lib.util.ThermalTiers.Profile tierProfile() {
+
+        return cofh.thermal.lib.util.ThermalTiers.INTEGRAL;
+    }
+
     @Override
     protected Predicate<ItemStack> augValidator() {
 
