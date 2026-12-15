@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "EGE",
+    "IPI",
+    "ECE"
+  ],
+  "key": {
+    "E": {
+      "tag": "forge:ingots/electrum"
+    },
+    "G": {
+      "item": "minecraft:diamond"
+    },
+    "I": {
+      "item": "thermal:rf_coil"
+    },
+    "P": {
+      "item": "thermalexpansion:plate_signal"
+    },
+    "C": {
+      "item": "thermal:rf_coil"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:plate_charge"
+  }
+}

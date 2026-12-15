@@ -322,6 +322,19 @@ namespaces). Adaptations shared by every part:
   `DamageHelper` sources are `Elementals`; the 1.12 options are `[Fluid.<Name>]` in `thermalexpansion-server.toml`.
   Forge's face-sensitive fire hooks (`isFlammable`, `getFireSpreadSpeed`, `isFireSource`) are not reproduced. The
   dusts (`ItemMaterial` 1024-1028) are items `dust_<name>`; buckets replace Forge's universal bucket.
+- **Thermal Expansion 1.7.10 blocks** (`cofh.thermalexpansion.block.{sponge,plate,light,workbench,device}`, registered
+  by `init/TE1710*`). Metadata types became one block per type; `TileInventory`/`TileReconfigurable` bases became modern
+  `TileCoFH`/`AugmentableBlockEntity` (security, redstone control, `ReconfigControlModule`); 1.7.10 `GuiBaseAdv`
+  screens became `ContainerScreenCoFH` screens on the 1.7.10 backgrounds, sending settings through
+  `ContainerConfigPacket`; ISBRH/`RenderPlate`/`RenderLight` became renderer API models (`render/PlateModel`,
+  `LightModel`, `Device1710Model`). CoFH Core's `CoFHFakePlayer` is `util/FakePlayer1710` (Fabric API 0.77 has no fake
+  player); Forge interaction and break events are the Fabric callbacks, invoked for it. CoFH's `SignalAir` is reused
+  for the Signal Plate; the Teleport Plate's frequencies are `TeleportRegistry` world saved data. Shaped recipes whose
+  result keeps NBT are `thermalexpansion:crafting_shaped_nbt` (`util/ShapedNBTRecipe`). 1.12's commented-out
+  `BlockLight` and apparatus `TileBreaker` are merged into the 1.7.10 blocks.
+- **Axial Enhancement (modern file changed).** `TCoreItems.registerAreaAugments` registers `thermal:area_depth_augment`
+  (type `Area`, `Depth` 1), whose name and item model upstream shipped without the item; its texture is derived
+  from the Radial Enhancement's by the port.
 - **Equipment.** `TFEquipment`'s enum sets are one registration class (`init/TFEquipment`) registering only items
   Tools Complement lacks (PARITY). CoFH Core 1.12's tool classes map onto the port's `cofh.lib.item`/`cofh.core.item`
   ones (`SwordItemCoFH`, `SickleItem`, `HammerItem`...); `ItemBowCore`, `ItemFishingRodCore`, `ItemShearsCore` and

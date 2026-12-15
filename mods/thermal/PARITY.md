@@ -362,7 +362,7 @@ Activator, Breaker) come from the `1.7.10` branch of the same repository. Modern
 | Item Buffer, Fluid Buffer, Lexicon, Factorizer, Mob Catcher, Heat Sink; Florbs and Morbs; Forge Lexicon (TF) | `thermalexpansion:device_{item_buffer,fluid_buffer,lexicon,factorizer,mob_catcher,heat_sink}`, `thermalexpansion:frame_device`, `thermalexpansion:florb`, `florb_magmatic`, `morb`, `morb_reusable`, `morb_stasis`, `thermalfoundation:tome_lexicon` | Done (GameTests, looks checked in the autotest client): 1.12 transfer timings and amounts, side types, redstone control, security, the 1.12 GUIs; Factorizer and Coolant EMI categories; Florbs place fluids, Morbs catch and release mobs, dispensers throw both; the Stasis Morb is finished by the port. See [Devices, Florbs, Morbs and the Forge Lexicon](#devices-florbs-morbs-and-the-forge-lexicon) |
 | Acquisition Apparatus (1.12 `block/apparatus`, finished by the port) | `thermalexpansion:apparatus_collector` | Done (GameTests, looks checked in the autotest client): 1.12 `TileCollector` (directional 3 x 3, 2 deep area, 16-tick cycle, redstone control, push-through to Output sides, `StuffedInv` retry buffer, charge slot); finished by the port: energy per operation, levels (Machine profile), Area augments, equipment mode, GUI, recipe. Not a duplicate of `thermal:device_collector`. See [Acquisition Apparatus](#acquisition-apparatus) |
 | Reactant and Enervation dynamos | | Planned |
-| Sponge, Plates, Illuminators, Workbench, Activator, Breaker (1.7.10) | | Planned |
+| Sponges, Plates, Illuminators, Machinist's Workbenches, Autonomous Activator, Terrain Smasher (1.7.10) | `thermalexpansion:sponge_{basic,magmatic,creative}`, `plate_{frame,signal,impulse,translocate,charge,excursion,teleport}`, `illuminator`, `lumium_lamp`, `radiant_lamp`, `frame_illuminator`, `workbench_{basic,hardened,reinforced,resonant,creative}`, `schematic`, `device_activator`, `device_breaker`; `thermal:area_depth_augment` | Done: every 1.7.10 type with its behaviour, screen, 1.7.10 textures and recipes; 1.12's unfinished Illuminator and apparatus Breaker/Activator merged in, and the unfinished parts finished. Looks checked in-game. See [Thermal Expansion 1.7.10 blocks](#thermal-expansion-1710-blocks) |
 | Metal tools/armor Tools Complement lacks (TFEquipment) | `thermalfoundation:<metal>_<kind>` | Done: aluminum, platinum and steel tool and armor sets; bows, fishing rods, shears, shields and horse armor of all twelve 1.12 metals; iron/gold/diamond bows, rods, shields and gold/diamond shears; 1.12 numbers, textures, models and recipes. Iridium and Mana Infused (mithril) sets, commented out in 1.12, finished by the port. Looks checked in-game. See [Equipment](#equipment) |
 | Elemental fluids and dusts: Blazing Pyrotheum, Gelid Cryotheum, Zephyrean Aerotheum, Tectonic Petrotheum, Primal Mana | fluids `thermalfoundation:<name>` (`_flowing`), blocks `fluid_<name>`, `<name>_bucket`, `dust_<name>` | Done: real fluids with source/flowing blocks and buckets, 1.12 properties, every 1.12 world and entity effect (Aerotheum flows upwards), drowning/fog through Fluid Physics and CoFH's fluid hooks, the 1.12 production chain (crafting, Magma Crucible, Centrifugal Separator, Magmatic Dynamo, Transposer cryotheum fills) and the Thermal Dynamics/kit recipes switched back to them. Mana Dust's recipe and Mana's commented-out transmutations finished by the port. Looks checked in-game ([below](#elemental-fluids-and-dusts)) |
 | 1.12 machines with modern counterparts as separate blocks; machine augments; dynamos and devices modern already has | | Not ported by design: modern's machines get 1.12's levels instead (no duplicates) |
@@ -390,6 +390,19 @@ Activator, Breaker) come from the `1.7.10` branch of the same repository. Modern
 | Tesseract Frame fill: Fluid Transposer, 16,000 RF + 1,000 mB `fluidEnder` (1.7.10) | Fluid Encapsulator (`thermal:bottler`), 16,000 RF + 1,000 mB `thermal:ender` |
 | `gemDiamond`, `ingotEnderium`, `ingotSilver`, `ingotBronze` (Tesseract, Tesseract Frame) | `#forge:gems/diamond`, `#forge:ingots/enderium`, `#forge:ingots/silver`, `#forge:ingots/bronze` |
 | Tesseract secure recipe (`TECraftingHandler.addSecureRecipe`) | cofh_core's lock recipe (Tesseract added to `#cofh_core:crafting/securable`), or a Lock used on the placed Tesseract |
+| `dustWood` (Sponges, 1.7.10) | `#forge:sawdust` (modern Thermal's Sawdust) |
+| `slimeball` (Plain Sponge) | `minecraft:slime_ball` |
+| Hardened Glass `blockGlassHardened` (Plates, lights, Illuminator Frame) | `thermal:obsidian_glass` |
+| Redstone Reception / Transmission Coils `powerCoilGold`/`powerCoilSilver` (Plates, Activator) | `thermal:rf_coil` |
+| Pneumatic Servo `pneumaticServo` (Terrain Smasher) | `thermal:redstone_servo` |
+| `thermalexpansion:machineTin` (devices) | `#forge:ingots/tin` |
+| Hardened Energy Cell (Teleport Plate) | `thermalexpansion:cell` at `Level: 1` (a `fabric:nbt` ingredient) |
+| Fluid Transposer fills of plates and the Illuminator (Destabilized Redstone, Energized Glowstone, Resonant Ender) | Fluid Encapsulator (`thermal:bottler`) with `thermal:redstone`, `thermal:glowstone`, `thermal:ender`, same amounts |
+| Workbench tier upgrades (`RecipeUpgrade`, contents kept) | `thermalexpansion:crafting_shaped_nbt` (copies the lower workbench's tag); the Basic Strongbox alternative recipes are not ported (no Strongbox in this jar) |
+| `dyeBlue` (Schematic) | `#forge:dyes/blue` |
+| Invar Pickaxe `toolInvarPickaxe` (Terrain Smasher) | `tools_complement:invar_pickaxe`; the Diamond Pickaxe option is `Device.Breaker.Recipe.RequireDiamondPickaxe` |
+| Chest (Activator) | `#forge:chests/wooden` |
+| Axial Enhancement (1.12 `apparatusDepth`, no recipe) | Finished by the port: `thermal:area_depth_augment` from a piston, iron gear, two tin ingots and a redstone servo (the Radial Enhancement's recipe with a piston on top) |
 | `ingotAluminum`, `ingotPlatinum`, `ingotIridium`, `ingotMithril` (equipment) | `forge:ingots/<metal>` (bridged to `c:<metal>_ingots`); the recipes load only when a mod fills the tag (`fabric:tags_populated`) |
 | `stickWood`, `string`, `blockWool`, `gemDiamond` (equipment) | `forge:rods/wooden`, `forge:string`, `#minecraft:wool`, `forge:gems/diamond` |
 | Device Frame (`ItemFrame.frameDevice`) | Ported as `thermalexpansion:frame_device` (1.12 recipe; modern Thermal has no device frame) |
@@ -578,6 +591,45 @@ in `TFLegacyParts`); classes in `cofh.thermalfoundation.fluid`.
   sources and a source spreading into flowing fluid on the floor, inside a windowed Hardened Fluiduct and a Fluid Cell,
   Aerotheum rising in a column, the fog seen from inside each pool, the buckets and dusts in the hotbar, and with EMI
   an information page and the recipes and uses of Cryotheum and Pyrotheum Dust.
+
+### Thermal Expansion 1.7.10 blocks
+
+Ported from Thermal Expansion 4 (`TE_1.7.10`: `block/sponge`, `block/plate`, `block/light`, `block/workbench`,
+`block/device/{TileActivator,TileBreaker,TileDeviceBase}`, their GUIs and containers) and CoFH Core 1.7.10
+(`CoFHFakePlayer`, `SignalAir`), with 1.7.10 textures under `textures/block/te1710/`, `gui/te1710/` and
+`item/te1710/` (1.12 copies reused where byte-identical), 1.7.10 translation keys in every language 1.7.10 shipped,
+EMI information pages and GameTests (`ThermalExpansion1710{Sponge,Plate,Light,Workbench,Device}GameTests`). Recipes:
+`scripts/legacy_recipes/te1710_*.py` (substitutions above).
+
+| 1.7.10 | 1.19.2 Fabric |
+| --- | --- |
+| `BlockSponge` (Plain, Magmatic, Creative) | Same three; on placement a dry sponge soaks up every source of one fluid in the 3x3x3 cube and fills the cube with invisible `thermalexpansion:air_barrier` blocks until broken; the Plain Sponge leaves fluids of 1,000 K and up alone; the soaked fluid is kept on the item (Fabric fluid storage drains it) |
+| `BlockPlate` + `TilePlate*` | Seven blocks; plates lie on any face and point where clicked; Signal (CoFH `SignalAir` reused), Impulse (launch; client-side push for players), Translocate, Charge (Team Reborn Energy items), Excursion (`thermalexpansion:air_force` beam), Teleport (frequencies in world saved data, `TeleportRegistry`, separate from Tesseracts; 130-tick wait as 1.7.10); 1.7.10 screens and plate models built in code |
+| `BlockLight` (Illuminator, Lumium Lamp, Radiant Lumium Lamp) and 1.12's commented-out `BlockLight` | One block per type with the 1.12 ids; the 1.7.10 nine styles, six redstone modes, colours (dye or screen), dim mode and the Radiant halo |
+| `BlockWorkbench` (Basic..Resonant, Creative), `ItemDiagram` Schematic | Five blocks with the 1.7.10 inventory/schematic sizes and GUIs; ghost 3x3 grid crafting from the inventory; Schematics write and load recipes; upgrades keep contents |
+| `TileActivator` (and 1.12's apparatus Activator, lang and textures only) | `thermalexpansion:device_activator`: the "[CoFH]" fake player (`FakePlayer1710`, a connectionless `ServerPlayer`, since Fabric API 0.77 has no fake player) uses the nine slots every 16 ticks while redstone control allows (and on a pulse into empty space): right click on the block in front (or the one below/above it when aiming 45 degrees into empty space), then on a creature, then in the air; left click mines at the held tool's speed or attacks; 20 RF per action, 24,000 RF buffer, 60 RF/t, charge slot; settings click/sneak/slot order/aim on the 1.7.10 sheet buttons |
+| `TileBreaker` and 1.12's apparatus `TileBreaker` (one block) | `thermalexpansion:device_breaker`: 1.7.10 behaviour (no energy, every 16 ticks: push the buffered drops to the output sides, default the back, and only when empty break as the fake player; drops plus loose items within two blocks, as CoFH Lib's `breakBlock`) plus 1.12's area: device augment slots take Radial (`thermal:area_radius_augment`) and Axial (`thermal:area_depth_augment`) Enhancements for radius and depth |
+| `TileDeviceBase` side config, `allowYAxisFacing` | `TileDevice1710Base` on modern `AugmentableBlockEntity` with a `ReconfigControlModule`: six facings (wrench turns), the face unconfigured, the back the default output; Activator none/input/output/both, Smasher none/output; 1.7.10 config overlays in the model and the side panel |
+| Forge `PlayerInteractEvent`, `BreakEvent` | Fabric `UseBlockCallback`/`UseItemCallback` (fired by `ServerPlayerGameMode`), `UseEntityCallback`, `AttackBlockCallback`, `AttackEntityCallback` and `PlayerBlockBreakEvents` are invoked for the fake player, so protection mods can stop the devices |
+
+Finished by the port (unfinished upstream): the Signal Plate's collision-mode button and the plates' secure filter
+toggle (fields with no control in 1.7.10); Impulse Plate item insertion; the workbench `gridClear`/`noRecipe` texts;
+1.12's commented-out Illuminator (one block set, 1.7.10 behaviour); the Activator releases bows and other
+use-on-release items at its next activation (1.7.10 held them forever); the Terrain Smasher's fluid mode
+(`augmentFluid`, which nothing in 1.7.10 or 1.12 switched on) is always on: a fluid source in front goes into a fluid
+handler on an output side when that takes the whole bucket, and is left alone otherwise (1.7.10 deleted fluids); 1.12's
+apparatus depth/radius augments (commented out) are modern Thermal's Radial and the finished Axial Enhancement; the
+Smasher's held drops drop when it is broken (1.7.10 lost them).
+
+Known gaps:
+
+- 1.7.10's device augments (`RecipeAugmentable` defaults) have no counterpart; 1.12's apparatus energy use was never
+  written and the Terrain Smasher needs no power, as in 1.7.10.
+- Sponges ignore waterlogged blocks; EMI cannot fill a workbench grid; shift + right click on a Schematic loads it into
+  the grid only.
+- 1.12's apparatus textures and `apparatus` lang keys are not used (the 1.7.10 device textures are).
+- Pattern diagram: declared in 1.7.10's `ItemDiagram` enum with no code, texture or lang, so there is nothing to finish
+  from.
 
 ### Equipment
 

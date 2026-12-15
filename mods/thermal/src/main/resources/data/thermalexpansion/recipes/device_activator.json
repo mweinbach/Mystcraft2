@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " X ",
+    "ICI",
+    " P "
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:piston"
+    },
+    "I": {
+      "tag": "forge:ingots/tin"
+    },
+    "P": {
+      "item": "thermal:rf_coil"
+    },
+    "X": {
+      "tag": "forge:chests/wooden"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:device_activator"
+  }
+}

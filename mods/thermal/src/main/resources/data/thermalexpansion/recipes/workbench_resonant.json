@@ -1,0 +1,20 @@
+{
+  "type": "thermalexpansion:crafting_shaped_nbt",
+  "pattern": [
+    " I ",
+    "IXI",
+    " I "
+  ],
+  "key": {
+    "I": {
+      "tag": "forge:ingots/enderium"
+    },
+    "X": {
+      "item": "thermalexpansion:workbench_reinforced"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:workbench_resonant"
+  },
+  "copy_nbt": "X"
+}

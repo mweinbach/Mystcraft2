@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "soaked=false": {
+      "model": "thermalexpansion:block/te1710/sponge_magmatic"
+    },
+    "soaked=true": {
+      "model": "thermalexpansion:block/te1710/sponge_magmatic_soaked"
+    }
+  }
+}

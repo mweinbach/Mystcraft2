@@ -413,6 +413,46 @@
       "projecte": 798,
       "itemalchemy": 729,
       "why": "Viaduct: the Fluid Encapsulator treats the frame (424/355) with 100 mB of Zephyrean Aerotheum (two fifths of an Aerotheum Dust, 374.4, rounded down to 374), the only way to make it with UseFluidTransposer on; the duct is priced at that cost, rounded down so the encapsulator never gains."
+    },
+    "thermalexpansion:plate_signal": {
+      "projecte": 2945,
+      "itemalchemy": 2876,
+      "why": "The Fluid Encapsulator fills the Plate Frame (2,305/2,236) with 1,000 mB of destabilized redstone (ten redstone, 640), the only way to make it; the plate is priced at that cost so the encapsulator never gains."
+    },
+    "thermalexpansion:plate_impulse": {
+      "projecte": 3841,
+      "itemalchemy": 3772,
+      "why": "The Fluid Encapsulator fills the Plate Frame (2,305/2,236) with 1,000 mB of energized glowstone (four glowstone dust, 1,536), the only way to make it; the plate is priced at that cost so the encapsulator never gains."
+    },
+    "thermalexpansion:plate_translocate": {
+      "projecte": 6401,
+      "itemalchemy": 6332,
+      "why": "The Fluid Encapsulator fills the Plate Frame (2,305/2,236) with 1,000 mB of resonant ender (four ender pearls, 4,096), the only way to make it; the plate is priced at that cost so the encapsulator never gains."
+    },
+    "thermalexpansion:illuminator": {
+      "projecte": 1360,
+      "itemalchemy": 1291,
+      "why": "The Fluid Encapsulator fills an Illuminator Frame (592/523, half of the two-frame recipe) with 500 mB of energized glowstone (two glowstone dust, 768), the only way to make it; the light is priced at that cost."
+    },
+    "thermalexpansion:workbench_hardened": {
+      "projecte": 2292,
+      "itemalchemy": 2292,
+      "why": "TE 1.7.10 upgrade recipe (thermalexpansion:crafting_shaped_nbt, which ProjectE does not map): the Basic Workbench (1,140) and four invar ingots (4 x 288); priced at that sum."
+    },
+    "thermalexpansion:workbench_reinforced": {
+      "projecte": 3408,
+      "itemalchemy": 3408,
+      "why": "TE 1.7.10 upgrade recipe (thermalexpansion:crafting_shaped_nbt, which ProjectE does not map): the Hardened Workbench (2,292) and four signalum ingots (4 x 279); priced at that sum."
+    },
+    "thermalexpansion:workbench_resonant": {
+      "projecte": 25368,
+      "itemalchemy": 13092,
+      "why": "TE 1.7.10 upgrade recipe (thermalexpansion:crafting_shaped_nbt, which ProjectE does not map): the Reinforced Workbench (3,408) and four enderium ingots (4 x 5,490 in ProjectE, 4 x 2,421 in Item Alchemy); priced at that sum."
+    },
+    "thermalexpansion:plate_teleport": {
+      "projecte": 35626,
+      "itemalchemy": 23260,
+      "why": "Its recipe takes a Hardened Energy Cell as a Fabric NBT ingredient (the classic cell at Level 1), which ProjectE does not map: four enderium ingots (5,490/2,421 each), three bronze ingots (99 each), the Translocation Plate (6,401/6,332) and the cell priced as a Basic Cell plus a Hardened Upgrade Kit (5,292 + 1,676 / 5,271 + 1,676); priced at that sum."
     }
   },
   "exclude": {
@@ -465,7 +505,9 @@
     "thermalfoundation:aluminum_*": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/aluminum (c:aluminum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it.",
     "thermalfoundation:platinum_*": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/platinum (c:platinum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it.",
     "thermalfoundation:iridium_*": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/iridium (c:iridium_ingots), so its EMC depends on that mod's ingot and no value is shipped for it.",
-    "thermalfoundation:mithril_*": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/mithril (c:mithril_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    "thermalfoundation:mithril_*": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/mithril (c:mithril_ingots), so its EMC depends on that mod's ingot and no value is shipped for it.",
+    "thermalexpansion:sponge_creative": "Creative item with no recipe (as in TE 1.7.10).",
+    "thermalexpansion:workbench_creative": "Creative item with no recipe (as in TE 1.7.10)."
   },
   "conversions": [
     {

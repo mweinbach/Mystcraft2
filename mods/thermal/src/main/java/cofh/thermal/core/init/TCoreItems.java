@@ -427,6 +427,13 @@ public class TCoreItems {
                         .type(TAG_AUGMENT_TYPE_AREA_EFFECT)
                         .mod(TAG_AUGMENT_RADIUS, 1.0F)
                         .build()).setShowInGroups(getFlag(FLAG_AREA_AUGMENTS)));
+        // Port: upstream ships this augment's name and model but never registered it; it is TE 1.12's unfinished
+        // apparatusDepth augment, finished for the Terrain Smasher (cofh.thermalexpansion.block.device.TileBreaker).
+        registerItem("area_depth_augment", () -> new AugmentItem(new Item.Properties().tab(group),
+                AugmentDataHelper.builder()
+                        .type(TAG_AUGMENT_TYPE_AREA_EFFECT)
+                        .mod(cofh.lib.util.constants.NBTTags.TAG_AUGMENT_DEPTH, 1.0F)
+                        .build()).setShowInGroups(getFlag(FLAG_AREA_AUGMENTS)));
     }
 
     private static void registerPotionAugments() {

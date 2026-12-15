@@ -1,0 +1,22 @@
+{
+  "type": "thermalexpansion:crafting_shaped_nbt",
+  "pattern": [
+    "L",
+    "L"
+  ],
+  "key": {
+    "L": {
+      "fabric:type": "fabric:nbt",
+      "base": {
+        "item": "thermalexpansion:illuminator"
+      },
+      "nbt": "{Style:2b}",
+      "strict": false
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:illuminator",
+    "count": 2,
+    "nbt": "{Style:3b}"
+  }
+}

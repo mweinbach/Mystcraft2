@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "YXY",
+    "ICI",
+    "YPY"
+  ],
+  "key": {
+    "Y": {
+      "tag": "forge:ingots/tin"
+    },
+    "X": {
+      "item": "minecraft:paper"
+    },
+    "I": {
+      "tag": "forge:ingots/copper"
+    },
+    "C": {
+      "item": "minecraft:crafting_table"
+    },
+    "P": {
+      "tag": "forge:chests/wooden"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:workbench_basic"
+  }
+}

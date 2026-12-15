@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "EIE",
+    "IPI",
+    "ECE"
+  ],
+  "key": {
+    "E": {
+      "tag": "forge:ingots/enderium"
+    },
+    "I": {
+      "tag": "forge:ingots/bronze"
+    },
+    "P": {
+      "item": "thermalexpansion:plate_translocate"
+    },
+    "C": {
+      "fabric:type": "fabric:nbt",
+      "base": {
+        "item": "thermalexpansion:cell"
+      },
+      "nbt": "{Level:1b}",
+      "strict": false
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:plate_teleport"
+  }
+}

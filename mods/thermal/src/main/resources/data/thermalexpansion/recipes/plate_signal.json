@@ -1,0 +1,18 @@
+{
+  "type": "thermal:bottler",
+  "ingredients": [
+    {
+      "item": "thermalexpansion:plate_frame"
+    },
+    {
+      "fluid": "thermal:redstone",
+      "amount": 1000
+    }
+  ],
+  "result": [
+    {
+      "item": "thermalexpansion:plate_signal"
+    }
+  ],
+  "energy": 2000
+}

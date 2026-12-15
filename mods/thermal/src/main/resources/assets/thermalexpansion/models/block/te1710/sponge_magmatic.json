@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "thermalexpansion:block/te1710/sponge/sponge_magmatic"
+  }
+}

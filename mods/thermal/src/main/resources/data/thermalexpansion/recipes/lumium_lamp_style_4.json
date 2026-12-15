@@ -1,0 +1,21 @@
+{
+  "type": "thermalexpansion:crafting_shaped_nbt",
+  "pattern": [
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "fabric:type": "fabric:nbt",
+      "base": {
+        "item": "thermalexpansion:lumium_lamp"
+      },
+      "nbt": "{Style:7b}",
+      "strict": false
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:lumium_lamp",
+    "count": 3,
+    "nbt": "{Style:4b}"
+  }
+}

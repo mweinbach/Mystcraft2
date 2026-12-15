@@ -272,6 +272,11 @@
       "itemalchemy": 20,
       "source": "recipe"
     },
+    "thermal:area_depth_augment": {
+      "projecte": 2134,
+      "itemalchemy": 2110,
+      "source": "recipe"
+    },
     "thermal:area_radius_augment": {
       "projecte": 2810,
       "itemalchemy": 2774,
@@ -3050,6 +3055,16 @@
       "itemalchemy": 5271,
       "source": "recipe"
     },
+    "thermalexpansion:device_activator": {
+      "projecte": 2966,
+      "itemalchemy": 2957,
+      "source": "recipe"
+    },
+    "thermalexpansion:device_breaker": {
+      "projecte": 25694,
+      "itemalchemy": 7254,
+      "source": "recipe"
+    },
     "thermalexpansion:device_factorizer": {
       "projecte": 4240,
       "itemalchemy": 4204,
@@ -3121,6 +3136,11 @@
       "itemalchemy": 1272,
       "source": "recipe"
     },
+    "thermalexpansion:frame_illuminator": {
+      "projecte": 592,
+      "itemalchemy": 523,
+      "source": "recipe"
+    },
     "thermalexpansion:frame_tesseract_empty": {
       "projecte": 31452,
       "itemalchemy": 12756,
@@ -3130,6 +3150,16 @@
       "projecte": 35548,
       "itemalchemy": 16852,
       "source": "conversion tesseract_frame_fill"
+    },
+    "thermalexpansion:illuminator": {
+      "projecte": 1360,
+      "itemalchemy": 1291,
+      "source": "explicit"
+    },
+    "thermalexpansion:lumium_lamp": {
+      "projecte": 461,
+      "itemalchemy": 427,
+      "source": "recipe"
     },
     "thermalexpansion:morb": {
       "projecte": 138,
@@ -3146,6 +3176,46 @@
       "itemalchemy": 1840,
       "source": "recipe"
     },
+    "thermalexpansion:plate_charge": {
+      "projecte": 22741,
+      "itemalchemy": 16513,
+      "source": "recipe"
+    },
+    "thermalexpansion:plate_excursion": {
+      "projecte": 10205,
+      "itemalchemy": 10131,
+      "source": "recipe"
+    },
+    "thermalexpansion:plate_frame": {
+      "projecte": 2305,
+      "itemalchemy": 2236,
+      "source": "recipe"
+    },
+    "thermalexpansion:plate_impulse": {
+      "projecte": 3841,
+      "itemalchemy": 3772,
+      "source": "explicit"
+    },
+    "thermalexpansion:plate_signal": {
+      "projecte": 2945,
+      "itemalchemy": 2876,
+      "source": "explicit"
+    },
+    "thermalexpansion:plate_teleport": {
+      "projecte": 35626,
+      "itemalchemy": 23260,
+      "source": "explicit"
+    },
+    "thermalexpansion:plate_translocate": {
+      "projecte": 6401,
+      "itemalchemy": 6332,
+      "source": "explicit"
+    },
+    "thermalexpansion:radiant_lamp": {
+      "projecte": 461,
+      "itemalchemy": 427,
+      "source": "recipe"
+    },
     "thermalexpansion:reservoir": {
       "projecte": 1597,
       "itemalchemy": 1593,
@@ -3154,6 +3224,24 @@
     "thermalexpansion:satchel": {
       "projecte": 438,
       "itemalchemy": 438,
+      "source": "recipe"
+    },
+    "thermalexpansion:schematic": {
+      "projecte": 80,
+      "itemalchemy": 80,
+      "source": "recipe"
+    },
+    "thermalexpansion:sponge_basic": {
+      "projecte": 336,
+      "itemalchemy": 336,
+      "source": "recipe"
+    },
+    "thermalexpansion:sponge_creative": {
+      "excluded": "Creative item with no recipe (as in TE 1.7.10)."
+    },
+    "thermalexpansion:sponge_magmatic": {
+      "projecte": 1104,
+      "itemalchemy": 720,
       "source": "recipe"
     },
     "thermalexpansion:strongbox": {
@@ -3170,6 +3258,29 @@
       "projecte": 37960,
       "itemalchemy": 19264,
       "source": "recipe"
+    },
+    "thermalexpansion:workbench_basic": {
+      "projecte": 1140,
+      "itemalchemy": 1140,
+      "source": "recipe"
+    },
+    "thermalexpansion:workbench_creative": {
+      "excluded": "Creative item with no recipe (as in TE 1.7.10)."
+    },
+    "thermalexpansion:workbench_hardened": {
+      "projecte": 2292,
+      "itemalchemy": 2292,
+      "source": "explicit"
+    },
+    "thermalexpansion:workbench_reinforced": {
+      "projecte": 3408,
+      "itemalchemy": 3408,
+      "source": "explicit"
+    },
+    "thermalexpansion:workbench_resonant": {
+      "projecte": 25368,
+      "itemalchemy": 13092,
+      "source": "explicit"
     },
     "thermalfoundation:aerotheum_bucket": {
       "projecte": 4512,

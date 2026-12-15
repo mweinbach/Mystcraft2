@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "EGE",
+    "GPG",
+    "ECE"
+  ],
+  "key": {
+    "E": {
+      "tag": "forge:ingots/signalum"
+    },
+    "G": {
+      "item": "minecraft:quartz_block"
+    },
+    "P": {
+      "item": "thermalexpansion:plate_impulse"
+    },
+    "C": {
+      "item": "thermal:rf_coil"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:plate_excursion"
+  }
+}

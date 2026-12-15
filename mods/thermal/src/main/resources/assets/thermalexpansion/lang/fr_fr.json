@@ -536,5 +536,9 @@
   "info.cofh.sending": "Envoie",
   "info.cofh.receiving": "Reçoit",
   "info.cofh.tutorial.tabRedstone": "L'onglet de Contrôle Redstone configure la façon dont cette machine réagit à la Redstone.",
-  "info.cofh.tutorial.tabConfiguration.2": "L'onglet de configuration détermine les modes de fonctionnement de cette machine."
+  "info.cofh.tutorial.tabConfiguration.2": "L'onglet de configuration détermine les modes de fonctionnement de cette machine.",
+  "info.cofh.blank": "Vierge",
+  "info.cofh.amount": "Montant",
+  "info.cofh.empty": "Vide",
+  "info.cofh.fluid": "Fluide"
 }

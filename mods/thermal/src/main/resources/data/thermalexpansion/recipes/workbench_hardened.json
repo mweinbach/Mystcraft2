@@ -1,0 +1,20 @@
+{
+  "type": "thermalexpansion:crafting_shaped_nbt",
+  "pattern": [
+    " I ",
+    "IXI",
+    " I "
+  ],
+  "key": {
+    "I": {
+      "tag": "forge:ingots/invar"
+    },
+    "X": {
+      "item": "thermalexpansion:workbench_basic"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:workbench_hardened"
+  },
+  "copy_nbt": "X"
+}
