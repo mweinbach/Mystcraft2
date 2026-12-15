@@ -1,7 +1,7 @@
 """Thermal Foundation 1.12 Upgrade and Conversion Kits (``ItemUpgrade#initialize``).
 
-Substitutions: 1.12's Cryotheum and Pyrotheum dusts do not exist in modern Thermal; until the classic elemental
-dusts are ported, the Signalum kit uses Blizz Powder and the Resonant kit Blaze Powder. ``blockGlassHardened`` is
+The Signalum kit takes 1.12's ``dustCryotheum`` and the Resonant kit ``dustPyrotheum`` (``#forge:dusts/cryotheum`` /
+``#forge:dusts/pyrotheum``, the port's ``thermalfoundation:dust_*``). Substitution: ``blockGlassHardened`` is
 ``#thermal:glass/hardened``.
 """
 from generate_legacy_recipes import tag, item, stack
@@ -23,8 +23,8 @@ def generate(r):
     inputs = {
         1: {'D': tag('dusts/redstone'), 'G': tag('gears/bronze'), 'I': tag('ingots/invar')},
         2: {'D': {'tag': 'thermal:glass/hardened'}, 'G': tag('gears/silver'), 'I': tag('ingots/electrum')},
-        3: {'D': item('thermal:blizz_powder'), 'G': tag('gears/electrum'), 'I': tag('ingots/signalum')},
-        4: {'D': item('minecraft:blaze_powder'), 'G': tag('gears/lumium'), 'I': tag('ingots/enderium')},
+        3: {'D': tag('dusts/cryotheum'), 'G': tag('gears/electrum'), 'I': tag('ingots/signalum')},
+        4: {'D': tag('dusts/pyrotheum'), 'G': tag('gears/lumium'), 'I': tag('ingots/enderium')},
     }
     for level, key in inputs.items():
         r.shaped(TF, f'{TIERS[level]}_upgrade_kit', stack(f'{TIERS[level]}_upgrade_kit', namespace=TF), pattern, key)

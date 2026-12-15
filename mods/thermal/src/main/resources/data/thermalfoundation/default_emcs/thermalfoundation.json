@@ -1,11 +1,20 @@
 {
+  "thermalfoundation:aerotheum_bucket": 4512,
   "thermalfoundation:creative_conversion_kit": 0,
+  "thermalfoundation:cryotheum_bucket": 3968,
+  "thermalfoundation:dust_aerotheum": 936,
+  "thermalfoundation:dust_cryotheum": 800,
+  "thermalfoundation:dust_mana": 3944,
+  "thermalfoundation:dust_petrotheum": 832,
+  "thermalfoundation:dust_pyrotheum": 512,
   "thermalfoundation:hardened_upgrade_kit": 1676,
+  "thermalfoundation:mana_bucket": 16544,
+  "thermalfoundation:petrotheum_bucket": 4096,
+  "thermalfoundation:pyrotheum_bucket": 2816,
   "thermalfoundation:reinforced_conversion_kit": 9280,
   "thermalfoundation:reinforced_upgrade_kit": 7604,
-  "thermalfoundation:resonant_conversion_kit": 29296,
-  "thermalfoundation:resonant_upgrade_kit": 12288,
-  "thermalfoundation:signalum_conversion_kit": 17008,
-  "thermalfoundation:signalum_upgrade_kit": 7728,
-  "thermalfoundation:tome_lexicon": 3383
+  "thermalfoundation:resonant_conversion_kit": 29616,
+  "thermalfoundation:resonant_upgrade_kit": 12544,
+  "thermalfoundation:signalum_conversion_kit": 17072,
+  "thermalfoundation:signalum_upgrade_kit": 7792
 }

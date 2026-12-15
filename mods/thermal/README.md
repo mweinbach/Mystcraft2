@@ -41,8 +41,8 @@ design and gaps are in
 worlds that contain those blocks or items lose them.
 
 Thermal Expansion and Thermal Foundation 1.12 content that modern Thermal lacks (Energy Cells of every level, Upgrade
-and Conversion Kits, and more being ported) uses the 1.12 namespaces `thermalexpansion` and `thermalfoundation`; status,
-design and gaps are in [`PARITY.md`](PARITY.md#thermal-expansion--foundation-112-classic).
+and Conversion Kits, the elemental fluids and dusts, and more being ported) uses the 1.12 namespaces
+`thermalexpansion` and `thermalfoundation`; status, design and gaps are in [`PARITY.md`](PARITY.md#thermal-expansion--foundation-112-classic).
 `./scripts/gradle.sh -p mods/thermal/fabric runLegacyAutotestClient [-PwithEmi]` builds a test scene of the legacy
 content and screenshots it to `fabric/build/autotest-legacy-client/autotest/`.
 

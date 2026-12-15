@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.function.BiPredicate;
 import java.util.function.IntSupplier;
 
-public class AugmentableMinecartItem extends MinecartItemCoFH implements IAugmentableItem {
+public class AugmentableMinecartItem extends MinecartItemCoFH implements cofh.thermal.lib.item.ITieredAugmentableItem {
 
     protected IntSupplier numSlots = () -> 0;
     protected BiPredicate<ItemStack, List<ItemStack>> augValidator = (e, f) -> true;
@@ -30,6 +30,31 @@ public class AugmentableMinecartItem extends MinecartItemCoFH implements IAugmen
         this.augValidator = augValidator;
         return this;
     }
+
+    // region TIERS
+    /** Port: level rules of this item (it took Integral Components), or {@code null} for none. */
+    @javax.annotation.Nullable
+    protected cofh.thermal.lib.util.ThermalTiers.Profile tierProfile;
+
+    @Override
+    @javax.annotation.Nullable
+    public cofh.thermal.lib.util.ThermalTiers.Profile getTierProfile() {
+
+        return tierProfile;
+    }
+
+    @Override
+    public net.minecraft.network.chat.Component getName(ItemStack stack) {
+
+        return tierName(stack, super.getName(stack));
+    }
+
+    @Override
+    public net.minecraft.world.item.Rarity getRarity(ItemStack stack) {
+
+        return tierRarity(stack, super.getRarity(stack));
+    }
+    // endregion
 
     // region IAugmentableItem
     @Override

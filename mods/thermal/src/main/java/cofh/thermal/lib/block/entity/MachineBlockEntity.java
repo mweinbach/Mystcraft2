@@ -510,6 +510,13 @@ public abstract class MachineBlockEntity extends Reconfigurable4WayBlockEntity i
     // endregion
 
     // region AUGMENTS
+    /** 1.12 machine levels (TileMachineBase). */
+    @Override
+    public cofh.thermal.lib.util.ThermalTiers.Profile tierProfile() {
+
+        return cofh.thermal.lib.util.ThermalTiers.MACHINE;
+    }
+
     protected MachineProperties machineProperties = new MachineProperties();
     protected boolean secondaryNullFeature = false;
 

@@ -1,14 +1,24 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "fabric:load_conditions": [
+    {
+      "condition": "thermaldynamics:config",
+      "option": "UseFluidTransposer"
+    }
+  ],
+  "type": "thermal:bottler",
   "ingredients": [
     {
       "item": "thermaldynamics:transport_duct_frame"
     },
     {
-      "item": "thermal:blitz_powder"
+      "fluid": "thermalfoundation:aerotheum",
+      "amount": 100
     }
   ],
-  "result": {
-    "item": "thermaldynamics:transport_duct_basic"
-  }
+  "result": [
+    {
+      "item": "thermaldynamics:transport_duct_basic"
+    }
+  ],
+  "energy": 800
 }

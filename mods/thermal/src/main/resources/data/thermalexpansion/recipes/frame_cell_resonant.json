@@ -1,0 +1,25 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermalexpansion:config",
+      "option": "CellClassicCrafting"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    "ICI",
+    " I "
+  ],
+  "key": {
+    "C": {
+      "item": "thermalexpansion:frame_cell_signalum"
+    },
+    "I": {
+      "tag": "forge:ingots/enderium"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:frame_cell_resonant"
+  }
+}

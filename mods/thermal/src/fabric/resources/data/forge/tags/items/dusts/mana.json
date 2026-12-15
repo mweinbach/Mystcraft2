@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermalfoundation:dust_mana",
+    {
+      "id": "#c:mana_dusts",
+      "required": false
+    }
+  ]
+}

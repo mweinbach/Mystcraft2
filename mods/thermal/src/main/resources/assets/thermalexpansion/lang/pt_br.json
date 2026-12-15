@@ -528,5 +528,14 @@
   "tile.thermalexpansion.storage.cache.name": "Estoque",
   "tile.thermalexpansion.storage.cell.name": "Célula de Energia",
   "tile.thermalexpansion.storage.strongbox.name": "Caixa Forte",
-  "tile.thermalexpansion.storage.tank.name": "Tanque Portátil"
+  "tile.thermalexpansion.storage.tank.name": "Tanque Portátil",
+  "tile.thermalexpansion.ender.tesseract.name": "Tesserato",
+  "tile.thermalexpansion.frame.tesseractEmpty.name": "Estrutura de Tesserato (Vazia)",
+  "tile.thermalexpansion.frame.tesseractFull.name": "Estrutura de Tesserato (Cheia)",
+  "tab.thermalexpansion.ender.tesseract.0": "Use-os para transportanr coisa intantaneamente através de grandes distâncias ou entre dimensões.",
+  "tab.thermalexpansion.ender.tesseract.1": "Sintonize as Ender Frequências para determinar links.",
+  "info.thermalexpansion.modeSend": "Apenas Enviar",
+  "info.thermalexpansion.modeRecv": "Apenas Receber",
+  "info.thermalexpansion.modeSendRecv": "Enviar/Receber",
+  "info.thermalexpansion.modeBlocked": "Bloqueado"
 }

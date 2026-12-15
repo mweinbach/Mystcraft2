@@ -53,6 +53,7 @@ public class FluidAttributes {
     private final boolean supportsBoating;
     private final float fallDistanceModifier;
     private final double motionScale;
+    private final boolean entityPhysics;
     private final Map<SoundAction, SoundEvent> sounds;
     private String descriptionId;
 
@@ -72,6 +73,7 @@ public class FluidAttributes {
         this.supportsBoating = properties.supportsBoating;
         this.fallDistanceModifier = properties.fallDistanceModifier;
         this.motionScale = properties.motionScale;
+        this.entityPhysics = properties.entityPhysics;
         this.sounds = new EnumMap<>(properties.sounds);
         this.descriptionId = properties.descriptionId;
     }
@@ -119,7 +121,9 @@ public class FluidAttributes {
             descriptionId = "fluid_type." + id.getNamespace() + "." + id.getPath();
         }
         BY_FLUID.put(still, this);
-        FluidPhysicsHolder.register(still, flowing, this);
+        if (entityPhysics) {
+            FluidPhysicsHolder.register(still, flowing, this);
+        }
         FluidVariantAttributes.register(still, handler());
         if (flowing != null) {
             BY_FLUID.put(flowing, this);
@@ -311,6 +315,7 @@ public class FluidAttributes {
         private boolean supportsBoating = false;
         private float fallDistanceModifier = 0.5F;
         private double motionScale = 0.014D;
+        private boolean entityPhysics = true;
         private final Map<SoundAction, SoundEvent> sounds = new EnumMap<>(SoundAction.class);
         private String descriptionId;
 
@@ -394,6 +399,17 @@ public class FluidAttributes {
         public Properties motionScale(double motionScale) {
 
             this.motionScale = motionScale;
+            return this;
+        }
+
+        /**
+         * Whether entities inside the fluid get fluid physics (travel, swimming, drowning, pushing...) through the
+         * Fluid Physics library. Off for fluids entities are never "in", such as Thermal Foundation 1.12's
+         * lighter-than-air Aerotheum, which applies its own effects to entities touching it.
+         */
+        public Properties entityPhysics(boolean entityPhysics) {
+
+            this.entityPhysics = entityPhysics;
             return this;
         }
 

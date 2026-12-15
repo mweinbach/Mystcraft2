@@ -79,6 +79,13 @@ public class DeviceNullifierTile extends DeviceBlockEntity {
     }
 
     // region AUGMENTS
+    /** Port: the Nullifier never took Integral Components and has no levels. */
+    @Override
+    public cofh.thermal.lib.util.ThermalTiers.Profile tierProfile() {
+
+        return null;
+    }
+
     @Override
     protected Predicate<ItemStack> augValidator() {
 

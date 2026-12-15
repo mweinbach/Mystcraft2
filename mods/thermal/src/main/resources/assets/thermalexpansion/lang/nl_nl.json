@@ -72,5 +72,14 @@
   "tile.thermalexpansion.machine.pulverizer.name": "Verpulveraar",
   "tile.thermalexpansion.machine.sawmill.name": "Houtzager",
   "tile.thermalexpansion.machine.smelter.name": "Inductie Smelter",
-  "tile.thermalexpansion.machine.transposer.name": "Vloeistor Transpositeur"
+  "tile.thermalexpansion.machine.transposer.name": "Vloeistor Transpositeur",
+  "tile.thermalexpansion.ender.tesseract.name": "Tesseract",
+  "tile.thermalexpansion.frame.tesseractEmpty.name": "Tesseract Frame (Leeg)",
+  "tile.thermalexpansion.frame.tesseractFull.name": "Tesseract Frame (Vol)",
+  "tab.thermalexpansion.ender.tesseract.0": "Gebruik deze om direct dingen te transporteren over lange afstanden of naar ander dimensies.",
+  "tab.thermalexpansion.ender.tesseract.1": "Stem de Ender Frequentie af om verbindingen te bepalen.",
+  "info.thermalexpansion.modeSend": "Alleen Verzenden",
+  "info.thermalexpansion.modeRecv": "Alleen Ontvangen",
+  "info.thermalexpansion.modeSendRecv": "Verzenden/Ontvangen",
+  "info.thermalexpansion.modeBlocked": "Geblokkeerd"
 }
