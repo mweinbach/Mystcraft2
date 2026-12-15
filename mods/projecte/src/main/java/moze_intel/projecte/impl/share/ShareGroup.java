@@ -138,6 +138,10 @@ public final class ShareGroup {
 		views.clear();
 	}
 
+	void forgetView(UUID player) {
+		views.remove(player);
+	}
+
 	SharedKnowledgeView view(ServerPlayer player, IKnowledgeProvider personal) {
 		SharedKnowledgeView view = views.get(player.getUUID());
 		if (view == null || !view.isFor(player, personal)) {

@@ -81,7 +81,16 @@ public final class KnowledgeSharing {
 
 	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(KnowledgeSharing::tick);
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> dropInvites(handler.getPlayer().getUUID()));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			UUID player = handler.getPlayer().getUUID();
+			dropInvites(player);
+			//Let the disconnected player object go; a new one gets a new view at login
+			ShareData data = cachedServer == server ? cachedData : null;
+			ShareGroup group = data == null ? null : data.groupOf(player);
+			if (group != null) {
+				group.forgetView(player);
+			}
+		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			INVITES.clear();
 			cachedServer = null;
