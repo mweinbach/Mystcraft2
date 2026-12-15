@@ -34,7 +34,7 @@ was written for this repository.
 
 ## CoFH add-ons
 
-The jar also carries five Team CoFH add-on mods, from their public repositories, branch `1.19.x`, under the same
+The jar also carries eight Team CoFH add-on mods, from their public repositories, branch `1.19.x`, under the same
 "Don't Be a Jerk" License v2 (upstream's `mods.toml` names it "CoFH - Don't Be A Jerk (Learn, Don't Steal)"):
 
 | Mod | Repository | Revision | Mod id provided |
@@ -44,10 +44,13 @@ The jar also carries five Team CoFH add-on mods, from their public repositories,
 | Tools Complement | https://github.com/CoFH/ToolsComplement | `d71448177a89` | `tools_complement` |
 | Redstone Arsenal | https://github.com/CoFH/RedstoneArsenal | `d9a4cd73d7bc` | `redstone_arsenal` |
 | Thermal Integration | https://github.com/CoFH/ThermalIntegration | `22a975d5c94a` | `thermal_integration` |
+| Oh My Gourd | https://github.com/CoFH/OMGourd | `53354c821ac1` | `omgourd` |
+| Uneffectual | https://github.com/CoFH/Uneffectual | `d56e082ca162` | `uneffectual` |
+| No Night Vision Flashing | https://github.com/CoFH/NoNVFlash | `58f202f2ac6c` | `no_nv_flash` |
 
 These add-ons were added at the repository owner's request, under the same permission arrangement with Team CoFH as
 the Thermal Series above. The permission recorded above was asked for and reported for the Thermal Series; Team CoFH
-has not been recorded as approving these five add-ons specifically. **The repository owner should confirm with Team
+has not been recorded as approving these eight add-ons specifically. **The repository owner should confirm with Team
 CoFH that the permission covers them before they are distributed.** The same terms apply: the source stays public,
 Team CoFH keeps every right to its code and art, and only the Fabric adaptation work (listed in `UPSTREAM.md`) was
 written for this repository. Only Team CoFH's official repositories were used.
@@ -77,6 +80,26 @@ The 1.12 code was added at the repository owner's request under the same permiss
 That arrangement was reported for porting the Thermal Series to Fabric; the repository owner should confirm with
 Team CoFH that it also covers redistributing this 1.12 legacy code. This notice does not claim that Team CoFH
 approved the 1.12 port specifically.
+
+
+Legacy and derived code (same license and permission caveat as the add-ons above):
+
+- Dispenser behaviours for cauldrons and composters and the composter side storage are derived from Team CoFH's
+  Capable Cauldrons (https://github.com/CoFH/CapableCauldrons, branch 1.19.x,
+  0e7eff01f81cafc595041f80576eaa15358b86a4) and Capable Composters (https://github.com/CoFH/CapableComposters,
+  branch 1.19.x, c8cc3497f760467717c0a8f2170fa1a9337a3c55), © Team CoFH, "Don't Be a Jerk" License v2.
+- The Harvest Scythe, Seed Bag, Excavation Beam, the Fluxbore/Fluxsaw Tunnel and Cube modes, Fluxsaw shearing and
+  the Smelting/Insight augments come from Thermal Cultivation 1.12 (https://github.com/CoFH/ThermalCultivation-1.12-Legacy,
+  1.12, 964ee8509842d44d8b97fe936b403dcdf2225d9e), Thermal Innovation 1.12
+  (https://github.com/CoFH/ThermalInnovation-1.12-Legacy, 1.12, 9aade135e8055cc22b39ebcddd46efbe8d8856db) and CoFH
+  Core 1.12 (https://github.com/CoFH/CoFHCore-1.12-Legacy, 1.12, 3119c11b853a04a5ff8fa76b97199291f6a40699), © Team
+  CoFH. Textures `harvest_scythe.png`, `seed_bag.png`, `excavation_beam*.png` are 1.12's; the two Tool augment
+  textures are derived from Thermal's augment art. Rich Phyto-Soil's textures are Thermal Cultivation 1.12's
+  `soil_rich`/`soil_rich_top` (charged states overlaid with Phyto-Soil's charge animation); the Flux Pump's textures and
+  models are modern Thermal Innovation's (https://github.com/CoFH/ThermalInnovation, 1.19.x,
+  4ba5918d), which never registered the item.
+- Right Click Harvest (Jamalam, MIT) is an optional runtime integration; no code of it is included (its config is read
+  reflectively).
 
 ## Bundled libraries
 

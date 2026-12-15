@@ -242,6 +242,90 @@ commented out and every tool and armor flag is switched on in its constructor), 
   `FluxShieldingOverlay` places its row from vanilla's right-hand HUD rows.
 - Not copied: `capability/CapabilityFluxShielding.java` and the unreferenced `textures/tmp` files.
 
+### Oh My Gourd, Uneffectual and No Night Vision Flashing
+
+They are constructed by `ThermalSuite` after the other add-ons; `config/uneffectual-client.toml` and
+`config/no_nv_flash-client.toml` load with the suite's other client configs (Oh My Gourd has no config upstream).
+
+
+| Forge feature | Fabric replacement |
+| --- | --- |
+| Oh My Gourd's, Uneffectual's and No NV Flash's `@Mod` classes | `OMGourd`, `Uneffectual` and `NoNVFlash` are plain classes constructed by `ThermalSuite`; `OMGourd#commonSetup` (upstream's `enqueueWork(OMGBlocks::setup)`) and `Uneffectual#clientSetup` run from `ThermalSuite`/`ThermalSuiteClient` |
+| `PlayerInteractEvent.RightClickBlock` (Oh My Gourd's carving) | Fabric `UseBlockCallback` in `cofh.omgourd.event.CommonEvents`, which runs at the same point (before the block's and item's use) |
+| `ForgeConfigSpec` CLIENT configs (Uneffectual, No NV Flash) | CoFH `ConfigManager` client configs (`new ConfigManager("uneffectual")`, `new ConfigManager("no_nv_flash")`), same file names and keys as Forge wrote |
+| `IClientMobEffectExtensions#isVisibleInInventory` (Uneffectual set it false per configured effect by reflection into `MobEffect.effectRenderer`) | `cofh.uneffectual.mixin.EffectRenderingInventoryScreenMixin` (`uneffectual.mixins.json`): `@ModifyExpressionValue` on the sorted effect list in `renderEffects`, filtered by `Uneffectual.filterInventoryEffects` |
+| No NV Flash's `GameRendererMixin` (`@Inject` HEAD, cancellable) | Same mixin class and package (`nonvflash.mixins.json`) as a MixinExtras `@WrapMethod` that does not call the original; the body is `NoNVFlash.getNightVisionScale` |
+| OMGourd `CreativeModeTab(-1, id)` | `FabricItemGroupBuilder` tab `omgourd:omgourd`; the lang files carry the Fabric key `itemGroup.omgourd.omgourd` beside upstream's `itemGroup.omgourd` (like Archer's Paradox) |
+
+#### CoFH Core class restored
+
+- `cofh.core.block.CarvedPumpkinBlockCoFH` from CoFH Core `58b83bd0ef16`, unchanged (uses the existing
+  `thermal.accesswidener` entries that make `CarvedPumpkinBlock.PUMPKINS_PREDICATE` accessible and mutable).
+
+#### Oh My Gourd
+
+- `OMGourd` loses `@Mod`; registers through `DeferredRegisterCoFH.create(Registry.BLOCK_REGISTRY/ITEM_REGISTRY, ...)`;
+  the data generator package (`cofh.omgourd.data`) is not copied, `src/main/generated` (loot tables, recipes, item models,
+  `forge:pumpkins/carved` tags) is merged into the resources; the block and item `forge:pumpkins/carved` tags are unioned
+  with Thermal's (`minecraft:carved_pumpkin` + `omgourd:carved_pumpkin_1..24`; jack o'lanterns are not tagged, as upstream).
+  Upstream's `logo.png` is `omgourd.png`. `en_us`/`ru_ru` gain the Fabric tab key `itemGroup.omgourd.omgourd`.
+- `CommonEvents`: the `@SubscribeEvent` handler is registered on `UseBlockCallback`; added `getCarving(block, previous)`
+  (the map lookup the handler did inline). Spectators are skipped (Forge did not fire `RightClickBlock` for them; Fabric's
+  callback runs before that check). Behaviour change: upstream swung the hand on the client and let the event continue;
+  the port returns `sidedSuccess`, which swings the hand, sends the use packet, and ends the interaction on both sides —
+  so after a carving the off hand and the held item's own `use` no longer run in the same click (upstream, a knife would
+  also start its throw charge, and shears in both hands would carve two steps per click).
+
+#### Uneffectual
+
+- `Uneffectual` loses `@Mod`; `Config` is an `IBaseConfig` (`"Hidden Effects"`, same comment and empty-list default);
+  non-string list entries are read with `String.valueOf` instead of failing.
+- Upstream resolved each configured id with `ResourceLocation.tryParse` at client setup and swapped that effect's
+  Forge render extension by reflection. The port keeps the parsed ids (`Uneffectual.setHiddenEffects`) and compares
+  registry names when the inventory renders (so effects of mods initialised after Thermal are covered); invalid ids are
+  skipped like upstream's caught exception. The unused `getAllFields` helper and the `NO_RENDER` extension are removed.
+
+#### No Night Vision Flashing
+
+- `NoNVFlash` loses `@Mod`; `Config` is an `IBaseConfig` with upstream's three values and ranges. The suppliers get
+  defaults (true, 20, 1.0) until the config loads (upstream's were null). The mixin body moved to
+  `NoNVFlash.getNightVisionScale(LivingEntity)` / `(boolean, int)` so it can be tested; logic unchanged (always
+  `Max Brightness`; with `Fade Out`, a linear fade over the last `Fade Out Ticks` ticks).
+
+
+### Team CoFH legacy content and duplicate replacements
+
+Code from Capable Cauldrons/Composters, Right Click Get Crops, and Thermal Cultivation, Thermal Innovation and CoFH Core
+1.12 that the jar uses (PARITY.md lists what each adds):
+
+| Upstream | Port | Change |
+|---|---|---|
+| CapableCauldrons 1.19.x `CauldronUtils#dispenseBucket`, `DispenserBlockMixin` | `cofh.core.compat.capable.CapableContainers`, `cofh.core.mixin.DispenserBlockMixin` | Only the dispenser behaviour; moves fluid through Fabric's `CauldronStorage`/bucket storages instead of a block entity tank; skips fish buckets. The block entity, `CauldronTank` and piston mixin are not needed (Fabric API's `CauldronFluidContent`) |
+| CapableComposters 1.19.x `ComposterUtils#dispenseCompostable`, `ComposterSlot` | same classes | Dispenser composting through Fabric's `ComposterWrapper` top storage; side-face bone meal as an `ItemStorage.SIDED` fallback returning Fabric's bottom storage. No block entity/piston mixin |
+| RightClickGetCrops 1.19.x `RCGCEvents` (IHarvestable branch) | `cofh.core.compat.rightclickharvest.RightClickHarvestCompat` | Only with Right Click Harvest loaded; Fabric `UseBlockCallback` phase before RCH; honours RCH's requireHoe/hoe tag/hunger settings |
+| ThermalInnovation 1.12 `ItemMultiRFTool#getAOEBlocksTunnel2/3`, `getAOEBlocksCube3` | `AreaEffectHelper#getBreakableBlocksTunnel`, `AreaToolModes`; `RFDrillItem`, `RFSawItem` | Appended to the modern mode cycle |
+| ThermalInnovation 1.12 `ItemSaw#itemInteractionForEntity` | `RFSawItem#interactLivingEntity` | `IShearable` → vanilla `Shearable`; no Fortune |
+| CoFH Core 1.12 `EnchantmentSmelting`/`EnchantmentInsight` + `EventHandler` (HarvestDrops, BreakEvent, LivingDeath) | `ToolAugments`, `thermal:tool_*_augment`, `ToolAugmentBlockMixin`, `ToolAugmentLivingEntityMixin` | Enchantments → Fluxbore augments (new "Tool" type) |
+| ThermalCultivation 1.12 `ItemScythe` | `cofh.thermal.cultivation.item.HarvestScytheItem` | Tiers → augments; area through `IAreaEffectItem`/`AreaEffectEvents` |
+| ThermalCultivation 1.12 `ItemSeedBag`, `ContainerSeedBag` | `cofh.thermal.cultivation.item.SeedBagItem` (extends `SatchelItem`) | Satchel menu; `SatchelItem` gains `collects()` and `addUseTooltip()` hooks |
+| ThermalInnovation 1.12 `ItemLaser` | `cofh.thermal.innovation.item.ExcavationBeamItem` (extends `RFDrillItem`), `AbstractClientPlayerBeamMixin` | Reach via REA modifier / `cofh.core.reach`; `RFDrillItem` gains `addModeTooltip()` |
+| — | `RayTracer#getBlockReachDistance` | Port fix: reach bonus included, as upstream's `Player#getReachDistance` |
+| ThermalCultivation 1.12 `BlockSoil` (rich) | `ChargedSoilBlock#baseBoost`, `TCulBlocks` (`rich_phytosoil`, `rich_phytosoil_tilled`) | Phyto-Soil's next tier: base boost 2 (Phyto-Soil keeps 1) |
+| ThermalInnovation 1.12 `ItemPump` + ThermalInnovation 1.19.x `RFPumpItem` | `cofh.thermal.innovation.item.RFPumpItem`, `TInoItems` | Registered; `use` implemented (pump into inventory fluid containers through Fabric transfer), filter augment, area modes kept |
+| CoFH Core `AreaEffectClientEvents` | same | Port fix: re-entry guard, as Fabric's `BLOCK_OUTLINE` fires from `renderHitOutline` (StackOverflowError in a real client with any area tool) |
+| — | `ToolAugments.EXPERIENCE_OBSERVERS` | Test seam: GameTests observe the Insight XP passed to `popExperience`/`dropExperience` |
+
+
+### Unification (Tekxit 4 / Almost Unified)
+
+- `cofh.thermal.core.compat.patchouli.CraftingProcessor`: `setup` resolves the recipe through the new
+  `GuidebookRecipes`, which falls back to a recipe making the page's item, or its `c:`-tag-unified item, when a pack tool
+  such as Almost Unified removed the page's recipe; it is split into `setup(ResourceLocation, RecipeManager)`. Upstream
+  logged "Thermalpedia missing the crafting recipe" and left the page blank.
+- Generated tags (`scripts/generate_fabric_tags.py`): Redstone Arsenal's materials get port-owned
+  `c:flux_infused_*`/`c:obsidian_rods` tags (upstream has none); niter and sawdust also join
+  `c:saltpeter_dusts`/`c:saw_dusts`; `forge:crops/*`/`forge:seeds/*` bridge to Farmer's Delight's `c:crops/*`/`c:seeds/*`.
+
 ### Add-on behaviour fixes
 
 - **Arrows going off in mid-air.** Vanilla's `AbstractArrow#tick` calls `onHit` with a `MISS` result on every tick of
