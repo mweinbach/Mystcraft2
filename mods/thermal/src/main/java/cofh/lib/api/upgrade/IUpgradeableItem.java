@@ -22,6 +22,12 @@ public interface IUpgradeableItem {
         return tag == null ? 0 : tag.getByte(TAG_LEVEL);
     }
 
+    /** A variant beside level and creative that recipe viewers tell apart (e.g. 1.12's Void Satchel); 0 for none. */
+    default int getItemVariant(ItemStack stack) {
+
+        return 0;
+    }
+
     default boolean isItemCreative(ItemStack stack) {
 
         CompoundTag tag = stack.getTag();
