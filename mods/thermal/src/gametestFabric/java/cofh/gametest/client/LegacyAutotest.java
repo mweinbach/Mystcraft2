@@ -51,7 +51,8 @@ public final class LegacyAutotest implements ClientModInitializer {
 
     /** Every part adds its section here (one line each). */
     static final List<Section> SECTIONS = List.of(
-            new LegacyAutotestCells()
+            new LegacyAutotestCells(),
+            new LegacyAutotestElementals()
     );
 
     public record Step(String name, Consumer<ServerLevel> server, Consumer<Minecraft> client, double x, double y, double z, float yaw, float pitch, int delay, boolean gui) {
