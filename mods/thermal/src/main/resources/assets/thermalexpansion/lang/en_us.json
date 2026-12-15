@@ -532,5 +532,13 @@
   "tile.thermalexpansion.storage.tank.name": "Portable Tank",
   "itemGroup.thermalexpansion.creative_tab": "Thermal Expansion: Classic",
   "info.thermalexpansion.emi.leveled": "One block for every level: Upgrade and Conversion Kits raise a placed block in place, and broken blocks keep their level, contents and settings.",
-  "info.thermalexpansion.emi.cell_creative": "always full, sends without draining (Creative Conversion Kit)."
+  "info.thermalexpansion.emi.cell_creative": "always full, sends without draining (Creative Conversion Kit).",
+  "tile.thermalexpansion.sponge.creative.name": "Creative Sponge",
+  "tile.thermalexpansion.sponge.basic.name": "Plain Sponge",
+  "tile.thermalexpansion.sponge.magmatic.name": "Magmatic Sponge",
+  "info.cofh.dry": "Dry",
+  "info.cofh.soaked": "Soaked",
+  "info.thermalexpansion.sponge.0": "Soaks up nearby fluids when placed.",
+  "info.thermalexpansion.sponge.1": "Keeps fluids out while it stands.",
+  "info.thermalexpansion.emi.sponge": "Placed dry, a Sponge soaks up every source block of one fluid in the 3x3x3 cube around it (1,000 mB each) and fills the cube's air and flowing fluid with invisible barriers until it is broken. The Plain Sponge leaves hot fluids (1,000 K and up, such as lava) alone; the Magmatic Sponge takes any fluid; the Creative Sponge keeps nothing and clears every fluid in the cube. A soaked sponge keeps its fluid when broken and does nothing when placed again; drain it as a fluid container to reuse it."
 }

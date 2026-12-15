@@ -1,0 +1,11 @@
+{
+  "parent": "thermalexpansion:block/te1710/sponge_magmatic",
+  "overrides": [
+    {
+      "predicate": {
+        "thermalexpansion:soaked": 1
+      },
+      "model": "thermalexpansion:block/te1710/sponge_magmatic_soaked"
+    }
+  ]
+}

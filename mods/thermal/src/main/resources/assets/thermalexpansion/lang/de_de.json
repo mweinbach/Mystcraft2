@@ -101,5 +101,10 @@
   "tile.thermalexpansion.machine.transposer.name": "Fluidtransposer",
   "tile.thermalexpansion.storage.cache.name": "Lager",
   "tile.thermalexpansion.storage.cell.name": "Energiezelle",
-  "tile.thermalexpansion.storage.tank.name": "Tragbarer Tank"
+  "tile.thermalexpansion.storage.tank.name": "Tragbarer Tank",
+  "tile.thermalexpansion.sponge.creative.name": "Kreativer Schwamm",
+  "tile.thermalexpansion.sponge.basic.name": "Gewöhnlicher Schwamm",
+  "tile.thermalexpansion.sponge.magmatic.name": "Magmatischer Schwamm",
+  "info.cofh.dry": "Trocken",
+  "info.cofh.soaked": "Vollgesogen"
 }

@@ -87,5 +87,10 @@
   "tile.thermalexpansion.machine.pulverizer.name": "Mlýnek",
   "tile.thermalexpansion.machine.sawmill.name": "Pila",
   "tile.thermalexpansion.machine.smelter.name": "Indukční vypalovač",
-  "tile.thermalexpansion.machine.transposer.name": "Tekutinový plnič"
+  "tile.thermalexpansion.machine.transposer.name": "Tekutinový plnič",
+  "tile.thermalexpansion.sponge.creative.name": "Kreativní houba",
+  "tile.thermalexpansion.sponge.basic.name": "Prostá houba",
+  "tile.thermalexpansion.sponge.magmatic.name": "Magmatická houba",
+  "info.cofh.dry": "Mokrý",
+  "info.cofh.soaked": "Namočený"
 }

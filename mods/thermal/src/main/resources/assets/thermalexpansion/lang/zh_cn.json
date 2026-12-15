@@ -495,5 +495,10 @@
   "tile.thermalexpansion.storage.cache.name": "储物箱",
   "tile.thermalexpansion.storage.cell.name": "能量单元",
   "tile.thermalexpansion.storage.strongbox.name": "保险箱",
-  "tile.thermalexpansion.storage.tank.name": "便携储罐"
+  "tile.thermalexpansion.storage.tank.name": "便携储罐",
+  "tile.thermalexpansion.sponge.creative.name": "创造海绵",
+  "tile.thermalexpansion.sponge.basic.name": "空海绵",
+  "tile.thermalexpansion.sponge.magmatic.name": "热力海绵",
+  "info.cofh.dry": "干燥",
+  "info.cofh.soaked": "Soaked"
 }

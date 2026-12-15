@@ -495,5 +495,10 @@
   "tile.thermalexpansion.storage.cache.name": "Cassetto",
   "tile.thermalexpansion.storage.cell.name": "Cella Energetica",
   "tile.thermalexpansion.storage.strongbox.name": "Scatola Evoluta",
-  "tile.thermalexpansion.storage.tank.name": "Tanica Portatile"
+  "tile.thermalexpansion.storage.tank.name": "Tanica Portatile",
+  "tile.thermalexpansion.sponge.creative.name": "Spugna creativa",
+  "tile.thermalexpansion.sponge.basic.name": "Spugna normale",
+  "tile.thermalexpansion.sponge.magmatic.name": "Spugna magmatica",
+  "info.cofh.dry": "Asciutto",
+  "info.cofh.soaked": "Fradicio"
 }

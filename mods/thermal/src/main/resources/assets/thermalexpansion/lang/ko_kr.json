@@ -529,5 +529,10 @@
   "tile.thermalexpansion.storage.cache.name": "캐시",
   "tile.thermalexpansion.storage.cell.name": "에너지 셀",
   "tile.thermalexpansion.storage.strongbox.name": "강력 상자",
-  "tile.thermalexpansion.storage.tank.name": "휴대용 탱크"
+  "tile.thermalexpansion.storage.tank.name": "휴대용 탱크",
+  "tile.thermalexpansion.sponge.creative.name": "크리에이티브 스펀지",
+  "tile.thermalexpansion.sponge.basic.name": "플레인 스펀지",
+  "tile.thermalexpansion.sponge.magmatic.name": "마그마틱 스펀지",
+  "info.cofh.dry": "마른",
+  "info.cofh.soaked": "빨아들임"
 }

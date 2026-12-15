@@ -529,5 +529,10 @@
   "tile.thermalexpansion.storage.cache.name": "Ящик",
   "tile.thermalexpansion.storage.cell.name": "Энергетическая ячейка",
   "tile.thermalexpansion.storage.strongbox.name": "Сейф",
-  "tile.thermalexpansion.storage.tank.name": "Переносной резервуар"
+  "tile.thermalexpansion.storage.tank.name": "Переносной резервуар",
+  "tile.thermalexpansion.sponge.creative.name": "Творческая губка",
+  "tile.thermalexpansion.sponge.basic.name": "Простая губка",
+  "tile.thermalexpansion.sponge.magmatic.name": "Mагматическая губка",
+  "info.cofh.dry": "Сухая",
+  "info.cofh.soaked": "Мокрая"
 }

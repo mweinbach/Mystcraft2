@@ -86,5 +86,10 @@
   "tile.thermalexpansion.machine.pulverizer.name": "磨粉機",
   "tile.thermalexpansion.machine.sawmill.name": "鋸木機",
   "tile.thermalexpansion.machine.smelter.name": "工業精煉爐",
-  "tile.thermalexpansion.machine.transposer.name": "流體裝載機"
+  "tile.thermalexpansion.machine.transposer.name": "流體裝載機",
+  "tile.thermalexpansion.sponge.creative.name": "創造海綿",
+  "tile.thermalexpansion.sponge.basic.name": "普通海綿",
+  "tile.thermalexpansion.sponge.magmatic.name": "岩漿海綿",
+  "info.cofh.dry": "乾的",
+  "info.cofh.soaked": "浸泡過的"
 }

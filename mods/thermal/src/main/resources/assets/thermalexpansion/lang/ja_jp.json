@@ -529,5 +529,10 @@
   "tile.thermalexpansion.storage.cache.name": "キャッシュ",
   "tile.thermalexpansion.storage.cell.name": "エネルギーセル",
   "tile.thermalexpansion.storage.strongbox.name": "金庫",
-  "tile.thermalexpansion.storage.tank.name": "携帯タンク"
+  "tile.thermalexpansion.storage.tank.name": "携帯タンク",
+  "tile.thermalexpansion.sponge.creative.name": "クリエイティブスポンジ",
+  "tile.thermalexpansion.sponge.basic.name": "普通のスポンジ",
+  "tile.thermalexpansion.sponge.magmatic.name": "耐熱スポンジ",
+  "info.cofh.dry": "乾いた",
+  "info.cofh.soaked": "濡れた"
 }
