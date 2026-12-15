@@ -1,0 +1,18 @@
+{
+  "type": "thermal:bottler",
+  "ingredients": [
+    {
+      "item": "thermalexpansion:plate_frame"
+    },
+    {
+      "fluid": "thermal:glowstone",
+      "amount": 1000
+    }
+  ],
+  "result": [
+    {
+      "item": "thermalexpansion:plate_impulse"
+    }
+  ],
+  "energy": 2000
+}

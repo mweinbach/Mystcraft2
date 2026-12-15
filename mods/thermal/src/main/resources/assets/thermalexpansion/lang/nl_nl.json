@@ -75,5 +75,15 @@
   "tile.thermalexpansion.machine.transposer.name": "Vloeistor Transpositeur",
   "tile.thermalexpansion.sponge.creative.name": "Creative Spons",
   "tile.thermalexpansion.sponge.basic.name": "Gewone Spons",
-  "tile.thermalexpansion.sponge.magmatic.name": "Magmatische Spons"
+  "tile.thermalexpansion.sponge.magmatic.name": "Magmatische Spons",
+  "tile.thermalexpansion.plate.frame.name": "Plaat",
+  "tile.thermalexpansion.plate.signal.name": "Redstone Plaat",
+  "tile.thermalexpansion.plate.impulse.name": "Impuls Plaat",
+  "tile.thermalexpansion.plate.translocate.name": "Verplaatsing Plaat",
+  "tab.thermalexpansion.plate.signal.0": "Zend een redstone signaal op afstand bij contact.",
+  "tab.thermalexpansion.plate.signal.1": "Signaal parameters kunnen worden ingesteld.",
+  "tab.thermalexpansion.plate.impulse.0": "Verleent snelheid bij contact.",
+  "tab.thermalexpansion.plate.impulse.1": "Stertkte en hoek kunnen worden ingesteld.",
+  "tab.thermalexpansion.plate.translocate.0": "Verplaatst objecten en entiteiten bij contact.",
+  "tab.thermalexpansion.plate.translocate.1": "Afstamd kan worden ingesteld."
 }

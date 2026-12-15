@@ -92,5 +92,18 @@
   "tile.thermalexpansion.sponge.basic.name": "Prostá houba",
   "tile.thermalexpansion.sponge.magmatic.name": "Magmatická houba",
   "info.cofh.dry": "Mokrý",
-  "info.cofh.soaked": "Namočený"
+  "info.cofh.soaked": "Namočený",
+  "tile.thermalexpansion.plate.frame.name": "Rám desky",
+  "tile.thermalexpansion.plate.signal.name": "Ruditová deska",
+  "tile.thermalexpansion.plate.impulse.name": "Impulzní deska",
+  "tile.thermalexpansion.plate.translocate.name": "Translokační deska",
+  "info.thermalexpansion.plate.signal": "Při kontaktu vysílá ruditový signál.",
+  "info.thermalexpansion.plate.impulse": "Při kontaktu dodá věcem pohyb.",
+  "info.thermalexpansion.plate.translocate": "Při kontaktu teleportuje věci.",
+  "tab.thermalexpansion.plate.signal.0": "Při kontaktu vysílá na dálku ruditový signál.",
+  "tab.thermalexpansion.plate.signal.1": "Parametry signálu mohou být nastaveny.",
+  "tab.thermalexpansion.plate.impulse.0": "Předá signál při kontaktu.",
+  "tab.thermalexpansion.plate.impulse.1": "Síla a úhel mohou být nastaveny.",
+  "tab.thermalexpansion.plate.translocate.0": "Teleportuje objekty a entity při kontaktu.",
+  "tab.thermalexpansion.plate.translocate.1": "Vzdálenost může být nastavena."
 }

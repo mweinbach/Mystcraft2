@@ -13,7 +13,10 @@ public final class TE1710 {
 
     public static void register() {
 
+        net.minecraft.core.Registry.register(net.minecraft.core.Registry.RECIPE_SERIALIZER, new net.minecraft.resources.ResourceLocation(cofh.thermalexpansion.ThermalExpansionLegacy.MOD_ID, "crafting_shaped_nbt"), cofh.thermalexpansion.util.ShapedNBTRecipe.Serializer.INSTANCE);
         TE1710Sponges.register();
+        TE1710Plates.register();
+        TE1710Lights.register();
         cofh.thermalexpansion.compat.emi.TE1710EmiInfo.register();
     }
 

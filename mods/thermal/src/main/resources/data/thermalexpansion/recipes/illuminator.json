@@ -1,0 +1,18 @@
+{
+  "type": "thermal:bottler",
+  "ingredients": [
+    {
+      "item": "thermalexpansion:frame_illuminator"
+    },
+    {
+      "fluid": "thermal:glowstone",
+      "amount": 500
+    }
+  ],
+  "result": [
+    {
+      "item": "thermalexpansion:illuminator"
+    }
+  ],
+  "energy": 2000
+}

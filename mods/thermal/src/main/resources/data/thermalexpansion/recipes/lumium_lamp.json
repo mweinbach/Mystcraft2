@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " L ",
+    "GLG",
+    " S "
+  ],
+  "key": {
+    "L": {
+      "tag": "forge:dusts/lumium"
+    },
+    "G": {
+      "item": "thermal:obsidian_glass"
+    },
+    "S": {
+      "tag": "forge:ingots/signalum"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:lumium_lamp",
+    "count": 4
+  }
+}

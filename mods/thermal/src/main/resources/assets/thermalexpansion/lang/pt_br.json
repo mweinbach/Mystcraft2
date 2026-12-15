@@ -531,5 +531,15 @@
   "tile.thermalexpansion.storage.tank.name": "Tanque Portátil",
   "tile.thermalexpansion.sponge.creative.name": "Esponja Criativa",
   "tile.thermalexpansion.sponge.basic.name": "Esponja Simples",
-  "tile.thermalexpansion.sponge.magmatic.name": "Esponja Magmática"
+  "tile.thermalexpansion.sponge.magmatic.name": "Esponja Magmática",
+  "tile.thermalexpansion.plate.frame.name": "Placa de Estrutura",
+  "tile.thermalexpansion.plate.signal.name": "Placa de Redstone",
+  "tile.thermalexpansion.plate.impulse.name": "Placa de Impulso",
+  "tile.thermalexpansion.plate.translocate.name": "Placa de Translocação",
+  "tab.thermalexpansion.plate.signal.0": "Emite um sinal de redstone remoto ao entrar em contato.",
+  "tab.thermalexpansion.plate.signal.1": "Parâmetros do sinal podem ser configurados.",
+  "tab.thermalexpansion.plate.impulse.0": "Dá impulso ao entrar em contato.",
+  "tab.thermalexpansion.plate.impulse.1": "Força e ângulo podem ser configurados.",
+  "tab.thermalexpansion.plate.translocate.0": "Transloca objetos e entidades ao contato.",
+  "tab.thermalexpansion.plate.translocate.1": "A distância pode ser configurada."
 }

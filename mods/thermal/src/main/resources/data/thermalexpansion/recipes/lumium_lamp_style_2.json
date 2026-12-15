@@ -1,0 +1,88 @@
+{
+  "type": "thermalexpansion:crafting_shaped_nbt",
+  "pattern": [
+    "L"
+  ],
+  "key": {
+    "L": {
+      "fabric:type": "fabric:difference",
+      "base": {
+        "item": "thermalexpansion:lumium_lamp"
+      },
+      "subtracted": {
+        "fabric:type": "fabric:any",
+        "ingredients": [
+          {
+            "fabric:type": "fabric:nbt",
+            "base": {
+              "item": "thermalexpansion:lumium_lamp"
+            },
+            "nbt": "{Style:1b}",
+            "strict": false
+          },
+          {
+            "fabric:type": "fabric:nbt",
+            "base": {
+              "item": "thermalexpansion:lumium_lamp"
+            },
+            "nbt": "{Style:2b}",
+            "strict": false
+          },
+          {
+            "fabric:type": "fabric:nbt",
+            "base": {
+              "item": "thermalexpansion:lumium_lamp"
+            },
+            "nbt": "{Style:3b}",
+            "strict": false
+          },
+          {
+            "fabric:type": "fabric:nbt",
+            "base": {
+              "item": "thermalexpansion:lumium_lamp"
+            },
+            "nbt": "{Style:4b}",
+            "strict": false
+          },
+          {
+            "fabric:type": "fabric:nbt",
+            "base": {
+              "item": "thermalexpansion:lumium_lamp"
+            },
+            "nbt": "{Style:5b}",
+            "strict": false
+          },
+          {
+            "fabric:type": "fabric:nbt",
+            "base": {
+              "item": "thermalexpansion:lumium_lamp"
+            },
+            "nbt": "{Style:6b}",
+            "strict": false
+          },
+          {
+            "fabric:type": "fabric:nbt",
+            "base": {
+              "item": "thermalexpansion:lumium_lamp"
+            },
+            "nbt": "{Style:7b}",
+            "strict": false
+          },
+          {
+            "fabric:type": "fabric:nbt",
+            "base": {
+              "item": "thermalexpansion:lumium_lamp"
+            },
+            "nbt": "{Style:8b}",
+            "strict": false
+          }
+        ]
+      }
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:lumium_lamp",
+    "count": 2,
+    "nbt": "{Style:2b}"
+  }
+}

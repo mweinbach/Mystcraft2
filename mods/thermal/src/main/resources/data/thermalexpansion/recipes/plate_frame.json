@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SGS",
+    "I I",
+    "SIS"
+  ],
+  "key": {
+    "S": {
+      "tag": "forge:ingots/signalum"
+    },
+    "G": {
+      "item": "thermal:obsidian_glass"
+    },
+    "I": {
+      "tag": "forge:ingots/invar"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:plate_frame"
+  }
+}

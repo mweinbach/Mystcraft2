@@ -31,6 +31,8 @@
       "cofh.gametest.ThermalDynamicsExtraDuctGameTests",
       "cofh.gametest.ThermalExpansionLegacyGameTests",
       "cofh.gametest.ThermalExpansion1710SpongeGameTests",
+      "cofh.gametest.ThermalExpansion1710PlateGameTests",
+      "cofh.gametest.ThermalExpansion1710LightGameTests",
       "cofh.gametest.ThermalDynamicsEmiGameTests",
       "cofh.gametest.ThermalCompatGameTests",
       "cofh.gametest.ThermalPlatformGameTests"

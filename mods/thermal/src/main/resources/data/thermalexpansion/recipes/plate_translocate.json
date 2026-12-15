@@ -1,0 +1,18 @@
+{
+  "type": "thermal:bottler",
+  "ingredients": [
+    {
+      "item": "thermalexpansion:plate_frame"
+    },
+    {
+      "fluid": "thermal:ender",
+      "amount": 1000
+    }
+  ],
+  "result": [
+    {
+      "item": "thermalexpansion:plate_translocate"
+    }
+  ],
+  "energy": 2000
+}
