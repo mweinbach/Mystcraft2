@@ -339,6 +339,9 @@ under the 1.12 namespaces `thermalexpansion` (package `cofh.thermalexpansion`) a
 `cofh.thermalfoundation`); blocks 1.12 dropped after 1.7.10 (Tesseract, Sponge, Plates, Illuminators, Workbench,
 Activator, Breaker) come from the `1.7.10` branch of the same repository. Modern Thermal's own blocks and items stay.
 "Done" means covered by GameTests (and, for looks, checked in the legacy autotest client); nothing is "played through".
+Each part's GameTests and screenshots ran on its own branch. The final merge of all parts (`thermal-legacy-expansion`)
+was checked only by code review and the Python checks (generators, EMC, unit tests, asset references) at the user's
+request: it has not been compiled, GameTested or seen in a client as a whole.
 
 ### Design
 

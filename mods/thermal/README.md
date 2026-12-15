@@ -40,8 +40,11 @@ design and gaps are in
 `thermal:*_attachment` items and `thermal:item_buffer`), which was removed together with its `thermal_dynamics` mod id;
 worlds that contain those blocks or items lose them.
 
-Thermal Expansion and Thermal Foundation 1.12 content that modern Thermal lacks (Energy Cells of every level, Upgrade
-and Conversion Kits, the elemental fluids and dusts, and more being ported) uses the 1.12 namespaces
+Thermal Expansion and Thermal Foundation 1.12 content that modern Thermal lacks (Energy Cells, Portable Tanks, Caches,
+Strongboxes, Flux Capacitors, Satchels and Reservoirs of every level, Upgrade and Conversion Kits, the Tesseract, the
+1.12 devices, Florbs, Morbs and the Forge Lexicon, the Acquisition Apparatus, the 1.7.10 Sponges, Plates, Illuminators,
+Machinist's Workbenches, Autonomous Activator and Terrain Smasher, metal tools and armor Tools Complement lacks, and the
+elemental fluids and dusts) uses the 1.12 namespaces
 `thermalexpansion` and `thermalfoundation`; status, design and gaps are in [`PARITY.md`](PARITY.md#thermal-expansion--foundation-112-classic).
 Modern Thermal's own machines, dynamos and the other blocks and items that took Integral Components have 1.12's levels
 (Basic to Resonant, raised by the kits) instead; Integral Components are deprecated and turn into kits or levels. The
