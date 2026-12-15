@@ -3081,6 +3081,16 @@
       "itemalchemy": 16852,
       "source": "conversion tesseract_frame_fill"
     },
+    "thermalexpansion:machine_enchanter": {
+      "projecte": 38328,
+      "itemalchemy": 26019,
+      "source": "recipe"
+    },
+    "thermalexpansion:machine_enchanter_empowered_augment": {
+      "projecte": 26024,
+      "itemalchemy": 13743,
+      "source": "recipe"
+    },
     "thermalexpansion:tesseract": {
       "projecte": 37960,
       "itemalchemy": 19264,

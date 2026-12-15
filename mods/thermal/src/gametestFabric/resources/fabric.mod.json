@@ -33,6 +33,7 @@
       "cofh.gametest.ThermalExpansionTesseractGameTests",
       "cofh.gametest.ThermalExpansionTierGameTests",
       "cofh.gametest.ThermalExpansionDynamoGameTests",
+      "cofh.gametest.ThermalExpansionEnchanterGameTests",
       "cofh.gametest.ThermalFoundationElementalGameTests",
       "cofh.gametest.ThermalDynamicsEmiGameTests",
       "cofh.gametest.ThermalCompatGameTests",

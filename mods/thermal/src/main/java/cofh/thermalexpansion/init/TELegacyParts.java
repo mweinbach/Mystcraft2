@@ -25,6 +25,7 @@ public final class TELegacyParts {
         TETesseract.register();
         TETiers.register();
         TEDynamos.register();
+        TEEnchanter.register();
     }
 
 }

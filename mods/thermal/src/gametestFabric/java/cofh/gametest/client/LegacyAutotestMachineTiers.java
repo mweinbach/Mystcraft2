@@ -74,6 +74,14 @@ public class LegacyAutotestMachineTiers implements LegacyAutotest.Section {
             place(level, new BlockPos(tier * 2, Y, z + 8), item("machine_furnace"), Math.min(tier, 4), tier == 5);
             place(level, new BlockPos(14 + tier * 2, Y, z + 8), item("machine_pulverizer"), Math.min(tier, 4), tier == 5);
         }
+        // The Arcane Ensorcellator (1.12, ported as a new machine) enchanting a book, Signalum with a Recombinant Focus.
+        var enchanter = (cofh.thermalexpansion.block.machine.TileEnchanter) place(level, new BlockPos(28, Y, z + 8), cofh.thermalexpansion.init.TEEnchanter.MACHINE_ENCHANTER_ITEM.get(), 3, false);
+        enchanter.getSlot(enchanter.invSize() - enchanter.augSize()).setItemStack(new ItemStack(cofh.thermalexpansion.init.TEEnchanter.EMPOWERED_AUGMENT.get()));
+        enchanter.load(enchanter.saveWithoutMetadata());
+        enchanter.getEnergyStorage().setEnergyStored(enchanter.getEnergyStorage().getMaxEnergyStored());
+        enchanter.getSlot(0).setItemStack(new ItemStack(net.minecraft.world.item.Items.BOOK, 8));
+        enchanter.getSlot(1).setItemStack(new ItemStack(net.minecraft.world.item.Items.QUARTZ, 8));
+        enchanter.getTank(0).fill(new cofh.lib.fluid.FluidStack(Registry.FLUID.get(new ResourceLocation("cofh_core", "experience")), 16000), cofh.lib.transfer.IFluidHandler.FluidAction.EXECUTE);
     }
 
     static Item item(String path) {
@@ -116,6 +124,15 @@ public class LegacyAutotestMachineTiers implements LegacyAutotest.Section {
             }, mc -> {
             }, pos.getX() + 0.5, Y + 0.5, pos.getZ() + 2.5, 20);
         }
+        test.cam("enchanter_front", l -> {
+        }, 28.5, Y + 1.2, z + 10.6, 28.5, Y + 0.5, z + 8, 30);
+        BlockPos enchanterPos = new BlockPos(28, Y, z + 8);
+        test.gui("gui_enchanter", l -> {
+            serverPlayer(l).closeContainer();
+            PanelTracker.setOpenedRight(AugmentPanel.class);
+            cofh.lib.util.helpers.MenuHelper.openScreen(serverPlayer(l), (AugmentableBlockEntity) l.getBlockEntity(enchanterPos), enchanterPos);
+        }, mc -> {
+        }, 28.5, Y + 0.5, z + 10.5, 40);
         test.step(new LegacyAutotest.Step("hotbar_tiered_machines", l -> {
             serverPlayer(l).closeContainer();
             var inv = serverPlayer(l).getInventory();
@@ -141,6 +158,9 @@ public class LegacyAutotestMachineTiers implements LegacyAutotest.Section {
 
         static void add(LegacyAutotest test, int z) {
 
+            for (String category : new String[]{"enchanter", "enchanter_empowered"}) {
+                test.gui("gui_emi_" + category, l -> { }, mc -> LegacyAutotestDynamoTiers.EmiSteps.show(category), 17, Y + 2, z + 12, 15);
+            }
             for (String kind : new String[]{"machine", "dynamo", "integral"}) {
                 test.gui("gui_emi_tiers_" + kind, l -> {
                 }, mc -> {

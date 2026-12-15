@@ -2,6 +2,14 @@ package cofh.thermalexpansion.compat.emi;
 
 import cofh.thermal.core.compat.emi.TCoreEmiPlugin;
 import cofh.thermal.expansion.client.gui.dynamo.DynamoMagmaticScreen;
+import cofh.thermal.expansion.client.gui.machine.MachineBottlerScreen;
+import cofh.thermal.lib.compat.emi.ThermalMachineEmiRecipe;
+import cofh.thermal.lib.util.recipes.ThermalRecipe;
+import cofh.thermalexpansion.init.TEEnchanter;
+import cofh.thermalexpansion.util.recipes.machine.EnchanterRecipe;
+import dev.emi.emi.api.stack.EmiStack;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 import cofh.thermal.expansion.client.gui.dynamo.DynamoNumismaticScreen;
 import cofh.thermal.lib.compat.emi.Drawables;
 import cofh.thermal.lib.compat.emi.ThermalEmiCategory;
@@ -20,10 +28,11 @@ import net.minecraft.world.item.crafting.RecipeManager;
 import static cofh.lib.util.Constants.TANK_MEDIUM;
 
 /**
- * EMI categories of the 1.12 Reactant and Enervation Dynamo fuels (1.12 had JEI's {@code ReactantFuelCategory} and
- * {@code EnervationFuelCategory}), drawn like modern Thermal's dynamo fuel categories.
+ * EMI categories of the 1.12 legacy machines modern Thermal lacks (1.12 had JEI categories for them): Reactant and
+ * Enervation Dynamo fuels, drawn like modern Thermal's dynamo fuel categories, and the Arcane Ensorcellator (standard and,
+ * with the Recombinant Focus, empowered recipes), drawn like modern Thermal's machine categories.
  */
-public class TEDynamoEmiPlugin implements EmiPlugin {
+public class TEMachineEmiPlugin implements EmiPlugin {
 
     @Override
     public void register(EmiRegistry registry) {
@@ -39,6 +48,46 @@ public class TEDynamoEmiPlugin implements EmiPlugin {
         for (EnervationFuel fuel : recipes.getAllRecipesFor(TEDynamos.ENERVATION_FUEL)) {
             registry.addRecipe(new EnervationFuelEmiRecipe(enervation, fuel));
         }
+
+        ThermalEmiCategory enchanter = TCoreEmiPlugin.category(registry, new ResourceLocation("thermalexpansion", "enchanter"), TEEnchanter.MACHINE_ENCHANTER.get());
+        for (EnchanterRecipe recipe : recipes.getAllRecipesFor(TEEnchanter.ENCHANTER)) {
+            registry.addRecipe(new EnchanterEmiRecipe(enchanter, recipe));
+        }
+        ThermalEmiCategory empowered = new ThermalEmiCategory(new ResourceLocation("thermalexpansion", "enchanter_empowered"), new ItemStack(TEEnchanter.EMPOWERED_AUGMENT.get()),
+                Component.translatable(TEEnchanter.MACHINE_ENCHANTER.get().getDescriptionId()).append(": ").append(Component.translatable(TEEnchanter.EMPOWERED_AUGMENT.get().getDescriptionId())));
+        registry.addCategory(empowered);
+        registry.addWorkstation(empowered, EmiStack.of(TEEnchanter.MACHINE_ENCHANTER.get()));
+        registry.addWorkstation(empowered, EmiStack.of(TEEnchanter.EMPOWERED_AUGMENT.get()));
+        for (EnchanterRecipe recipe : recipes.getAllRecipesFor(TEEnchanter.ENCHANTER_EMPOWERED)) {
+            registry.addRecipe(new EnchanterEmiRecipe(empowered, recipe));
+        }
+    }
+
+    /** An Arcane Ensorcellator recipe: arcana and reagent, the experience tank, the enchanted output. */
+    static class EnchanterEmiRecipe extends ThermalMachineEmiRecipe<ThermalRecipe> {
+
+        EnchanterEmiRecipe(EmiRecipeCategory category, ThermalRecipe recipe) {
+
+            super(category, recipe);
+        }
+
+        @Override
+        public void addWidgets(WidgetHolder widgets) {
+
+            background(widgets, MachineBottlerScreen.TEXTURE, 26, 11, 124, 62, 16);
+            drawEnergy(widgets);
+            progress(widgets, Drawables.PROGRESS_ARROW, 78, 24, firstInputFluid());
+            drawable(widgets, Drawables.getTank(Drawables.TANK_MEDIUM), 24, 10);
+            drawable(widgets, Drawables.getSlot(Drawables.SLOT), 51, 39);
+            speed(widgets, Drawables.SCALE_BOOK, 82, 44);
+
+            slot(widgets, inputItem(0), 52, 15);
+            slot(widgets, inputItem(1), 52, 40);
+            itemOutputs(widgets, new int[][]{{115, 24}}, false);
+            inputTank(widgets, 0, 25, 11, 40, TANK_MEDIUM);
+            tankOverlay(widgets, Drawables.TANK_MEDIUM, 25, 11);
+        }
+
     }
 
     /** A reaction: the reactant beside the fluid dynamo's tank. */

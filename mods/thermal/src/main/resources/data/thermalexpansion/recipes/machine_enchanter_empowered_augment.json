@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " G ",
+    "ICI",
+    " X "
+  ],
+  "key": {
+    "C": {
+      "item": "thermal:rf_coil"
+    },
+    "G": {
+      "tag": "forge:gears/enderium"
+    },
+    "I": {
+      "tag": "forge:gems/lapis"
+    },
+    "X": {
+      "item": "minecraft:book"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:machine_enchanter_empowered_augment"
+  }
+}

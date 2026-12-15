@@ -228,6 +228,10 @@ same repository, and the parts no version had are the port's design:
 | Redstone Reception Coil (`powerCoilSilver`; Reactant and Enervation Dynamos) | `thermal:rf_coil` |
 | Destabilized Redstone, Energized Glowstone (Reactant Dynamo fuels) | `thermal:redstone`, `thermal:glowstone` |
 | `dustBlaze` (Reactant Dynamo reactant) | `minecraft:blaze_powder` |
+| Arcane Ensorcellator: `frameMachine`, `powerCoilGold`, `blockLapis` | `thermal:machine_frame`, `thermal:rf_coil`, `#forge:storage_blocks/lapis` |
+| Ensorcellator reagents `FISH:3`, `FISH:2`, `CHORUS_FRUIT_POPPED`, `REEDS`, `DOUBLE_PLANT:4`, `SKULL:1` | pufferfish, tropical fish, popped chorus fruit, sugar cane, rose bush, wither skeleton skull |
+| Ensorcellator CoFH enchantments `cofhcore:holding`, `insight`, `leech`, `multishot`, `soulbound`, `vorpal` | `cofh_core:holding`, Ensorcellation's `xp_boost`, `leech`, `volley`, `soulbound`, `vorpal`; `smashing` and `smelting` have no 1.19 enchantment and are left out |
+| Liquid Experience (`fluidExperience`) | `cofh_core:experience` (same 20 mB per point) |
 | Fluid Transposer: Viaduct Frame + 100 mB Aerotheum, 800 RF | Fluid Encapsulator with 100 mB of `thermalfoundation:aerotheum`, 800 RF; with `UseFluidTransposer` off, eight frames + an Aerotheum bucket → eight. The interim blitz powder crafting recipe was removed |
 | Fluid Transposer: Viaduct + 1,000 mB Resonant Ender, 8,000 RF | Fluid Encapsulator with 1,000 mB `thermal:ender`, 8,000 RF |
 | Fluid Transposer: Itemduct / Signalum-Plated Itemduct + 200 mB Energized Glowstone, 800 RF | Fluid Encapsulator with 200 mB `thermal:glowstone`, 800 RF |
@@ -355,6 +359,7 @@ Activator, Breaker) come from the `1.7.10` branch of the same repository. Modern
 | Sponge, Plates, Illuminators, Workbench, Activator, Breaker (1.7.10) | | Planned |
 | Metal tools/armor Tools Complement lacks | | Planned |
 | Elemental fluids and dusts: Blazing Pyrotheum, Gelid Cryotheum, Zephyrean Aerotheum, Tectonic Petrotheum, Primal Mana | fluids `thermalfoundation:<name>` (`_flowing`), blocks `fluid_<name>`, `<name>_bucket`, `dust_<name>` | Done: real fluids with source/flowing blocks and buckets, 1.12 properties, every 1.12 world and entity effect (Aerotheum flows upwards), drowning/fog through Fluid Physics and CoFH's fluid hooks, the 1.12 production chain (crafting, Magma Crucible, Centrifugal Separator, Magmatic Dynamo, Transposer cryotheum fills) and the Thermal Dynamics/kit recipes switched back to them. Mana Dust's recipe and Mana's commented-out transmutations finished by the port. Looks checked in-game ([below](#elemental-fluids-and-dusts)) |
+| Arcane Ensorcellator (no modern counterpart) | `thermalexpansion:machine_enchanter`, Recombinant Focus `thermalexpansion:machine_enchanter_empowered_augment` | Done: modern machine with 1.12 levels, every 1.12 enchanting recipe (`thermalexpansion:enchanter`), Arcana Slot lock, 1.12 GUI; the empowered mode 1.12 left unfinished is finished by the port (`thermalexpansion:enchanter_empowered`, max-level books with the Recombinant Focus); EMI categories. See [Arcane Ensorcellator](#arcane-ensorcellator). Looks checked in-game |
 | 1.12 machines with modern counterparts as separate blocks; machine augments; dynamos and devices modern already has | | Not ported by design: modern's machines get 1.12's levels instead (no duplicates) |
 
 ### Recipe substitutions
@@ -572,7 +577,35 @@ Thermal Expansion 1.12's two dynamos modern Thermal never had, as modern dynamo 
   throttle), redstone control and security. Models are modern `thermal:block/dynamo_base` with textures cut by the port
   from the 1.12 dynamo texture atlases (top, bottom and side bands, idle and active), and the screens use the 1.12 GUI
   backgrounds (`textures/gui/dynamo/reactant.png`, `enervation.png`) with the 1.12 element positions.
-- EMI: `thermalexpansion:reactant_fuel` and `thermalexpansion:enervation_fuel` categories (`TEDynamoEmiPlugin`).
+- EMI: `thermalexpansion:reactant_fuel` and `thermalexpansion:enervation_fuel` categories (`TEMachineEmiPlugin`).
 - **Not ported (duplicates):** 1.12's mode augments: the Reactant Dynamo's elemental-only "Isentropic Reactant Chamber"
   (elemental reactions already run without it) and the Enervation Dynamo's "Disjunctive Extraction" (enchanted items as
   fuel), which modern Thermal's Disenchantment Dynamo covers. The 1.12 Dynamo "SmallStorage" option is not ported.
+
+### Arcane Ensorcellator
+
+Thermal Expansion 1.12's tenth machine had no modern counterpart (modern Thermal only reserves the id
+`machine_enchanter`), so it is ported as a new tiered machine, `thermalexpansion:machine_enchanter`.
+
+- **Machine** (`TileEnchanter`): modern Thermal's machine base (levels on the `MACHINE` profile: 20/30/40/50/60 RF/t,
+  0-4 augment slots, kits, level overlays; side configuration, redstone control, security, augments, charge slot).
+  Arcana slot, reagent slot, output, and a 10,000 mB Liquid Experience tank (`cofh_core:experience`). As in 1.12 the
+  inputs may be in either slot (`isRecipeReversed`), and the Arcana Slot is locked to arcana by default; the lock button
+  in the screen toggles it (sent with the config packet).
+- **Recipes** (`thermalexpansion:enchanter`, `EnchanterManager`): every 1.12 default (`addEnchantmentBooks`) - a book
+  and a reagent make a level I enchanted book; 1.12's tier costs (4,000-60,000 RF, 500-7,500 mB). Generated by
+  `scripts/legacy_recipes/te_enchanter.py`; substitutions in the table above.
+- **Finished by the port:** 1.12 left the empowered mode half-written (the `Type.EMPOWERED` check and JEI category
+  exist, but the recipes in `addDefaultEnchantmentRecipe` and the `machineEnchanterEmpowered` augment are commented out,
+  and `ITEM_BOOK2` is undefined). The port registers the augment as the **Recombinant Focus** (1.12's name, tooltip and
+  texture, `thermalexpansion:machine_enchanter_empowered_augment`; recipe designed after 1.12's machine specialization
+  augments: Redstone Flux Coil, Enderium gear, lapis, book) and `thermalexpansion:enchanter_empowered` recipes for every
+  enchantment with more than one level: the same book and reagent make the book at its maximum level for three times
+  the next tier's energy and the next tier's experience, the costs the commented-out code gave. Without the focus the
+  standard recipes run; with it the empowered one wins where there is one.
+- **Looks:** modern `thermal:block/machine_base` with 1.12's `machine_face_enchanter` / `machine_active_enchanter`
+  textures (1.12's faces are full opaque faces like modern ones); the screen uses the 1.12 background
+  (`textures/gui/machine/enchanter.png`) and element positions, including the lock button and Arcana Slot overlay.
+- **EMI:** `thermalexpansion:enchanter` and `thermalexpansion:enchanter_empowered` categories (`TEMachineEmiPlugin`).
+- **Not ported:** enchantments 1.19 added after 1.12 (soul speed, swift sneak, trident and crossbow enchantments) get no
+  recipes, as 1.12 had none.

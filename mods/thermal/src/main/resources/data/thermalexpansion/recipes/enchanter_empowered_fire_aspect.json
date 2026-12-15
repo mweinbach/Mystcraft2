@@ -1,0 +1,22 @@
+{
+  "type": "thermalexpansion:enchanter_empowered",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "minecraft:blaze_rod"
+    },
+    {
+      "fluid": "cofh_core:experience",
+      "amount": 5000
+    }
+  ],
+  "result": [
+    {
+      "item": "minecraft:enchanted_book",
+      "nbt": "{StoredEnchantments:[{id:\"minecraft:fire_aspect\",lvl:2s}]}"
+    }
+  ],
+  "energy": 120000
+}

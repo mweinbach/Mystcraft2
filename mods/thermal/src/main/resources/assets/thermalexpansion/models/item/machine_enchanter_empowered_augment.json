@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "thermalexpansion:item/augment/machine_enchanter_empowered"
+  }
+}

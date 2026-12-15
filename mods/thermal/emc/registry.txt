@@ -622,6 +622,8 @@ thermalexpansion:frame_cell_signalum
 thermalexpansion:frame_cell_signalum_filled
 thermalexpansion:frame_tesseract_empty
 thermalexpansion:frame_tesseract_full
+thermalexpansion:machine_enchanter
+thermalexpansion:machine_enchanter_empowered_augment
 thermalexpansion:tesseract
 thermalfoundation:aerotheum_bucket
 thermalfoundation:creative_conversion_kit

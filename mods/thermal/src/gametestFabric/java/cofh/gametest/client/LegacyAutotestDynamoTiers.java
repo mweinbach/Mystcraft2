@@ -81,7 +81,7 @@ public class LegacyAutotestDynamoTiers implements LegacyAutotest.Section {
         }, 2.5, Y + 0.5, z + 3.5, 20);
         if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("emi")) {
             for (String fuel : new String[]{"reactant_fuel", "enervation_fuel"}) {
-                test.gui("gui_emi_" + fuel, l -> serverPlayer(l).closeContainer(), mc -> EmiSteps.show(fuel), 2.5, Y + 0.5, z + 3.5, 15);
+                test.gui("gui_emi_" + fuel, l -> { }, mc -> EmiSteps.show(fuel), 2.5, Y + 0.5, z + 3.5, 15);
             }
         }
         test.step(new LegacyAutotest.Step("tiers_dynamos_done", l -> serverPlayer(l).closeContainer(), mc -> {

@@ -95,6 +95,7 @@
     "thermalexpansion:cell",
     "thermalexpansion:tesseract",
     "thermalexpansion:dynamo_reactant",
-    "thermalexpansion:dynamo_enervation"
+    "thermalexpansion:dynamo_enervation",
+    "thermalexpansion:machine_enchanter"
   ]
 }

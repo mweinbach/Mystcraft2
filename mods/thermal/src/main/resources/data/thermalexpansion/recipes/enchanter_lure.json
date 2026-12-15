@@ -1,0 +1,22 @@
+{
+  "type": "thermalexpansion:enchanter",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "minecraft:carrot_on_a_stick"
+    },
+    {
+      "fluid": "cofh_core:experience",
+      "amount": 3000
+    }
+  ],
+  "result": [
+    {
+      "item": "minecraft:enchanted_book",
+      "nbt": "{StoredEnchantments:[{id:\"minecraft:lure\",lvl:1s}]}"
+    }
+  ],
+  "energy": 24000
+}
