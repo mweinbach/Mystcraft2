@@ -43,6 +43,7 @@ import moze_intel.projecte.integration.IntegrationHelper;
 import moze_intel.projecte.network.PacketHandler;
 import moze_intel.projecte.network.ThreadCheckUUID;
 import moze_intel.projecte.network.commands.ClearKnowledgeCMD;
+import moze_intel.projecte.network.commands.ShareCMD;
 import moze_intel.projecte.impl.share.KnowledgeSharing;
 import moze_intel.projecte.network.commands.DumpMissingEmc;
 import moze_intel.projecte.network.commands.EMCCMD;
@@ -313,6 +314,7 @@ public class PECore {
 				.then(ShowBagCMD.register(context))
 				.then(EMCCMD.register(context))
 				.then(KnowledgeCMD.register(context))
+				.then(ShareCMD.register(context))
 		);
 	}
 
