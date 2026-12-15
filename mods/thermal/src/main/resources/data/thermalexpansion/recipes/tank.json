@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    "ICI",
+    " P "
+  ],
+  "key": {
+    "C": {
+      "tag": "forge:ingots/copper"
+    },
+    "I": {
+      "tag": "forge:glass"
+    },
+    "P": {
+      "item": "thermal:redstone_servo"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:tank"
+  }
+}

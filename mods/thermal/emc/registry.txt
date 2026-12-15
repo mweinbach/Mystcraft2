@@ -609,6 +609,8 @@ thermaldynamics:transport_duct_basic
 thermaldynamics:transport_duct_frame
 thermaldynamics:transport_duct_linking
 thermaldynamics:transport_duct_long_range
+thermalexpansion:cache
+thermalexpansion:capacitor
 thermalexpansion:cell
 thermalexpansion:frame_cell
 thermalexpansion:frame_cell_hardened
@@ -620,6 +622,10 @@ thermalexpansion:frame_cell_signalum
 thermalexpansion:frame_cell_signalum_filled
 thermalexpansion:frame_tesseract_empty
 thermalexpansion:frame_tesseract_full
+thermalexpansion:reservoir
+thermalexpansion:satchel
+thermalexpansion:strongbox
+thermalexpansion:tank
 thermalexpansion:tesseract
 thermalfoundation:aerotheum_bucket
 thermalfoundation:aluminum_axe

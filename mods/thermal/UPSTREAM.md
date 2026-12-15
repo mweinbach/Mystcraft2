@@ -289,6 +289,20 @@ namespaces). Adaptations shared by every part:
   `IUpgradeableItem` gained `hasLevels`/`allowsCreative`; the legacy EMI plugin hides the deprecated items and skips
   creative kit recipes where Creative is off.
 - **Recipes** come from `scripts/generate_legacy_recipes.py`, one module per part in `scripts/legacy_recipes/`.
+- **Tiered storage.** `TileTank`/`TileCache`/`TileStrongbox` extend modern `AugmentableBlockEntity` instead of 1.12's
+  `TileAugmentableSecure`/`TileInventory`; Forge capabilities are CoFH handlers exposed through `FabricTransfer`; 1.12's
+  CCL bakeries and TESRs are `TankModel`/`CacheModel` (Fabric renderer API) and `RenderCache`/`RenderStrongbox` block
+  entity renderers; the strongbox's block events reach its block entity through `BlockStrongbox#triggerEvent`; the
+  cache's left-click extraction is a Fabric `AttackBlockCallback` and its last-click time a server-side map instead of
+  player NBT. The tank's neighbour check runs on its first tick (1.12 `blockPlaced`).
+- **Tools.** `ItemCapacitor`, `ItemReservoir` and `ItemSatchel` extend `ItemLegacyMulti` (1.12 `ItemMulti`: metadata as
+  `Level`/`Creative`/`Void` tags, `Color0`/`Color1`); `IEnergyContainerItem`/`IFluidContainerItem` give the Team Reborn
+  Energy / Fabric item storages; Baubles is Trinkets; `EntityItemPickupEvent` is the pickup hook; `FluidUtil`
+  pick-up/place is vanilla `BucketPickup` and the fluid's `BucketItem#emptyContents`; the satchel and filter menus get
+  the satchel's hotbar slot from the open-screen data.
+- **Finished by the port.** The cache's screen (1.12's unused `GuiCache`/`ContainerCache`) with its "Cache Size
+  Limiting" TODO as an item limit (kept as a share of the capacity on upgrade, as 1.12's commented code did) and the
+  commented-out `Securable` option; the empty `tab.thermalexpansion.storage.cache` lines got text.
 - **Tesseract (1.7.10).** `TileTesseract` extends modern `AugmentableBlockEntity` (security, redstone control,
   panels) with default redstone mode low; CoFH Lib's `EnderRegistry`/`ServerEnderChannelRegistry` became
   `TesseractRegistry` (loaded Tesseracts, a global recursion guard) and `TesseractFrequencies` (world saved data);

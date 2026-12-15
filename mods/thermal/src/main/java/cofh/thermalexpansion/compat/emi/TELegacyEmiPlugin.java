@@ -31,7 +31,7 @@ public class TELegacyEmiPlugin implements EmiPlugin {
 
         Comparison levels = Comparison.compareData(stack -> {
             ItemStack item = stack.getItemStack();
-            return item.getItem() instanceof IUpgradeableItem u ? u.getItemLevel(item) * 2 + (u.isItemCreative(item) ? 1 : 0) : 0;
+            return item.getItem() instanceof IUpgradeableItem u ? u.getItemVariant(item) * 16 + u.getItemLevel(item) * 2 + (u.isItemCreative(item) ? 1 : 0) : 0;
         });
         List<Item> leveled = new ArrayList<>();
         List<Item> kits = new ArrayList<>();
@@ -45,8 +45,12 @@ public class TELegacyEmiPlugin implements EmiPlugin {
             }
         }
         for (Item item : leveled) {
-            addKitRecipes(registry, (IUpgradeableItem) item, item, kits);
+            // Kits upgrade placed blocks (and their items in a grid where allowed); leveled tools are crafted up instead.
+            if (item instanceof net.minecraft.world.item.BlockItem) {
+                addKitRecipes(registry, (IUpgradeableItem) item, item, kits);
+            }
         }
+        TEStorageEmi.register(registry);
         // Deprecated Integral Components (levels and kits replace them) are hidden.
         registry.removeEmiStacks(stack -> stack.getItemStack().getItem() instanceof cofh.thermal.lib.item.LegacyUpgradeAugmentItem);
         for (TELegacyEmiInfo.Page page : TELegacyEmiInfo.pages()) {

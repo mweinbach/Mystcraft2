@@ -52,6 +52,7 @@ public final class LegacyAutotest implements ClientModInitializer {
     /** Every part adds its section here (one line each). */
     static final List<Section> SECTIONS = List.of(
             new LegacyAutotestCells(),
+            new LegacyAutotestStorage(),
             new LegacyAutotestTesseract(),
             new LegacyAutotestMachineTiers(),
             new LegacyAutotestDynamoTiers(),

@@ -1,0 +1,28 @@
+{
+  "type": "thermalfoundation:shaped_upgrade",
+  "pattern": [
+    " R ",
+    "IXI",
+    " Y "
+  ],
+  "key": {
+    "I": {
+      "tag": "forge:ingots/enderium"
+    },
+    "R": {
+      "tag": "forge:dusts/pyrotheum"
+    },
+    "X": {
+      "item": "thermalexpansion:reservoir",
+      "nbt": "{Level:3b}"
+    },
+    "Y": {
+      "tag": "forge:ingots/signalum"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:reservoir"
+  },
+  "level": 4,
+  "from": 3
+}

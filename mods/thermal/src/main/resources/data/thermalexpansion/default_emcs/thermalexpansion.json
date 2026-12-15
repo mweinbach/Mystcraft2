@@ -1,4 +1,6 @@
 {
+  "thermalexpansion:cache": 1011,
+  "thermalexpansion:capacitor": 1016,
   "thermalexpansion:cell": 5271,
   "thermalexpansion:frame_cell": 2020,
   "thermalexpansion:frame_cell_hardened": 0,
@@ -10,5 +12,9 @@
   "thermalexpansion:frame_cell_signalum_filled": 0,
   "thermalexpansion:frame_tesseract_empty": 12756,
   "thermalexpansion:frame_tesseract_full": 16852,
+  "thermalexpansion:reservoir": 1593,
+  "thermalexpansion:satchel": 438,
+  "thermalexpansion:strongbox": 820,
+  "thermalexpansion:tank": 511,
   "thermalexpansion:tesseract": 19264
 }

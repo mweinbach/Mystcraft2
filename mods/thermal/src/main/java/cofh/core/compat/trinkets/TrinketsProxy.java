@@ -32,7 +32,10 @@ public class TrinketsProxy {
             ID_THERMAL + ":flux_capacitor",
             ID_THERMAL + ":flux_magnet",
             ID_THERMAL + ":fluid_reservoir",
-            ID_THERMAL + ":potion_infuser"
+            ID_THERMAL + ":potion_infuser",
+            // Port: Thermal Expansion 1.12's Flux Capacitor and Reservoir were Baubles (trinkets).
+            "thermalexpansion:capacitor",
+            "thermalexpansion:reservoir"
     );
 
     private static final Container EMPTY = new SimpleContainer(0);
