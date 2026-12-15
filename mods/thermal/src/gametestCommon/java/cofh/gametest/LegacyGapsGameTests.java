@@ -10,6 +10,7 @@ import cofh.core.item.IAugmentableItem;
 import cofh.lib.api.item.IEnergyContainerItem;
 import cofh.thermal.innovation.item.AreaToolModes;
 import cofh.thermal.innovation.item.ExcavationBeamItem;
+import cofh.thermal.innovation.item.RFPumpItem;
 import cofh.core.reach.ReachHelper;
 import cofh.lib.util.raytracer.RayTracer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -746,6 +747,48 @@ public class LegacyGapsGameTests implements FabricGameTest {
         assertTrue(beam.getDestroySpeed(Blocks.STONE.defaultBlockState()) < single, "Cross mode should mine slower (1.12 MODE_EFF)");
         assertTrue(item.validAugment(beam, new ItemStack(item("thermal:" + ToolAugments.ID_TOOL_SMELTING_AUGMENT)), List.of()), "The beam refuses the Smelting Augment (1.12 took Smelting)");
         assertTrue(ExcavationBeamItem.getZoom(player) == 0.0F, "Zoom without use");
+        helper.succeed();
+    }
+    // endregion
+
+    // region FLUX PUMP
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void fluxPumpPumpsSourcesIntoContainers(GameTestHelper helper) {
+
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 2, 1, 2)) {
+            helper.setBlock(pos, Blocks.WATER);
+        }
+        ItemStack pump = chargedTool("thermal:flux_pump", 1);
+        RFPumpItem item = (RFPumpItem) pump.getItem();
+        IEnergyContainerItem energy = (IEnergyContainerItem) pump.getItem();
+        int before = energy.getEnergyStored(pump);
+        Player player = player(helper, new BlockPos(1, 3, 1));
+        BlockPos center = helper.absolutePos(new BlockPos(1, 1, 1));
+
+        // No container: nothing is pumped (the pump never voids fluid).
+        player.setItemInHand(InteractionHand.MAIN_HAND, pump);
+        item.setMode(pump, 1);
+        assertTrue(item.pump(helper.getLevel(), player, pump, center, Direction.UP) == 0, "The pump took fluid with nowhere to put it");
+        helper.assertBlockPresent(Blocks.WATER, new BlockPos(1, 1, 1));
+
+        // Twelve empty buckets in the off hand take the 3x3 pool.
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.BUCKET, 12));
+        int pumped = item.pump(helper.getLevel(), player, pump, center, Direction.UP);
+        assertTrue(pumped == 9, "Mode 1 (3x3) pumped " + pumped + " sources, not 9");
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 2, 1, 2)) {
+            helper.assertBlockNotPresent(Blocks.WATER, pos);
+        }
+        int water = 0;
+        for (ItemStack stack : player.getInventory().items) {
+            if (stack.is(Items.WATER_BUCKET)) {
+                water += stack.getCount();
+            }
+        }
+        water += player.getOffhandItem().is(Items.WATER_BUCKET) ? player.getOffhandItem().getCount() : 0;
+        assertTrue(water == 9 && player.getOffhandItem().is(Items.BUCKET) && player.getOffhandItem().getCount() == 3, "Expected 9 water buckets and 3 empty buckets left, got " + water + " / " + player.getOffhandItem());
+        assertTrue(before - energy.getEnergyStored(pump) == 9 * RFPumpItem.ENERGY_PER_USE, "Pumping 9 sources should cost " + 9 * RFPumpItem.ENERGY_PER_USE + " RF");
+        assertTrue(item.getNumModes(pump) == 2 && RFPumpItem.getPumpArea(center, Direction.NORTH, 1).stream().allMatch(p -> p.getZ() == center.getZ()), "Side hits should pump on the vertical plane");
+        assertTrue(helper.getLevel().getRecipeManager().byKey(new ResourceLocation("thermal", "flux_pump")).isPresent(), "Missing Flux Pump recipe");
         helper.succeed();
     }
     // endregion

@@ -510,6 +510,8 @@
   "info.thermal.seed_bag.seed": "Seed",
   "info.thermal.excavation_beam.use": "Mines blocks up to 16 blocks away. Hold use to zoom.",
   "info.thermal.excavation_beam.cross": "Cross",
+  "info.thermal.flux_pump.use": "Pumps fluid sources into fluid containers in your inventory.",
+  "info.thermal.flux_pump.use.sneak": "Use while sneaking to configure its filter.",
   "info.thermal.tunnel": "Tunnel",
 
   "info.thermal.beekeeper_armor": "Protects from stings.",
