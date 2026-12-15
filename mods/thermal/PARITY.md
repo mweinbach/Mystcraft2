@@ -350,7 +350,8 @@ Activator, Breaker) come from the `1.7.10` branch of the same repository. Modern
 | Item Buffer, Fluid Buffer, Lexicon, Factorizer, Mob Catcher, Heat Sink; Florbs and Morbs | | Planned |
 | Reactant and Enervation dynamos | | Planned |
 | Sponge, Plates, Illuminators, Workbench, Activator, Breaker (1.7.10) | | Planned |
-| Metal tools/armor Tools Complement lacks; elemental fluids and dusts | | Planned |
+| Metal tools/armor Tools Complement lacks (TFEquipment) | `thermalfoundation:<metal>_<kind>` | Done: aluminum, platinum and steel tool and armor sets; bows, fishing rods, shears, shields and horse armor of all twelve 1.12 metals; iron/gold/diamond bows, rods, shields and gold/diamond shears; 1.12 numbers, textures, models and recipes. Iridium and Mana Infused (mithril) sets, commented out in 1.12, finished by the port. Looks checked in-game. See [Equipment](#equipment) |
+| Elemental fluids and dusts | | Planned |
 | 1.12 machines with modern counterparts as separate blocks; machine augments; dynamos and devices modern already has | | Not ported by design: modern's machines get 1.12's levels instead (no duplicates) |
 
 ### Recipe substitutions
@@ -361,3 +362,52 @@ Activator, Breaker) come from the `1.7.10` branch of the same repository. Modern
 | `dustCryotheum` (Signalum Upgrade Kit), `dustPyrotheum` (Resonant Upgrade Kit) | Blizz Powder, Blaze Powder until the classic elemental dusts are ported |
 | `blockGlassHardened` | `#thermal:glass/hardened` |
 | Classic cell frames and classic cell recipes (`ClassicCrafting`) | Not ported; the option only stops kits working in the world |
+| `ingotAluminum`, `ingotPlatinum`, `ingotIridium`, `ingotMithril` (equipment) | `forge:ingots/<metal>` (bridged to `c:<metal>_ingots`); the recipes load only when a mod fills the tag (`fabric:tags_populated`) |
+| `stickWood`, `string`, `blockWool`, `gemDiamond` (equipment) | `forge:rods/wooden`, `forge:string`, `#minecraft:wool`, `forge:gems/diamond` |
+
+### Equipment
+
+Thermal Foundation 1.12's `TFEquipment` (CoFH Core 1.12's `Item*Core` tool classes), limited to what the jar lacks.
+Tools Complement (`tools_complement`) already has the tool and armor sets of copper, tin, silver, lead, nickel, bronze,
+electrum, invar and constantan and the iron/gold/diamond/netherite sickles, hammers and excavators, and Thermal
+Integration's steel and rose gold are materials only, so `cofh.thermalfoundation.init.TFEquipment` registers 141 items:
+
+| Items | Metals | Ids |
+| --- | --- | --- |
+| Sword, shovel, pickaxe, axe, hoe, sickle, hammer, excavator; helmet, chestplate, leggings, boots | aluminum, platinum, steel; iridium, mithril (finished by the port) | `<metal>_sword` ... `<metal>_boots` |
+| Reinforced bow, fishing rod, shears, shield, horse armor | copper, tin, silver, lead, aluminum, nickel, platinum, steel, electrum, invar, bronze, constantan; iridium, mithril (finished by the port) | `<metal>_bow`, `_fishing_rod`, `_shears`, `_shield`, `_horse_armor` |
+| Reinforced bow, fishing rod, shield (`ToolSetVanilla`); shears for gold and diamond (iron's are vanilla) | iron, gold, diamond | `<material>_bow` ... |
+
+- **Numbers.** 1.12's tool materials, armor materials and horse armor protection; durability formulas (sickle 4x,
+  hammer and excavator 2x, bow +325, fishing rod +5, shears -12, shield +275); attack values of `ItemSwordCore`,
+  `ItemAxeCore`, `ItemHammerCore` (8/10 total for harvest level > 0), `ItemHoeCore` (no damage, speed damage - 3);
+  bows shoot arrows `1 + damage / 4` times as hard and `1 + efficiency / 20` times as fast and zoom by
+  `efficiency / 30` (clamped 0.15-0.30, vanilla materials 0-0.30) while drawn; fishing rods add `level / 2` Luck of the
+  Sea and `efficiency / 3` Lure; sickles cut a 7x7 layer, hammers and excavators 3x3. Enchantability is the material's,
+  repairs use the material's ingot tag. GameTests check these.
+- **Behaviour.** Bows fire through CoFH Core's archery (quivers, Ensorcellation's bow enchantments work), shields block
+  (CoFH `IShieldItem`) and wear like vanilla's for players (1 + damage for hits of 3+), go in the off hand from
+  dispensers and mobs; shears shear every `Shearable` entity (sheep, Mooshrooms, Snow Golems) and loot blocks as vanilla
+  shears (leaves, grass, vines, cobwebs drop themselves), take Efficiency/Unbreaking at the table like vanilla shears.
+- **Assets.** 1.12 item textures and models (bow pulling stages, cast rods, 1.12's 3D shield and its blocking pose),
+  armor layers as `textures/models/armor/<metal>_layer_N.png`; horse armor textures converted from 1.12's 128x128
+  horse layout to 1.19's 64x64 one, face by face (`UPSTREAM.md`). Names are the 1.12 translation keys. Two creative
+  tabs, `thermalfoundation:tools` and `thermalfoundation:armor`.
+- **Iridium and mithril: finished by the port.** 1.12 (and 1.10/1.11) left `// IRIDIUM` and `// MITHRIL` in every
+  equipment enum, with materials, translations and art missing. The port registers both full sets and extras with
+  designed numbers: iridium tool material (level 4, 1800 uses, efficiency 8, damage 4, enchantability 10), armor
+  (factor 40, 3/6/8/3, enchantability 10, toughness 3, diamond sound), horse armor 13 - the hardest metal, above
+  platinum; Mana Infused Metal (enchanted silver) tools (level 3, 1000 uses, efficiency 12, damage 3, enchantability
+  28), armor (factor 30, 3/5/7/3, enchantability 28, toughness 1.5, gold sound), horse armor 11. Textures are derived
+  from the platinum ones, recoloured into the palettes of TF 1.12's iridium and mithril ingot/nugget/gear/plate/coin/dust
+  art (`UPSTREAM.md`); names follow 1.12's ("Iridium ...", "Mana Infused ...") as new keys.
+- **Aluminum, platinum, iridium and mithril** have no ingot in the jar (Tekxit gets them from other mods on `c:` tags).
+  Their items exist, but their recipes load, and the items show in the creative tabs and EMI, only when
+  `forge:ingots/<metal>` has an item; without one they are excluded from EMC.
+- **Tags.** `forge:tools/<metal>`, `forge:armor/<metal>`, `forge:tools/{swords,axes,pickaxes,shovels,hoes,bows,
+  fishing_rods,shields}`, `forge:shears`, `forge:armors/*` (and the bridged `c:` tags).
+- **Not ported.** Stone and wooden variants (1.12 disabled them by default) and 1.12's per-item Equipment config (every
+  recipe is on). `TFCrafting`'s vanilla horse armor recipes: ProjectE and Item Alchemy value vanilla horse armor above
+  the ingots, so the recipes would gain EMC.
+- **Gaps.** Shears do not carve pumpkins, harvest beehives or disarm tripwire (vanilla checks `minecraft:shears`;
+  1.12's shears did not do these either).
