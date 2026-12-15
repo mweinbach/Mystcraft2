@@ -49,7 +49,7 @@ public class ThermalExpansion1710LightGameTests implements FabricGameTest {
         return helper.getBlockState(pos).getValue(BlockLight.LIGHT);
     }
 
-    @GameTest (template = EMPTY_STRUCTURE)
+    @GameTest (template = EMPTY_STRUCTURE, batch = "te1710_lights")
     public void lightsFollowTheirRedstoneMode(GameTestHelper helper) {
 
         BlockPos pos = new BlockPos(2, 2, 2);
@@ -72,7 +72,7 @@ public class ThermalExpansion1710LightGameTests implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest (template = EMPTY_STRUCTURE)
+    @GameTest (template = EMPTY_STRUCTURE, batch = "te1710_lights")
     public void dyesRecolourLights(GameTestHelper helper) {
 
         BlockPos pos = new BlockPos(2, 2, 2);
@@ -90,7 +90,7 @@ public class ThermalExpansion1710LightGameTests implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest (template = EMPTY_STRUCTURE)
+    @GameTest (template = EMPTY_STRUCTURE, batch = "te1710_lights")
     public void stylesHaveTheir1710Shapes(GameTestHelper helper) {
 
         AABB flatOnCeiling = LightShapes.bounds(1, 1);
@@ -110,7 +110,7 @@ public class ThermalExpansion1710LightGameTests implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest (template = EMPTY_STRUCTURE)
+    @GameTest (template = EMPTY_STRUCTURE, batch = "te1710_lights")
     public void styleRecipesTurnLightsIntoOtherStyles(GameTestHelper helper) {
 
         CraftingContainer grid = new CraftingContainer(new AbstractContainerMenu(null, 0) {

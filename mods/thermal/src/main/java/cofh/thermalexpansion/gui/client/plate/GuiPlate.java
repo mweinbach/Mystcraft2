@@ -98,7 +98,7 @@ public class GuiPlate extends AugmentableTileScreen<ContainerPlate> {
             @Override
             public void drawBackground(PoseStack poseStack, int mouseX, int mouseY) {
 
-                RenderSystem.setShaderTexture(0, texture);
+                RenderSystem.setShaderTexture(0, GuiPlate.this.texture);
                 RenderSystem.setShaderColor(1, 1, 1, 1);
                 drawTexturedModalRect(poseStack, posX(), posY(), 216, lit.get() ? 62 : 42, 20, 20);
             }
