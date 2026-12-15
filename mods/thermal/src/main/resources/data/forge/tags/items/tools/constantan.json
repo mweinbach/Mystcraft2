@@ -8,6 +8,10 @@
     "tools_complement:constantan_excavator",
     "tools_complement:constantan_hammer",
     "tools_complement:constantan_sickle",
-    "tools_complement:constantan_knife"
+    "tools_complement:constantan_knife",
+    "thermalfoundation:constantan_bow",
+    "thermalfoundation:constantan_fishing_rod",
+    "thermalfoundation:constantan_shears",
+    "thermalfoundation:constantan_shield"
   ]
 }

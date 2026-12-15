@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "thermalexpansion:item/morb/morb_reusable",
+    "layer1": "thermalexpansion:item/morb/morb_mask_1",
+    "layer2": "thermalexpansion:item/morb/morb_mask_2"
+  }
+}

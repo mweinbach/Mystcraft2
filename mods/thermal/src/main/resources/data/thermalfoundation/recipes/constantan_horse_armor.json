@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "I I",
+    "LCL",
+    "I I"
+  ],
+  "key": {
+    "I": {
+      "tag": "forge:ingots/constantan"
+    },
+    "C": {
+      "tag": "minecraft:wool"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
+  },
+  "result": {
+    "item": "thermalfoundation:constantan_horse_armor"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "parent": "thermalfoundation:item/tool/shield",
+  "textures": {
+    "all": "thermalfoundation:item/tool/shield_invar",
+    "particle": "thermalfoundation:item/tool/shield_invar"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "blocking": 1
+      },
+      "model": "thermalfoundation:item/invar_shield_blocking"
+    }
+  ]
+}

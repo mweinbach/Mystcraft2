@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I#",
+    "S #",
+    " I#"
+  ],
+  "key": {
+    "I": {
+      "tag": "forge:ingots/invar"
+    },
+    "S": {
+      "tag": "forge:rods/wooden"
+    },
+    "#": {
+      "tag": "forge:string"
+    }
+  },
+  "result": {
+    "item": "thermalfoundation:invar_bow"
+  }
+}

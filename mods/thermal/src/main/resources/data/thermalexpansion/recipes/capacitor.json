@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " R ",
+    "IXI",
+    "RYR"
+  ],
+  "key": {
+    "I": {
+      "tag": "forge:ingots/lead"
+    },
+    "R": {
+      "tag": "forge:dusts/redstone"
+    },
+    "X": {
+      "tag": "forge:ingots/copper"
+    },
+    "Y": {
+      "tag": "forge:dusts/sulfur"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:capacitor"
+  }
+}

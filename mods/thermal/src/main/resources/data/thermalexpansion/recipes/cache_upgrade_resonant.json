@@ -1,0 +1,28 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermalexpansion:config",
+      "option": "CacheClassicCrafting"
+    }
+  ],
+  "type": "thermalfoundation:shaped_upgrade",
+  "pattern": [
+    " I ",
+    "ICI",
+    " I "
+  ],
+  "key": {
+    "C": {
+      "item": "thermalexpansion:cache",
+      "nbt": "{Level:3b,BlockEntityTag:{Level:3b}}"
+    },
+    "I": {
+      "tag": "forge:ingots/enderium"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:cache"
+  },
+  "level": 4,
+  "from": 3
+}

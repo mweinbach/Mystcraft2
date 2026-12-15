@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I#",
+    "S #",
+    " I#"
+  ],
+  "key": {
+    "I": {
+      "tag": "forge:ingots/nickel"
+    },
+    "S": {
+      "tag": "forge:rods/wooden"
+    },
+    "#": {
+      "tag": "forge:string"
+    }
+  },
+  "result": {
+    "item": "thermalfoundation:nickel_bow"
+  }
+}

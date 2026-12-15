@@ -1,0 +1,7 @@
+{
+  "parent": "thermalfoundation:item/tool/shield_blocking",
+  "textures": {
+    "all": "thermalfoundation:item/tool/shield_gold",
+    "particle": "thermalfoundation:item/tool/shield_gold"
+  }
+}

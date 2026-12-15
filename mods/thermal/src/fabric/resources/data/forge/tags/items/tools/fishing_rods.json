@@ -1,6 +1,23 @@
 {
   "replace": false,
   "values": [
+    "thermalfoundation:copper_fishing_rod",
+    "thermalfoundation:tin_fishing_rod",
+    "thermalfoundation:silver_fishing_rod",
+    "thermalfoundation:lead_fishing_rod",
+    "thermalfoundation:aluminum_fishing_rod",
+    "thermalfoundation:nickel_fishing_rod",
+    "thermalfoundation:platinum_fishing_rod",
+    "thermalfoundation:steel_fishing_rod",
+    "thermalfoundation:electrum_fishing_rod",
+    "thermalfoundation:invar_fishing_rod",
+    "thermalfoundation:bronze_fishing_rod",
+    "thermalfoundation:constantan_fishing_rod",
+    "thermalfoundation:iron_fishing_rod",
+    "thermalfoundation:gold_fishing_rod",
+    "thermalfoundation:diamond_fishing_rod",
+    "thermalfoundation:iridium_fishing_rod",
+    "thermalfoundation:mithril_fishing_rod",
     "minecraft:fishing_rod",
     {
       "id": "#c:fishing_rods",

@@ -1,6 +1,11 @@
 {
   "replace": false,
   "values": [
+    "thermalfoundation:aluminum_helmet",
+    "thermalfoundation:platinum_helmet",
+    "thermalfoundation:steel_helmet",
+    "thermalfoundation:iridium_helmet",
+    "thermalfoundation:mithril_helmet",
     "minecraft:leather_helmet",
     "minecraft:turtle_helmet",
     "minecraft:chainmail_helmet",

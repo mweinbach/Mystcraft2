@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "thermalfoundation:iridium_helmet",
+    "thermalfoundation:iridium_chestplate",
+    "thermalfoundation:iridium_leggings",
+    "thermalfoundation:iridium_boots"
+  ]
+}

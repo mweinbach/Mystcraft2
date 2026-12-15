@@ -8,6 +8,10 @@
     "tools_complement:silver_excavator",
     "tools_complement:silver_hammer",
     "tools_complement:silver_sickle",
-    "tools_complement:silver_knife"
+    "tools_complement:silver_knife",
+    "thermalfoundation:silver_bow",
+    "thermalfoundation:silver_fishing_rod",
+    "thermalfoundation:silver_shears",
+    "thermalfoundation:silver_shield"
   ]
 }

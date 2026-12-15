@@ -40,7 +40,7 @@ import static cofh.lib.util.constants.NBTTags.*;
 import static cofh.thermal.lib.common.ThermalAugmentRules.MACHINE_NO_FLUID_VALIDATOR;
 import static cofh.thermal.lib.common.ThermalAugmentRules.MACHINE_VALIDATOR;
 
-public abstract class MachineBlockEntity extends Reconfigurable4WayBlockEntity implements ITickableTile.IServerTickable, IMachineInventory {
+public abstract class MachineBlockEntity extends Reconfigurable4WayBlockEntity implements ITickableTile.IServerTickable, cofh.lib.api.block.entity.IAccelerable, IMachineInventory {
 
     protected ItemStorageCoFH chargeSlot = new ItemStorageCoFH(1, ThermalEnergyHelper::hasEnergyHandlerCap);
 
@@ -608,6 +608,15 @@ public abstract class MachineBlockEntity extends Reconfigurable4WayBlockEntity i
             }
         }
         super.onTankChanged(tank);
+    }
+    // endregion
+
+    // region IAccelerable
+    /** Port: Thermal Expansion 1.12's {@code IAccelerable}; a Thermal Mediator runs one extra process tick. */
+    @Override
+    public int updateAccelerable() {
+
+        return isActive && energyStorage.getEnergyStored() >= processTick ? processTick() : 0;
     }
     // endregion
 }

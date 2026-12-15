@@ -3035,6 +3035,16 @@
       "itemalchemy": 254,
       "source": "recipe"
     },
+    "thermalexpansion:cache": {
+      "projecte": 1015,
+      "itemalchemy": 1011,
+      "source": "recipe"
+    },
+    "thermalexpansion:capacitor": {
+      "projecte": 1016,
+      "itemalchemy": 1016,
+      "source": "recipe"
+    },
     "thermalexpansion:cell": {
       "projecte": 5292,
       "itemalchemy": 5271,
@@ -3048,6 +3058,46 @@
     "thermalexpansion:device_breaker": {
       "projecte": 25694,
       "itemalchemy": 7254,
+      "source": "recipe"
+    },
+    "thermalexpansion:device_factorizer": {
+      "projecte": 4240,
+      "itemalchemy": 4204,
+      "source": "recipe"
+    },
+    "thermalexpansion:device_fluid_buffer": {
+      "projecte": 3961,
+      "itemalchemy": 3925,
+      "source": "recipe"
+    },
+    "thermalexpansion:device_heat_sink": {
+      "projecte": 4408,
+      "itemalchemy": 4372,
+      "source": "recipe"
+    },
+    "thermalexpansion:device_item_buffer": {
+      "projecte": 4146,
+      "itemalchemy": 4110,
+      "source": "recipe"
+    },
+    "thermalexpansion:device_lexicon": {
+      "projecte": 7600,
+      "itemalchemy": 7555,
+      "source": "recipe"
+    },
+    "thermalexpansion:device_mob_catcher": {
+      "projecte": 4327,
+      "itemalchemy": 4291,
+      "source": "recipe"
+    },
+    "thermalexpansion:florb": {
+      "projecte": 25,
+      "itemalchemy": 25,
+      "source": "recipe"
+    },
+    "thermalexpansion:florb_magmatic": {
+      "projecte": 217,
+      "itemalchemy": 121,
       "source": "recipe"
     },
     "thermalexpansion:frame_cell": {
@@ -3076,6 +3126,11 @@
     "thermalexpansion:frame_cell_signalum_filled": {
       "excluded": "1.12 classic-crafting cell frame: its recipes load only with the ClassicCrafting option (off by default), so it has no default recipe to price it."
     },
+    "thermalexpansion:frame_device": {
+      "projecte": 1272,
+      "itemalchemy": 1272,
+      "source": "recipe"
+    },
     "thermalexpansion:frame_illuminator": {
       "projecte": 592,
       "itemalchemy": 523,
@@ -3099,6 +3154,21 @@
     "thermalexpansion:lumium_lamp": {
       "projecte": 461,
       "itemalchemy": 427,
+      "source": "recipe"
+    },
+    "thermalexpansion:morb": {
+      "projecte": 138,
+      "itemalchemy": 138,
+      "source": "recipe"
+    },
+    "thermalexpansion:morb_reusable": {
+      "projecte": 231,
+      "itemalchemy": 231,
+      "source": "recipe"
+    },
+    "thermalexpansion:morb_stasis": {
+      "projecte": 1840,
+      "itemalchemy": 1840,
       "source": "recipe"
     },
     "thermalexpansion:plate_charge": {
@@ -3141,6 +3211,16 @@
       "itemalchemy": 427,
       "source": "recipe"
     },
+    "thermalexpansion:reservoir": {
+      "projecte": 1597,
+      "itemalchemy": 1593,
+      "source": "recipe"
+    },
+    "thermalexpansion:satchel": {
+      "projecte": 438,
+      "itemalchemy": 438,
+      "source": "recipe"
+    },
     "thermalexpansion:schematic": {
       "projecte": 80,
       "itemalchemy": 80,
@@ -3157,6 +3237,16 @@
     "thermalexpansion:sponge_magmatic": {
       "projecte": 1104,
       "itemalchemy": 720,
+      "source": "recipe"
+    },
+    "thermalexpansion:strongbox": {
+      "projecte": 820,
+      "itemalchemy": 820,
+      "source": "recipe"
+    },
+    "thermalexpansion:tank": {
+      "projecte": 515,
+      "itemalchemy": 511,
       "source": "recipe"
     },
     "thermalexpansion:tesseract": {
@@ -3192,6 +3282,132 @@
       "itemalchemy": 4512,
       "source": "conversion aerotheum_bucket"
     },
+    "thermalfoundation:aluminum_axe": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/aluminum (c:aluminum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:aluminum_boots": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/aluminum (c:aluminum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:aluminum_bow": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/aluminum (c:aluminum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:aluminum_chestplate": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/aluminum (c:aluminum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:aluminum_excavator": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/aluminum (c:aluminum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:aluminum_fishing_rod": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/aluminum (c:aluminum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:aluminum_hammer": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/aluminum (c:aluminum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:aluminum_helmet": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/aluminum (c:aluminum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:aluminum_hoe": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/aluminum (c:aluminum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:aluminum_horse_armor": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/aluminum (c:aluminum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:aluminum_leggings": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/aluminum (c:aluminum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:aluminum_pickaxe": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/aluminum (c:aluminum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:aluminum_shears": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/aluminum (c:aluminum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:aluminum_shield": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/aluminum (c:aluminum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:aluminum_shovel": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/aluminum (c:aluminum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:aluminum_sickle": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/aluminum (c:aluminum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:aluminum_sword": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/aluminum (c:aluminum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:bronze_bow": {
+      "projecte": 238,
+      "itemalchemy": 238,
+      "source": "recipe"
+    },
+    "thermalfoundation:bronze_fishing_rod": {
+      "projecte": 226,
+      "itemalchemy": 226,
+      "source": "recipe"
+    },
+    "thermalfoundation:bronze_horse_armor": {
+      "projecte": 572,
+      "itemalchemy": 572,
+      "source": "recipe"
+    },
+    "thermalfoundation:bronze_shears": {
+      "projecte": 198,
+      "itemalchemy": 198,
+      "source": "recipe"
+    },
+    "thermalfoundation:bronze_shield": {
+      "projecte": 898,
+      "itemalchemy": 894,
+      "source": "recipe"
+    },
+    "thermalfoundation:constantan_bow": {
+      "projecte": 544,
+      "itemalchemy": 544,
+      "source": "recipe"
+    },
+    "thermalfoundation:constantan_fishing_rod": {
+      "projecte": 532,
+      "itemalchemy": 532,
+      "source": "recipe"
+    },
+    "thermalfoundation:constantan_horse_armor": {
+      "projecte": 1184,
+      "itemalchemy": 1184,
+      "source": "recipe"
+    },
+    "thermalfoundation:constantan_shears": {
+      "projecte": 504,
+      "itemalchemy": 504,
+      "source": "recipe"
+    },
+    "thermalfoundation:constantan_shield": {
+      "projecte": 1816,
+      "itemalchemy": 1812,
+      "source": "recipe"
+    },
+    "thermalfoundation:copper_bow": {
+      "projecte": 296,
+      "itemalchemy": 296,
+      "source": "recipe"
+    },
+    "thermalfoundation:copper_fishing_rod": {
+      "projecte": 284,
+      "itemalchemy": 284,
+      "source": "recipe"
+    },
+    "thermalfoundation:copper_horse_armor": {
+      "projecte": 688,
+      "itemalchemy": 688,
+      "source": "recipe"
+    },
+    "thermalfoundation:copper_shears": {
+      "projecte": 256,
+      "itemalchemy": 256,
+      "source": "recipe"
+    },
+    "thermalfoundation:copper_shield": {
+      "projecte": 1072,
+      "itemalchemy": 1068,
+      "source": "recipe"
+    },
     "thermalfoundation:creative_conversion_kit": {
       "excluded": "Creative item with no recipe (1.12 gave it none either); it makes any leveled block creative."
     },
@@ -3199,6 +3415,26 @@
       "projecte": 3968,
       "itemalchemy": 3968,
       "source": "conversion cryotheum_bucket"
+    },
+    "thermalfoundation:diamond_bow": {
+      "projecte": 16424,
+      "itemalchemy": 4136,
+      "source": "recipe"
+    },
+    "thermalfoundation:diamond_fishing_rod": {
+      "projecte": 16412,
+      "itemalchemy": 4124,
+      "source": "recipe"
+    },
+    "thermalfoundation:diamond_shears": {
+      "projecte": 16384,
+      "itemalchemy": 4096,
+      "source": "recipe"
+    },
+    "thermalfoundation:diamond_shield": {
+      "projecte": 49456,
+      "itemalchemy": 12588,
+      "source": "recipe"
     },
     "thermalfoundation:dust_aerotheum": {
       "projecte": 936,
@@ -3225,9 +3461,170 @@
       "itemalchemy": 512,
       "source": "recipe"
     },
+    "thermalfoundation:electrum_bow": {
+      "projecte": 2578,
+      "itemalchemy": 2578,
+      "source": "recipe"
+    },
+    "thermalfoundation:electrum_fishing_rod": {
+      "projecte": 2566,
+      "itemalchemy": 2566,
+      "source": "recipe"
+    },
+    "thermalfoundation:electrum_horse_armor": {
+      "projecte": 5252,
+      "itemalchemy": 5252,
+      "source": "recipe"
+    },
+    "thermalfoundation:electrum_shears": {
+      "projecte": 2538,
+      "itemalchemy": 2538,
+      "source": "recipe"
+    },
+    "thermalfoundation:electrum_shield": {
+      "projecte": 7918,
+      "itemalchemy": 7914,
+      "source": "recipe"
+    },
+    "thermalfoundation:gold_bow": {
+      "projecte": 4136,
+      "itemalchemy": 4126,
+      "source": "recipe"
+    },
+    "thermalfoundation:gold_fishing_rod": {
+      "projecte": 4124,
+      "itemalchemy": 4114,
+      "source": "recipe"
+    },
+    "thermalfoundation:gold_shears": {
+      "projecte": 4096,
+      "itemalchemy": 4086,
+      "source": "recipe"
+    },
+    "thermalfoundation:gold_shield": {
+      "projecte": 12592,
+      "itemalchemy": 12558,
+      "source": "recipe"
+    },
     "thermalfoundation:hardened_upgrade_kit": {
       "projecte": 1676,
       "itemalchemy": 1676,
+      "source": "recipe"
+    },
+    "thermalfoundation:invar_bow": {
+      "projecte": 616,
+      "itemalchemy": 616,
+      "source": "recipe"
+    },
+    "thermalfoundation:invar_fishing_rod": {
+      "projecte": 604,
+      "itemalchemy": 604,
+      "source": "recipe"
+    },
+    "thermalfoundation:invar_horse_armor": {
+      "projecte": 1328,
+      "itemalchemy": 1328,
+      "source": "recipe"
+    },
+    "thermalfoundation:invar_shears": {
+      "projecte": 576,
+      "itemalchemy": 576,
+      "source": "recipe"
+    },
+    "thermalfoundation:invar_shield": {
+      "projecte": 2032,
+      "itemalchemy": 2028,
+      "source": "recipe"
+    },
+    "thermalfoundation:iridium_axe": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/iridium (c:iridium_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:iridium_boots": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/iridium (c:iridium_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:iridium_bow": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/iridium (c:iridium_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:iridium_chestplate": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/iridium (c:iridium_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:iridium_excavator": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/iridium (c:iridium_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:iridium_fishing_rod": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/iridium (c:iridium_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:iridium_hammer": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/iridium (c:iridium_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:iridium_helmet": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/iridium (c:iridium_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:iridium_hoe": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/iridium (c:iridium_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:iridium_horse_armor": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/iridium (c:iridium_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:iridium_leggings": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/iridium (c:iridium_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:iridium_pickaxe": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/iridium (c:iridium_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:iridium_shears": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/iridium (c:iridium_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:iridium_shield": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/iridium (c:iridium_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:iridium_shovel": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/iridium (c:iridium_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:iridium_sickle": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/iridium (c:iridium_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:iridium_sword": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/iridium (c:iridium_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:iron_bow": {
+      "projecte": 552,
+      "itemalchemy": 544,
+      "source": "recipe"
+    },
+    "thermalfoundation:iron_fishing_rod": {
+      "projecte": 540,
+      "itemalchemy": 532,
+      "source": "recipe"
+    },
+    "thermalfoundation:iron_shield": {
+      "projecte": 1840,
+      "itemalchemy": 1812,
+      "source": "recipe"
+    },
+    "thermalfoundation:lead_bow": {
+      "projecte": 544,
+      "itemalchemy": 544,
+      "source": "recipe"
+    },
+    "thermalfoundation:lead_fishing_rod": {
+      "projecte": 532,
+      "itemalchemy": 532,
+      "source": "recipe"
+    },
+    "thermalfoundation:lead_horse_armor": {
+      "projecte": 1184,
+      "itemalchemy": 1184,
+      "source": "recipe"
+    },
+    "thermalfoundation:lead_shears": {
+      "projecte": 504,
+      "itemalchemy": 504,
+      "source": "recipe"
+    },
+    "thermalfoundation:lead_shield": {
+      "projecte": 1816,
+      "itemalchemy": 1812,
       "source": "recipe"
     },
     "thermalfoundation:mana_bucket": {
@@ -3235,10 +3632,137 @@
       "itemalchemy": 16544,
       "source": "conversion mana_bucket"
     },
+    "thermalfoundation:mithril_axe": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/mithril (c:mithril_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:mithril_boots": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/mithril (c:mithril_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:mithril_bow": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/mithril (c:mithril_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:mithril_chestplate": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/mithril (c:mithril_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:mithril_excavator": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/mithril (c:mithril_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:mithril_fishing_rod": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/mithril (c:mithril_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:mithril_hammer": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/mithril (c:mithril_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:mithril_helmet": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/mithril (c:mithril_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:mithril_hoe": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/mithril (c:mithril_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:mithril_horse_armor": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/mithril (c:mithril_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:mithril_leggings": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/mithril (c:mithril_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:mithril_pickaxe": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/mithril (c:mithril_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:mithril_shears": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/mithril (c:mithril_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:mithril_shield": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/mithril (c:mithril_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:mithril_shovel": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/mithril (c:mithril_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:mithril_sickle": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/mithril (c:mithril_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:mithril_sword": {
+      "excluded": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/mithril (c:mithril_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:nickel_bow": {
+      "projecte": 796,
+      "itemalchemy": 796,
+      "source": "recipe"
+    },
+    "thermalfoundation:nickel_fishing_rod": {
+      "projecte": 784,
+      "itemalchemy": 784,
+      "source": "recipe"
+    },
+    "thermalfoundation:nickel_horse_armor": {
+      "projecte": 1688,
+      "itemalchemy": 1688,
+      "source": "recipe"
+    },
+    "thermalfoundation:nickel_shears": {
+      "projecte": 756,
+      "itemalchemy": 756,
+      "source": "recipe"
+    },
+    "thermalfoundation:nickel_shield": {
+      "projecte": 2572,
+      "itemalchemy": 2568,
+      "source": "recipe"
+    },
     "thermalfoundation:petrotheum_bucket": {
       "projecte": 4096,
       "itemalchemy": 4096,
       "source": "conversion petrotheum_bucket"
+    },
+    "thermalfoundation:platinum_axe": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/platinum (c:platinum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:platinum_boots": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/platinum (c:platinum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:platinum_bow": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/platinum (c:platinum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:platinum_chestplate": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/platinum (c:platinum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:platinum_excavator": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/platinum (c:platinum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:platinum_fishing_rod": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/platinum (c:platinum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:platinum_hammer": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/platinum (c:platinum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:platinum_helmet": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/platinum (c:platinum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:platinum_hoe": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/platinum (c:platinum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:platinum_horse_armor": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/platinum (c:platinum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:platinum_leggings": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/platinum (c:platinum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:platinum_pickaxe": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/platinum (c:platinum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:platinum_shears": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/platinum (c:platinum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:platinum_shield": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/platinum (c:platinum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:platinum_shovel": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/platinum (c:platinum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:platinum_sickle": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/platinum (c:platinum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
+    },
+    "thermalfoundation:platinum_sword": {
+      "excluded": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/platinum (c:platinum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
     },
     "thermalfoundation:pyrotheum_bucket": {
       "projecte": 4352,
@@ -3273,6 +3797,146 @@
     "thermalfoundation:signalum_upgrade_kit": {
       "projecte": 7792,
       "itemalchemy": 7792,
+      "source": "recipe"
+    },
+    "thermalfoundation:silver_bow": {
+      "projecte": 1048,
+      "itemalchemy": 1048,
+      "source": "recipe"
+    },
+    "thermalfoundation:silver_fishing_rod": {
+      "projecte": 1036,
+      "itemalchemy": 1036,
+      "source": "recipe"
+    },
+    "thermalfoundation:silver_horse_armor": {
+      "projecte": 2192,
+      "itemalchemy": 2192,
+      "source": "recipe"
+    },
+    "thermalfoundation:silver_shears": {
+      "projecte": 1008,
+      "itemalchemy": 1008,
+      "source": "recipe"
+    },
+    "thermalfoundation:silver_shield": {
+      "projecte": 3328,
+      "itemalchemy": 3324,
+      "source": "recipe"
+    },
+    "thermalfoundation:steel_axe": {
+      "projecte": 791,
+      "itemalchemy": 764,
+      "source": "recipe"
+    },
+    "thermalfoundation:steel_boots": {
+      "projecte": 1044,
+      "itemalchemy": 1008,
+      "source": "recipe"
+    },
+    "thermalfoundation:steel_bow": {
+      "projecte": 562,
+      "itemalchemy": 544,
+      "source": "recipe"
+    },
+    "thermalfoundation:steel_chestplate": {
+      "projecte": 2088,
+      "itemalchemy": 2016,
+      "source": "recipe"
+    },
+    "thermalfoundation:steel_excavator": {
+      "projecte": 791,
+      "itemalchemy": 764,
+      "source": "recipe"
+    },
+    "thermalfoundation:steel_fishing_rod": {
+      "projecte": 550,
+      "itemalchemy": 532,
+      "source": "recipe"
+    },
+    "thermalfoundation:steel_hammer": {
+      "projecte": 1313,
+      "itemalchemy": 1268,
+      "source": "recipe"
+    },
+    "thermalfoundation:steel_helmet": {
+      "projecte": 1305,
+      "itemalchemy": 1260,
+      "source": "recipe"
+    },
+    "thermalfoundation:steel_hoe": {
+      "projecte": 530,
+      "itemalchemy": 512,
+      "source": "recipe"
+    },
+    "thermalfoundation:steel_horse_armor": {
+      "projecte": 1220,
+      "itemalchemy": 1184,
+      "source": "recipe"
+    },
+    "thermalfoundation:steel_leggings": {
+      "projecte": 1827,
+      "itemalchemy": 1764,
+      "source": "recipe"
+    },
+    "thermalfoundation:steel_pickaxe": {
+      "projecte": 791,
+      "itemalchemy": 764,
+      "source": "recipe"
+    },
+    "thermalfoundation:steel_shears": {
+      "projecte": 522,
+      "itemalchemy": 504,
+      "source": "recipe"
+    },
+    "thermalfoundation:steel_shield": {
+      "projecte": 1870,
+      "itemalchemy": 1812,
+      "source": "recipe"
+    },
+    "thermalfoundation:steel_shovel": {
+      "projecte": 269,
+      "itemalchemy": 260,
+      "source": "recipe"
+    },
+    "thermalfoundation:steel_sickle": {
+      "projecte": 787,
+      "itemalchemy": 760,
+      "source": "recipe"
+    },
+    "thermalfoundation:steel_sword": {
+      "projecte": 526,
+      "itemalchemy": 508,
+      "source": "recipe"
+    },
+    "thermalfoundation:tin_bow": {
+      "projecte": 418,
+      "itemalchemy": 418,
+      "source": "recipe"
+    },
+    "thermalfoundation:tin_fishing_rod": {
+      "projecte": 406,
+      "itemalchemy": 406,
+      "source": "recipe"
+    },
+    "thermalfoundation:tin_horse_armor": {
+      "projecte": 932,
+      "itemalchemy": 932,
+      "source": "recipe"
+    },
+    "thermalfoundation:tin_shears": {
+      "projecte": 378,
+      "itemalchemy": 378,
+      "source": "recipe"
+    },
+    "thermalfoundation:tin_shield": {
+      "projecte": 1438,
+      "itemalchemy": 1434,
+      "source": "recipe"
+    },
+    "thermalfoundation:tome_lexicon": {
+      "projecte": 3392,
+      "itemalchemy": 3383,
       "source": "recipe"
     },
     "tools_complement:bronze_axe": {

@@ -502,6 +502,10 @@
     "thermal:upgrade_augment_1": "Deprecated Integral Component: no recipe, and it turns into its Thermal Foundation kit in a player's inventory (block levels replace Integral Components).",
     "thermal:upgrade_augment_2": "Deprecated Integral Component: no recipe, and it turns into its Thermal Foundation kit in a player's inventory (block levels replace Integral Components).",
     "thermal:upgrade_augment_3": "Deprecated Integral Component: no recipe, and it turns into its Thermal Foundation kit in a player's inventory (block levels replace Integral Components).",
+    "thermalfoundation:aluminum_*": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/aluminum (c:aluminum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it.",
+    "thermalfoundation:platinum_*": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/platinum (c:platinum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it.",
+    "thermalfoundation:iridium_*": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/iridium (c:iridium_ingots), so its EMC depends on that mod's ingot and no value is shipped for it.",
+    "thermalfoundation:mithril_*": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/mithril (c:mithril_ingots), so its EMC depends on that mod's ingot and no value is shipped for it.",
     "thermalexpansion:sponge_creative": "Creative item with no recipe (as in TE 1.7.10).",
     "thermalexpansion:workbench_creative": "Creative item with no recipe (as in TE 1.7.10)."
   },

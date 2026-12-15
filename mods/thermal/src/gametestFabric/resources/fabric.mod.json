@@ -30,6 +30,7 @@
       "cofh.gametest.CombatGameTests",
       "cofh.gametest.ThermalDynamicsExtraDuctGameTests",
       "cofh.gametest.ThermalExpansionLegacyGameTests",
+      "cofh.gametest.ThermalExpansionStorageGameTests",
       "cofh.gametest.ThermalExpansionTesseractGameTests",
       "cofh.gametest.ThermalExpansionTierGameTests",
       "cofh.gametest.ThermalFoundationElementalGameTests",
@@ -38,6 +39,8 @@
       "cofh.gametest.ThermalExpansion1710LightGameTests",
       "cofh.gametest.ThermalExpansion1710WorkbenchGameTests",
       "cofh.gametest.ThermalExpansion1710DeviceGameTests",
+      "cofh.gametest.ThermalFoundationEquipmentGameTests",
+      "cofh.gametest.ThermalExpansionDevicesGameTests",
       "cofh.gametest.ThermalDynamicsEmiGameTests",
       "cofh.gametest.ThermalCompatGameTests",
       "cofh.gametest.ThermalPlatformGameTests"

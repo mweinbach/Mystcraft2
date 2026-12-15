@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "thermalexpansion:block/strongbox"
+    },
+    "facing=south": {
+      "model": "thermalexpansion:block/strongbox"
+    },
+    "facing=west": {
+      "model": "thermalexpansion:block/strongbox"
+    },
+    "facing=east": {
+      "model": "thermalexpansion:block/strongbox"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "thermalfoundation:mithril_helmet",
+    "thermalfoundation:mithril_chestplate",
+    "thermalfoundation:mithril_leggings",
+    "thermalfoundation:mithril_boots"
+  ]
+}

@@ -1,6 +1,11 @@
 {
   "replace": false,
   "values": [
+    "thermalfoundation:aluminum_pickaxe",
+    "thermalfoundation:platinum_pickaxe",
+    "thermalfoundation:steel_pickaxe",
+    "thermalfoundation:iridium_pickaxe",
+    "thermalfoundation:mithril_pickaxe",
     "minecraft:wooden_pickaxe",
     "minecraft:stone_pickaxe",
     "minecraft:iron_pickaxe",

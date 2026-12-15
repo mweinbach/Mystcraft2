@@ -1,0 +1,6 @@
+{
+  "parent": "thermalfoundation:item/tool/bow",
+  "textures": {
+    "layer0": "thermalfoundation:item/tool/bow_bronze_2"
+  }
+}

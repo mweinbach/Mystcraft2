@@ -1,6 +1,11 @@
 {
   "replace": false,
   "values": [
+    "thermalfoundation:aluminum_hoe",
+    "thermalfoundation:platinum_hoe",
+    "thermalfoundation:steel_hoe",
+    "thermalfoundation:iridium_hoe",
+    "thermalfoundation:mithril_hoe",
     "minecraft:wooden_hoe",
     "minecraft:stone_hoe",
     "minecraft:iron_hoe",

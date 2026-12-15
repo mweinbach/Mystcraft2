@@ -49,6 +49,14 @@ public class TCoreCommonEvents {
         return newSpeed;
     }
 
+    private static final java.util.List<java.util.function.BiPredicate<Player, ItemEntity>> PICKUP_HANDLERS = new java.util.ArrayList<>();
+
+    /** Adds a pickup handler run before the satchels'; it returns true when it took the whole item. */
+    public static void addPickupHandler(java.util.function.BiPredicate<Player, ItemEntity> handler) {
+
+        PICKUP_HANDLERS.add(handler);
+    }
+
     /**
      * Called from {@code cofh.thermal.core.mixin.ItemEntityMixin} before a player picks up an item. Returns true to
      * stop the pickup (Forge: EntityItemPickupEvent cancelled).
@@ -57,6 +65,12 @@ public class TCoreCommonEvents {
 
         if (player.containerMenu instanceof SatchelContainer || player.containerMenu instanceof IFilterOptions) {
             return false;
+        }
+        // Port: other item-collecting containers (Thermal Expansion 1.12's Satchels) add their handlers here.
+        for (java.util.function.BiPredicate<Player, ItemEntity> handler : PICKUP_HANDLERS) {
+            if (handler.test(player, item)) {
+                return true;
+            }
         }
         Inventory inventory = player.getInventory();
         final boolean[] cancel = {false};

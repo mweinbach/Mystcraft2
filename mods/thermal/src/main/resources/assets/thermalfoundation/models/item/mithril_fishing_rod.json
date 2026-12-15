@@ -1,0 +1,14 @@
+{
+  "parent": "item/handheld_rod",
+  "textures": {
+    "layer0": "thermalfoundation:item/tool/fishing_rod_mithril"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "cast": 1
+      },
+      "model": "thermalfoundation:item/mithril_fishing_rod_cast"
+    }
+  ]
+}
