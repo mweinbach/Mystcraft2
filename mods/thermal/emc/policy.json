@@ -69,9 +69,13 @@
       "default": true,
       "holds": {
         "CellUpgradeKitCrafting": false,
-        "CellClassicCrafting": false
+        "CellClassicCrafting": false,
+        "CacheClassicCrafting": false,
+        "TankClassicCrafting": false,
+        "StrongboxClassicCrafting": false,
+        "DeviceBreakerRequireDiamondPickaxe": false
       },
-      "why": "Thermal Expansion 1.12's legacy config options at their defaults: upgrading in a crafting grid (UpgradeKitCrafting) and the classic cell recipes (ClassicCrafting) are off, as in 1.12."
+      "why": "Thermal Expansion 1.12's legacy config options at their defaults: upgrading in a crafting grid (UpgradeKitCrafting) and the classic cell, cache, tank and strongbox recipes (ClassicCrafting) are off, as in 1.12, and the Terrain Smasher takes an invar pickaxe unless DeviceBreakerRequireDiamondPickaxe is set. Florb, Morb and Lexicon recipes default to on."
     }
   },
   "remainders": {
