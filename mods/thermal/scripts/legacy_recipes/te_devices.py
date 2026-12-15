@@ -40,8 +40,9 @@ def generate(r):
     r.shapeless('thermalexpansion', 'morb', stack('morb', 8), item('minecraft:soul_sand'), item('thermal:slag'), tag('slimeballs'), tag('ender_pearls'), conditions=morbs)
     r.shapeless('thermalexpansion', 'morb_from_rosin', stack('morb', 8), item('minecraft:soul_sand'), item('thermal:slag'), item('thermal:rosin'), tag('ender_pearls'), conditions=morbs)
     r.shapeless('thermalexpansion', 'morb_reusable', stack('morb_reusable'), item('morb'), tag('nuggets/signalum'), tag('nuggets/signalum'), tag('nuggets/signalum'), conditions=morbs)
-    # Finished by the port: the Stasis Morb (1.12 model variant and texture only) is a Reusable Morb chilled with Blizz Powder and packed ice.
-    r.shapeless('thermalexpansion', 'morb_stasis', stack('morb_stasis'), item('morb_reusable'), item('thermal:blizz_powder'), item('thermal:blizz_powder'), item('minecraft:packed_ice'), conditions=morbs)
+    # Finished by the port: the Stasis Morb (1.12 model variant and texture only) is a Reusable Morb frozen with Gelid
+    # Cryotheum dust and packed ice.
+    r.shapeless('thermalexpansion', 'morb_stasis', stack('morb_stasis'), item('morb_reusable'), tag('dusts/cryotheum'), tag('dusts/cryotheum'), item('minecraft:packed_ice'), conditions=morbs)
 
     r.shaped(TF, 'tome_lexicon', stack('tome_lexicon', namespace=TF), [' L ', 'GBI', ' R '],
              {'B': item('minecraft:book'), 'G': tag('ingots/gold'), 'I': tag('ingots/iron'), 'L': tag('gems/lapis'), 'R': tag('dusts/redstone')},

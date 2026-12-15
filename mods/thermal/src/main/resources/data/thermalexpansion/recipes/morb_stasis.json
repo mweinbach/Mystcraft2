@@ -11,10 +11,10 @@
       "item": "thermalexpansion:morb_reusable"
     },
     {
-      "item": "thermal:blizz_powder"
+      "tag": "forge:dusts/cryotheum"
     },
     {
-      "item": "thermal:blizz_powder"
+      "tag": "forge:dusts/cryotheum"
     },
     {
       "item": "minecraft:packed_ice"

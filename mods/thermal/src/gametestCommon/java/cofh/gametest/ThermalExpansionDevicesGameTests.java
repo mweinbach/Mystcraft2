@@ -163,6 +163,8 @@ public class ThermalExpansionDevicesGameTests implements FabricGameTest {
 
         TileHeatSink tile = place(helper, new BlockPos(1, 2, 1), TEDevices.HEAT_SINK.get());
         assertTrue(CoolantManager.getCoolantRF(Fluids.WATER) == 250000 && CoolantManager.getCoolantFactor(Fluids.WATER) == 20, "1.12 Water coolant");
+        net.minecraft.world.level.material.Fluid cryotheum = Registry.FLUID.get(new ResourceLocation("thermalfoundation", "cryotheum"));
+        assertTrue(cryotheum != Fluids.EMPTY && CoolantManager.getCoolantRF(cryotheum) == 3000000 && CoolantManager.getCoolantFactor(cryotheum) == 60, "1.12 Gelid Cryotheum coolant");
         IFluidHandler handler = tile.getFluidHandler(Direction.UP);
         assertTrue(handler != null, "No coolant handler on the top: side " + tile.reconfigControl().getSideConfig(Direction.UP) + ", tanks " + tile.getTankInv().getTanks() + ", facing " + tile.getFacing());
         assertTrue(handler.fill(new FluidStack(Fluids.LAVA, 1000), EXECUTE) == 0, "Lava accepted as coolant");

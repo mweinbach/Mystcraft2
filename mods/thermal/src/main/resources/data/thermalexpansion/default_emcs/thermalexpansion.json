@@ -1,5 +1,13 @@
 {
   "thermalexpansion:cell": 5271,
+  "thermalexpansion:device_factorizer": 4204,
+  "thermalexpansion:device_fluid_buffer": 3925,
+  "thermalexpansion:device_heat_sink": 4372,
+  "thermalexpansion:device_item_buffer": 4110,
+  "thermalexpansion:device_lexicon": 7555,
+  "thermalexpansion:device_mob_catcher": 4291,
+  "thermalexpansion:florb": 25,
+  "thermalexpansion:florb_magmatic": 121,
   "thermalexpansion:frame_cell": 2020,
   "thermalexpansion:frame_cell_hardened": 0,
   "thermalexpansion:frame_cell_reinforced": 0,
@@ -8,7 +16,11 @@
   "thermalexpansion:frame_cell_resonant_filled": 0,
   "thermalexpansion:frame_cell_signalum": 0,
   "thermalexpansion:frame_cell_signalum_filled": 0,
+  "thermalexpansion:frame_device": 1272,
   "thermalexpansion:frame_tesseract_empty": 12756,
   "thermalexpansion:frame_tesseract_full": 16852,
+  "thermalexpansion:morb": 138,
+  "thermalexpansion:morb_reusable": 231,
+  "thermalexpansion:morb_stasis": 1840,
   "thermalexpansion:tesseract": 19264
 }
