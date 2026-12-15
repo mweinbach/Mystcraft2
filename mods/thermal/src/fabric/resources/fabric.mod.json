@@ -39,7 +39,9 @@
     "thermal.mixins.json",
     "ensorcellation.mixins.json",
     "redstone_arsenal.mixins.json",
-    "cofh_reach.mixins.json"
+    "cofh_reach.mixins.json",
+    "uneffectual.mixins.json",
+    "nonvflash.mixins.json"
   ],
   "accessWidener": "thermal.accesswidener",
   "provides": [
@@ -54,7 +56,10 @@
     "archers_paradox",
     "ensorcellation",
     "redstone_arsenal",
-    "thermaldynamics"
+    "thermaldynamics",
+    "omgourd",
+    "uneffectual",
+    "no_nv_flash"
   ],
   "depends": {
     "fabricloader": ">=0.16.14",

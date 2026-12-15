@@ -53,6 +53,9 @@ Merged like the eight modules above, with upstream packages and namespaces; prov
 | Tools Complement | `tools_complement` | `cofh.toolscomplement` | none (disabled upstream) |
 | Redstone Arsenal | `redstone_arsenal` | `cofh.redstonearsenal` | `config/redstone_arsenal-server.toml` |
 | Thermal Integration | `thermal_integration` | `cofh.thermal.integration` | `config/thermal_integration-common.toml` |
+| Oh My Gourd | `omgourd` | `cofh.omgourd` | none |
+| Uneffectual | `uneffectual` | `cofh.uneffectual` | `config/uneffectual-client.toml` |
+| No Night Vision Flashing | `no_nv_flash` | `cofh.nonvflash` | `config/no_nv_flash-client.toml` |
 
 - **Ensorcellation**: 30 enchantments (Magic Protection, Displacement, Flaming and Chilling Rebuke, Air Affinity,
   Insight, Gourmand, Reach, Vitality, Ender Disruption, Vigilante, Outlaw, Cavalier, Frost Aspect, Instigating, Leech,
@@ -74,6 +77,26 @@ Merged like the eight modules above, with upstream packages and namespaces; prov
   Mekanism and Redstone Arsenal (the integrations for Forge-only mods are not shipped). `ThermalIntegrationGameTests`
   cover registration, tags, recipes, compat gating and the config file.
 
+- **Oh My Gourd, Uneffectual and No Night Vision Flashing** (Team CoFH, `1.19.x`) are in the jar too (`provides`
+  `omgourd`, `uneffectual`, `no_nv_flash`). Oh My Gourd adds 24 carvings each of carved pumpkin and jack o'lantern:
+  right-click a carved pumpkin or jack o'lantern with shears or a knife to cycle forwards through the carvings (sneak to
+  go back); every carving lights, heads golems, crafts into its jack o'lantern with a torch and drops itself.
+  Uneffectual hides configured effects from the inventory screen's effect list (`config/uneffectual-client.toml`,
+  `"Hidden Effects" = ["minecraft:night_vision", ...]`); like upstream, the HUD icons stay. No Night Vision Flashing
+  replaces vanilla's flashing in the last 10 seconds of Night Vision with constant brightness and a short fade
+  (`config/no_nv_flash-client.toml`: `Fade Out`, `Fade Out Ticks`, `Max Brightness`).
+- **Legacy content and duplicates.** Right Click Get Crops, Capable Cauldrons/Composters, Thermal Horizons, Thermal
+  Atomics and the 1.12-only Vanilla Tools, Vanilla Satchels, NoNVFlash 1.12 and CoFH World are not ported (duplicates or
+  stubs; see PARITY.md), but their missing behaviour is: with Right Click Harvest installed Thermal crops harvest through
+  their own `IHarvestable` logic, and dispensers fill and empty buckets at cauldrons and compost items. Thermal
+  Cultivation and Innovation 1.12's extras are in: the Harvest Scythe, Seed Bag, Excavation Beam, Rich Phyto-Soil and
+  Flux Pump (FluiVac), the Fluxbore/Fluxsaw Tunnel and Cube modes, Fluxsaw shearing and the Smelting/Insight tool
+  augments (`LegacyGapsGameTests`).
+- **Finished by the port.** Content upstream shipped unregistered or commented out is finished and registered:
+  Ensorcellation's Prospecting, Smashing, Smelting, Mob Capture and Soul Speed on horse armor, Redstone Arsenal's Flux
+  Hoe, Archer's Paradox's Quiver and fletcher trades, and Thermal Innovation's Fluxhook and Wireless Charger
+  (`FinishedContentGameTests`; designs in UPSTREAM.md).
+
 CoFH Core also exposes Fabric events for shield blocks (partial blocks), projectile impacts and death drops
 (`cofh.lib.api.event`).
 
@@ -94,6 +117,9 @@ except Item Alchemy and ProjectE, and GameTests cover each with the mod loaded.
   attack range use REA's attributes when it is installed and CoFH's own reach hooks otherwise; Pehkui's reach scales
   apply on top.
 - **Create** and **Farmer's Delight [Fabric]**: Thermal Integration's compat recipes.
+- **Right Click Harvest** (3.2.3): Thermal crops harvest through their own `IHarvestable` logic.
+- **Almost Unified**: every material item carries the one `c:` tag AU's patterns read; Thermalpedia crafting pages whose
+  recipe AU removed show the unified recipe ([`DUPLICATES.md`](DUPLICATES.md)).
 - **Item Alchemy, ProjectE**: EMC values (`emc/`).
 
 ## Layout
@@ -135,7 +161,7 @@ python3 mods/thermal/scripts/generate_tag_translations.py --check
 ./scripts/gradle.sh -p mods/thermal/fabric runGametest -PwithEmi -PwithPatchouli
 ```
 
-Development runs can add optional mods: `-PwithTrinkets`, `-PwithPehkui`, `-PwithReachEntityAttributes`,
+Development runs can add optional mods: `-PwithTrinkets`, `-PwithRightClickHarvest`, `-PwithPehkui`, `-PwithReachEntityAttributes`,
 `-PwithCreate` (Create Fabric 0.5.1-i with its nested libraries, including Porting Lib and Reach Entity Attributes) and
 `-PwithFarmersDelight`; `-PwithItemAlchemy -PwithProjectE` run the live EMC audit. Pehkui 3.8.3 does not start in a
 Mojang-mapped run by itself; the GameTest mod carries a development-only shim mixin for it. `runAddonShowcaseClient`

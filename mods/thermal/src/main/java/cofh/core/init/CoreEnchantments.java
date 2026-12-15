@@ -33,6 +33,11 @@ public class CoreEnchantments {
 
         public static final CustomEnchantmentCategory ENCHANTABLE = new CustomEnchantmentCategory("ENCHANTABLE", EnchantmentCategory.BREAKABLE, item -> item.getEnchantmentValue() > 0);
         public static final CustomEnchantmentCategory HOE = new CustomEnchantmentCategory("HOE", EnchantmentCategory.DIGGER, item -> item instanceof HoeItem);
+        /**
+         * Port: Forge's {@code getToolTypes(stack).contains(ToolType.PICKAXE)} (Ensorcellation's Prospecting and
+         * Smashing): a {@code PickaxeItem}, or an item tagged {@code #c:pickaxes} (the Fluxbore).
+         */
+        public static final CustomEnchantmentCategory PICKAXE = new CustomEnchantmentCategory("PICKAXE", EnchantmentCategory.DIGGER, item -> item instanceof PickaxeItem || item.builtInRegistryHolder().is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.PICKAXES));
         public static final CustomEnchantmentCategory PICKAXE_OR_SHOVEL = new CustomEnchantmentCategory("PICKAXE_OR_SHOVEL", EnchantmentCategory.DIGGER, item -> item instanceof PickaxeItem || item instanceof ShovelItem);
         public static final CustomEnchantmentCategory SWORD_OR_AXE = new CustomEnchantmentCategory("SWORD_OR_AXE", EnchantmentCategory.WEAPON, item -> item instanceof SwordItem || item instanceof AxeItem);
         public static final CustomEnchantmentCategory SWORD_OR_AXE_OR_CROSSBOW = new CustomEnchantmentCategory("SWORD_OR_AXE_OR_CROSSBOW", EnchantmentCategory.WEAPON, item -> item instanceof SwordItem || item instanceof AxeItem || item instanceof CrossbowItem);

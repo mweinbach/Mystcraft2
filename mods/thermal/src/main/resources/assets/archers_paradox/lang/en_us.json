@@ -10,6 +10,14 @@
   "itemGroup.archers_paradox.archers_paradox": "Archer's Paradox",
 
   "item.archers_paradox.quiver": "Quiver",
+  "item.archers_paradox.quiver.desc": "Holds five stacks of arrows; bows fire the selected one.",
+
+  "info.archers_paradox.quiver.0": "Holds five stacks of arrows. Bows fire from the selected slot, framed in the menu.",
+  "info.archers_paradox.quiver.1": "Change mode to select the next slot. If it is empty, the next slot with arrows is used.",
+  "info.archers_paradox.quiver.2": "Works from a hand, a back or belt slot, or the inventory.",
+  "info.archers_paradox.quiver.use": "Use to open the quiver.",
+  "info.archers_paradox.quiver.mode": "Slot %s: %s",
+  "info.archers_paradox.quiver.empty_slot": "Empty",
 
   "item.archers_paradox.blaze_arrow": "Blaze Arrow",
   "item.archers_paradox.blaze_arrow.desc": "Ignites target and nearby blocks on impact.",

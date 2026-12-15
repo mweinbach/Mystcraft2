@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:onion_seeds",
+    {
+      "id": "#c:seeds/onion",
+      "required": false
+    }
+  ]
+}

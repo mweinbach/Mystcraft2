@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "cofh.uneffectual.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "thermal.refmap.json",
+  "client": [
+    "EffectRenderingInventoryScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

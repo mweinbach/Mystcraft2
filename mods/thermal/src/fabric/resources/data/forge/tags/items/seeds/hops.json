@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:hops_seeds",
+    {
+      "id": "#c:seeds/hops",
+      "required": false
+    }
+  ]
+}

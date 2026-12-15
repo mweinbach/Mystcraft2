@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:amaranth",
+    "thermal:corn",
+    "thermal:flax",
+    "thermal:bell_pepper",
+    "thermal:eggplant",
+    "thermal:green_bean",
+    "thermal:peanut",
+    "thermal:strawberry",
+    "thermal:tomato",
+    "thermal:coffee",
+    "thermal:tea"
+  ]
+}

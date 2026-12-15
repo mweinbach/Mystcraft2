@@ -215,6 +215,38 @@ public final class AreaEffectHelper {
         return ImmutableList.copyOf(area);
     }
 
+    /**
+     * Thermal Innovation 1.12's tunnel modes ({@code ItemMultiRFTool#getAOEBlocksTunnel2/3}). Hitting a side face, the
+     * block below the hit block (Fluxbore 1x2) or the blocks below and above it (Fluxsaw 1x3, {@code tall}); hitting a
+     * top or bottom face, nothing for the 1x2 tunnel, and for the 1x3 tunnel the two blocks beside it along the axis the
+     * player faces. (1.12's 1x3 tunnel also fell through to the side-face case for top and bottom hits; not repeated.)
+     */
+    public static ImmutableList<BlockPos> getBreakableBlocksTunnel(ItemStack stack, BlockPos pos, Player player, boolean tall) {
+
+        Level world = player.getCommandSenderWorld();
+        Item tool = stack.getItem();
+
+        BlockHitResult traceResult = RayTracer.retrace(player, ClipContext.Fluid.NONE);
+        if (traceResult.getType() == HitResult.Type.MISS || player.isSecondaryUseActive() || !canToolAffect(tool, stack, world, pos)) {
+            return ImmutableList.of();
+        }
+        List<BlockPos> area = new ArrayList<>();
+        if (traceResult.getDirection().getAxis().isVertical()) {
+            if (tall) {
+                Direction facing = player.getDirection();
+                area.add(pos.relative(facing));
+                area.add(pos.relative(facing.getOpposite()));
+            }
+        } else {
+            area.add(pos.below());
+            if (tall) {
+                area.add(pos.above());
+            }
+        }
+        area.removeIf(blockPos -> !canToolAffect(tool, stack, world, blockPos));
+        return ImmutableList.copyOf(area);
+    }
+
     public static ImmutableList<BlockPos> getBreakableBlocksLine(ItemStack stack, BlockPos pos, Player player, int length) {
 
         ArrayList<BlockPos> area = new ArrayList<>();

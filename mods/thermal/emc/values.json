@@ -53,6 +53,11 @@
       "itemalchemy": 77,
       "source": "recipe"
     },
+    "archers_paradox:quiver": {
+      "projecte": 356,
+      "itemalchemy": 356,
+      "source": "recipe"
+    },
     "archers_paradox:shulker_arrow": {
       "projecte": 558,
       "itemalchemy": 558,
@@ -80,6 +85,246 @@
     },
     "cofh_core:dev_stick": {
       "excluded": "A developer debugging item with no recipe."
+    },
+    "omgourd:carved_pumpkin_1": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_10": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_11": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_12": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_13": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_14": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_15": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_16": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_17": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_18": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_19": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_2": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_20": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_21": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_22": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_23": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_24": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_3": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_4": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_5": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_6": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_7": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_8": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_9": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:jack_o_lantern_1": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_10": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_11": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_12": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_13": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_14": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_15": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_16": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_17": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_18": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_19": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_2": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_20": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_21": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_22": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_23": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_24": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_3": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_4": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_5": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_6": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_7": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_8": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_9": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
     },
     "redstone_arsenal:flux_axe": {
       "projecte": 42301,
@@ -152,6 +397,11 @@
     "redstone_arsenal:flux_helmet": {
       "projecte": 52124,
       "itemalchemy": 20984,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_hoe": {
+      "projecte": 39934,
+      "itemalchemy": 14572,
       "source": "recipe"
     },
     "redstone_arsenal:flux_ingot": {
@@ -1042,6 +1292,11 @@
       "itemalchemy": 8428,
       "source": "recipe"
     },
+    "thermal:excavation_beam": {
+      "projecte": 37256,
+      "itemalchemy": 12667,
+      "source": "recipe"
+    },
     "thermal:explosive_grenade": {
       "projecte": 257,
       "itemalchemy": 256,
@@ -1120,9 +1375,19 @@
       "itemalchemy": 13999,
       "source": "recipe"
     },
+    "thermal:flux_grapple": {
+      "projecte": 13416,
+      "itemalchemy": 13375,
+      "source": "recipe"
+    },
     "thermal:flux_magnet": {
       "projecte": 3512,
       "itemalchemy": 3495,
+      "source": "recipe"
+    },
+    "thermal:flux_pump": {
+      "projecte": 4984,
+      "itemalchemy": 4967,
       "source": "recipe"
     },
     "thermal:flux_saw": {
@@ -1190,6 +1455,11 @@
       "itemalchemy": 2043,
       "source": "conversion gold_plate_from_ingot"
     },
+    "thermal:grapple_hook": {
+      "projecte": 1024,
+      "itemalchemy": 1016,
+      "source": "recipe"
+    },
     "thermal:gray_rockwool": {
       "projecte": 20,
       "itemalchemy": 20,
@@ -1228,6 +1498,11 @@
     "thermal:gunpowder_mushroom_spores": {
       "projecte": 318,
       "itemalchemy": 318,
+      "source": "recipe"
+    },
+    "thermal:harvest_scythe": {
+      "projecte": 12424,
+      "itemalchemy": 12383,
       "source": "recipe"
     },
     "thermal:hazmat_boots": {
@@ -2126,6 +2401,16 @@
       "itemalchemy": 16,
       "source": "explicit"
     },
+    "thermal:rich_phytosoil": {
+      "projecte": 350,
+      "itemalchemy": 350,
+      "source": "recipe"
+    },
+    "thermal:rich_phytosoil_tilled": {
+      "projecte": 350,
+      "itemalchemy": 350,
+      "source": "explicit"
+    },
     "thermal:rich_slag": {
       "projecte": 32,
       "itemalchemy": 32,
@@ -2361,6 +2646,11 @@
     "thermal:sawdust_block": {
       "projecte": 576,
       "itemalchemy": 576,
+      "source": "recipe"
+    },
+    "thermal:seed_bag": {
+      "projecte": 348,
+      "itemalchemy": 348,
       "source": "recipe"
     },
     "thermal:side_config_augment": {
@@ -2713,6 +3003,16 @@
       "itemalchemy": 16,
       "source": "explicit"
     },
+    "thermal:tool_insight_augment": {
+      "projecte": 6144,
+      "itemalchemy": 6140,
+      "source": "recipe"
+    },
+    "thermal:tool_smelting_augment": {
+      "projecte": 5760,
+      "itemalchemy": 5756,
+      "source": "recipe"
+    },
     "thermal:tree_oil_bucket": {
       "projecte": 768,
       "itemalchemy": 768,
@@ -2746,6 +3046,11 @@
     "thermal:white_rockwool": {
       "projecte": 4,
       "itemalchemy": 4,
+      "source": "recipe"
+    },
+    "thermal:wireless_charger": {
+      "projecte": 15677,
+      "itemalchemy": 15657,
       "source": "recipe"
     },
     "thermal:wrench": {

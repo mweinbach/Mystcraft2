@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "thermal:satchel",
-    "thermal:potion_quiver"
+    "thermal:potion_quiver",
+    "archers_paradox:quiver"
   ]
 }

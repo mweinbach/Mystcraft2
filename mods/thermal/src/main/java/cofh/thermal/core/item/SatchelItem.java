@@ -85,14 +85,22 @@ public class SatchelItem extends InventoryContainerItemAugmentable implements IC
     @Override
     protected void tooltipDelegate(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, TooltipFlag flagIn) {
 
+        addUseTooltip(stack, worldIn, tooltip, flagIn);
+
+        super.tooltipDelegate(stack, worldIn, tooltip, flagIn);
+    }
+
+    /**
+     * Port: split out so the Seed Bag (a Satchel) can describe its own use.
+     */
+    protected void addUseTooltip(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, TooltipFlag flagIn) {
+
         tooltip.add(getTextComponent("info.thermal.satchel.use").withStyle(ChatFormatting.GRAY));
         if (FilterHelper.hasFilter(stack)) {
             tooltip.add(getTextComponent("info.thermal.satchel.use.sneak").withStyle(ChatFormatting.DARK_GRAY));
         }
         tooltip.add(getTextComponent("info.thermal.satchel.mode." + getMode(stack)).withStyle(ChatFormatting.ITALIC));
         addModeChangeTooltip(this, stack, worldIn, tooltip, flagIn);
-
-        super.tooltipDelegate(stack, worldIn, tooltip, flagIn);
     }
 
     @Override
@@ -106,12 +114,12 @@ public class SatchelItem extends InventoryContainerItemAugmentable implements IC
     public static boolean onItemPickup(Player player, ItemEntity eventItem, ItemStack container) {
 
         SatchelItem satchelItem = (SatchelItem) container.getItem();
-        if (satchelItem.getMode(container) <= 0 || !satchelItem.canPlayerAccess(container, player)) {
+        if (!satchelItem.collects(container, player, eventItem.getItem())) {
             return false;
         }
         int count = eventItem.getItem().getCount();
 
-        if (satchelItem.getFilter(container).valid(eventItem.getItem())) {
+        {
             dropExtraItems(container, player);
 
             SimpleItemInv containerInv = satchelItem.getContainerInventory(container);
@@ -125,6 +133,15 @@ public class SatchelItem extends InventoryContainerItemAugmentable implements IC
             }
         }
         return eventItem.getItem().getCount() != count;
+    }
+
+    /**
+     * Whether this satchel picks up {@code item} for {@code player} (Port: an instance method so the Seed Bag can
+     * collect its seed without the pickup mode and filter).
+     */
+    protected boolean collects(ItemStack container, Player player, ItemStack item) {
+
+        return getMode(container) > 0 && canPlayerAccess(container, player) && getFilter(container).valid(item);
     }
 
     public static void dropExtraItems(ItemStack container, Player player) {

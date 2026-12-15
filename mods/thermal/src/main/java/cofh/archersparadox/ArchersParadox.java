@@ -51,6 +51,7 @@ public class ArchersParadox {
     public ArchersParadox() {
 
         CONFIG_MANAGER
+                .addServerConfig(cofh.archersparadox.event.APCommonSetupEvents.CONFIG)
                 .addServerConfig(ExplosiveArrow.CONFIG)
                 .addServerConfig(QuartzArrow.CONFIG)
                 .addServerConfig(DiamondArrow.CONFIG)
@@ -72,6 +73,8 @@ public class ArchersParadox {
     // region INITIALIZATION
     public void commonSetup() {
 
+        // Port: upstream's commented-out Fletcher trades, finished by the port.
+        cofh.archersparadox.event.APCommonSetupEvents.setupVillagerTrades();
     }
 
     @Environment (EnvType.CLIENT)
@@ -79,6 +82,8 @@ public class ArchersParadox {
 
         entityRendererSetup();
         CoreClientEvents.addNamespace(ID_ARCHERS_PARADOX);
+        // Port: the Quiver (finished by the port).
+        net.minecraft.client.gui.screens.MenuScreens.register(cofh.archersparadox.init.APItems.QUIVER_CONTAINER.get(), cofh.archersparadox.client.gui.QuiverScreen::new);
     }
 
     @Environment (EnvType.CLIENT)

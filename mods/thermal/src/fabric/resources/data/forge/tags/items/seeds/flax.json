@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:flax_seeds",
+    {
+      "id": "#c:seeds/flax",
+      "required": false
+    }
+  ]
+}

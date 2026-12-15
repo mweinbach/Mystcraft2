@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": {
+      "tag": "forge:gears/diamond"
+    },
+    "G": {
+      "tag": "forge:gears/tin"
+    },
+    "I": {
+      "tag": "forge:ingots/iron"
+    },
+    "P": {
+      "item": "thermal:rf_coil"
+    },
+    "X": {
+      "item": "minecraft:spyglass"
+    }
+  },
+  "pattern": [
+    " X ",
+    "ICI",
+    "GPG"
+  ],
+  "result": {
+    "item": "thermal:excavation_beam"
+  }
+}

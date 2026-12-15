@@ -1,6 +1,10 @@
 {
   "replace": false,
   "values": [
-    "minecraft:beetroot_seeds"
+    "minecraft:beetroot_seeds",
+    {
+      "id": "#c:seeds/beetroot",
+      "required": false
+    }
   ]
 }

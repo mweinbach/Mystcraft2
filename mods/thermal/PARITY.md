@@ -15,7 +15,9 @@ come.
 - **Thermal Innovation, Cultivation and Locomotion** are ported (tools, crops, foods, rails and carts) and covered by
   `ThermalAddonGameTests` (registration, recipes, powered CoFH rails, crop and mushroom soils, grass seed drops, drill
   harvest level), but not played through. Their gaps:
-  - Upstream left the Flux Pump, Flux Grapple and wireless charger unregistered; they are not ported.
+  - Upstream left the Flux Pump, Flux Grapple and wireless charger unregistered. The port finishes all three: the Flux
+    Pump (see the 1.12 additions below), the Fluxhook (hook entity, Pull and Tether modes) and the Wireless Charger
+    (designs in UPSTREAM.md). The Fluxhook has no reach augment (1.20.1's `reach_range_augment` is not in this jar).
   - The quiver, capacitor, magnet, reservoir and potion infuser work from Trinkets slots when Trinkets is installed
     (quiver: back or belt; the others: a `chest/charm` slot the port adds), as upstream did from Curios slots, and from
     the inventory otherwise. The capacitor and reservoir also fill items worn in Trinkets slots.
@@ -67,8 +69,9 @@ Status: **in progress**, like the rest of the jar. Every add-on compiles, its da
 once in the dev client (`runAddonShowcaseClient`): all 15 Archer's Paradox arrows in flight and stuck in blocks, the
 flux arrow, the thrown and held Flux Trident (third and first person), flux armor and the Flux Elytra wings, the nine
 Tools Complement armor sets, the Flux Shield, Bow and Crossbow poses, the flux shielding HUD row, Phalanx's FOV, the
-creative tabs and tooltips (no untranslated keys on the 178 add-on items). Flux Elytra fall-flying and first-person bow
-views were not photographed.
+creative tabs and tooltips (no untranslated keys on the 178 add-on items), Flux Elytra fall-flying and the first-person
+Flux Bow and Crossbow. Oh My Gourd's 48 carvings, Uneffectual's hidden effects and No NV Flash's steady night vision, and
+the 1.12 additions below, were checked the same way (`-PshowcaseScenes=smallmods`, `legacy`).
 
 Optional integrations, each tested with the mod in the GameTest run (Tekxit 4 ships all of them):
 
@@ -99,9 +102,8 @@ Optional integrations, each tested with the mod in the GameTest run (Tekxit 4 sh
 
 - Upstream has no per-arrow enable flags (only damage, strength, radius and similar options) and no recipe conditions;
   the port keeps that.
-- Not registered because they are unfinished upstream: the quiver (commented out and does not compile upstream; no
-  model, recipe or lang) and fletcher trades (handler body commented out, its config switch missing).
-  `CoFHAddonUnshippedContentGameTests` keeps them out.
+- The Quiver and the Fletcher trades are unfinished upstream (commented out); the port finishes them from the commented
+  1.19 code (and Archer's Paradox 1.16.5's trade switch). The Quiver does not feed crossbows.
 - The server config is global (`config/archers_paradox-server.toml`), not per world, and is not synced to clients
   (true of every CoFH module's server config in the port); the arrows run on the server, so only a client's tooltip
   numbers can differ.
@@ -122,9 +124,10 @@ Optional integrations, each tested with the mod in the GameTest run (Tekxit 4 sh
 - Block experience is only changed when it drops through `Block#popExperience`.
 - Shields from other mods that are neither a `ShieldItem` nor use the `BLOCK` animation are not treated as shields
   (Forge's `ToolActions.SHIELD_BLOCK`).
-- The `nyi` enchantments (Mob Capture, Prospecting, Smashing, Smelting, Soul Speed override) are unfinished upstream
-  (commented-out 1.16 stubs without effect code; the Soul Speed override is not in upstream's overrides) and stay
-  unregistered.
+- Prospecting, Smashing, Smelting, Mob Capture and Soul Speed on horse armor are unfinished upstream (commented-out
+  1.16 stubs); the port finishes them (designs in UPSTREAM.md). Smashing reads Thermal's Pulverizer recipes instead of
+  1.12's ore dictionary and ignores Fortune; Prospecting's finds and Mob Capture's chances are the port's. Smelting and
+  the Fluxbore's Smelting augment smelt in one pass, so together they smelt once.
 - Preservation keeps upstream's cost rule; an item with no prior-work penalty gives a 0-level result, which vanilla's
   anvil does not hand out. Not verified against Forge's anvil.
 - Books for the custom-category enchantments are listed in the creative tab of their base vanilla category (Forge
@@ -142,9 +145,160 @@ Optional integrations, each tested with the mod in the GameTest run (Tekxit 4 sh
   `ForgeGui.rightHeight`, so other mods' rows are not accounted for.
 - Uncharged Flux Pickaxe/Hammer/Excavator no longer refuse Forge tool actions (nothing in vanilla asks); their harvest
   checks and dig speeds still need energy.
-- The Flux Hoe is ported but, as upstream, not registered (registration commented out upstream, no recipe, empowered
-  mode without behaviour). The Flux Elytra has no EMC (ProjectE leaves the vanilla elytra unvalued). Its chest texture
+- The Flux Hoe is unregistered upstream (no recipe, empowered mode without behaviour); the port registers it, gives it a
+  recipe and makes the empowered mode till a 3x3 area. The Flux Elytra has no EMC (ProjectE leaves the vanilla elytra unvalued). Its chest texture
   is transparent and the empowered elytra uses the same wings, as upstream.
+
+### Oh My Gourd, Uneffectual and No Night Vision Flashing
+
+- **Oh My Gourd.** Ported in full: 24 carved pumpkins and 24 jack o'lanterns, the shear/knife carving cycle (sneak to
+  go back), golem heads, jack o'lantern recipes, block loot, `forge:pumpkins/carved` tags. Difference: one click carves
+  once and ends the interaction (see UPSTREAM.md). As upstream: the carvings are not in `minecraft:mineable/axe`, cannot
+  be worn on the head, are not enderman masks (vanilla checks `Blocks.CARVED_PUMPKIN` only), and only
+  `carved_pumpkin_1`/`jack_o_lantern_1` have their own lang names (the rest use the vanilla names).
+- **Uneffectual.** Like upstream, only the inventory screen's effect list hides configured effects; the HUD icons stay
+  (upstream's extension left Forge's `isVisibleInGui` at true). Row spacing still counts every active effect, and config
+  changes need a restart, as upstream.
+- **No Night Vision Flashing.** Ported in full; no known gaps.
+
+### Visuals that still need a client check
+
+GameTests cover the behaviour; these were not seen in a client (or only as still frames): the Fluxhook mid-pull and
+Tether swinging in real play (motion is server-sent, like knockback) and its first-person held model scale; Soul Speed
+particles under a ridden horse; the Wireless Charger's active/idle look; the Excavation Beam has no beam visual.
+
+### Tekxit 4 and Almost Unified
+
+Thermal's material items carry the `c:` tags Almost Unified's patterns read, so AU unifies them with Tech Reborn's and
+the other priority mods' (full table in [`DUPLICATES.md`](DUPLICATES.md)). Redstone Arsenal's flux metal gets
+port-owned `c:flux_infused_*` tags, niter and sawdust also join `c:saltpeter_dusts`/`c:saw_dusts`, and Thermal crops and
+seeds bridge to Farmer's Delight's `c:crops/*`/`c:seeds/*`. Tekxit's AU priority list has no mod owning
+`c:{iron,gold,diamond}_gears`, `c:{netherite,lapis}_dusts` or `c:charcoal_blocks`, so AU leaves both Thermal's and
+BuildCraft's or Mekanism's items there (fix in the pack: append `mekanism`, `thermal` to `modPriorities`). AU's
+duplicate-recipe pass removes `thermal:storage/{tin,lead,bronze}_block` (it ignores shaped patterns); Thermalpedia's
+crafting pages fall back to the unified recipe. Tools, enchantments and machines that share a function with other
+Tekxit mods are kept (recommendations in `DUPLICATES.md`).
+
+### Team CoFH mods not ported
+
+- **Right Click Get Crops** (1.19.x) is not ported (RCH × CoFH crops fixed below): Tekxit 4 ships Jamalam's *Right Click Harvest*
+  3.2.3 (`right-click-harvest-3.2.3+1.19.x-1.20.1-fabric.jar`, MIT, sha1 3ba10f7f), which right-click
+  harvests and replants vanilla `CropBlock`, `CocoaBlock` and `NetherWartBlock` (and sugar cane) like
+  RCGC does. Differences from RCGC: with Tekxit's `config/rightclickharvest.json` (`requireHoe: true`)
+  every crop except cocoa/sugar cane needs a hoe in the main hand; it costs hunger (`hungerLevel: NORMAL`),
+  damages the hoe, harvests a radius with iron+ hoes (`harvestInRadius: true`), always replants (RCGC
+  checks the soil with `canSustainPlant` and has a `Attempt Replant` toggle) and has no per-crop
+  allow/deny list (RCGC's `Crops`/`Allow List`; RCH only has block tags). **RCH does not know CoFH's
+  `IHarvestable`:** with a hoe in hand it treats Thermal crops as plain `CropBlock`s, so perennials
+  (bell pepper, eggplant, green bean, peanut, strawberry, tomato, coffee, tea) are reset to age 0 instead of
+  their post-harvest age and the two-block corn crop has only the clicked half replaced. RCGC called
+  `IHarvestable#harvest(..., replant)` instead. **Fixed in the port:** with RCH installed,
+  `cofh.core.compat.rightclickharvest.RightClickHarvestCompat` runs a `UseBlockCallback` phase ordered before
+  RCH's and harvests mature CoFH crops through `IHarvestable#harvest(..., replant=true)` as RCGC did
+  (perennials keep their post-harvest age, corn/amaranth/flax harvest both halves), keeping RCH's rules read
+  from its config class at use time: `requireHoe` with its hoe tag (`c:hoes`) and
+  `rightclickharvest:hoe_never_required`, no harvest on an empty food bar, `0.008 × hungerLevel` exhaustion,
+  1 durability from a required hoe. RCH's radius harvest does not start from a CoFH crop, and Thermal adds its
+  perennial and tall crops to `rightclickharvest:radius_harvest_blacklist` so RCH's radius harvest around a
+  vanilla crop skips them. Not reproduced: RCGC's allow/deny list and `Attempt Replant` toggle (RCH has
+  neither), and RCH's `AFTER_HARVEST` callback is not fired for CoFH crops (only RpgStats listens to it).
+  Without a hoe (Tekxit's `requireHoe: true`) Thermal's own crop `use()` still harvests (perennials correct,
+  annuals broken without replanting, as upstream without RCGC).
+- **Capable Cauldrons** (1.19.x) is not ported as such (its missing parts are, below). Upstream gives cauldrons a block entity with a Forge fluid
+  handler (1 tank, 1000 mB: empty ⇄ full water cauldron level 3, empty ⇄ lava cauldron; only whole buckets;
+  partially filled water cauldrons and powder snow are invisible), plus a dispenser behaviour for buckets
+  (an empty bucket fills from a full water/lava cauldron, a water/lava bucket empties into an empty cauldron)
+  and a piston mixin that keeps the now block-entity cauldrons pushable. Fabric API 0.77.0+1.19.2
+  (`fabric-transfer-api-v1` 2.1.6+413cbbc790) already exposes cauldrons as `FluidStorage.SIDED` through
+  `CauldronFluidContent`/`CauldronStorage` for empty, water (per level, 1/3 bucket = one bottle each) and
+  lava cauldrons, on every side, with no block entity — a superset of upstream's tank, and pistons push
+  cauldrons as in vanilla. **Added in CoFH Core (`cofh.core.compat.capable.CapableContainers`,
+  `cofh.core.mixin.DispenserBlockMixin`):** the dispenser ⇄ cauldron bucket behaviour, which neither vanilla
+  1.19.2 (bucket dispensing only picks up/places fluid in the world) nor Fabric API has. A dispenser facing
+  any cauldron Fabric knows (`CauldronFluidContent`) moves one bucket through Fabric's own cauldron and bucket
+  storages: an empty bucket fills from a full cauldron, a full bucket empties into an empty one; whole buckets
+  only, like upstream; a 1/3 or 2/3 water cauldron is left alone (vanilla's behaviour then runs). Fish buckets
+  are skipped (upstream would have emptied the water and lost the fish). Droppers are unchanged.
+- **Capable Composters** (1.19.x) is not ported as such (its missing parts are, below). Upstream gives the composter a block entity with an
+  extraction-only Forge item handler (1 bone meal when the composter is at level 8, from any side, with
+  no sound; insertion through the capability is refused), a dispenser behaviour that composts any
+  compostable item into the composter in front of it, and the matching piston mixin. Fabric API
+  0.77.0+1.19.2 registers `ComposterWrapper` as `ItemStorage.SIDED` for the composter: insertion of
+  compostables from **above**, extraction of bone meal from **below** (with the vanilla sound), nothing on
+  the horizontal faces; vanilla hoppers and droppers already feed composters through
+  `WorldlyContainerHolder`. **Added in CoFH Core:** a dispenser facing a composter composts one compostable
+  item per pulse through Fabric's top storage (a full composter keeps the item in the dispenser, as upstream);
+  and the four side faces expose Fabric's bottom (bone meal) storage, through an `ItemStorage.SIDED` fallback
+  provider that only answers where Fabric's composter provider returns nothing, so the top and bottom stay
+  Fabric's. Upstream's capability refused insertion; Fabric's top-face insertion is kept.
+- **Thermal Horizons** is not ported. Its `1.18.2` branch (1.6.0) only registers the rubberwood set
+  (log/wood, stripped log/wood, planks, slab, stairs, fence, gate, door, trapdoor, button, pressure plate,
+  sign, leaves, sapling growing a 1×1 or 2×2 "mega" rubber tree), a rare wandering trader offer (8 emeralds
+  → rubberwood sapling) and composter/flammability/stripping entries — all of which Thermal Foundation
+  1.19 already has in this port (same `thermal:` ids, plus boats and chest boats, biome placement of both
+  trees and the same wanderer offer in `TFndCommonSetupEvents`). Its `main` branch is an empty module
+  class. The **wolpertinger** exists only as the constant `ID_WOLPERTINGER = "wolpertinger"` in
+  `THorzIDs`: there is no entity class, model, renderer, texture, sound, spawn rule, loot table or lang
+  entry on any branch, so there is nothing to port.
+- **Thermal Atomics** is not ported. Both branches (`main`, `dev`) contain only an empty module class
+  whose sole effect is `setFlag(FLAG_NUCLEAR_EXPLOSIVES, true)`. That flag (default false in this port,
+  as upstream without Atomics) only shows the already registered `thermal:nuke_tnt`, `thermal:nuke_grenade`
+  and `thermal:nuke_tnt_minecart` in the creative tab and enables the nuke TNT minecart recipe; Atomics
+  ships no recipes, blocks, items or data of its own, so nuke TNT/grenades stay uncraftable either way.
+- **NoNVFlash 1.12** is superseded by NoNVFlash 1.19.x: the same three client options (brightness 0–1,
+  fade out on/off, fade ticks 10–200, defaults 1.0/true/20) and the same night-vision scale formula (1.12
+  replaced `EntityRenderer#getNightVisionBrightness`, 1.19 injects into `GameRenderer#getNightVisionScale`).
+  Nothing in 1.12 is missing from 1.19. NoNVFlash 1.19 is in the jar.
+- **Vanilla Tools 1.12** is mostly superseded by Tools Complement 1.19 (iron/gold/diamond/netherite
+  sickle, hammer, excavator, plus knives). **Not covered:** wooden and stone sickles/hammers/excavators;
+  stone/iron/gold/diamond "reinforced" bows (arrow speed/damage/zoom from the tool material);
+  stone/iron/gold/diamond fishing rods (luck/speed modifiers); wooden/stone/gold/diamond shears;
+  stone/iron/gold/diamond shields. No Thermal 1.19 module has these item types.
+- **Vanilla Satchels 1.12** is superseded by Thermal's satchel (`thermal:satchel`: holding/augment-based
+  capacity, item filter, auto-collect toggle, securing, dyeing, Trinkets back/belt slot). **Not covered:**
+  the void satchel (destroys everything put in or auto-collected), sneak-using a satchel on a block
+  inventory to empty the satchel into it, two-colour dyeing, and the material tiers (basic/iron/gold/
+  diamond/emerald upgrade recipes; capacity now comes from Holding and augments).
+- **CoFH World 1.12** is superseded by vanilla 1.19 worldgen: Thermal's ores and rubber trees are data-driven
+  configured/placed features added through Fabric biome modifications, with a per-ore `Enable` config.
+  **Not covered:** CoFH World's JSON feature language (its 14 generators and 9 distributions),
+  replacing vanilla ore generation (`ReplaceStandardGeneration` / `00_minecraft.json`), retroactive generation
+  in existing chunks, flat bedrock (+ retro), the tree growth chance option and the `/cofhworld
+  version|reload|list` command. Datapacks cover custom features; retrogen and flat bedrock have no
+  equivalent in this port.
+- **Thermal Cultivation 1.12 / Thermal Innovation 1.12**: see the tables below; the items they released
+  all have modern counterparts in `cofh.thermal.cultivation` / `cofh.thermal.innovation`. Their 1.12-only
+  behaviours and unreleased items are added as described in "Thermal Cultivation / Innovation 1.12 additions"
+  below, including Rich Phyto-Soil and the Fluxpump (finished by the port).
+
+
+### Thermal Cultivation and Innovation 1.12 additions
+
+Thermal Cultivation 0.3.6 and Thermal Innovation 1.12 kept items they never registered, and the 1.12 Fluxbore and
+Fluxsaw had modes and enchantments the 1.19 tools lack. They are added the way the 1.12 Warp Itemduct and Omniduct
+were: 1.12's code and art where it exists, designed where it stops.
+
+| 1.12 | Port | Status |
+|---|---|---|
+| Fluxbore modes Tunnel 1×2, Cube 3×3×3 | `thermal:flux_drill` mode cycle | Done: after the square-area modes (Single, 3×3, 5×5… from Area augments) come Tunnel and, with at least one Area augment, Cube, so the modern modes keep their numbers. Tunnel takes the block below a side hit (none for top/bottom hits, as 1.12); Cube is 3×3 on the hit face, three deep |
+| Fluxsaw modes Tunnel 1×3, Cube 3×3×3 | `thermal:flux_saw` mode cycle | Done: as above; Tunnel takes the blocks above and below a side hit, or the two beside a top/bottom hit along the player's facing (1.12 fell through and took both sets for top/bottom hits; not repeated) |
+| Fluxsaw shearing (`IShearable`) | `RFSawItem#interactLivingEntity` | Done: vanilla `Shearable` entities (sheep, mooshrooms, snow golems), one tool use of energy, needs charge. Vanilla's `shear` has no Fortune, so 1.12's Fortune bonus on wool is not reproduced |
+| CoFH Core 1.12 Smelting enchantment on the Fluxbore | `thermal:tool_smelting_augment` | Done (designed as an augment, as 1.19 has no Smelting enchantment): new "Tool" augment type, one per tool; blocks the Fluxbore (or Excavation Beam) harvests drop their furnace results, not with Silk Touch (`ToolAugmentBlockMixin` on `Block#dropResources`) |
+| CoFH Core 1.12 Insight enchantment on the Fluxbore | `thermal:tool_insight_augment` | Done (designed as an augment): stacks, one Insight level each, at most 6 (1.12's clamp); experience-dropping blocks give `level + rand(0..3·level)` more, and kills with the tool as much more (`ToolAugmentBlockMixin#popExperience`, `ToolAugmentLivingEntityMixin#dropExperience`) |
+| Harvest Scythe (`thermalcultivation:scythe`, unregistered) | `thermal:harvest_scythe` | Done (designed): RF tool (50,000 RF, RF and Upgrade augments); breaking a fully grown crop also breaks every fully grown crop in a square on that level (3×3, one ring more per mode; modes from Area augments, 1.12 had one more per tier), 50 RF each (1.12's `ENERGY_PER_USE`), stopping when the charge runs out; sneaking breaks one. "Fully grown": a mature CoFH crop, nether wart at age 3, or a bonemealable plant that is no longer a valid bonemeal target (1.12: an `IGrowable` that cannot grow). Fortune applies. No replanting (1.12 had none). Texture: 1.12's Reinforced scythe. Recipe designed (iron hoe, iron, gold gear, copper gears, RF coil) |
+| Seed Bag (`thermalcultivation:seed_bag`, unregistered) | `thermal:seed_bag` | Done (designed on the Satchel): one kind of seed (crop, stem or nether wart seeds), 9 slots plus Upgrade augments (1.12: tiers, Holding); use on the top of a block plants it on every free spot in a square around it that can hold the plant (3×3, more with Area augments); while it holds a seed it collects that seed on pickup; use in the air opens the Satchel menu (1.12: while sneaking). Secure and Trinkets behaviour are the Satchel's; no filter augments. Texture: 1.12's basic bag. Recipe designed (string, leather, wheat seeds) |
+| Excavation Beam (`thermalinnovation:laser`, unregistered; its use handler only printed "using!!!") | `thermal:excavation_beam` | Done (designed from 1.12's parts): a Fluxbore (same energy, mining, augments incl. Smelting/Insight); 16-block reach while charged (1.12 `getReachDistance`: a main-hand Reach Entity Attributes modifier, or `cofh.core.reach`'s block reach provider without REA); modes Single and Cross (hit block plus its four neighbours on the face, mining 2 slower in Cross, 1.12 `MODE_EFF`); holding use zooms in by up to 10 % over a second (1.12 `getFOVMod`, `AbstractClientPlayerBeamMixin`). No beam visual (1.12 had none). Textures: 1.12's Reinforced body and empty/charged/animated active layers. Recipe designed (spyglass, iron, diamond gear, tin gears, RF coil) |
+| Rich Phyto-Soil (`thermalcultivation:soil` meta "rich", "(Not Implemented)", creative-only) | `thermal:rich_phytosoil`, `thermal:rich_phytosoil_tilled` | Done (finished by the port as Phyto-Soil's next tier, not a parallel block): the same `ChargedSoilBlock` with a base boost of 2 instead of 1, so every soil tick gives the plant above `2 + charge` extra random ticks (Phyto-Soil: `1 + charge`; both 0–4 charge levels, charging, light and drain unchanged). 1.12's intent was a bigger chance of an extra tick than basic soil (rich ≈ 0.75² ≈ 56 %, fluxed 75 %); modern Phyto-Soil already exceeds that, so Rich is one more tick at every charge level. Tillable with a hoe into the tilled variant, `minecraft:dirt` and shovel tags, drops itself (tilled drops the untilled block, as Phyto-Soil). Textures: 1.12's `soil_rich`/`soil_rich_top`, with Phyto-Soil's animated charge overlay for the charged states. Recipe designed: 5 Phyto-Soil + 2 Phytogro + 2 bone meal → 5 |
+| Fluxpump / FluiVac (`thermalinnovation:pump`, unregistered; no pumping code or art) and modern `RFPumpItem` (`thermal:flux_pump`, unregistered; `use` marked "TODO") | `thermal:flux_pump` ("FluiVac", modern lang) | Done (one item, finished by the port): use on a fluid source pumps it and every source in a square on the hit plane (single, 3×3, 5×5… from Area augments, modern upstream's area code) into fluid containers in the player's inventory — off hand first, then the inventory; Fluid Reservoirs, tanks, empty buckets, anything with a Fabric `FluidStorage.ITEM` — one bucket (81000 droplets) per source, simulated first so it never voids fluid; 200 RF per source (modern `ENERGY_PER_USE`), stops when the charge runs out; a fluid filter augment limits what it pumps, sneak-use opens the filter. Art: modern upstream's `flux_pump` textures and models (empty/charged/active). Recipe designed (2 buckets, 3 iron, RF coil, 2 lead; 1.12's commented recipe used redstone, iron and a pump part) |
+
+Related port change: `cofh.lib.util.raytracer.RayTracer#getBlockReachDistance` includes the block reach bonus
+(Reach Entity Attributes' attribute or `cofh.core.reach` providers), as upstream's Forge `Player#getReachDistance`
+did; area tools (Fluxbore, Excavation Beam, Tools Complement hammers…) now find their area at extended reach.
+
+Checked in a dev client (`runAddonShowcaseClient -PshowcaseScenes=legacy`) as well as by
+GameTests. Known gaps: the Seed Bag uses the Satchel's menu, info panel text and slot-lock overlay; the Flux Pump
+does not place fluid back (1.12/modern had no design for it); the Excavation Beam has no beam visual.
+
 
 ## Thermal Dynamics 1.12 (classic ducts)
 

@@ -24,6 +24,8 @@ public class TInoClientSetupEvents {
 
         GeometryLoaders.addNamespace(ID_THERMAL);
         GeometryLoaders.register(new ResourceLocation(ID_THERMAL, "reservoir"), new FluidReservoirItemModel.Loader());
+        // Port: the Fluxhook's hook (finished by the port).
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(cofh.thermal.innovation.init.TInoEntities.GRAPPLE_HOOK.get(), cofh.thermal.innovation.client.renderer.GrappleHookRenderer::new);
     }
 
 }

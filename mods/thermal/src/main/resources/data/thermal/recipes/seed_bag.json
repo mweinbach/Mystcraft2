@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "L": {
+      "tag": "forge:leather"
+    },
+    "S": {
+      "item": "minecraft:string"
+    },
+    "W": {
+      "item": "minecraft:wheat_seeds"
+    }
+  },
+  "pattern": [
+    " S ",
+    "LWL",
+    "LLL"
+  ],
+  "result": {
+    "item": "thermal:seed_bag"
+  }
+}

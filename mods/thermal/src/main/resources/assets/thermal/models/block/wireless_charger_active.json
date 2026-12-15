@@ -1,0 +1,6 @@
+{
+  "parent": "thermal:block/wireless_charger",
+  "textures": {
+    "side": "thermal:block/wireless_charger_active"
+  }
+}
