@@ -49,6 +49,12 @@ public final class TE1710EmiInfo {
             pages.add(new TELegacyEmiInfo.Page(new ResourceLocation("thermalexpansion", "/info/schematic"), List.of(new ItemStack(cofh.thermalexpansion.init.TE1710Workbenches.SCHEMATIC.get())),
                     List.of(Component.translatable("info.thermalexpansion.emi.schematic"))));
         });
+        TELegacyEmiInfo.add(pages -> {
+            for (cofh.thermalexpansion.block.device.BlockDevice1710.Type type : cofh.thermalexpansion.block.device.BlockDevice1710.Type.values()) {
+                pages.add(new TELegacyEmiInfo.Page(new ResourceLocation("thermalexpansion", "/info/device_" + type.id), List.of(new ItemStack(cofh.thermalexpansion.init.TE1710Devices.DEVICE_ITEMS.get(type).get())),
+                        List.of(Component.translatable("info.thermalexpansion.emi." + type.id))));
+            }
+        });
     }
 
 }
