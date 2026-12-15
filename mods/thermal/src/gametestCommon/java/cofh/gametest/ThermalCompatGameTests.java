@@ -30,7 +30,8 @@ public class ThermalCompatGameTests implements FabricGameTest {
             "cofh.thermal.core.compat.emi.TCoreEmiPlugin",
             "cofh.thermal.expansion.compat.emi.TExpEmiPlugin",
             "cofh.thermaldynamics.compat.emi.TDEmiPlugin",
-            "cofh.thermalexpansion.compat.emi.TELegacyEmiPlugin");
+            "cofh.thermalexpansion.compat.emi.TELegacyEmiPlugin",
+            "cofh.thermalfoundation.compat.emi.TFEquipmentEmiPlugin");
 
     private static final List<String> PATCHOULI_PROCESSORS = List.of(
             "cofh.thermal.core.compat.patchouli.CatalystProcessor",
