@@ -44,7 +44,10 @@ public class ThermalExpansionDynamoGameTests implements FabricGameTest {
 
         var recipes = helper.getLevel().getRecipeManager();
         assertTrue(recipes.byKey(new ResourceLocation("thermalexpansion", "dynamo_reactant")).isPresent() && recipes.byKey(new ResourceLocation("thermalexpansion", "dynamo_enervation")).isPresent(), "No dynamo crafting recipes");
-        assertTrue(ReactantFuelManager.instance().getReactions().size() >= 10, "Only " + ReactantFuelManager.instance().getReactions().size() + " reactions loaded");
+        assertTrue(ReactantFuelManager.instance().getReactions().size() >= 14, "Only " + ReactantFuelManager.instance().getReactions().size() + " reactions loaded (10 + 4 elemental)");
+        ItemStack pyrotheum = new ItemStack(Registry.ITEM.get(new ResourceLocation("thermalfoundation", "dust_pyrotheum")));
+        Fluid cryotheum = Registry.FLUID.get(new ResourceLocation("thermalfoundation", "cryotheum"));
+        assertTrue(ReactantFuelManager.instance().getEnergy(pyrotheum, new FluidStack(cryotheum, 100)) == 400000, "Pyrotheum dust + cryotheum gives " + ReactantFuelManager.instance().getEnergy(pyrotheum, new FluidStack(cryotheum, 100)));
         Fluid redstone = Registry.FLUID.get(new ResourceLocation("thermal", "redstone"));
         Fluid glowstone = Registry.FLUID.get(new ResourceLocation("thermal", "glowstone"));
         assertTrue(ReactantFuelManager.instance().getEnergy(new ItemStack(Items.SUGAR), new FluidStack(redstone, 100)) == 80000, "Sugar + redstone gives " + ReactantFuelManager.instance().getEnergy(new ItemStack(Items.SUGAR), new FluidStack(redstone, 100)));

@@ -3,9 +3,8 @@
 
 Substitutions: 1.12's Redstone Reception Coil (``ItemMaterial.powerCoilSilver``) is modern Thermal's Redstone Flux Coil
 (``thermal:rf_coil``); 1.12's Destabilized Redstone and Energized Glowstone are modern ``thermal:redstone`` and
-``thermal:glowstone``; ``dustBlaze`` is ``minecraft:blaze_powder``. The elemental reactions (an elemental dust with
-the opposite elemental fluid) load only once something provides ``#forge:dusts/<element>`` (the classic elemental
-dusts and fluids are another part of the port).
+``thermal:glowstone``; ``dustBlaze`` is ``minecraft:blaze_powder``. The elemental reactions use the port's Thermal Foundation elemental dusts
+(``#forge:dusts/<element>``) and fluids (``thermalfoundation:<element>``).
 """
 from generate_legacy_recipes import tag, item, stack
 
@@ -31,9 +30,8 @@ def generate(r):
                                                          'energy': energy})
     for dust, fluid in (('pyrotheum', 'cryotheum'), ('cryotheum', 'pyrotheum'), ('aerotheum', 'petrotheum'), ('petrotheum', 'aerotheum')):
         r.raw(TE, f'reactant_fuel_{dust}_{fluid}', {'type': f'{TE}:reactant_fuel',
-                                                    'ingredients': [tag(f'dusts/{dust}'), {'fluid_tag': f'forge:{fluid}', 'amount': 100}],
-                                                    'energy': 400000},
-              conditions=[{'condition': 'fabric:tags_populated', 'values': [f'forge:dusts/{dust}']}])
+                                                    'ingredients': [tag(f'dusts/{dust}'), {'fluid': f'thermalfoundation:{fluid}', 'amount': 100}],
+                                                    'energy': 400000})
 
     r.raw(TE, 'enervation_fuel_redstone', {'type': f'{TE}:enervation_fuel', 'ingredient': tag('dusts/redstone'), 'energy': 64000})
     r.raw(TE, 'enervation_fuel_redstone_block', {'type': f'{TE}:enervation_fuel', 'ingredient': tag('storage_blocks/redstone'), 'energy': 640000})

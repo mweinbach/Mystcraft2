@@ -1,5 +1,7 @@
 {
   "thermalexpansion:cell": 5271,
+  "thermalexpansion:dynamo_enervation": 10353,
+  "thermalexpansion:dynamo_reactant": 4251,
   "thermalexpansion:frame_cell": 2020,
   "thermalexpansion:frame_cell_hardened": 0,
   "thermalexpansion:frame_cell_reinforced": 0,

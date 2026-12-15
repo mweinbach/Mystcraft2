@@ -3035,6 +3035,16 @@
       "itemalchemy": 5271,
       "source": "recipe"
     },
+    "thermalexpansion:dynamo_enervation": {
+      "projecte": 10366,
+      "itemalchemy": 10353,
+      "source": "recipe"
+    },
+    "thermalexpansion:dynamo_reactant": {
+      "projecte": 4264,
+      "itemalchemy": 4251,
+      "source": "recipe"
+    },
     "thermalexpansion:frame_cell": {
       "projecte": 2036,
       "itemalchemy": 2020,

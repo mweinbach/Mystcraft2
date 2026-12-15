@@ -31,11 +31,18 @@ public class LegacyAutotestDynamoTiers implements LegacyAutotest.Section {
             }
         }
         List<BlockItemAugmentable> devices = kinds(ThermalTiers.INTEGRAL);
+        int start = dynamos.size() * 2 + 2;
         for (int i = 0; i < devices.size(); i++) {
             for (int tier = 0; tier <= 4; tier++) {
-                place(level, new BlockPos(16 + i * 2, Y, z + 3 + tier), devices.get(i), tier, false);
+                place(level, new BlockPos(start + i * 2, Y, z + 3 + tier), devices.get(i), tier, false);
             }
         }
+        // The 1.12 Reactant and Enervation Dynamos, fuelled and running, at Reinforced.
+        var reactant = place(level, new BlockPos(0, Y, z + 1), cofh.thermalexpansion.init.TEDynamos.DYNAMO_REACTANT_ITEM.get(), 2, false);
+        reactant.getSlot(0).setItemStack(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SUGAR, 16));
+        reactant.getTank(0).fill(new cofh.lib.fluid.FluidStack(net.minecraft.core.Registry.FLUID.get(new net.minecraft.resources.ResourceLocation("thermal", "redstone")), 4000), cofh.lib.transfer.IFluidHandler.FluidAction.EXECUTE);
+        var enervation = place(level, new BlockPos(2, Y, z + 1), cofh.thermalexpansion.init.TEDynamos.DYNAMO_ENERVATION_ITEM.get(), 2, false);
+        enervation.getSlot(0).setItemStack(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.REDSTONE, 16));
     }
 
     @Override
@@ -58,8 +65,42 @@ public class LegacyAutotestDynamoTiers implements LegacyAutotest.Section {
             cofh.lib.util.helpers.MenuHelper.openScreen(serverPlayer(l), (AugmentableBlockEntity) l.getBlockEntity(dynamo), dynamo);
         }, mc -> {
         }, 2.5, Y + 0.5, z + 9.5, 20);
+        test.cam("dynamos_reactant_enervation", l -> {
+        }, 1.5, Y + 1.6, z - 0.8, 1.5, Y + 0.3, z + 1.5, 20);
+        BlockPos reactantPos = new BlockPos(0, Y, z + 1);
+        test.gui("gui_dynamo_reactant", l -> {
+            serverPlayer(l).closeContainer();
+            cofh.lib.util.helpers.MenuHelper.openScreen(serverPlayer(l), (AugmentableBlockEntity) l.getBlockEntity(reactantPos), reactantPos);
+        }, mc -> {
+        }, 0.5, Y + 0.5, z + 3.5, 20);
+        BlockPos enervationPos = new BlockPos(2, Y, z + 1);
+        test.gui("gui_dynamo_enervation", l -> {
+            serverPlayer(l).closeContainer();
+            cofh.lib.util.helpers.MenuHelper.openScreen(serverPlayer(l), (AugmentableBlockEntity) l.getBlockEntity(enervationPos), enervationPos);
+        }, mc -> {
+        }, 2.5, Y + 0.5, z + 3.5, 20);
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("emi")) {
+            for (String fuel : new String[]{"reactant_fuel", "enervation_fuel"}) {
+                test.gui("gui_emi_" + fuel, l -> serverPlayer(l).closeContainer(), mc -> EmiSteps.show(fuel), 2.5, Y + 0.5, z + 3.5, 15);
+            }
+        }
         test.step(new LegacyAutotest.Step("tiers_dynamos_done", l -> serverPlayer(l).closeContainer(), mc -> {
         }, 17, Y + 2, z + 12, 180, 30, 5, false));
+    }
+
+    /** EMI types are touched only here. */
+    static final class EmiSteps {
+
+        static void show(String category) {
+
+            for (var c : dev.emi.emi.api.EmiApi.getRecipeManager().getCategories()) {
+                if (c.getId().equals(new net.minecraft.resources.ResourceLocation("thermalexpansion", category))) {
+                    dev.emi.emi.api.EmiApi.displayRecipeCategory(c);
+                    return;
+                }
+            }
+        }
+
     }
 
 }

@@ -225,6 +225,9 @@ same repository, and the parts no version had are the port's design:
 | Fluid Transposer: empty Redstone Energy / Signalum / Resonant Fluxduct + 200 mB Destabilized Redstone, 800 RF | Fluid Encapsulator (`thermal:bottler`) with 200 mB `thermal:redstone`, 800 RF |
 | Fluid Transposer: empty Cryo-Stabilized Fluxduct + 500 mB Gelid Cryotheum, 4,000 RF | Fluid Encapsulator with 500 mB of the port's Thermal Foundation 1.12 `thermalfoundation:cryotheum`, 4,000 RF; with `UseFluidTransposer` off, 1.12's fallback (two empty ducts + a Cryotheum bucket → two). The interim blizz powder crafting recipe was removed |
 | `blockGlassHardened` | `#thermal:glass/hardened` |
+| Redstone Reception Coil (`powerCoilSilver`; Reactant and Enervation Dynamos) | `thermal:rf_coil` |
+| Destabilized Redstone, Energized Glowstone (Reactant Dynamo fuels) | `thermal:redstone`, `thermal:glowstone` |
+| `dustBlaze` (Reactant Dynamo reactant) | `minecraft:blaze_powder` |
 | Fluid Transposer: Viaduct Frame + 100 mB Aerotheum, 800 RF | Fluid Encapsulator with 100 mB of `thermalfoundation:aerotheum`, 800 RF; with `UseFluidTransposer` off, eight frames + an Aerotheum bucket → eight. The interim blitz powder crafting recipe was removed |
 | Fluid Transposer: Viaduct + 1,000 mB Resonant Ender, 8,000 RF | Fluid Encapsulator with 1,000 mB `thermal:ender`, 8,000 RF |
 | Fluid Transposer: Itemduct / Signalum-Plated Itemduct + 200 mB Energized Glowstone, 800 RF | Fluid Encapsulator with 200 mB `thermal:glowstone`, 800 RF |
@@ -348,7 +351,7 @@ Activator, Breaker) come from the `1.7.10` branch of the same repository. Modern
 | Portable Tanks, Caches, Strongboxes, Flux Capacitors, Satchels, Reservoirs | | Planned |
 | Tesseract (1.7.10) | `thermalexpansion:tesseract`, frames `thermalexpansion:frame_tesseract_empty`, `frame_tesseract_full` | Done: energy, items and fluids between every loaded Tesseract on the same frequency (0-999) and channel, in any dimension; per-resource send / receive / send-receive / blocked modes; public channel or the owner's (private, friends, team); named frequencies saved with the world; redstone control (default low, as 1.7.10); security; frequency and modes kept on the item; 1.7.10 screen and configuration panel; animated frame and starfield core. Looks checked in-game. See [Tesseract](#tesseract) |
 | Item Buffer, Fluid Buffer, Lexicon, Factorizer, Mob Catcher, Heat Sink; Florbs and Morbs | | Planned |
-| Reactant and Enervation dynamos | | Planned |
+| Reactant and Enervation dynamos | `thermalexpansion:dynamo_reactant`, `thermalexpansion:dynamo_enervation` | Done: modern dynamo blocks with 1.12 levels, 40 RF/t base, 1.12 fuels as recipes (`thermalexpansion:reactant_fuel`, `enervation_fuel`) with EMI categories, Enervation drains Redstone Flux items, 1.12 GUI backgrounds; see [Reactant and Enervation Dynamos](#reactant-and-enervation-dynamos). Looks checked in-game |
 | Sponge, Plates, Illuminators, Workbench, Activator, Breaker (1.7.10) | | Planned |
 | Metal tools/armor Tools Complement lacks | | Planned |
 | Elemental fluids and dusts: Blazing Pyrotheum, Gelid Cryotheum, Zephyrean Aerotheum, Tectonic Petrotheum, Primal Mana | fluids `thermalfoundation:<name>` (`_flowing`), blocks `fluid_<name>`, `<name>_bucket`, `dust_<name>` | Done: real fluids with source/flowing blocks and buckets, 1.12 properties, every 1.12 world and entity effect (Aerotheum flows upwards), drowning/fog through Fluid Physics and CoFH's fluid hooks, the 1.12 production chain (crafting, Magma Crucible, Centrifugal Separator, Magmatic Dynamo, Transposer cryotheum fills) and the Thermal Dynamics/kit recipes switched back to them. Mana Dust's recipe and Mana's commented-out transmutations finished by the port. Looks checked in-game ([below](#elemental-fluids-and-dusts)) |
@@ -550,3 +553,26 @@ in `TFLegacyParts`); classes in `cofh.thermalfoundation.fluid`.
   sources and a source spreading into flowing fluid on the floor, inside a windowed Hardened Fluiduct and a Fluid Cell,
   Aerotheum rising in a column, the fog seen from inside each pool, the buckets and dusts in the hotbar, and with EMI
   an information page and the recipes and uses of Cryotheum and Pyrotheum Dust.
+
+### Reactant and Enervation Dynamos
+
+Thermal Expansion 1.12's two dynamos modern Thermal never had, as modern dynamo blocks under `thermalexpansion`.
+
+- **Reactant Dynamo** (`TileDynamoReactant`): one solid reactant plus 100 mB of a fluid fuel per reaction; reactions are
+  `thermalexpansion:reactant_fuel` recipes from 1.12's `reactant.json` and `reactant_elemental.json` (sugar, nether
+  wart, gunpowder, blaze powder, ghast tear with redstone 80,000-150,000 RF or glowstone 100,000-200,000 RF; each
+  elemental dust with the opposite elemental fluid, 400,000 RF, using the port's Thermal Foundation elementals). The
+  manager keeps 1.12's 10,000-200,000,000 RF limits. The slot takes only reactants and the tank only reaction fluids.
+- **Enervation Dynamo** (`TileDynamoEnervation`): `thermalexpansion:enervation_fuel` recipes (redstone dust 64,000 RF,
+  redstone block 640,000 RF; any `#forge:` redstone item via tags) and any item that stores Redstone Flux (CoFH energy
+  items or Team Reborn Energy items), drained in place as in 1.12 (as much as the item gives up per fuel cycle; the
+  energy augments' multiplier does not apply to drained energy, as in 1.12).
+- Both use modern Thermal's dynamo base: 40 RF/t base (1.12 `basePower`), 1.12 levels through the `DYNAMO` profile
+  (40/60/80/100/120 RF/t, 0-4 augment slots, kits, level overlays), throttling, augments (fuel efficiency, output,
+  throttle), redstone control and security. Models are modern `thermal:block/dynamo_base` with textures cut by the port
+  from the 1.12 dynamo texture atlases (top, bottom and side bands, idle and active), and the screens use the 1.12 GUI
+  backgrounds (`textures/gui/dynamo/reactant.png`, `enervation.png`) with the 1.12 element positions.
+- EMI: `thermalexpansion:reactant_fuel` and `thermalexpansion:enervation_fuel` categories (`TEDynamoEmiPlugin`).
+- **Not ported (duplicates):** 1.12's mode augments: the Reactant Dynamo's elemental-only "Isentropic Reactant Chamber"
+  (elemental reactions already run without it) and the Enervation Dynamo's "Disjunctive Extraction" (enchanted items as
+  fuel), which modern Thermal's Disenchantment Dynamo covers. The 1.12 Dynamo "SmallStorage" option is not ported.
