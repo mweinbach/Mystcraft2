@@ -1370,6 +1370,11 @@
       "itemalchemy": 3495,
       "source": "recipe"
     },
+    "thermal:flux_pump": {
+      "projecte": 4984,
+      "itemalchemy": 4967,
+      "source": "recipe"
+    },
     "thermal:flux_saw": {
       "projecte": 14056,
       "itemalchemy": 13999,
@@ -2374,6 +2379,16 @@
     "thermal:rice_seeds": {
       "projecte": 16,
       "itemalchemy": 16,
+      "source": "explicit"
+    },
+    "thermal:rich_phytosoil": {
+      "projecte": 350,
+      "itemalchemy": 350,
+      "source": "recipe"
+    },
+    "thermal:rich_phytosoil_tilled": {
+      "projecte": 350,
+      "itemalchemy": 350,
       "source": "explicit"
     },
     "thermal:rich_slag": {

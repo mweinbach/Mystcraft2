@@ -481,6 +481,10 @@
     "omgourd:carved_pumpkin_24": {
       "like": "minecraft:carved_pumpkin",
       "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "thermal:rich_phytosoil_tilled": {
+      "emc": 350,
+      "why": "Rich Phyto-Soil (350: five Phyto-Soil, two Phytogro and two bone meal make five) tilled with a hoe; it drops itself only with Silk Touch."
     }
   },
   "exclude": {

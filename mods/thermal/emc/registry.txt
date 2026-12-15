@@ -275,6 +275,7 @@ thermal:fluid_tank_creative_augment
 thermal:flux_capacitor
 thermal:flux_drill
 thermal:flux_magnet
+thermal:flux_pump
 thermal:flux_saw
 thermal:frost_melon
 thermal:frost_melon_seeds
@@ -475,6 +476,8 @@ thermal:rf_potato
 thermal:rice
 thermal:rice_block
 thermal:rice_seeds
+thermal:rich_phytosoil
+thermal:rich_phytosoil_tilled
 thermal:rich_slag
 thermal:rich_slag_block
 thermal:rich_slag_bricks

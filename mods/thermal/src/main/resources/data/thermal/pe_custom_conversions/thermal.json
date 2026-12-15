@@ -1339,6 +1339,7 @@
       "thermal:radish_seeds": 16,
       "thermal:rice": 24,
       "thermal:rice_seeds": 16,
+      "thermal:rich_phytosoil_tilled": 350,
       "thermal:rich_slag": 32,
       "thermal:rose_gold_ingot": 1080,
       "thermal:rubber": 53,
