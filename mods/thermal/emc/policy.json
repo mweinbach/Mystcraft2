@@ -433,7 +433,11 @@
     "thermal:potion_cake": "Crafted with potions, whose NBT neither ProjectE nor Item Alchemy can price.",
     "redstone_arsenal:flux_elytra": "Crafted around a vanilla elytra, which ProjectE leaves unvalued; an elytra is a one-per-End-ship trophy, so neither system prices the flux version.",
     "thermaldynamics:cover": "A cover's block lives in its NBT, which ProjectE and Item Alchemy do not price, so one value for every cover would let covers of cheap blocks be sold as dear ones (or the reverse). Covers have no EMC.",
-    "thermalfoundation:creative_conversion_kit": "Creative item with no recipe (1.12 gave it none either); it makes any leveled block creative."
+    "thermalfoundation:creative_conversion_kit": "Creative item with no recipe (1.12 gave it none either); it makes any leveled block creative.",
+    "thermalfoundation:aluminum_*": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/aluminum (c:aluminum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it.",
+    "thermalfoundation:platinum_*": "Thermal Foundation 1.12 equipment of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/platinum (c:platinum_ingots), so its EMC depends on that mod's ingot and no value is shipped for it.",
+    "thermalfoundation:iridium_*": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/iridium (c:iridium_ingots), so its EMC depends on that mod's ingot and no value is shipped for it.",
+    "thermalfoundation:mithril_*": "Thermal Foundation 1.12 equipment (finished by the port: 1.12 left it commented out) of a metal no Thermal module makes: its recipes load only when another mod fills forge:ingots/mithril (c:mithril_ingots), so its EMC depends on that mod's ingot and no value is shipped for it."
   },
   "conversions": [
     {
