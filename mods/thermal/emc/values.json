@@ -2724,19 +2724,13 @@
       "source": "recipe"
     },
     "thermal:upgrade_augment_1": {
-      "projecte": 9474,
-      "itemalchemy": 9454,
-      "source": "recipe"
+      "excluded": "Deprecated Integral Component: no recipe, and it turns into its Thermal Foundation kit in a player's inventory (block levels replace Integral Components)."
     },
     "thermal:upgrade_augment_2": {
-      "projecte": 17294,
-      "itemalchemy": 17274,
-      "source": "recipe"
+      "excluded": "Deprecated Integral Component: no recipe, and it turns into its Thermal Foundation kit in a player's inventory (block levels replace Integral Components)."
     },
     "thermal:upgrade_augment_3": {
-      "projecte": 43576,
-      "itemalchemy": 31142,
-      "source": "recipe"
+      "excluded": "Deprecated Integral Component: no recipe, and it turns into its Thermal Foundation kit in a player's inventory (block levels replace Integral Components)."
     },
     "thermal:watering_can": {
       "projecte": 1280,

@@ -344,7 +344,7 @@ Activator, Breaker) come from the `1.7.10` branch of the same repository. Modern
 | --- | --- | --- |
 | Energy Cells (Basic, Hardened, Reinforced, Signalum, Resonant, Creative) | `thermalexpansion:cell`, frame `thermalexpansion:frame_cell` | Done: 2M RF x 1/4/9/16/25 and 1,000 RF/t x the same, sends from its output sides every tick (default bottom), receive/send limits in the 1.12 GUI, side configuration, redstone control, security, Holding, kits in place (creative: full, sends on every side without draining), level and energy kept on the item, item charge/drain. Looks checked in-game |
 | Upgrade / Conversion / Creative Conversion Kits | `thermalfoundation:*_kit` | Done: 1.12 rules (incremental needs the level below, conversion any lower level), used on any leveled block; grid upgrades behind each kind's UpgradeKitCrafting option (off by default, as 1.12) |
-| Tiered modern machines, dynamos and devices (1.12 machine levels) | modern ids | Planned (next phase) |
+| Tiered modern machines, dynamos and devices (1.12 machine levels) | modern ids (`thermal:machine_*`, `thermal:dynamo_*`, `thermal:charge_bench`, `thermal:device_rock_gen`; every other block or item that took Integral Components) | Done: one block per machine type with 1.12 levels Basic..Resonant (+ Creative, off by default as in 1.12): RF/t, energy storage and transfer x1/1.5/2/2.5/3 and 0/1/2/3/4 augment slots, the same kits upgrade in place, level kept on the item ("Redstone Furnace (Resonant)", 1.12 rarity), 1.12 level overlays on the modern models; Integral Components deprecated (become the level or the kit). See [Machine levels](#machine-levels). Looks checked in-game |
 | Portable Tanks, Caches, Strongboxes, Flux Capacitors, Satchels, Reservoirs | | Planned |
 | Tesseract (1.7.10) | | Planned |
 | Item Buffer, Fluid Buffer, Lexicon, Factorizer, Mob Catcher, Heat Sink; Florbs and Morbs | | Planned |
@@ -361,3 +361,74 @@ Activator, Breaker) come from the `1.7.10` branch of the same repository. Modern
 | `dustCryotheum` (Signalum Upgrade Kit), `dustPyrotheum` (Resonant Upgrade Kit) | Blizz Powder, Blaze Powder until the classic elemental dusts are ported |
 | `blockGlassHardened` | `#thermal:glass/hardened` |
 | Classic cell frames and classic cell recipes (`ClassicCrafting`) | Not ported; the option only stops kits working in the world |
+
+### Machine levels
+
+Thermal Expansion 1.12 kept one block per machine and dynamo with the level in NBT; the port gives modern Thermal's own
+blocks that system instead of adding the 1.12 machine blocks, so there is one block per machine type.
+
+| 1.12 machine | Modern block | Levels |
+| --- | --- | --- |
+| Redstone Furnace, Pulverizer, Sawmill, Induction Smelter, Phytogenic Insolator, Centrifugal Separator, Magma Crucible, Fractionating Still, Alchemical Imbuer | `thermal:machine_furnace`, `_pulverizer`, `_sawmill`, `_smelter`, `_insolator`, `_centrifuge`, `_crucible`, `_refinery`, `_brewer` | 1.12 (Machine) |
+| Compactor | `thermal:machine_press` | 1.12 (Machine) |
+| Fluid Transposer | `thermal:machine_bottler` | 1.12 (Machine) |
+| Glacial Precipitator | `thermal:machine_chiller` | 1.12 (Machine) |
+| Sequential Fabricator | `thermal:machine_crafter` | 1.12 (Machine) |
+| Energetic Infuser | `thermal:charge_bench` | 1.12 (Machine) |
+| Igneous Extruder | `thermal:device_rock_gen` | 1.12 (Machine): the level scales the output rate (1/1.5/2/2.5/3 blocks per cycle, fractions carried over); it takes no augments |
+| (no 1.12 machine) | `thermal:machine_pyrolyzer`, `thermal:machine_crystallizer` | 1.12 (Machine), as modern machines |
+| Arcane Ensorcellator | none in modern Thermal | Ported as a new tiered machine (see its section) |
+| Steam, Magmatic, Compression, Gourmand, Numismatic dynamos | `thermal:dynamo_stirling`, `_magmatic`, `_compression`, `_gourmand`, `_numismatic` | 1.12 (Dynamo) |
+| (no 1.12 dynamo) | `thermal:dynamo_lapidary`, `thermal:dynamo_disenchantment` | 1.12 (Dynamo), as modern dynamos |
+| Reactant, Enervation dynamos | none in modern Thermal | Ported as new tiered dynamos (see their section) |
+
+Per-level stats (1.12 `TileMachineBase`/`TileDynamoBase`: `POWER_SCALING` 100/150/200/250/300 percent, `ENERGY_SCALING`
+100 so RF per operation is unchanged, `NUM_AUGMENTS` 0/1/2/3/4; 1.12 storage was 1,000 x RF/t, so it scales with the
+same factor). The base values stay modern's (configurable per machine), so for example the Redstone Furnace and a
+Magmatic Dynamo:
+
+| Level | Scale | Augment slots | Redstone Furnace RF/t / storage / receive | Magmatic Dynamo RF/t / storage / send |
+| --- | ---: | ---: | --- | --- |
+| Basic | 1x | 0 | 20 / 50,000 / 200 | 40 / 50,000 / 400 |
+| Hardened | 1.5x | 1 | 30 / 75,000 / 300 | 60 / 75,000 / 600 |
+| Reinforced | 2x | 2 | 40 / 100,000 / 400 | 80 / 100,000 / 800 |
+| Signalum | 2.5x | 3 | 50 / 125,000 / 500 | 100 / 125,000 / 1,000 |
+| Resonant | 3x | 4 | 60 / 150,000 / 600 | 120 / 150,000 / 1,200 |
+| Creative | 3x | 4 | never runs out of energy (port addition; 1.12 creative machines only unlocked creative augments) | full output without fuel (port addition) |
+
+- **Where it lives.** `ThermalTiers` profiles (`MACHINE`, `DYNAMO`, `INTEGRAL`) in modern `cofh.thermal.lib.util`; the
+  level is the base-mod attribute, set in `AugmentableBlockEntity#resetAttributes` before any storage is resized, so
+  augments still multiply on top. Augment slots above the level's count accept nothing and are hidden in the screen
+  (the augment tab is gone at Basic, as in 1.12); a slot that still holds an augment stays visible so it can be taken out.
+  `config/thermalexpansion-server.toml` has 1.12's `[Machine]`/`[Dynamo]` options (Upgradable, Creative, ClassicCrafting,
+  UpgradeKitCrafting, CustomAugmentScaling + `AugmentSlots`, CustomPowerScaling + `PowerScaling`) and `[Integral]`.
+- **Items.** `BlockItemAugmentable` implements `IUpgradeableItem`: one item per level in the creative tab and EMI,
+  "Redstone Furnace (Resonant)" with 1.12's rarity, the level's augment slots for the Tinker Bench, kit upgrades in a
+  grid behind UpgradeKitCrafting (off by default, as 1.12). EMI shows kit recipes for every level and an information
+  page per kind (`/info/tiers/machine`, `dynamo`, `integral`).
+- **Looks.** 1.12 drew `machine_overlay_<level>` (coloured corner brackets) over a machine; the port adds that sprite as
+  an extra quad on every face of the modern model (`TierOverlays`, through `ReconfigurableBakedModel`,
+  `DynamoBakedModel` and `UnderlayBakedModel`; on dynamos it is stretched over the shorter faces, and 1.12's
+  dynamo-model overlay layout is not used because modern dynamos have a different model). The Charge Bench and Tinker
+  Bench keep their vanilla-JSON models and show their level only on the item.
+- **Integral Components** (`thermal:upgrade_augment_1/2/3`: Hardened 2x, Reinforced 3x, Resonant 4x; `_4` was never
+  registered) duplicated levels. They stay registered for old worlds but have no recipe, no augment data and are hidden:
+  a loose one becomes `thermalfoundation:hardened_upgrade_kit` / `reinforced_conversion_kit` / `resonant_conversion_kit`
+  in a player's inventory; one installed in a block becomes that block's level (Hardened 1, Reinforced 2, Resonant 4) when
+  the block loads or is placed from an old item; one installed in a tool, minecart or block item becomes the item's level
+  (checked every second in player inventories). A block saved before levels existed also rises until its other
+  augments fit, so no augment is lost. On machines and dynamos the Resonant Integral Component's 4x becomes Resonant's 3x
+  (1.12); everything else keeps its old factor (below).
+- **Other blocks and items that took Integral Components** (devices except the Nullifier, the Tinker Bench, modern
+  Energy and Fluid Cells, the Flux Drill, Saw, Magnet and Capacitor, Fluid Reservoir, Potion Infuser and Quiver,
+  Watering Can, Satchel, Energy and Fluid Minecarts) get levels on the port's `INTEGRAL` mapping: base mod
+  x1/2/3/3.5/4 (the Integral Components' factors, Signalum between), modern slot counts, no Creative. 1.12 devices had
+  no levels (`TileDeviceBase#setLevel` forces 0), so this is not 1.12 behaviour; it keeps one upgrade path instead of
+  two. Placed blocks take kits in the world; tools and minecarts are upgraded with a kit in a crafting grid; their name
+  shows the level once above Basic.
+- **Guidebook.** The Integral Components entry is now "Levels and Upgrade Kits" (same id, so every link still works; the
+  translated copies were removed so Patchouli falls back to the English entry); English pages that listed Integral
+  Components link to it as "Levels (Upgrade Kits)"; the Igneous Extruder and Holding pages give the level figures.
+  Translated pages other than that entry still say "Integral Components".
+- **Gaps.** 1.12's `SmallStorage`, `DisableAutoInput/Output` and level-gated auto-input/output/redstone control are not
+  ported (modern machines have those features at every level).

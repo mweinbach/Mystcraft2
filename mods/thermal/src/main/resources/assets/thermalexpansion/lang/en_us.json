@@ -532,5 +532,16 @@
   "tile.thermalexpansion.storage.tank.name": "Portable Tank",
   "itemGroup.thermalexpansion.creative_tab": "Thermal Expansion: Classic",
   "info.thermalexpansion.emi.leveled": "One block for every level: Upgrade and Conversion Kits raise a placed block in place, and broken blocks keep their level, contents and settings.",
-  "info.thermalexpansion.emi.cell_creative": "always full, sends without draining (Creative Conversion Kit)."
+  "info.thermalexpansion.emi.cell_creative": "always full, sends without draining (Creative Conversion Kit).",
+  "info.thermalexpansion.emi.tiers.machine": "Machines have Thermal Expansion 1.12's levels: Upgrade and Conversion Kits raise a placed machine in place (broken machines keep their level). Each level scales RF/t (speed), energy storage and transfer, and unlocks augment slots:",
+  "info.thermalexpansion.emi.tiers.dynamo": "Dynamos have Thermal Expansion 1.12's levels: Upgrade and Conversion Kits raise a placed dynamo in place (broken dynamos keep their level). Each level scales RF/t generation, energy storage and transfer, and unlocks augment slots:",
+  "info.thermalexpansion.emi.tiers.integral": "These blocks and items took Integral Components, which levels replace: Upgrade and Conversion Kits raise a placed block, or an item in a crafting grid. Each level scales the base attributes like the matching Integral Component (Hardened 2x, Reinforced 3x, Resonant 4x):",
+  "info.thermalexpansion.emi.tiers.augments": "%s augments",
+  "info.thermalexpansion.emi.tiers.creative.machine": "Resonant stats, never runs out of energy (Creative Conversion Kit).",
+  "info.thermalexpansion.emi.tiers.creative.dynamo": "Resonant stats, generates its full output without fuel (Creative Conversion Kit).",
+  "info.thermalexpansion.emi.tiers.creative.integral": "Resonant stats (Creative Conversion Kit).",
+  "info.thermalexpansion.upgrade_augment.deprecated": "Integral Components are replaced by levels. In your inventory this becomes a %s.",
+  "info.thermalexpansion.emi.tiers.header.machine": "Machine levels (power, storage):",
+  "info.thermalexpansion.emi.tiers.header.dynamo": "Dynamo levels (power, storage):",
+  "info.thermalexpansion.emi.tiers.header.integral": "Levels (base attributes):"
 }

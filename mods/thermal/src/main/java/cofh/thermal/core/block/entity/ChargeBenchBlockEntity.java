@@ -53,7 +53,8 @@ public class ChargeBenchBlockEntity extends AugmentableBlockEntity implements IT
         }
         inventory.addSlot(chargeSlot, INTERNAL);
 
-        addAugmentSlots(storageAugments);
+        // Port: 1.12's Energetic Infuser had up to 4 augment slots (at Resonant).
+        addAugmentSlots(Math.max(storageAugments, 4));
         initHandlers();
     }
 
@@ -101,6 +102,13 @@ public class ChargeBenchBlockEntity extends AugmentableBlockEntity implements IT
     }
 
     // region AUGMENTS
+    /** The Charge Bench is 1.12's Energetic Infuser (a machine with levels). */
+    @Override
+    public cofh.thermal.lib.util.ThermalTiers.Profile tierProfile() {
+
+        return cofh.thermal.lib.util.ThermalTiers.MACHINE;
+    }
+
     @Override
     protected Predicate<ItemStack> augValidator() {
 

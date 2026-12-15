@@ -80,6 +80,7 @@ public class SatchelItem extends InventoryContainerItemAugmentable implements IC
 
         numSlots = () -> ThermalCoreConfig.storageAugments;
         augValidator = createAllowValidator(TAG_AUGMENT_TYPE_UPGRADE, TAG_AUGMENT_TYPE_FILTER);
+        tierProfile = cofh.thermal.lib.util.ThermalTiers.INTEGRAL; // Port: took Integral Components; now has levels.
     }
 
     @Override

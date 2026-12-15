@@ -433,7 +433,10 @@
     "thermal:potion_cake": "Crafted with potions, whose NBT neither ProjectE nor Item Alchemy can price.",
     "redstone_arsenal:flux_elytra": "Crafted around a vanilla elytra, which ProjectE leaves unvalued; an elytra is a one-per-End-ship trophy, so neither system prices the flux version.",
     "thermaldynamics:cover": "A cover's block lives in its NBT, which ProjectE and Item Alchemy do not price, so one value for every cover would let covers of cheap blocks be sold as dear ones (or the reverse). Covers have no EMC.",
-    "thermalfoundation:creative_conversion_kit": "Creative item with no recipe (1.12 gave it none either); it makes any leveled block creative."
+    "thermalfoundation:creative_conversion_kit": "Creative item with no recipe (1.12 gave it none either); it makes any leveled block creative.",
+    "thermal:upgrade_augment_1": "Deprecated Integral Component: no recipe, and it turns into its Thermal Foundation kit in a player's inventory (block levels replace Integral Components).",
+    "thermal:upgrade_augment_2": "Deprecated Integral Component: no recipe, and it turns into its Thermal Foundation kit in a player's inventory (block levels replace Integral Components).",
+    "thermal:upgrade_augment_3": "Deprecated Integral Component: no recipe, and it turns into its Thermal Foundation kit in a player's inventory (block levels replace Integral Components)."
   },
   "conversions": [
     {

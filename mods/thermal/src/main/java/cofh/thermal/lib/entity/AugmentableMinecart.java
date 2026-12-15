@@ -2,6 +2,8 @@ package cofh.thermal.lib.entity;
 
 import cofh.core.entity.AbstractMinecartCoFH;
 import cofh.core.item.IAugmentableItem;
+import javax.annotation.Nullable;
+import cofh.thermal.lib.util.ThermalTiers;
 import cofh.core.util.filter.EmptyFilter;
 import cofh.core.util.filter.IFilter;
 import cofh.core.util.filter.IFilterable;
@@ -79,10 +81,12 @@ public abstract class AugmentableMinecart extends AbstractMinecartCoFH implement
 
         CompoundTag nbt = stack.getTag();
         if (nbt != null) {
+            tier = tierProfile() == null ? 0 : Math.max(0, Math.min(ThermalTiers.LEVEL_MAX, nbt.getByte(TAG_TIER)));
             if (nbt.contains(TAG_AUGMENTS)) {
                 inventory.readSlotsUnordered(nbt.getList(TAG_AUGMENTS, TAG_COMPOUND), invSize() - augSize());
             }
         }
+        migrateLegacyAugments();
         updateAugmentState();
 
         return this;
@@ -93,6 +97,9 @@ public abstract class AugmentableMinecart extends AbstractMinecartCoFH implement
 
         CompoundTag nbt = stack.getOrCreateTag();
 
+        if (tierProfile() != null) {
+            nbt.putByte(TAG_TIER, (byte) tier);
+        }
         if (ThermalCoreConfig.keepAugments.get() && augSize() > 0) {
             getItemInv().writeSlotsToNBTUnordered(nbt, TAG_AUGMENTS, invSize() - augSize());
             if (stack.getItem() instanceof IAugmentableItem augmentableItem) {
@@ -109,11 +116,15 @@ public abstract class AugmentableMinecart extends AbstractMinecartCoFH implement
 
         super.readAdditionalSaveData(compound);
 
+        if (tierProfile() != null) {
+            tier = Math.max(0, Math.min(ThermalTiers.LEVEL_MAX, compound.getByte(TAG_TIER)));
+        }
         inventory.read(compound);
 
         if (compound.contains(TAG_AUGMENTS)) {
             inventory.readSlotsUnordered(compound.getList(TAG_AUGMENTS, TAG_COMPOUND), invSize() - augSize());
         }
+        migrateLegacyAugments();
         updateAugmentState();
         filter.read(compound);
     }
@@ -124,10 +135,47 @@ public abstract class AugmentableMinecart extends AbstractMinecartCoFH implement
         super.addAdditionalSaveData(compound);
 
         compound.put(TAG_ENCHANTMENTS, enchantments);
+        if (tierProfile() != null) {
+            compound.putByte(TAG_TIER, (byte) tier);
+        }
 
         inventory.write(compound);
         filter.write(compound);
     }
+
+    // region TIERS
+    /** Port: the cart's level ({@code Level}), from the item it was placed from; Upgrade Kits raise the item. */
+    public static final String TAG_TIER = "Level";
+
+    protected int tier;
+
+    /** Level rules of this cart, or {@code null} for none. */
+    @Nullable
+    public ThermalTiers.Profile tierProfile() {
+
+        return null;
+    }
+
+    public int getTier() {
+
+        return tier;
+    }
+
+    /** Deprecated Integral Components in the augment slots become the cart's level. */
+    protected void migrateLegacyAugments() {
+
+        if (tierProfile() == null) {
+            return;
+        }
+        for (ItemStorageCoFH slot : augments) {
+            int legacy = ThermalTiers.legacyUpgradeLevel(slot.getItemStack());
+            if (legacy >= 0) {
+                tier = Math.max(tier, legacy);
+                slot.setItemStack(ItemStack.EMPTY);
+            }
+        }
+    }
+    // endregion
 
     // region HELPERS
     public int invSize() {
@@ -210,6 +258,10 @@ public abstract class AugmentableMinecart extends AbstractMinecartCoFH implement
     protected void resetAttributes() {
 
         augmentNBT = new CompoundTag();
+        // Port: the cart's level scales it like a base-mod augment.
+        if (tierProfile() != null) {
+            augmentNBT.putFloat(TAG_AUGMENT_BASE_MOD, tierProfile().scale(tier));
+        }
 
         creativeEnergy = false;
         creativeTanks = false;

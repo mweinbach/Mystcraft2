@@ -32,6 +32,7 @@ public class FluidMinecartItem extends AugmentableMinecartItem implements IFluid
     public FluidMinecartItem(Properties builder) {
 
         super(FluidMinecart::new, builder);
+        tierProfile = cofh.thermal.lib.util.ThermalTiers.INTEGRAL; // Port: took Integral Components; now has levels.
         setEnchantability(10);
 
         ProxyUtils.registerColorable(this);

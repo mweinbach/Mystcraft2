@@ -40,7 +40,10 @@ public class AugmentableTileScreen<T extends ContainerCoFH> extends ContainerScr
         addPanel(new SecurityPanel(this, tile, SecurityHelper.getID(player)));
 
         if (menu.getAugmentSlots().size() > 0) {
-            addPanel(new AugmentPanel(this, menu::getNumAugmentSlots, menu.getAugmentSlots()));
+            // Port: a block with levels shows its level's augment slots (none at Basic, as in 1.12).
+            AugmentPanel augmentPanel = new AugmentPanel(this, () -> Math.min(menu.getNumAugmentSlots(), tile.getVisibleAugmentSlots()), menu.getAugmentSlots());
+            augmentPanel.setVisible(() -> tile.getVisibleAugmentSlots() > 0);
+            addPanel(augmentPanel);
         }
         addPanel(new RSControlPanel(this, tile));
 

@@ -48,6 +48,14 @@ public final class ModelData {
         return values.containsKey(property);
     }
 
+    /** A copy of this data with one more value (port addition). */
+    public <T> ModelData with(ModelProperty<T> property, @Nullable T value) {
+
+        Map<ModelProperty<?>, Object> copy = new java.util.IdentityHashMap<>(values);
+        copy.put(property, value);
+        return new ModelData(copy);
+    }
+
     /**
      * Asks the client to rebuild the chunk section holding this block entity, so its model picks up new data.
      */
