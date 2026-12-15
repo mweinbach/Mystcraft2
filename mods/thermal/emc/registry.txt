@@ -257,6 +257,7 @@ thermal:enderium_plate
 thermal:energy_cell
 thermal:energy_cell_frame
 thermal:energy_minecart
+thermal:excavation_beam
 thermal:explosive_grenade
 thermal:fire_grenade
 thermal:fire_tnt
@@ -295,6 +296,7 @@ thermal:green_bean_seeds
 thermal:green_rockwool
 thermal:gunpowder_block
 thermal:gunpowder_mushroom_spores
+thermal:harvest_scythe
 thermal:hazmat_boots
 thermal:hazmat_chestplate
 thermal:hazmat_fabric
@@ -522,6 +524,7 @@ thermal:satchel
 thermal:saw_blade
 thermal:sawdust
 thermal:sawdust_block
+thermal:seed_bag
 thermal:side_config_augment
 thermal:signalum_block
 thermal:signalum_coin
@@ -592,6 +595,8 @@ thermal:tomato
 thermal:tomato_block
 thermal:tomato_sauce
 thermal:tomato_seeds
+thermal:tool_insight_augment
+thermal:tool_smelting_augment
 thermal:tree_oil_bucket
 thermal:underwater_minecart
 thermal:upgrade_augment_1

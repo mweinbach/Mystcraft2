@@ -1282,6 +1282,11 @@
       "itemalchemy": 8428,
       "source": "recipe"
     },
+    "thermal:excavation_beam": {
+      "projecte": 37256,
+      "itemalchemy": 12667,
+      "source": "recipe"
+    },
     "thermal:explosive_grenade": {
       "projecte": 257,
       "itemalchemy": 256,
@@ -1468,6 +1473,11 @@
     "thermal:gunpowder_mushroom_spores": {
       "projecte": 318,
       "itemalchemy": 318,
+      "source": "recipe"
+    },
+    "thermal:harvest_scythe": {
+      "projecte": 12424,
+      "itemalchemy": 12383,
       "source": "recipe"
     },
     "thermal:hazmat_boots": {
@@ -2603,6 +2613,11 @@
       "itemalchemy": 576,
       "source": "recipe"
     },
+    "thermal:seed_bag": {
+      "projecte": 348,
+      "itemalchemy": 348,
+      "source": "recipe"
+    },
     "thermal:side_config_augment": {
       "projecte": 2132,
       "itemalchemy": 2127,
@@ -2952,6 +2967,16 @@
       "projecte": 16,
       "itemalchemy": 16,
       "source": "explicit"
+    },
+    "thermal:tool_insight_augment": {
+      "projecte": 6144,
+      "itemalchemy": 6140,
+      "source": "recipe"
+    },
+    "thermal:tool_smelting_augment": {
+      "projecte": 5760,
+      "itemalchemy": 5756,
+      "source": "recipe"
     },
     "thermal:tree_oil_bucket": {
       "projecte": 768,
