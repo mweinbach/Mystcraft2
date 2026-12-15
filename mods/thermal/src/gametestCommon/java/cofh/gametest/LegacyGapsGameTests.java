@@ -1,6 +1,15 @@
 package cofh.gametest;
 
 import cofh.core.compat.rightclickharvest.RightClickHarvestCompat;
+import cofh.core.item.IMultiModeItem;
+import cofh.lib.api.item.IAreaEffectItem;
+import cofh.core.item.IAugmentableItem;
+import cofh.lib.api.item.IEnergyContainerItem;
+import cofh.thermal.innovation.item.AreaToolModes;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Sheep;
+import java.util.ArrayList;
+import java.util.List;
 import cofh.lib.block.CropBlockPerennial;
 import cofh.lib.block.CropBlockTall;
 import com.mojang.authlib.GameProfile;
@@ -350,6 +359,124 @@ public class LegacyGapsGameTests implements FabricGameTest {
             transaction.commit();
         }
         assertTrue(helper.getBlockState(TARGET).getValue(ComposterBlock.LEVEL) == 0, "Taking the bone meal did not empty the composter");
+        helper.succeed();
+    }
+    // endregion
+
+    // region FLUXBORE / FLUXSAW 1.12 MODES
+    private static Item item(String id) {
+
+        ResourceLocation key = new ResourceLocation(id);
+        assertTrue(Registry.ITEM.containsKey(key), "Missing item " + id);
+        return Registry.ITEM.get(key);
+    }
+
+    /**
+     * A charged tool, with {@code radiusAugments} Area (Radius) augments installed.
+     */
+    private static ItemStack chargedTool(String id, int radiusAugments) {
+
+        ItemStack stack = new ItemStack(item(id));
+        List<ItemStack> augments = new ArrayList<>();
+        for (int i = 0; i < radiusAugments; ++i) {
+            augments.add(new ItemStack(item("thermal:area_radius_augment")));
+        }
+        ((IAugmentableItem) stack.getItem()).updateAugmentState(stack, augments);
+        IEnergyContainerItem energy = (IEnergyContainerItem) stack.getItem();
+        energy.receiveEnergy(stack, energy.getMaxEnergyStored(stack), false);
+        return stack;
+    }
+
+    /**
+     * Fills a 3x3x3 cube at x 0..2, y 1..3, z 2..4 with {@code block}, and returns a survival player at (1, 1, 0)
+     * looking south, straight at the middle of its near face, (1, 2, 2).
+     */
+    private static Player facingCube(GameTestHelper helper, Block block, ItemStack held) {
+
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 2, 2, 3, 4)) {
+            helper.setBlock(pos, block);
+        }
+        Player player = player(helper, new BlockPos(1, 1, 0));
+        BlockPos feet = helper.absolutePos(new BlockPos(1, 1, 0));
+        player.moveTo(feet.getX() + 0.5, feet.getY() + 0.5 - player.getEyeHeight() + 1.0, feet.getZ() + 0.5, 0.0F, 0.0F);
+        player.setItemInHand(InteractionHand.MAIN_HAND, held);
+        return player;
+    }
+
+    private static void assertArea(GameTestHelper helper, List<BlockPos> area, List<BlockPos> expectedRelative, String what) {
+
+        List<BlockPos> expected = expectedRelative.stream().map(helper::absolutePos).toList();
+        assertTrue(area.size() == expected.size() && area.containsAll(expected), what + ": expected " + expected + ", got " + area);
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void fluxboreModeCycleKeepsModernModesAndAddsLegacy(GameTestHelper helper) {
+
+        ItemStack drill = chargedTool("thermal:flux_drill", 0);
+        IMultiModeItem modes = (IMultiModeItem) drill.getItem();
+        assertTrue(modes.getNumModes(drill) == 2, "Without augments the Fluxbore should have Single + Tunnel 1x2, not " + modes.getNumModes(drill) + " modes");
+        drill = chargedTool("thermal:flux_drill", 1);
+        assertTrue(modes.getNumModes(drill) == 4, "With one Area augment: Single, 3x3, Tunnel, 3x3x3, not " + modes.getNumModes(drill) + " modes");
+        assertTrue(AreaToolModes.getKind(0, 1) == AreaToolModes.Kind.AREA && AreaToolModes.getKind(1, 1) == AreaToolModes.Kind.AREA, "The modern modes moved");
+        assertTrue(AreaToolModes.getKind(2, 1) == AreaToolModes.Kind.TUNNEL && AreaToolModes.getKind(3, 1) == AreaToolModes.Kind.CUBE, "The 1.12 modes are not after the modern ones");
+        assertTrue(AreaToolModes.describe(2, 1, false).getString().endsWith("1x2") && AreaToolModes.describe(2, 1, true).getString().endsWith("1x3"), "Tunnel descriptions");
+        helper.succeed();
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void fluxboreTunnelAndCubeAreas(GameTestHelper helper) {
+
+        ItemStack drill = chargedTool("thermal:flux_drill", 1);
+        Player player = facingCube(helper, Blocks.STONE, drill);
+        BlockPos hit = helper.absolutePos(new BlockPos(1, 2, 2));
+        IAreaEffectItem area = (IAreaEffectItem) drill.getItem();
+        IMultiModeItem modes = (IMultiModeItem) drill.getItem();
+
+        modes.setMode(drill, 2);
+        assertArea(helper, area.getAreaEffectBlocks(drill, hit, player), List.of(new BlockPos(1, 1, 2)), "Fluxbore tunnel 1x2");
+        modes.setMode(drill, 3);
+        List<BlockPos> cube = new ArrayList<>();
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 2, 2, 3, 4)) {
+            if (!pos.equals(new BlockPos(1, 2, 2))) {
+                cube.add(pos.immutable());
+            }
+        }
+        assertArea(helper, area.getAreaEffectBlocks(drill, hit, player), cube, "Fluxbore cube 3x3x3");
+        modes.setMode(drill, 1);
+        assertTrue(area.getAreaEffectBlocks(drill, hit, player).size() == 8, "The modern 3x3 mode changed");
+        helper.succeed();
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void fluxsawTunnelArea(GameTestHelper helper) {
+
+        ItemStack saw = chargedTool("thermal:flux_saw", 0);
+        Player player = facingCube(helper, Blocks.OAK_PLANKS, saw);
+        BlockPos hit = helper.absolutePos(new BlockPos(1, 2, 2));
+        ((IMultiModeItem) saw.getItem()).setMode(saw, 1);
+        assertArea(helper, ((IAreaEffectItem) saw.getItem()).getAreaEffectBlocks(saw, hit, player), List.of(new BlockPos(1, 1, 2), new BlockPos(1, 3, 2)), "Fluxsaw tunnel 1x3");
+        helper.succeed();
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void fluxsawShearsSheep(GameTestHelper helper) {
+
+        ItemStack saw = chargedTool("thermal:flux_saw", 0);
+        IEnergyContainerItem energy = (IEnergyContainerItem) saw.getItem();
+        int before = energy.getEnergyStored(saw);
+        Sheep sheep = helper.spawn(EntityType.SHEEP, new BlockPos(1, 2, 1));
+        Player player = player(helper, new BlockPos(1, 2, 3));
+        player.setItemInHand(InteractionHand.MAIN_HAND, saw);
+
+        InteractionResult result = saw.interactLivingEntity(player, sheep, InteractionHand.MAIN_HAND);
+        assertTrue(result.consumesAction(), "The Fluxsaw did not shear the sheep: " + result);
+        assertTrue(sheep.isSheared(), "The sheep was not sheared");
+        assertTrue(energy.getEnergyStored(saw) < before, "Shearing used no energy");
+        assertTrue(saw.interactLivingEntity(player, sheep, InteractionHand.MAIN_HAND) == InteractionResult.PASS, "A sheared sheep was sheared again");
+
+        ItemStack empty = new ItemStack(item("thermal:flux_saw"));
+        Sheep other = helper.spawn(EntityType.SHEEP, new BlockPos(3, 2, 1));
+        assertTrue(empty.interactLivingEntity(player, other, InteractionHand.MAIN_HAND) == InteractionResult.PASS && !other.isSheared(), "An uncharged Fluxsaw sheared");
         helper.succeed();
     }
     // endregion
