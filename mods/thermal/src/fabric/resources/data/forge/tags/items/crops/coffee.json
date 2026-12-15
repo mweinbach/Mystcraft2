@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:coffee",
+    {
+      "id": "#c:crops/coffee",
+      "required": false
+    }
+  ]
+}

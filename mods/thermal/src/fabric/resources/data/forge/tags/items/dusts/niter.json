@@ -5,6 +5,10 @@
     {
       "id": "#c:niter_dusts",
       "required": false
+    },
+    {
+      "id": "#c:saltpeter_dusts",
+      "required": false
     }
   ]
 }

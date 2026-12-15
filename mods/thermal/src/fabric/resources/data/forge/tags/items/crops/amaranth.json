@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:amaranth",
+    {
+      "id": "#c:crops/amaranth",
+      "required": false
+    }
+  ]
+}

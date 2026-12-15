@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:corn_seeds",
+    {
+      "id": "#c:seeds/corn",
+      "required": false
+    }
+  ]
+}

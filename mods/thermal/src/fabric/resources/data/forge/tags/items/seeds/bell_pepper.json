@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:bell_pepper_seeds",
+    {
+      "id": "#c:seeds/bell_pepper",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:eggplant_seeds",
+    {
+      "id": "#c:seeds/eggplant",
+      "required": false
+    }
+  ]
+}
