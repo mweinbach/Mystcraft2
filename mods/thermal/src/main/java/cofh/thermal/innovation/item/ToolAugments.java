@@ -13,6 +13,8 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.ObjIntConsumer;
 
 import static cofh.core.util.helpers.AugmentableHelper.getPropertyWithDefault;
 
@@ -42,6 +44,20 @@ public final class ToolAugments {
      * CoFH Core 1.12 clamped Insight at twice its maximum enchantment level (3).
      */
     public static final int MAX_INSIGHT = 6;
+
+    /**
+     * Test seam: observers told the final experience of every block ({@link net.minecraft.core.BlockPos}) and kill
+     * ({@link net.minecraft.world.entity.LivingEntity}) the augment hooks see. Empty in normal play.
+     */
+    public static final List<ObjIntConsumer<Object>> EXPERIENCE_OBSERVERS = new CopyOnWriteArrayList<>();
+
+    public static int observe(Object context, int experience) {
+
+        for (ObjIntConsumer<Object> observer : EXPERIENCE_OBSERVERS) {
+            observer.accept(context, experience);
+        }
+        return experience;
+    }
 
     private ToolAugments() {
 

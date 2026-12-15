@@ -22,7 +22,8 @@ public abstract class ToolAugmentLivingEntityMixin {
     private int thermal$insightAugment(int experience) {
 
         Player player = lastHurtByPlayer;
-        return player == null ? experience : experience + ToolAugments.insightBonus(player.getMainHandItem(), ((LivingEntity) (Object) this).getRandom());
+        LivingEntity self = (LivingEntity) (Object) this;
+        return ToolAugments.observe(self, player == null ? experience : experience + ToolAugments.insightBonus(player.getMainHandItem(), self.getRandom()));
     }
 
 }

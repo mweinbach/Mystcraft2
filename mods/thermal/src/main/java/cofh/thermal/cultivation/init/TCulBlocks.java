@@ -261,6 +261,8 @@ public class TCulBlocks {
 
         registerBlock(ID_PHYTOSOIL, () -> new ChargedSoilBlock(of(Material.DIRT).randomTicks().strength(0.8F).sound(SoundType.GRAVEL).lightLevel((state) -> state.getValue(CHARGED) > 0 ? 7 : 0)).otherBlock(BLOCKS.getSup(ID_PHYTOSOIL_TILLED)), ID_THERMAL_CULTIVATION);
         registerBlock(ID_PHYTOSOIL_TILLED, () -> new TilledChargedSoilBlock(of(Material.DIRT).randomTicks().strength(0.8F).sound(SoundType.GRAVEL).lightLevel((state) -> state.getValue(CHARGED) > 0 ? 7 : 0)).otherBlock(BLOCKS.getSup(ID_PHYTOSOIL)), ID_THERMAL_CULTIVATION);
+        registerBlock(ID_RICH_PHYTOSOIL, () -> new ChargedSoilBlock(of(Material.DIRT).randomTicks().strength(0.8F).sound(SoundType.GRAVEL).lightLevel((state) -> state.getValue(CHARGED) > 0 ? 7 : 0)).baseBoost(2).otherBlock(BLOCKS.getSup(ID_RICH_PHYTOSOIL_TILLED)), ID_THERMAL_CULTIVATION);
+        registerBlock(ID_RICH_PHYTOSOIL_TILLED, () -> new TilledChargedSoilBlock(of(Material.DIRT).randomTicks().strength(0.8F).sound(SoundType.GRAVEL).lightLevel((state) -> state.getValue(CHARGED) > 0 ? 7 : 0)).baseBoost(2).otherBlock(BLOCKS.getSup(ID_RICH_PHYTOSOIL)), ID_THERMAL_CULTIVATION);
     }
 
     private static void registerAmaranth(String id) {

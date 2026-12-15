@@ -1,12 +1,16 @@
 package cofh.gametest;
 
 import cofh.core.compat.rightclickharvest.RightClickHarvestCompat;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.tags.BlockTags;
+import cofh.thermal.core.block.ChargedSoilBlock;
 import cofh.core.item.IMultiModeItem;
 import cofh.lib.api.item.IAreaEffectItem;
 import cofh.core.item.IAugmentableItem;
 import cofh.lib.api.item.IEnergyContainerItem;
 import cofh.thermal.innovation.item.AreaToolModes;
 import cofh.thermal.innovation.item.ExcavationBeamItem;
+import cofh.thermal.innovation.item.RFPumpItem;
 import cofh.core.reach.ReachHelper;
 import cofh.lib.util.raytracer.RayTracer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -23,7 +27,6 @@ import cofh.thermal.innovation.item.ToolAugments;
 import cofh.core.util.helpers.AugmentDataHelper;
 import cofh.ensorcellation.event.CommonEvents;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.EntityType;
@@ -69,6 +72,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.UUID;
+import java.util.function.ObjIntConsumer;
 
 import static cofh.lib.util.constants.BlockStatePropertiesCoFH.TOP;
 
@@ -516,20 +520,6 @@ public class LegacyGapsGameTests implements FabricGameTest {
         return drill;
     }
 
-    private static int orbs(GameTestHelper helper, BlockPos relative) {
-
-        return orbs(helper, relative, 2);
-    }
-
-    private static int orbs(GameTestHelper helper, BlockPos relative, double range) {
-
-        int total = 0;
-        for (ExperienceOrb orb : helper.getLevel().getEntitiesOfClass(ExperienceOrb.class, new AABB(helper.absolutePos(relative)).inflate(range))) {
-            total += orb.getValue();
-        }
-        return total;
-    }
-
     @GameTest (template = EMPTY_STRUCTURE)
     public void toolAugmentsRegisterAndFitTheFluxbore(GameTestHelper helper) {
 
@@ -575,18 +565,24 @@ public class LegacyGapsGameTests implements FabricGameTest {
         ItemStack drill = drillWith("thermal:" + ToolAugments.ID_TOOL_INSIGHT_AUGMENT, ToolAugments.MAX_INSIGHT);
         player.setItemInHand(InteractionHand.MAIN_HAND, drill);
         assertTrue(ToolAugments.getInsight(drill) == ToolAugments.MAX_INSIGHT, "Six Insight Augments should give Insight " + ToolAugments.MAX_INSIGHT);
+        BlockPos orePos = helper.absolutePos(ore);
+        int[] seen = {-1};
+        ObjIntConsumer<Object> observer = (context, experience) -> {
+            if (orePos.equals(context)) {
+                seen[0] = experience;
+            }
+        };
         Player previous = CommonEvents.BLOCK_BREAKER.get();
         CommonEvents.BLOCK_BREAKER.set(player);
+        ToolAugments.EXPERIENCE_OBSERVERS.add(observer);
         try {
             // Lapis ore drops 2-5 experience; Insight 6 adds 6-24.
-            Block.dropResources(Blocks.LAPIS_ORE.defaultBlockState(), helper.getLevel(), helper.absolutePos(ore), null, player, drill);
+            Block.dropResources(Blocks.LAPIS_ORE.defaultBlockState(), helper.getLevel(), orePos, null, player, drill);
         } finally {
             CommonEvents.BLOCK_BREAKER.set(previous);
+            ToolAugments.EXPERIENCE_OBSERVERS.remove(observer);
         }
-        // Orbs can roll away or merge, so only check that more than lapis ore's own 2-5 arrived; the formula is
-        // checked exactly below.
-        int experience = orbs(helper, ore, 4);
-        assertTrue(experience > 5, "Lapis ore with Insight 6 dropped " + experience + " experience, no more than without Insight");
+        assertTrue(seen[0] >= 2 + 6 && seen[0] <= 5 + 6 + 18, "Lapis ore with Insight 6 dropped " + seen[0] + " experience, not 8-29");
         for (int i = 0; i < 200; ++i) {
             int boosted = ToolAugments.blockExperience(player, 3, helper.getLevel().random);
             assertTrue(boosted >= 3 + 6 && boosted <= 3 + 6 + 18, "Insight 6 turned 3 experience into " + boosted + ", not 9-27");
@@ -601,13 +597,18 @@ public class LegacyGapsGameTests implements FabricGameTest {
         Player player = player(helper, new BlockPos(1, 2, 4));
         player.setItemInHand(InteractionHand.MAIN_HAND, drillWith("thermal:" + ToolAugments.ID_TOOL_INSIGHT_AUGMENT, ToolAugments.MAX_INSIGHT));
         Zombie zombie = helper.spawn(EntityType.ZOMBIE, new BlockPos(1, 2, 1));
-        // No knockback, so the orbs drop where the zombie stood.
-        zombie.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1.0D);
+        int[] seen = {-1};
+        ObjIntConsumer<Object> observer = (context, experience) -> {
+            if (context == zombie) {
+                seen[0] = experience;
+            }
+        };
+        ToolAugments.EXPERIENCE_OBSERVERS.add(observer);
         zombie.hurt(DamageSource.playerAttack(player), 1000.0F);
         helper.runAfterDelay(30, () -> {
-            int experience = orbs(helper, new BlockPos(1, 2, 1), 4);
-            // A zombie gives 5; Insight 6 adds 6-24. Orbs can roll away or merge, so only check for more than 5.
-            assertTrue(experience > 5 && experience <= 29, "A zombie killed with an Insight 6 Fluxbore dropped " + experience + " experience, not 6-29");
+            ToolAugments.EXPERIENCE_OBSERVERS.remove(observer);
+            // The amount dropExperience awards: a zombie gives 5, Insight 6 adds 6-24.
+            assertTrue(seen[0] >= 11 && seen[0] <= 29, "A zombie killed with an Insight 6 Fluxbore dropped " + seen[0] + " experience, not 11-29");
             helper.succeed();
         });
     }
@@ -747,6 +748,114 @@ public class LegacyGapsGameTests implements FabricGameTest {
         assertTrue(item.validAugment(beam, new ItemStack(item("thermal:" + ToolAugments.ID_TOOL_SMELTING_AUGMENT)), List.of()), "The beam refuses the Smelting Augment (1.12 took Smelting)");
         assertTrue(ExcavationBeamItem.getZoom(player) == 0.0F, "Zoom without use");
         helper.succeed();
+    }
+    // endregion
+
+    // region FLUX PUMP
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void fluxPumpPumpsSourcesIntoContainers(GameTestHelper helper) {
+
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 2, 1, 2)) {
+            helper.setBlock(pos, Blocks.WATER);
+        }
+        ItemStack pump = chargedTool("thermal:flux_pump", 1);
+        RFPumpItem item = (RFPumpItem) pump.getItem();
+        IEnergyContainerItem energy = (IEnergyContainerItem) pump.getItem();
+        int before = energy.getEnergyStored(pump);
+        Player player = player(helper, new BlockPos(1, 3, 1));
+        BlockPos center = helper.absolutePos(new BlockPos(1, 1, 1));
+
+        // No container: nothing is pumped (the pump never voids fluid).
+        player.setItemInHand(InteractionHand.MAIN_HAND, pump);
+        item.setMode(pump, 1);
+        assertTrue(item.pump(helper.getLevel(), player, pump, center, Direction.UP) == 0, "The pump took fluid with nowhere to put it");
+        helper.assertBlockPresent(Blocks.WATER, new BlockPos(1, 1, 1));
+
+        // Twelve empty buckets in the off hand take the 3x3 pool.
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.BUCKET, 12));
+        int pumped = item.pump(helper.getLevel(), player, pump, center, Direction.UP);
+        assertTrue(pumped == 9, "Mode 1 (3x3) pumped " + pumped + " sources, not 9");
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 2, 1, 2)) {
+            helper.assertBlockNotPresent(Blocks.WATER, pos);
+        }
+        int water = 0;
+        for (ItemStack stack : player.getInventory().items) {
+            if (stack.is(Items.WATER_BUCKET)) {
+                water += stack.getCount();
+            }
+        }
+        water += player.getOffhandItem().is(Items.WATER_BUCKET) ? player.getOffhandItem().getCount() : 0;
+        assertTrue(water == 9 && player.getOffhandItem().is(Items.BUCKET) && player.getOffhandItem().getCount() == 3, "Expected 9 water buckets and 3 empty buckets left, got " + water + " / " + player.getOffhandItem());
+        assertTrue(before - energy.getEnergyStored(pump) == 9 * RFPumpItem.ENERGY_PER_USE, "Pumping 9 sources should cost " + 9 * RFPumpItem.ENERGY_PER_USE + " RF");
+        assertTrue(item.getNumModes(pump) == 2 && RFPumpItem.getPumpArea(center, Direction.NORTH, 1).stream().allMatch(p -> p.getZ() == center.getZ()), "Side hits should pump on the vertical plane");
+        assertTrue(helper.getLevel().getRecipeManager().byKey(new ResourceLocation("thermal", "flux_pump")).isPresent(), "Missing Flux Pump recipe");
+        helper.succeed();
+    }
+    // endregion
+
+    // region RICH PHYTO-SOIL
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void richPhytosoilIsPhytosoilsNextTier(GameTestHelper helper) {
+
+        ChargedSoilBlock phyto = (ChargedSoilBlock) block("thermal:phytosoil");
+        ChargedSoilBlock rich = (ChargedSoilBlock) block("thermal:rich_phytosoil");
+        ChargedSoilBlock richTilled = (ChargedSoilBlock) block("thermal:rich_phytosoil_tilled");
+        assertTrue(phyto.getBaseBoost() == 1 && rich.getBaseBoost() == 2 && richTilled.getBaseBoost() == 2, "Rich Phyto-Soil should give one growth tick more than Phyto-Soil at every charge");
+        assertTrue(rich.defaultBlockState().is(BlockTags.DIRT), "Rich Phyto-Soil is not dirt");
+        assertTrue(helper.getLevel().getRecipeManager().byKey(new ResourceLocation("thermal", "rich_phytosoil")).isPresent(), "Missing Rich Phyto-Soil recipe");
+
+        // Tilling, planting, charging and drops.
+        BlockPos soil = new BlockPos(1, 1, 1);
+        helper.setBlock(soil, rich);
+        ServerPlayer player = serverPlayer(helper, new BlockPos(1, 2, 3));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_HOE));
+        BlockPos abs = helper.absolutePos(soil);
+        Items.IRON_HOE.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false)));
+        helper.assertBlockPresent(richTilled, soil);
+        assertTrue(Blocks.WHEAT.defaultBlockState().canSurvive(helper.getLevel(), abs.above()), "Wheat cannot grow on Tilled Rich Phyto-Soil");
+        ChargedSoilBlock.charge(helper.getBlockState(soil), helper.getLevel(), abs);
+        assertTrue(helper.getBlockState(soil).getValue(ChargedSoilBlock.CHARGED) == 1, "Rich Phyto-Soil does not take charge");
+        List<ItemStack> drops = Block.getDrops(helper.getBlockState(soil), helper.getLevel(), abs, null);
+        assertTrue(drops.size() == 1 && drops.get(0).is(rich.asItem()), "Tilled Rich Phyto-Soil should drop Rich Phyto-Soil: " + drops);
+        helper.succeed();
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void richPhytosoilGrowsFasterThanPhytosoil(GameTestHelper helper) {
+
+        // Count the random ticks each soil gives the plant above: a sapling counts its own random ticks in its stage.
+        int[] ticks = new int[2];
+        String[] soils = {"thermal:phytosoil", "thermal:rich_phytosoil"};
+        for (int i = 0; i < 2; ++i) {
+            BlockPos soil = new BlockPos(1 + 2 * i, 1, 1);
+            helper.setBlock(soil, block(soils[i]));
+            helper.setBlock(soil.above(), Blocks.BAMBOO_SAPLING);
+            CountingRandom random = new CountingRandom();
+            helper.getBlockState(soil).tick(helper.getLevel(), helper.absolutePos(soil), random);
+            ticks[i] = random.calls;
+        }
+        assertTrue(ticks[1] > ticks[0], "Rich Phyto-Soil gave the plant " + ticks[1] + " random draws, Phyto-Soil " + ticks[0]);
+        helper.succeed();
+    }
+
+    /**
+     * A random source that counts how often a plant's random tick draws from it.
+     */
+    private static final class CountingRandom extends net.minecraft.world.level.levelgen.LegacyRandomSource {
+
+        int calls;
+
+        CountingRandom() {
+
+            super(42L);
+        }
+
+        @Override
+        public int nextInt(int bound) {
+
+            ++calls;
+            return super.nextInt(bound);
+        }
     }
     // endregion
 

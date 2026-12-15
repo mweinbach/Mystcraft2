@@ -75,6 +75,9 @@ public class TCulIDs {
     // region BLOCKS
     public static final String ID_PHYTOSOIL = "phytosoil";
     public static final String ID_PHYTOSOIL_TILLED = "phytosoil_tilled";
+    // Port: Thermal Cultivation 1.12's unimplemented Rich Phyto-Soil, finished as Phyto-Soil's next tier.
+    public static final String ID_RICH_PHYTOSOIL = "rich_phytosoil";
+    public static final String ID_RICH_PHYTOSOIL_TILLED = "rich_phytosoil_tilled";
     // endregion
 
     public static final String ID_WATERING_CAN = "watering_can";

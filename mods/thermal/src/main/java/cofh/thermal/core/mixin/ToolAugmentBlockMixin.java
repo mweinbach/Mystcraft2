@@ -35,7 +35,7 @@ public abstract class ToolAugmentBlockMixin {
     @ModifyVariable (method = "popExperience", at = @At ("HEAD"), argsOnly = true)
     private int thermal$insightAugment(int amount, ServerLevel level, BlockPos pos) {
 
-        return ToolAugments.blockExperience(CommonEvents.BLOCK_BREAKER.get(), amount, level.random);
+        return ToolAugments.observe(pos.immutable(), ToolAugments.blockExperience(CommonEvents.BLOCK_BREAKER.get(), amount, level.random));
     }
 
 }
