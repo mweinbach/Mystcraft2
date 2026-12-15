@@ -7,6 +7,17 @@ import com.mojang.authlib.GameProfile;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.ComposterBlock;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.phys.AABB;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -216,6 +227,129 @@ public class LegacyGapsGameTests implements FabricGameTest {
         assertTrue(helper.getBlockState(wheatPos).equals(Blocks.WHEAT.defaultBlockState()), "The clicked wheat was not replanted: " + helper.getBlockState(wheatPos));
         assertTrue(helper.getBlockState(otherWheat).equals(Blocks.WHEAT.defaultBlockState()), "Right Click Harvest's radius harvest did not run: " + helper.getBlockState(otherWheat));
         assertTrue(helper.getBlockState(tomatoPos).equals(mature(tomato)), "Right Click Harvest's radius harvest touched the blacklisted tomato: " + helper.getBlockState(tomatoPos));
+        helper.succeed();
+    }
+    // endregion
+
+    // region CAPABLE CAULDRONS / COMPOSTERS
+    private static final BlockPos DISPENSER = new BlockPos(1, 2, 1);
+    private static final BlockPos TARGET = new BlockPos(2, 2, 1);
+
+    /**
+     * A dispenser at {@link #DISPENSER} facing east (towards {@link #TARGET}) holding {@code contents}, fired by a
+     * redstone block placed behind it.
+     */
+    private static DispenserBlockEntity fireDispenser(GameTestHelper helper, ItemStack... contents) {
+
+        helper.setBlock(DISPENSER, Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, Direction.EAST));
+        DispenserBlockEntity dispenser = (DispenserBlockEntity) helper.getBlockEntity(DISPENSER);
+        for (int i = 0; i < contents.length; ++i) {
+            dispenser.setItem(i, contents[i]);
+        }
+        helper.setBlock(DISPENSER.west(), Blocks.REDSTONE_BLOCK);
+        return dispenser;
+    }
+
+    private static int count(DispenserBlockEntity dispenser, Item item) {
+
+        int count = 0;
+        for (int i = 0; i < dispenser.getContainerSize(); ++i) {
+            if (dispenser.getItem(i).is(item)) {
+                count += dispenser.getItem(i).getCount();
+            }
+        }
+        return count;
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void capableDispenserFillsBucketFromFullCauldron(GameTestHelper helper) {
+
+        helper.setBlock(TARGET, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
+        DispenserBlockEntity dispenser = fireDispenser(helper, new ItemStack(Items.BUCKET, 2));
+        helper.runAfterDelay(8, () -> {
+            assertTrue(helper.getBlockState(TARGET).is(Blocks.CAULDRON), "The full water cauldron was not emptied: " + helper.getBlockState(TARGET));
+            assertTrue(count(dispenser, Items.WATER_BUCKET) == 1 && count(dispenser, Items.BUCKET) == 1, "The dispenser should hold 1 water bucket and 1 bucket");
+            helper.succeed();
+        });
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void capableDispenserEmptiesBucketIntoCauldron(GameTestHelper helper) {
+
+        helper.setBlock(TARGET, Blocks.CAULDRON);
+        DispenserBlockEntity dispenser = fireDispenser(helper, new ItemStack(Items.LAVA_BUCKET));
+        helper.runAfterDelay(8, () -> {
+            assertTrue(helper.getBlockState(TARGET).is(Blocks.LAVA_CAULDRON), "The lava bucket was not emptied into the cauldron: " + helper.getBlockState(TARGET));
+            assertTrue(count(dispenser, Items.BUCKET) == 1 && count(dispenser, Items.LAVA_BUCKET) == 0, "The dispenser should hold the empty bucket");
+            helper.succeed();
+        });
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void capableDispenserLeavesPartialCauldron(GameTestHelper helper) {
+
+        BlockState partial = Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 1);
+        helper.setBlock(TARGET, partial);
+        fireDispenser(helper, new ItemStack(Items.WATER_BUCKET));
+        helper.runAfterDelay(8, () -> {
+            assertTrue(helper.getBlockState(TARGET).equals(partial), "Only whole buckets move: the 1/3 cauldron changed to " + helper.getBlockState(TARGET));
+            helper.succeed();
+        });
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void capableDispenserKeepsVanillaBucketPlacement(GameTestHelper helper) {
+
+        DispenserBlockEntity dispenser = fireDispenser(helper, new ItemStack(Items.WATER_BUCKET));
+        helper.runAfterDelay(8, () -> {
+            assertTrue(helper.getBlockState(TARGET).getFluidState().isSource(), "Without a cauldron the dispenser no longer places water: " + helper.getBlockState(TARGET));
+            assertTrue(count(dispenser, Items.BUCKET) == 1, "Vanilla's placement should leave an empty bucket");
+            helper.succeed();
+        });
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void capableDispenserComposts(GameTestHelper helper) {
+
+        helper.setBlock(TARGET, Blocks.COMPOSTER);
+        DispenserBlockEntity dispenser = fireDispenser(helper, new ItemStack(Items.PUMPKIN_PIE, 2));
+        helper.runAfterDelay(8, () -> {
+            assertTrue(helper.getBlockState(TARGET).getValue(ComposterBlock.LEVEL) == 1, "A pumpkin pie (100 %) did not raise the composter to level 1: " + helper.getBlockState(TARGET));
+            assertTrue(count(dispenser, Items.PUMPKIN_PIE) == 1, "The dispenser should have used one pie");
+            helper.succeed();
+        });
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void capableDispenserKeepsItemForFullComposter(GameTestHelper helper) {
+
+        BlockState full = Blocks.COMPOSTER.defaultBlockState().setValue(ComposterBlock.LEVEL, 7);
+        helper.setBlock(TARGET, full);
+        DispenserBlockEntity dispenser = fireDispenser(helper, new ItemStack(Items.PUMPKIN_PIE));
+        helper.runAfterDelay(8, () -> {
+            assertTrue(count(dispenser, Items.PUMPKIN_PIE) == 1, "A full composter should leave the pie in the dispenser");
+            assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(DISPENSER)).inflate(3)).isEmpty(), "The pie was thrown out");
+            helper.succeed();
+        });
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void capableComposterSidesGiveBoneMeal(GameTestHelper helper) {
+
+        BlockPos pos = helper.absolutePos(TARGET);
+        helper.setBlock(TARGET, Blocks.COMPOSTER.defaultBlockState().setValue(ComposterBlock.LEVEL, ComposterBlock.READY));
+        Storage<ItemVariant> side = ItemStorage.SIDED.find(helper.getLevel(), pos, Direction.NORTH);
+        Storage<ItemVariant> bottom = ItemStorage.SIDED.find(helper.getLevel(), pos, Direction.DOWN);
+        Storage<ItemVariant> top = ItemStorage.SIDED.find(helper.getLevel(), pos, Direction.UP);
+        assertTrue(side != null && side == bottom, "A composter side should expose Fabric's bottom (bone meal) storage");
+        try (Transaction transaction = Transaction.openOuter()) {
+            assertTrue(top.extract(ItemVariant.of(Items.BONE_MEAL), 1, transaction) == 0, "Fabric's top storage changed: bone meal came out of the top");
+        }
+        try (Transaction transaction = Transaction.openOuter()) {
+            assertTrue(side.extract(ItemVariant.of(Items.BONE_MEAL), 1, transaction) == 1, "No bone meal from the composter's side");
+            transaction.commit();
+        }
+        assertTrue(helper.getBlockState(TARGET).getValue(ComposterBlock.LEVEL) == 0, "Taking the bone meal did not empty the composter");
         helper.succeed();
     }
     // endregion
