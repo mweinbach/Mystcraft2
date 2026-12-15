@@ -8,7 +8,7 @@
   "thermaldynamics:energy_duct_resonant_empty": 1493,
   "thermaldynamics:energy_duct_signalum": 750,
   "thermaldynamics:energy_duct_signalum_empty": 622,
-  "thermaldynamics:energy_duct_super": 9322,
+  "thermaldynamics:energy_duct_super": 9321,
   "thermaldynamics:energy_duct_super_empty": 7721,
   "thermaldynamics:filter_basic": 296,
   "thermaldynamics:filter_hardened": 332,
@@ -48,8 +48,8 @@
   "thermaldynamics:servo_resonant": 2481,
   "thermaldynamics:servo_signalum": 339,
   "thermaldynamics:structure_duct": 51,
-  "thermaldynamics:transport_duct_basic": 1123,
+  "thermaldynamics:transport_duct_basic": 729,
   "thermaldynamics:transport_duct_frame": 355,
-  "thermaldynamics:transport_duct_linking": 5219,
+  "thermaldynamics:transport_duct_linking": 4825,
   "thermaldynamics:transport_duct_long_range": 254
 }

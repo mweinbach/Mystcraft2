@@ -1,0 +1,19 @@
+{
+  "type": "thermal:bottler",
+  "ingredients": [
+    {
+      "tag": "forge:dusts/cryotheum"
+    },
+    {
+      "fluid": "thermal:glowstone",
+      "amount": 1000
+    }
+  ],
+  "result": [
+    {
+      "item": "minecraft:glowstone_dust",
+      "count": 4
+    }
+  ],
+  "energy": 400
+}

@@ -2811,9 +2811,9 @@
       "source": "recipe"
     },
     "thermaldynamics:energy_duct_super": {
-      "projecte": 10633,
-      "itemalchemy": 9322,
-      "source": "recipe"
+      "projecte": 10632,
+      "itemalchemy": 9321,
+      "source": "explicit"
     },
     "thermaldynamics:energy_duct_super_empty": {
       "projecte": 9032,
@@ -3011,9 +3011,9 @@
       "source": "recipe"
     },
     "thermaldynamics:transport_duct_basic": {
-      "projecte": 1192,
-      "itemalchemy": 1123,
-      "source": "recipe"
+      "projecte": 798,
+      "itemalchemy": 729,
+      "source": "explicit"
     },
     "thermaldynamics:transport_duct_frame": {
       "projecte": 424,
@@ -3021,8 +3021,8 @@
       "source": "recipe"
     },
     "thermaldynamics:transport_duct_linking": {
-      "projecte": 5288,
-      "itemalchemy": 5219,
+      "projecte": 4894,
+      "itemalchemy": 4825,
       "source": "explicit"
     },
     "thermaldynamics:transport_duct_long_range": {
@@ -3040,13 +3040,99 @@
       "itemalchemy": 2020,
       "source": "recipe"
     },
+    "thermalexpansion:frame_cell_hardened": {
+      "excluded": "1.12 classic-crafting cell frame: its recipes load only with the ClassicCrafting option (off by default), so it has no default recipe to price it."
+    },
+    "thermalexpansion:frame_cell_reinforced": {
+      "excluded": "1.12 classic-crafting cell frame: its recipes load only with the ClassicCrafting option (off by default), so it has no default recipe to price it."
+    },
+    "thermalexpansion:frame_cell_reinforced_filled": {
+      "excluded": "1.12 classic-crafting cell frame: its recipes load only with the ClassicCrafting option (off by default), so it has no default recipe to price it."
+    },
+    "thermalexpansion:frame_cell_resonant": {
+      "excluded": "1.12 classic-crafting cell frame: its recipes load only with the ClassicCrafting option (off by default), so it has no default recipe to price it."
+    },
+    "thermalexpansion:frame_cell_resonant_filled": {
+      "excluded": "1.12 classic-crafting cell frame: its recipes load only with the ClassicCrafting option (off by default), so it has no default recipe to price it."
+    },
+    "thermalexpansion:frame_cell_signalum": {
+      "excluded": "1.12 classic-crafting cell frame: its recipes load only with the ClassicCrafting option (off by default), so it has no default recipe to price it."
+    },
+    "thermalexpansion:frame_cell_signalum_filled": {
+      "excluded": "1.12 classic-crafting cell frame: its recipes load only with the ClassicCrafting option (off by default), so it has no default recipe to price it."
+    },
+    "thermalexpansion:frame_tesseract_empty": {
+      "projecte": 31452,
+      "itemalchemy": 12756,
+      "source": "recipe"
+    },
+    "thermalexpansion:frame_tesseract_full": {
+      "projecte": 35548,
+      "itemalchemy": 16852,
+      "source": "conversion tesseract_frame_fill"
+    },
+    "thermalexpansion:tesseract": {
+      "projecte": 37960,
+      "itemalchemy": 19264,
+      "source": "recipe"
+    },
+    "thermalfoundation:aerotheum_bucket": {
+      "projecte": 4512,
+      "itemalchemy": 4512,
+      "source": "conversion aerotheum_bucket"
+    },
     "thermalfoundation:creative_conversion_kit": {
       "excluded": "Creative item with no recipe (1.12 gave it none either); it makes any leveled block creative."
+    },
+    "thermalfoundation:cryotheum_bucket": {
+      "projecte": 3968,
+      "itemalchemy": 3968,
+      "source": "conversion cryotheum_bucket"
+    },
+    "thermalfoundation:dust_aerotheum": {
+      "projecte": 936,
+      "itemalchemy": 936,
+      "source": "recipe"
+    },
+    "thermalfoundation:dust_cryotheum": {
+      "projecte": 800,
+      "itemalchemy": 800,
+      "source": "recipe"
+    },
+    "thermalfoundation:dust_mana": {
+      "projecte": 4328,
+      "itemalchemy": 3944,
+      "source": "recipe"
+    },
+    "thermalfoundation:dust_petrotheum": {
+      "projecte": 832,
+      "itemalchemy": 832,
+      "source": "recipe"
+    },
+    "thermalfoundation:dust_pyrotheum": {
+      "projecte": 896,
+      "itemalchemy": 512,
+      "source": "recipe"
     },
     "thermalfoundation:hardened_upgrade_kit": {
       "projecte": 1676,
       "itemalchemy": 1676,
       "source": "recipe"
+    },
+    "thermalfoundation:mana_bucket": {
+      "projecte": 18080,
+      "itemalchemy": 16544,
+      "source": "conversion mana_bucket"
+    },
+    "thermalfoundation:petrotheum_bucket": {
+      "projecte": 4096,
+      "itemalchemy": 4096,
+      "source": "conversion petrotheum_bucket"
+    },
+    "thermalfoundation:pyrotheum_bucket": {
+      "projecte": 4352,
+      "itemalchemy": 2816,
+      "source": "conversion pyrotheum_bucket"
     },
     "thermalfoundation:reinforced_conversion_kit": {
       "projecte": 9418,
@@ -3059,23 +3145,23 @@
       "source": "recipe"
     },
     "thermalfoundation:resonant_conversion_kit": {
-      "projecte": 42478,
-      "itemalchemy": 29296,
+      "projecte": 42798,
+      "itemalchemy": 29616,
       "source": "recipe"
     },
     "thermalfoundation:resonant_upgrade_kit": {
-      "projecte": 25332,
-      "itemalchemy": 12288,
+      "projecte": 25588,
+      "itemalchemy": 12544,
       "source": "recipe"
     },
     "thermalfoundation:signalum_conversion_kit": {
-      "projecte": 17146,
-      "itemalchemy": 17008,
+      "projecte": 17210,
+      "itemalchemy": 17072,
       "source": "recipe"
     },
     "thermalfoundation:signalum_upgrade_kit": {
-      "projecte": 7728,
-      "itemalchemy": 7728,
+      "projecte": 7792,
+      "itemalchemy": 7792,
       "source": "recipe"
     },
     "tools_complement:bronze_axe": {

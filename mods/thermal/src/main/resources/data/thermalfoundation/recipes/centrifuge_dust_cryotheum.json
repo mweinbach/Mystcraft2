@@ -1,0 +1,20 @@
+{
+  "type": "thermal:centrifuge",
+  "ingredient": {
+    "tag": "forge:dusts/cryotheum",
+    "count": 2
+  },
+  "result": [
+    {
+      "item": "thermal:blizz_powder",
+      "count": 2
+    },
+    {
+      "item": "minecraft:snowball"
+    },
+    {
+      "item": "minecraft:redstone"
+    }
+  ],
+  "energy": 2000
+}

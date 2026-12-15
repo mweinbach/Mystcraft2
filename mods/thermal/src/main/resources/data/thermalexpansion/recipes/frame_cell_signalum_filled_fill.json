@@ -1,0 +1,24 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermalexpansion:config",
+      "option": "CellClassicCrafting"
+    }
+  ],
+  "type": "thermal:bottler",
+  "ingredients": [
+    {
+      "item": "thermalexpansion:frame_cell_signalum"
+    },
+    {
+      "fluid": "thermal:redstone",
+      "amount": 4000
+    }
+  ],
+  "result": [
+    {
+      "item": "thermalexpansion:frame_cell_signalum_filled"
+    }
+  ],
+  "energy": 16000
+}

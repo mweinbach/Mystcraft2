@@ -1,0 +1,13 @@
+{
+  "type": "thermal:crucible",
+  "ingredient": {
+    "tag": "forge:dusts/mana"
+  },
+  "result": [
+    {
+      "fluid": "thermalfoundation:mana",
+      "amount": 250
+    }
+  ],
+  "energy": 8000
+}

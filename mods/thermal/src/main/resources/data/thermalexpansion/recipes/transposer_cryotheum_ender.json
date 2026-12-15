@@ -1,0 +1,19 @@
+{
+  "type": "thermal:bottler",
+  "ingredients": [
+    {
+      "tag": "forge:dusts/cryotheum"
+    },
+    {
+      "fluid": "thermal:ender",
+      "amount": 1000
+    }
+  ],
+  "result": [
+    {
+      "item": "minecraft:ender_pearl",
+      "count": 4
+    }
+  ],
+  "energy": 400
+}

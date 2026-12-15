@@ -67,6 +67,7 @@ public final class TFLegacyItems {
             }
         });
         net.minecraft.core.Registry.register(net.minecraft.core.Registry.RECIPE_SERIALIZER, new ResourceLocation(ThermalFoundationLegacy.MOD_ID, "upgrade_kit_crafting"), cofh.thermalfoundation.crafting.UpgradeKitRecipe.SERIALIZER);
+        net.minecraft.core.Registry.register(net.minecraft.core.Registry.RECIPE_SERIALIZER, new ResourceLocation(ThermalFoundationLegacy.MOD_ID, "shaped_upgrade"), cofh.thermalfoundation.crafting.ShapedUpgradeRecipe.SERIALIZER);
         ThermalFoundationLegacy.addPart(new ThermalFoundationLegacy.Part() {
 
             @Override

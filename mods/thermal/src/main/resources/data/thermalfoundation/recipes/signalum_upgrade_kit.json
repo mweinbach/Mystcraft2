@@ -7,7 +7,7 @@
   ],
   "key": {
     "D": {
-      "item": "thermal:blizz_powder"
+      "tag": "forge:dusts/cryotheum"
     },
     "G": {
       "tag": "forge:gears/electrum"

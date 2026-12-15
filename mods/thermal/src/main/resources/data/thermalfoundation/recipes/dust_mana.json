@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "tag": "forge:dusts/pyrotheum"
+    },
+    {
+      "tag": "forge:dusts/cryotheum"
+    },
+    {
+      "tag": "forge:dusts/aerotheum"
+    },
+    {
+      "tag": "forge:dusts/petrotheum"
+    },
+    {
+      "tag": "forge:gems/lapis"
+    }
+  ],
+  "result": {
+    "item": "thermalfoundation:dust_mana"
+  }
+}

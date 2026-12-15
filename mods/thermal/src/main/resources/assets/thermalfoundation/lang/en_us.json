@@ -615,5 +615,21 @@
   "tile.thermalfoundation.storage.steel.name": "Block of Steel",
   "tile.thermalfoundation.storage.tin.name": "Block of Tin",
   "itemGroup.thermalfoundation.utils": "Thermal Foundation: Classic Utilities",
-  "info.thermalfoundation.emi.kits": "Use a kit on a placed block (sneaking is not needed). Where a block kind's UpgradeKitCrafting option is on, kits also work in a crafting grid."
+  "info.thermalfoundation.emi.kits": "Use a kit on a placed block (sneaking is not needed). Where a block kind's UpgradeKitCrafting option is on, kits also work in a crafting grid.",
+  "item.thermalfoundation.bucket.name": "%s Bucket",
+  "info.thermalfoundation.fluid.pyrotheum": "Ignites flammable neighbours and puts fire on solid ones. Bakes cobblestone and ice to stone, sand to glass, clay to terracotta, water to stone, grass to dirt; melts snow; cobblestone stairs become stone brick stairs.",
+  "info.thermalfoundation.fluid.pyrotheum.entities": "Slows and burns entities that touch it (not fire-immune ones); creepers explode. Sources sink through their own flow and into flammable blocks below.",
+  "info.thermalfoundation.fluid.pyrotheum.source": "Magma Crucible: one Pyrotheum Dust (blaze powder, redstone, sulfur) makes 250 mB. Magmatic Dynamo fuel: 2,000,000 RF per bucket.",
+  "info.thermalfoundation.fluid.cryotheum": "Freezes water (sources to ice, flowing to snow) and lava (sources to obsidian, flowing to stone), withers grass, leaves and plants, puts out fire and snows on top of solid blocks.",
+  "info.thermalfoundation.fluid.cryotheum.entities": "Slows, extinguishes and chills entities. Zombies and creepers become snow golems; Blizzes and snow golems are healed; Blazes take heavy damage. Sources sink through their own flow.",
+  "info.thermalfoundation.fluid.cryotheum.source": "Magma Crucible: one Cryotheum Dust (blizz powder, redstone, snowball) makes 250 mB. Fills the Cryo-Stabilized Fluxduct; freezes fluids in the Fluid Encapsulator.",
+  "info.thermalfoundation.fluid.aerotheum": "Lighter than air: flows upwards and spreads under ceilings. Sources float up through it and dissipate high in the world (above y 120 by default).",
+  "info.thermalfoundation.fluid.aerotheum.entities": "Living entities that touch it are slowed, fall gently and levitate; projectiles are sent astray. Entities do not swim or drown in it.",
+  "info.thermalfoundation.fluid.aerotheum.source": "Magma Crucible: one Aerotheum Dust (blitz powder, redstone, niter) makes 250 mB. Treats the Viaduct.",
+  "info.thermalfoundation.fluid.petrotheum": "Breaks neighbouring stone, cobblestone and stone bricks down to gravel (the Extreme option breaks any stone block).",
+  "info.thermalfoundation.fluid.petrotheum.entities": "Gives living entities that touch it Haste. Sources sink through their own flow.",
+  "info.thermalfoundation.fluid.petrotheum.source": "Magma Crucible: one Petrotheum Dust (basalz powder, redstone, obsidian dust or obsidian) makes 250 mB.",
+  "info.thermalfoundation.fluid.mana": "Transmutes neighbours: dirt to grass, coarse dirt to podzol, glass to sand, farmland to mycelium, redstone ore lit, lapis ore to lapis, lead to gold, and more; else leaves snow or fire on solid blocks.",
+  "info.thermalfoundation.fluid.mana.entities": "Gives a full redstone signal. Now and then teleports entities that touch it. Sources sink through their own flow.",
+  "info.thermalfoundation.fluid.mana.source": "Magma Crucible: one Mana Dust makes 250 mB. Mana Dust: one of each elemental dust and lapis lazuli (finished by the port; 1.12 had no recipe)."
 }

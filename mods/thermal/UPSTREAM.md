@@ -289,6 +289,25 @@ namespaces). Adaptations shared by every part:
   `IUpgradeableItem` gained `hasLevels`/`allowsCreative`; the legacy EMI plugin hides the deprecated items and skips
   creative kit recipes where Creative is off.
 - **Recipes** come from `scripts/generate_legacy_recipes.py`, one module per part in `scripts/legacy_recipes/`.
+- **Tesseract (1.7.10).** `TileTesseract` extends modern `AugmentableBlockEntity` (security, redstone control,
+  panels) with default redstone mode low; CoFH Lib's `EnderRegistry`/`ServerEnderChannelRegistry` became
+  `TesseractRegistry` (loaded Tesseracts, a global recursion guard) and `TesseractFrequencies` (world saved data);
+  `RegistryEnderAttuned.Packet` and the tile info packets became `network/TesseractPackets` (checked against the open
+  screen). The Tesseract registers its own Fabric storages for its block entity type and sends inside the caller's
+  transaction instead of buffering; its cofh.lib handlers wrap a transaction (or, in a close callback, defer to the
+  next tick). Frames are items; `RenderTesseract`/`RenderTesseractStarfield` are a renderer API model and an end-portal
+  block entity renderer; `GuiTesseract` uses vanilla text fields on the 1.7.10 background.
+
+- **Elemental fluids** (`TFFluids`, `BlockFluidPyrotheum`/`Cryotheum`/`Aerotheum`/`Petrotheum`/`Mana`, CoFH Core's
+  `BlockFluidCore`/`BlockFluidInteractive`) are `cofh.thermalfoundation.fluid`: CoFH's modern `FluidCoFH`/
+  `FlowingFluidCoFH`/`FluidAttributes` instead of Forge fluids, the block effects in the fluid's scheduled tick (1.12
+  `updateTick`), `onEntityCollidedWithBlock` in `entityInside`, `getWeakPower` in `getSignal`. Forge's
+  `isEntityInsideMaterial`/drowning became Fluid Physics properties (new `FluidAttributes.Properties#entityPhysics`
+  to leave Aerotheum out); `canDisplace` became a `canSpreadTo` override; Aerotheum's upward `BlockFluidClassic` flow
+  is its own mirror of vanilla's flow; the interaction tables use 1.19 blocks (tags for leaves); the
+  `DamageHelper` sources are `Elementals`; the 1.12 options are `[Fluid.<Name>]` in `thermalexpansion-server.toml`.
+  Forge's face-sensitive fire hooks (`isFlammable`, `getFireSpreadSpeed`, `isFireSource`) are not reproduced. The
+  dusts (`ItemMaterial` 1024-1028) are items `dust_<name>`; buckets replace Forge's universal bucket.
 
 ## Thermal Dynamics 1.12
 
