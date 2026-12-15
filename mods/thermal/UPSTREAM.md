@@ -269,6 +269,16 @@ namespaces). Adaptations shared by every part:
   `render/CellModel` (Fabric renderer API); `GuiCell` keeps the 1.12 background and layout on cofh.core panels.
 - **Lang.** The 1.12 `.lang` files are copied verbatim (1.12 keys) to JSON; blocks and items return their 1.12 key.
 - **Recipes** come from `scripts/generate_legacy_recipes.py`, one module per part in `scripts/legacy_recipes/`.
+- **Elemental fluids** (`TFFluids`, `BlockFluidPyrotheum`/`Cryotheum`/`Aerotheum`/`Petrotheum`/`Mana`, CoFH Core's
+  `BlockFluidCore`/`BlockFluidInteractive`) are `cofh.thermalfoundation.fluid`: CoFH's modern `FluidCoFH`/
+  `FlowingFluidCoFH`/`FluidAttributes` instead of Forge fluids, the block effects in the fluid's scheduled tick (1.12
+  `updateTick`), `onEntityCollidedWithBlock` in `entityInside`, `getWeakPower` in `getSignal`. Forge's
+  `isEntityInsideMaterial`/drowning became Fluid Physics properties (new `FluidAttributes.Properties#entityPhysics`
+  to leave Aerotheum out); `canDisplace` became a `canSpreadTo` override; Aerotheum's upward `BlockFluidClassic` flow
+  is its own mirror of vanilla's flow; the interaction tables use 1.19 blocks (tags for leaves); the
+  `DamageHelper` sources are `Elementals`; the 1.12 options are `[Fluid.<Name>]` in `thermalexpansion-server.toml`.
+  Forge's face-sensitive fire hooks (`isFlammable`, `getFireSpreadSpeed`, `isFireSource`) are not reproduced. The
+  dusts (`ItemMaterial` 1024-1028) are items `dust_<name>`; buckets replace Forge's universal bucket.
 
 ## Thermal Dynamics 1.12
 

@@ -92,7 +92,9 @@ Foundation, with blocks 1.12 dropped taken from the 1.7.10 branch of the same re
 
 Their code is © Team CoFH under the "Don't Be a Jerk" license; their art, sounds and translations (block, item and
 GUI textures, sounds, `.lang` files) are © Team CoFH under Creative Commons Attribution-NonCommercial-ShareAlike 4.0
-(https://creativecommons.org/licenses/by-nc-sa/4.0/). Only Team CoFH's official repositories were used.
+(https://creativecommons.org/licenses/by-nc-sa/4.0/). Only Team CoFH's official repositories were used. The
+elemental fluid bucket icons (`textures/item/bucket`) were composited by the port from modern Thermal's redstone bucket
+and the 1.12 fluid textures, under the same terms.
 
 As with Thermal Dynamics 1.12, this legacy code was added at the repository owner's request under the permission
 arrangement recorded above, which was reported for porting the Thermal Series to Fabric. The repository owner should
