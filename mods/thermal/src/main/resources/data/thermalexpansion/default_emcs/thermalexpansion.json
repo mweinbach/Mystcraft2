@@ -1,4 +1,7 @@
 {
   "thermalexpansion:cell": 5271,
-  "thermalexpansion:frame_cell": 2020
+  "thermalexpansion:frame_cell": 2020,
+  "thermalexpansion:frame_tesseract_empty": 12756,
+  "thermalexpansion:frame_tesseract_full": 16852,
+  "thermalexpansion:tesseract": 19264
 }

@@ -611,6 +611,9 @@ thermaldynamics:transport_duct_linking
 thermaldynamics:transport_duct_long_range
 thermalexpansion:cell
 thermalexpansion:frame_cell
+thermalexpansion:frame_tesseract_empty
+thermalexpansion:frame_tesseract_full
+thermalexpansion:tesseract
 thermalfoundation:creative_conversion_kit
 thermalfoundation:hardened_upgrade_kit
 thermalfoundation:reinforced_conversion_kit

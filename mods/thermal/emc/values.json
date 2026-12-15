@@ -3046,6 +3046,21 @@
       "itemalchemy": 2020,
       "source": "recipe"
     },
+    "thermalexpansion:frame_tesseract_empty": {
+      "projecte": 31452,
+      "itemalchemy": 12756,
+      "source": "recipe"
+    },
+    "thermalexpansion:frame_tesseract_full": {
+      "projecte": 35548,
+      "itemalchemy": 16852,
+      "source": "conversion tesseract_frame_fill"
+    },
+    "thermalexpansion:tesseract": {
+      "projecte": 37960,
+      "itemalchemy": 19264,
+      "source": "recipe"
+    },
     "thermalfoundation:creative_conversion_kit": {
       "excluded": "Creative item with no recipe (1.12 gave it none either); it makes any leveled block creative."
     },

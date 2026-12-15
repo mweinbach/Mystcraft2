@@ -1384,6 +1384,15 @@
       "ingredients": {
         "redstone_arsenal:flux_ingot": 4
       }
+    },
+    {
+      "name": "tesseract_frame_fill",
+      "why": "The Fluid Encapsulator fills an empty Tesseract Frame with 1,000 mB of Resonant Ender, which the bottler process prices at one ender pearl per 250 mB (1.7.10 used a Fluid Transposer).",
+      "output": "thermalexpansion:frame_tesseract_full",
+      "ingredients": {
+        "thermalexpansion:frame_tesseract_empty": 1,
+        "minecraft:ender_pearl": 4
+      }
     }
   ],
   "recipe_processes": [

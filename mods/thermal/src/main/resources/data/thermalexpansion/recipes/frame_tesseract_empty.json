@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IGI",
+    "GXG",
+    "IGI"
+  ],
+  "key": {
+    "G": {
+      "tag": "thermal:glass/hardened"
+    },
+    "I": {
+      "tag": "forge:ingots/enderium"
+    },
+    "X": {
+      "tag": "forge:gems/diamond"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:frame_tesseract_empty"
+  }
+}
