@@ -2,8 +2,9 @@
 """Write the crafting and machine recipes of Thermal Dynamics 1.12 (``TDCrafting`` and the attachment items).
 
 1.12 ore dictionary names become forge: tags; Fluid Transposer fills become Thermal Expansion Fluid Encapsulator
-(``thermal:bottler``) recipes with the same fluid amounts and energy where 1.19's Thermal has the fluid, and crafting
-recipes where it does not (cryotheum, aerotheum). PARITY.md lists every substitution.
+(``thermal:bottler``) recipes with the same fluid amounts and energy (Gelid Cryotheum and Zephyrean Aerotheum are the
+port's Thermal Foundation 1.12 fluids, ``thermalfoundation:cryotheum`` / ``aerotheum``). PARITY.md lists every
+substitution.
 
     python3 mods/thermal/scripts/generate_td_recipes.py          # write
     python3 mods/thermal/scripts/generate_td_recipes.py --check  # verify the committed files are current
@@ -51,7 +52,8 @@ def shapeless(name, result, *ingredients):
 
 TRANSPOSER = {'condition': 'thermaldynamics:config', 'option': 'UseFluidTransposer'}
 BUCKETS = {'thermal:redstone': 'thermal:redstone_bucket', 'thermal:glowstone': 'thermal:glowstone_bucket',
-           'thermal:ender': 'thermal:ender_bucket'}
+           'thermal:ender': 'thermal:ender_bucket', 'thermalfoundation:cryotheum': 'thermalfoundation:cryotheum_bucket',
+           'thermalfoundation:aerotheum': 'thermalfoundation:aerotheum_bucket'}
 
 
 def bottler(name, ingredient, fluid, amount, result, energy):
@@ -87,10 +89,8 @@ def energy():
     for tier in ('reinforced', 'signalum', 'resonant'):
         bottler(f'energy_duct_{tier}', item(f'energy_duct_{tier}_empty'), 'thermal:redstone', 200,
                 stack(f'energy_duct_{tier}'), 800)
-    # 1.19's Thermal has no cryotheum fluid: 500 mB of cryotheum was two cryotheum dust, made from blizz powder,
-    # a snowball and redstone.
-    shapeless('energy_duct_super', stack('energy_duct_super'), item('energy_duct_super_empty'),
-              item('thermal:blizz_powder'), item('thermal:blizz_powder'), item('minecraft:snowball'), REDSTONE)
+    bottler('energy_duct_super', item('energy_duct_super_empty'), 'thermalfoundation:cryotheum', 500,
+            stack('energy_duct_super'), 4000)
 
 
 def conversions(pairs, glass):
@@ -178,9 +178,8 @@ def transport():
            {'I': tag('ingots/bronze'), 'G': GLASS_HARDENED})
     shaped('transport_duct_long_range', stack('transport_duct_long_range', 8), ['IGI', 'G G', 'IGI'],
            {'I': tag('ingots/lead'), 'G': GLASS_HARDENED})
-    # 1.19's Thermal has no aerotheum fluid: 100 mB of aerotheum (800 RF in the Fluid Transposer) becomes blitz powder,
-    # aerotheum's main ingredient, in a crafting recipe.
-    shapeless('transport_duct_basic', stack('transport_duct_basic'), item('transport_duct_frame'), item('thermal:blitz_powder'))
+    bottler('transport_duct_basic', item('transport_duct_frame'), 'thermalfoundation:aerotheum', 100,
+            stack('transport_duct_basic'), 800)
     bottler('transport_duct_linking', item('transport_duct_basic'), 'thermal:ender', 1000, stack('transport_duct_linking'), 8000)
 
 

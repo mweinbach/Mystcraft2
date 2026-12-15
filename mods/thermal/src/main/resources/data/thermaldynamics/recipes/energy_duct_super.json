@@ -1,23 +1,24 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "fabric:load_conditions": [
+    {
+      "condition": "thermaldynamics:config",
+      "option": "UseFluidTransposer"
+    }
+  ],
+  "type": "thermal:bottler",
   "ingredients": [
     {
       "item": "thermaldynamics:energy_duct_super_empty"
     },
     {
-      "item": "thermal:blizz_powder"
-    },
-    {
-      "item": "thermal:blizz_powder"
-    },
-    {
-      "item": "minecraft:snowball"
-    },
-    {
-      "tag": "forge:dusts/redstone"
+      "fluid": "thermalfoundation:cryotheum",
+      "amount": 500
     }
   ],
-  "result": {
-    "item": "thermaldynamics:energy_duct_super"
-  }
+  "result": [
+    {
+      "item": "thermaldynamics:energy_duct_super"
+    }
+  ],
+  "energy": 4000
 }
