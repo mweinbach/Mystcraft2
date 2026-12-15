@@ -3,11 +3,16 @@ package cofh.thermal.innovation.init;
 import cofh.thermal.innovation.item.*;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import cofh.core.util.helpers.AugmentDataHelper;
+import cofh.thermal.lib.item.AugmentItem;
 
 import static cofh.lib.util.constants.ModIds.ID_THERMAL_INNOVATION;
 import static cofh.thermal.core.util.RegistrationHelper.registerItem;
 import static cofh.thermal.innovation.init.TInoIDs.*;
+import static cofh.thermal.lib.common.ThermalItemGroups.THERMAL_ITEMS;
 import static cofh.thermal.lib.common.ThermalItemGroups.THERMAL_TOOLS;
+import static cofh.thermal.core.ThermalCore.ITEMS;
+import static cofh.thermal.lib.common.ThermalAugmentRules.flagUniqueAugment;
 
 public class TInoItems {
 
@@ -19,12 +24,15 @@ public class TInoItems {
 
         registerTools();
         registerArmor();
+        registerToolAugments();
     }
 
     public static void setup() {
 
         RFDrillItem.setupEnchants();
         RFSawItem.setupEnchants();
+
+        flagUniqueAugment(ITEMS.get(ToolAugments.ID_TOOL_SMELTING_AUGMENT));
     }
 
     // region HELPERS
@@ -52,6 +60,26 @@ public class TInoItems {
 
     private static void registerArmor() {
 
+    }
+
+    /**
+     * Port: Thermal Innovation 1.12's Smelting and Insight Fluxbore enchantments, as Fluxbore augments (ToolAugments).
+     */
+    private static void registerToolAugments() {
+
+        CreativeModeTab group = THERMAL_ITEMS;
+
+        registerItem(ToolAugments.ID_TOOL_SMELTING_AUGMENT, () -> new AugmentItem(new Item.Properties().tab(group),
+                AugmentDataHelper.builder()
+                        .type(ToolAugments.TAG_AUGMENT_TYPE_TOOL)
+                        .mod(ToolAugments.TAG_AUGMENT_TOOL_SMELTING, 1.0F)
+                        .build()).setModId(ID_THERMAL_INNOVATION));
+
+        registerItem(ToolAugments.ID_TOOL_INSIGHT_AUGMENT, () -> new AugmentItem(new Item.Properties().tab(group),
+                AugmentDataHelper.builder()
+                        .type(ToolAugments.TAG_AUGMENT_TYPE_TOOL)
+                        .mod(ToolAugments.TAG_AUGMENT_TOOL_INSIGHT, 1.0F)
+                        .build()).setModId(ID_THERMAL_INNOVATION));
     }
     // endregion
 }

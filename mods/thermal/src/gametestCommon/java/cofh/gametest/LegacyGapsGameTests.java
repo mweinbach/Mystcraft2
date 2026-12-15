@@ -6,6 +6,13 @@ import cofh.lib.api.item.IAreaEffectItem;
 import cofh.core.item.IAugmentableItem;
 import cofh.lib.api.item.IEnergyContainerItem;
 import cofh.thermal.innovation.item.AreaToolModes;
+import cofh.thermal.innovation.item.ToolAugments;
+import cofh.core.util.helpers.AugmentDataHelper;
+import cofh.ensorcellation.event.CommonEvents;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Sheep;
 import java.util.ArrayList;
@@ -478,6 +485,108 @@ public class LegacyGapsGameTests implements FabricGameTest {
         Sheep other = helper.spawn(EntityType.SHEEP, new BlockPos(3, 2, 1));
         assertTrue(empty.interactLivingEntity(player, other, InteractionHand.MAIN_HAND) == InteractionResult.PASS && !other.isSheared(), "An uncharged Fluxsaw sheared");
         helper.succeed();
+    }
+    // endregion
+
+    // region SMELTING / INSIGHT AUGMENTS
+    private static ItemStack drillWith(String augment, int count) {
+
+        ItemStack drill = new ItemStack(item("thermal:flux_drill"));
+        List<ItemStack> augments = new ArrayList<>();
+        for (int i = 0; i < count; ++i) {
+            augments.add(new ItemStack(item(augment)));
+        }
+        ((IAugmentableItem) drill.getItem()).setAugments(drill, augments);
+        return drill;
+    }
+
+    private static int orbs(GameTestHelper helper, BlockPos relative) {
+
+        return orbs(helper, relative, 2);
+    }
+
+    private static int orbs(GameTestHelper helper, BlockPos relative, double range) {
+
+        int total = 0;
+        for (ExperienceOrb orb : helper.getLevel().getEntitiesOfClass(ExperienceOrb.class, new AABB(helper.absolutePos(relative)).inflate(range))) {
+            total += orb.getValue();
+        }
+        return total;
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void toolAugmentsRegisterAndFitTheFluxbore(GameTestHelper helper) {
+
+        ItemStack smelting = new ItemStack(item("thermal:" + ToolAugments.ID_TOOL_SMELTING_AUGMENT));
+        ItemStack insight = new ItemStack(item("thermal:" + ToolAugments.ID_TOOL_INSIGHT_AUGMENT));
+        for (ItemStack augment : List.of(smelting, insight)) {
+            assertTrue(ToolAugments.TAG_AUGMENT_TYPE_TOOL.equals(AugmentDataHelper.getAugmentType(augment)), augment + " is not a Tool augment");
+            ResourceLocation recipe = new ResourceLocation("thermal", "augments/" + Registry.ITEM.getKey(augment.getItem()).getPath());
+            assertTrue(helper.getLevel().getRecipeManager().byKey(recipe).isPresent(), "Missing recipe " + recipe);
+        }
+        ItemStack drill = new ItemStack(item("thermal:flux_drill"));
+        IAugmentableItem augmentable = (IAugmentableItem) drill.getItem();
+        assertTrue(augmentable.validAugment(drill, smelting, List.of()), "The Fluxbore refuses the Smelting Augment");
+        assertTrue(!augmentable.validAugment(drill, smelting, List.of(smelting.copy())), "Two Smelting Augments fit (it should be unique)");
+        assertTrue(augmentable.validAugment(drill, insight, List.of(insight.copy())), "Insight Augments should stack");
+        ItemStack saw = new ItemStack(item("thermal:flux_saw"));
+        assertTrue(!((IAugmentableItem) saw.getItem()).validAugment(saw, smelting, List.of()), "The Fluxsaw accepts the Fluxbore's Smelting Augment");
+        helper.succeed();
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void smeltingAugmentSmeltsHarvestedDrops(GameTestHelper helper) {
+
+        BlockPos with = new BlockPos(1, 2, 1);
+        BlockPos without = new BlockPos(5, 2, 1);
+        Player player = player(helper, new BlockPos(3, 2, 3));
+        Block.dropResources(Blocks.IRON_ORE.defaultBlockState(), helper.getLevel(), helper.absolutePos(with), null, player, drillWith("thermal:" + ToolAugments.ID_TOOL_SMELTING_AUGMENT, 1));
+        Block.dropResources(Blocks.IRON_ORE.defaultBlockState(), helper.getLevel(), helper.absolutePos(without), null, player, new ItemStack(item("thermal:flux_drill")));
+        helper.runAfterDelay(2, () -> {
+            List<ItemEntity> smelted = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(with)).inflate(1.5));
+            List<ItemEntity> raw = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(without)).inflate(1.5));
+            assertTrue(!smelted.isEmpty() && smelted.stream().allMatch(e -> e.getItem().is(Items.IRON_INGOT)), "With the Smelting Augment iron ore should drop iron ingots: " + smelted);
+            assertTrue(!raw.isEmpty() && raw.stream().allMatch(e -> e.getItem().is(Items.RAW_IRON)), "Without it iron ore should drop raw iron: " + raw);
+            helper.succeed();
+        });
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void insightAugmentAddsBlockExperience(GameTestHelper helper) {
+
+        BlockPos ore = new BlockPos(1, 2, 1);
+        Player player = player(helper, new BlockPos(1, 2, 3));
+        ItemStack drill = drillWith("thermal:" + ToolAugments.ID_TOOL_INSIGHT_AUGMENT, ToolAugments.MAX_INSIGHT);
+        player.setItemInHand(InteractionHand.MAIN_HAND, drill);
+        assertTrue(ToolAugments.getInsight(drill) == ToolAugments.MAX_INSIGHT, "Six Insight Augments should give Insight " + ToolAugments.MAX_INSIGHT);
+        Player previous = CommonEvents.BLOCK_BREAKER.get();
+        CommonEvents.BLOCK_BREAKER.set(player);
+        try {
+            // Lapis ore drops 2-5 experience; Insight 6 adds 6-24.
+            Block.dropResources(Blocks.LAPIS_ORE.defaultBlockState(), helper.getLevel(), helper.absolutePos(ore), null, player, drill);
+        } finally {
+            CommonEvents.BLOCK_BREAKER.set(previous);
+        }
+        int experience = orbs(helper, ore);
+        assertTrue(experience >= 8 && experience <= 29, "Lapis ore with Insight 6 dropped " + experience + " experience, not 8-29");
+        helper.succeed();
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE, timeoutTicks = 60)
+    public void insightAugmentAddsKillExperience(GameTestHelper helper) {
+
+        Player player = player(helper, new BlockPos(1, 2, 4));
+        player.setItemInHand(InteractionHand.MAIN_HAND, drillWith("thermal:" + ToolAugments.ID_TOOL_INSIGHT_AUGMENT, ToolAugments.MAX_INSIGHT));
+        Zombie zombie = helper.spawn(EntityType.ZOMBIE, new BlockPos(1, 2, 1));
+        // No knockback, so the orbs drop where the zombie stood.
+        zombie.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1.0D);
+        zombie.hurt(DamageSource.playerAttack(player), 1000.0F);
+        helper.runAfterDelay(30, () -> {
+            int experience = orbs(helper, new BlockPos(1, 2, 1), 4);
+            // A zombie gives 5; Insight 6 adds 6-24.
+            assertTrue(experience >= 11 && experience <= 29, "A zombie killed with an Insight 6 Fluxbore dropped " + experience + " experience, not 11-29");
+            helper.succeed();
+        });
     }
     // endregion
 

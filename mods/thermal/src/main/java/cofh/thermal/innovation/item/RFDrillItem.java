@@ -79,7 +79,8 @@ public class RFDrillItem extends EnergyContainerItemAugmentable implements IColo
         ProxyUtils.registerColorable(this);
 
         numSlots = () -> ThermalCoreConfig.toolAugments;
-        augValidator = createAllowValidator(TAG_AUGMENT_TYPE_UPGRADE, TAG_AUGMENT_TYPE_RF, TAG_AUGMENT_TYPE_AREA_EFFECT);
+        // Port: also the 1.12 Smelting/Insight "Tool" augments (ToolAugments).
+        augValidator = createAllowValidator(TAG_AUGMENT_TYPE_UPGRADE, TAG_AUGMENT_TYPE_RF, TAG_AUGMENT_TYPE_AREA_EFFECT, ToolAugments.TAG_AUGMENT_TYPE_TOOL);
     }
 
     @Override
@@ -181,6 +182,8 @@ public class RFDrillItem extends EnergyContainerItemAugmentable implements IColo
             return;
         }
         setAttributeFromAugmentAdd(subTag, augmentData, TAG_AUGMENT_RADIUS);
+        setAttributeFromAugmentAdd(subTag, augmentData, ToolAugments.TAG_AUGMENT_TOOL_SMELTING);
+        setAttributeFromAugmentAdd(subTag, augmentData, ToolAugments.TAG_AUGMENT_TOOL_INSIGHT);
 
         super.setAttributesFromAugment(container, augmentData);
     }

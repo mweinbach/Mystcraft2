@@ -9,6 +9,8 @@
     "LevelNeighbourTileMixin",
     "LivingEntityMixin",
     "PlayerMixin",
+    "ToolAugmentBlockMixin",
+    "ToolAugmentLivingEntityMixin",
     "ViaductRiderMixin"
   ],
   "client": [
