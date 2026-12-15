@@ -212,6 +212,10 @@ public class BottlerRecipeManager extends AbstractManager implements IRecipeMana
             ThermalCore.LOG.debug("Adding default Potion recipes to the Fluid Encapsulator...");
             addRecipe(convert(energy, 0.0F, new ItemStack(Items.GLASS_BOTTLE), new FluidStack(POTION_FLUID.get(), BOTTLE_VOLUME), new ItemStack(Items.POTION)));
         }
+        // Port: default fill recipes of other modules' containers (Thermal Expansion 1.12 Florbs).
+        for (java.util.function.Consumer<BottlerRecipeManager> hook : DEFAULT_RECIPE_HOOKS) {
+            hook.accept(this);
+        }
         var recipes = recipeManager.byType(BOTTLER_RECIPE.get());
         for (var entry : recipes.entrySet()) {
             addRecipe(entry.getValue());
@@ -221,6 +225,15 @@ public class BottlerRecipeManager extends AbstractManager implements IRecipeMana
 
     // region CONVERSION
     protected List<BottlerRecipe> convertedRecipes = new ArrayList<>();
+
+    /** Port: hooks run with the default recipes on every refresh (see {@link #addDefaultFillRecipe}). */
+    public static final List<java.util.function.Consumer<BottlerRecipeManager>> DEFAULT_RECIPE_HOOKS = new ArrayList<>();
+
+    /** Port: a default fill recipe like the bucket fills, scaled like them and shown with the converted recipes. */
+    public void addDefaultFillRecipe(int energy, @Nonnull ItemStack inputItem, @Nonnull FluidStack inputFluid, @Nonnull ItemStack outputItem) {
+
+        addRecipe(convert((int) (energy * getDefaultScale()), 0.0F, inputItem, inputFluid, outputItem));
+    }
 
     public List<BottlerRecipe> getConvertedRecipes() {
 
