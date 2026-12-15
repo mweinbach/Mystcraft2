@@ -1,0 +1,20 @@
+{
+  "type": "thermalexpansion:crafting_shaped_nbt",
+  "pattern": [
+    " I ",
+    "IXI",
+    " I "
+  ],
+  "key": {
+    "I": {
+      "tag": "forge:ingots/signalum"
+    },
+    "X": {
+      "item": "thermalexpansion:workbench_hardened"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:workbench_reinforced"
+  },
+  "copy_nbt": "X"
+}

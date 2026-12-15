@@ -17,6 +17,7 @@ public final class TE1710 {
         TE1710Sponges.register();
         TE1710Plates.register();
         TE1710Lights.register();
+        TE1710Workbenches.register();
         cofh.thermalexpansion.compat.emi.TE1710EmiInfo.register();
     }
 

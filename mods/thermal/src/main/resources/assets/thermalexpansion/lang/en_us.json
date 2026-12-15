@@ -604,5 +604,9 @@
   "info.thermalexpansion.light.dim.on": "Dim: renders lit but gives off no light",
   "info.thermalexpansion.light.dim.off": "Gives off light",
   "info.thermalexpansion.emi.light": "Lights follow one of six redstone modes (switched, off or on by default; scaled or inverse scaled; always off; always on) and may be any colour: use a dye on them, or set red, green and blue in their screen. \"Dim\" lights look lit but give off no light. A wrench cycles the mode of block-style lights. The Radiant Lumium Lamp glows with a halo while lit.",
-  "info.thermalexpansion.emi.light_styles": "Nine styles: block, flat, button, tall, wide, torch, display, pole and slab. Lights of one style craft into another (see the recipes); they attach to the face they are placed on."
+  "info.thermalexpansion.emi.light_styles": "Nine styles: block, flat, button, tall, wide, torch, display, pole and slab. Lights of one style craft into another (see the recipes); they attach to the face they are placed on.",
+  "info.thermalexpansion.gridClear": "Clear Crafting Grid",
+  "info.thermalexpansion.noRecipe": "No Valid Recipe",
+  "info.thermalexpansion.emi.workbench": "The Machinist's Workbench crafts from its own inventory (18 to 36 slots by tier; containers such as buckets go back into it). Set the 3x3 grid by clicking items into it: nothing is used up until the result is taken. Its Schematic slots (3 to 12) store recipes: write the grid to the selected Schematic, or load a Schematic into the grid (shift + right click a Schematic to load it at once). Upgrading a workbench keeps its contents. The Creative Workbench crafts whether or not the items are there.",
+  "info.thermalexpansion.emi.schematic": "A Schematic stores one crafting recipe, written by a Machinist's Workbench. Use it while sneaking to erase it."
 }

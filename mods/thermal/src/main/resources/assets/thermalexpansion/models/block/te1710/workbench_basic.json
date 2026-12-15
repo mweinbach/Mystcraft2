@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "thermalexpansion:block/te1710/workbench/workbench_basic_top",
+    "side": "thermalexpansion:block/te1710/workbench/workbench_basic_side",
+    "bottom": "thermalexpansion:block/te1710/workbench/workbench_basic_bottom"
+  }
+}

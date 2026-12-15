@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "thermalexpansion:workbench_reinforced",
+          "functions": [
+            {
+              "function": "cofh_core:nbt_sync"
+            }
+          ]
+        }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}

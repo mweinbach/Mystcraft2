@@ -42,6 +42,13 @@ public final class TE1710EmiInfo {
             pages.add(new TELegacyEmiInfo.Page(new ResourceLocation("thermalexpansion", "/info/light"), stacks,
                     List.of(Component.translatable("info.thermalexpansion.emi.light"), Component.translatable("info.thermalexpansion.emi.light_styles"))));
         });
+        TELegacyEmiInfo.add(pages -> {
+            List<ItemStack> stacks = new java.util.ArrayList<>();
+            cofh.thermalexpansion.init.TE1710Workbenches.WORKBENCH_ITEMS.values().forEach(item -> stacks.add(new ItemStack(item.get())));
+            pages.add(new TELegacyEmiInfo.Page(new ResourceLocation("thermalexpansion", "/info/workbench"), stacks, List.of(Component.translatable("info.thermalexpansion.emi.workbench"))));
+            pages.add(new TELegacyEmiInfo.Page(new ResourceLocation("thermalexpansion", "/info/schematic"), List.of(new ItemStack(cofh.thermalexpansion.init.TE1710Workbenches.SCHEMATIC.get())),
+                    List.of(Component.translatable("info.thermalexpansion.emi.schematic"))));
+        });
     }
 
 }
