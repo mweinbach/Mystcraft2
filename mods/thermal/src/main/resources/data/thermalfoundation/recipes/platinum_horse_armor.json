@@ -1,0 +1,30 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "forge:ingots/platinum"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "I I",
+    "LCL",
+    "I I"
+  ],
+  "key": {
+    "I": {
+      "tag": "forge:ingots/platinum"
+    },
+    "C": {
+      "tag": "minecraft:wool"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
+  },
+  "result": {
+    "item": "thermalfoundation:platinum_horse_armor"
+  }
+}

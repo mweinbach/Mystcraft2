@@ -1,0 +1,14 @@
+{
+  "parent": "item/handheld_rod",
+  "textures": {
+    "layer0": "thermalfoundation:item/tool/fishing_rod_bronze"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "cast": 1
+      },
+      "model": "thermalfoundation:item/bronze_fishing_rod_cast"
+    }
+  ]
+}

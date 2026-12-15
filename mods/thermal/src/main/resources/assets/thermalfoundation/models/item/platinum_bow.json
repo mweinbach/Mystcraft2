@@ -1,0 +1,28 @@
+{
+  "parent": "thermalfoundation:item/tool/bow",
+  "textures": {
+    "layer0": "thermalfoundation:item/tool/bow_platinum"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "pulling": 1
+      },
+      "model": "thermalfoundation:item/platinum_bow_pulling_0"
+    },
+    {
+      "predicate": {
+        "pulling": 1,
+        "pull": 0.65
+      },
+      "model": "thermalfoundation:item/platinum_bow_pulling_1"
+    },
+    {
+      "predicate": {
+        "pulling": 1,
+        "pull": 0.9
+      },
+      "model": "thermalfoundation:item/platinum_bow_pulling_2"
+    }
+  ]
+}

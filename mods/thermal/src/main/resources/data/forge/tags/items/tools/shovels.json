@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermalfoundation:aluminum_shovel",
+    "thermalfoundation:platinum_shovel",
+    "thermalfoundation:steel_shovel",
+    "thermalfoundation:iridium_shovel",
+    "thermalfoundation:mithril_shovel"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  I",
+    " I#",
+    "S #"
+  ],
+  "key": {
+    "I": {
+      "tag": "forge:ingots/electrum"
+    },
+    "S": {
+      "tag": "forge:rods/wooden"
+    },
+    "#": {
+      "tag": "forge:string"
+    }
+  },
+  "result": {
+    "item": "thermalfoundation:electrum_fishing_rod"
+  }
+}

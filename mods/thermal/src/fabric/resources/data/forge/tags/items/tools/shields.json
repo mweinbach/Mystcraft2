@@ -1,6 +1,23 @@
 {
   "replace": false,
   "values": [
+    "thermalfoundation:copper_shield",
+    "thermalfoundation:tin_shield",
+    "thermalfoundation:silver_shield",
+    "thermalfoundation:lead_shield",
+    "thermalfoundation:aluminum_shield",
+    "thermalfoundation:nickel_shield",
+    "thermalfoundation:platinum_shield",
+    "thermalfoundation:steel_shield",
+    "thermalfoundation:electrum_shield",
+    "thermalfoundation:invar_shield",
+    "thermalfoundation:bronze_shield",
+    "thermalfoundation:constantan_shield",
+    "thermalfoundation:iron_shield",
+    "thermalfoundation:gold_shield",
+    "thermalfoundation:diamond_shield",
+    "thermalfoundation:iridium_shield",
+    "thermalfoundation:mithril_shield",
     "minecraft:shield",
     {
       "id": "#c:shields",

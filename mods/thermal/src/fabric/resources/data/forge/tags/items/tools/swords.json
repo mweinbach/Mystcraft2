@@ -1,6 +1,11 @@
 {
   "replace": false,
   "values": [
+    "thermalfoundation:aluminum_sword",
+    "thermalfoundation:platinum_sword",
+    "thermalfoundation:steel_sword",
+    "thermalfoundation:iridium_sword",
+    "thermalfoundation:mithril_sword",
     "minecraft:wooden_sword",
     "minecraft:stone_sword",
     "minecraft:iron_sword",

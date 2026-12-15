@@ -56,6 +56,7 @@ public final class LegacyAutotest implements ClientModInitializer {
             new LegacyAutotestMachineTiers(),
             new LegacyAutotestDynamoTiers(),
             new LegacyAutotestElementals(),
+            new LegacyAutotestEquipment(),
             new LegacyAutotestDevices()
     );
 

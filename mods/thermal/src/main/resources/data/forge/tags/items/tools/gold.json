@@ -9,6 +9,10 @@
     "tools_complement:gold_excavator",
     "tools_complement:gold_hammer",
     "tools_complement:gold_sickle",
-    "tools_complement:gold_knife"
+    "tools_complement:gold_knife",
+    "thermalfoundation:gold_bow",
+    "thermalfoundation:gold_fishing_rod",
+    "thermalfoundation:gold_shears",
+    "thermalfoundation:gold_shield"
   ]
 }

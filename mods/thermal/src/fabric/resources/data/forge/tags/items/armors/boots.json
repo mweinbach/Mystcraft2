@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
+    "thermalfoundation:aluminum_boots",
+    "thermalfoundation:platinum_boots",
+    "thermalfoundation:steel_boots",
     "minecraft:leather_boots",
     "minecraft:chainmail_boots",
     "minecraft:iron_boots",

@@ -308,6 +308,32 @@ namespaces). Adaptations shared by every part:
   `DamageHelper` sources are `Elementals`; the 1.12 options are `[Fluid.<Name>]` in `thermalexpansion-server.toml`.
   Forge's face-sensitive fire hooks (`isFlammable`, `getFireSpreadSpeed`, `isFireSource`) are not reproduced. The
   dusts (`ItemMaterial` 1024-1028) are items `dust_<name>`; buckets replace Forge's universal bucket.
+- **Equipment.** `TFEquipment`'s enum sets are one registration class (`init/TFEquipment`) registering only items
+  Tools Complement lacks (PARITY). CoFH Core 1.12's tool classes map onto the port's `cofh.lib.item`/`cofh.core.item`
+  ones (`SwordItemCoFH`, `SickleItem`, `HammerItem`...); `ItemBowCore`, `ItemFishingRodCore`, `ItemShearsCore` and
+  `ItemShieldCore` are `item/equipment/Item*Legacy` subclasses of `BowItemCoFH`, `FishingRodItemCoFH`,
+  `ShearsItemCoFH` and `ShieldItemCoFH`. Exact 1.12 hammer and hoe attack values override the default attribute
+  modifiers (the port's pickaxe and hoe bases take whole numbers), and hammers and excavators keep 1.12's 2x durability
+  through item properties that ignore the base classes' 4x. EnumHelper armor materials are `ArmorMaterialCoFH`s named
+  `thermalfoundation:<metal>` (drawn by `ArmorRenderers`), horse armor `HorseArmorItemCoFH` with its own texture.
+- **Equipment hooks.** 1.12's `IFOVUpdateItem` (Forge FOVUpdateEvent) is `cofh.lib.api.item.IFOVUpdateItem`, applied by
+  `cofh.core.mixin.client.AbstractClientPlayerFovMixin` to the final FOV modifier. Forge 1.12 sheared `IShearable`
+  entities with any `ItemShears`; `ItemShearsLegacy#interactLivingEntity` shears every vanilla `Shearable`. Forge's loot
+  tables test whether the tool can shear; `cofh.core.mixin.BlockGetDropsMixin` hands vanilla's `match_tool shears`
+  tables a `minecraft:shears` copy (`ShearsItemCoFH#asVanillaShears`) of any CoFH shears. Forge damaged any `isShield`
+  item; `ItemShieldLegacy#onBlock` (CoFH `IShieldItem`, from `ShieldBlockCallback`) damages itself for players as
+  vanilla's `hurtCurrentlyUsedShield` does for `minecraft:shield`. Shields use Fabric's equipment slot provider for the
+  off hand. Forge drew the fishing line from the hand holding any rod; `cofh.core.mixin.client.FishingHookRendererMixin`
+  does so for CoFH rods.
+- **Equipment: iridium and mithril finished by the port.** 1.12's `// IRIDIUM` / `// MITHRIL` placeholders in
+  `ArmorSet`, `ToolSet` and `HorseArmor` are registered as full sets with designed materials (PARITY), new `en_us`
+  keys in 1.12's pattern, and textures derived from the platinum ones by recolouring platinum-palette pixels to the
+  pixel-weighted luminance quantile of TF 1.12's iridium / mithril material art (`scripts/legacy_assets/RecolorMetal.java`).
+- **Equipment assets.** 1.12's `blockstates/{tool,armor,horse_armor}.json` variants became item models; the bow, cast
+  rod and 3D shield models keep 1.12's elements and display transforms. 1.12 horse armor textures were laid out for
+  1.12's 128x128 `ModelHorse`; they were converted to 1.19's 64x64 `HorseModel` face by face (body 10x10x24 to
+  10x10x22, neck 4x14x8 to 4x12x7, head 5x5x7 to 6x5x7, mane, the two jaws to one 4x5x5 mouth, the back right leg to
+  the top 9 rows of the shared leg), nearest-neighbour, by `scripts/legacy_assets/ConvertHorseArmor.java`.
 - **Devices.** `BlockDevice`'s meta types are one block each (`init/TEDevices`); `TileDeviceBase` extends modern
   `Reconfigurable4WayBlockEntity` without augments and maps 1.12's side types onto modern's; default sides are set with
   `initSideConfig` (modern's `setSideConfig` would build the tank handlers before the subclass adds its tanks). Device

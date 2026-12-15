@@ -51,6 +51,19 @@ public class ShearsItemCoFH extends ShearsItem implements ICoFHItem {
         return enchantability;
     }
 
+    /**
+     * Port: {@code minecraft:shears} with this stack's count and tag (enchantments), what vanilla's loot tables test for
+     * where Forge's ask whether the tool can shear ({@code cofh.core.mixin.BlockGetDropsMixin}).
+     */
+    public static ItemStack asVanillaShears(ItemStack stack) {
+
+        ItemStack shears = new ItemStack(net.minecraft.world.item.Items.SHEARS, stack.getCount());
+        if (stack.getTag() != null) {
+            shears.setTag(stack.getTag().copy());
+        }
+        return shears;
+    }
+
     @Override
     public boolean doesSneakBypassUse(ItemStack stack, LevelReader world, BlockPos pos, Player player) {
 

@@ -1,6 +1,23 @@
 {
   "replace": false,
   "values": [
+    "thermalfoundation:copper_bow",
+    "thermalfoundation:tin_bow",
+    "thermalfoundation:silver_bow",
+    "thermalfoundation:lead_bow",
+    "thermalfoundation:aluminum_bow",
+    "thermalfoundation:nickel_bow",
+    "thermalfoundation:platinum_bow",
+    "thermalfoundation:steel_bow",
+    "thermalfoundation:electrum_bow",
+    "thermalfoundation:invar_bow",
+    "thermalfoundation:bronze_bow",
+    "thermalfoundation:constantan_bow",
+    "thermalfoundation:iron_bow",
+    "thermalfoundation:gold_bow",
+    "thermalfoundation:diamond_bow",
+    "thermalfoundation:iridium_bow",
+    "thermalfoundation:mithril_bow",
     "minecraft:bow",
     {
       "id": "#c:bows",
