@@ -41,6 +41,8 @@ public class AreaEffectClientEvents {
 
     }
 
+    private static boolean drawingArea;
+
     public static void register() {
 
         WorldRenderEvents.BLOCK_OUTLINE.register((context, outline) -> {
@@ -52,7 +54,7 @@ public class AreaEffectClientEvents {
     private static void renderBlockHighlights(WorldRenderContext context, BlockPos target) {
 
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || context.matrixStack() == null) {
+        if (drawingArea || player == null || context.matrixStack() == null) {
             return;
         }
         ItemStack stack = player.getMainHandItem();
@@ -76,10 +78,17 @@ public class AreaEffectClientEvents {
         double d2 = vec3d.z();
 
         matrix.pushPose();
-        for (BlockPos pos : areaBlocks) {
-            if (world.getWorldBorder().isWithinBounds(pos)) {
-                levelRenderer.renderHitOutline(matrix, vertexBuilder, viewEntity, d0, d1, d2, pos, world.getBlockState(pos));
+        // Port: Fabric fires BLOCK_OUTLINE from renderHitOutline itself, so drawing the area's outlines with it would
+        // re-enter this handler for every area block (and recurse until the stack overflows).
+        drawingArea = true;
+        try {
+            for (BlockPos pos : areaBlocks) {
+                if (world.getWorldBorder().isWithinBounds(pos)) {
+                    levelRenderer.renderHitOutline(matrix, vertexBuilder, viewEntity, d0, d1, d2, pos, world.getBlockState(pos));
+                }
             }
+        } finally {
+            drawingArea = false;
         }
         matrix.popPose();
 
