@@ -1,0 +1,31 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermalexpansion:config",
+      "option": "CacheClassicCrafting"
+    }
+  ],
+  "type": "thermalfoundation:shaped_upgrade",
+  "pattern": [
+    "YIY",
+    "ICI",
+    "YIY"
+  ],
+  "key": {
+    "C": {
+      "item": "thermalexpansion:cache",
+      "nbt": "{Level:1b,BlockEntityTag:{Level:1b}}"
+    },
+    "I": {
+      "tag": "forge:ingots/electrum"
+    },
+    "Y": {
+      "tag": "thermal:glass/hardened"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:cache"
+  },
+  "level": 2,
+  "from": 1
+}

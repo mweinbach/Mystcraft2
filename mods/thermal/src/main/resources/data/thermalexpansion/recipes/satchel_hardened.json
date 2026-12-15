@@ -1,0 +1,25 @@
+{
+  "type": "thermalfoundation:shaped_upgrade",
+  "pattern": [
+    " R ",
+    "IXI",
+    "R R"
+  ],
+  "key": {
+    "I": {
+      "tag": "forge:ingots/invar"
+    },
+    "R": {
+      "tag": "forge:nuggets/tin"
+    },
+    "X": {
+      "item": "thermalexpansion:satchel",
+      "nbt": "{Level:0b}"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:satchel"
+  },
+  "level": 1,
+  "from": 0
+}
