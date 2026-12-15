@@ -106,6 +106,23 @@ public class LegacyGapsGameTests implements FabricGameTest {
     /**
      * A survival player in the test area (a mock player is creative).
      */
+    /**
+     * Puts {@code stack} in the main hand and swaps the attribute modifiers, as {@code LivingEntity#collectEquipmentChanges}
+     * does on the holder's next server tick. Test players are never ticked, so without this an item's modifiers (the
+     * Excavation Beam's Reach Entity Attributes reach) would never apply.
+     */
+    static void holdInMainHand(Player player, ItemStack stack) {
+
+        ItemStack old = player.getMainHandItem();
+        if (!old.isEmpty()) {
+            player.getAttributes().removeAttributeModifiers(old.getAttributeModifiers(EquipmentSlot.MAINHAND));
+        }
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        if (!stack.isEmpty()) {
+            player.getAttributes().addTransientAttributeModifiers(stack.getAttributeModifiers(EquipmentSlot.MAINHAND));
+        }
+    }
+
     static Player player(GameTestHelper helper, BlockPos relative) {
 
         BlockPos pos = helper.absolutePos(relative);
@@ -713,16 +730,19 @@ public class LegacyGapsGameTests implements FabricGameTest {
     public void excavationBeamReachesSixteenBlocks(GameTestHelper helper) {
 
         Player player = player(helper, new BlockPos(1, 1, 0));
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item("thermal:excavation_beam")));
+        holdInMainHand(player, new ItemStack(item("thermal:excavation_beam")));
         assertTrue(RayTracer.getBlockReachDistance(player) == 4.5D, "An uncharged Excavation Beam extended reach to " + RayTracer.getBlockReachDistance(player));
         ItemStack beam = chargedTool("thermal:excavation_beam", 0);
-        player.setItemInHand(InteractionHand.MAIN_HAND, beam);
+        holdInMainHand(player, beam);
         if (ReachHelper.usesAttributes()) {
             assertTrue(beam.getAttributeModifiers(EquipmentSlot.MAINHAND).containsKey(ReachHelper.blockReachAttribute()), "No Reach Entity Attributes reach modifier on the charged beam");
         } else {
             assertTrue(ExcavationBeamItem.getReachBonus(player) == ExcavationBeamItem.BEAM_REACH - ExcavationBeamItem.BASE_REACH, "Beam reach bonus " + ExcavationBeamItem.getReachBonus(player));
-            assertTrue(RayTracer.getBlockReachDistance(player) == ExcavationBeamItem.BEAM_REACH, "Charged beam reach is " + RayTracer.getBlockReachDistance(player) + ", not 16");
         }
+        assertTrue(RayTracer.getBlockReachDistance(player) == ExcavationBeamItem.BEAM_REACH, "Charged beam reach is " + RayTracer.getBlockReachDistance(player) + ", not 16");
+        // Back to an empty hand: the modifier goes with the beam.
+        holdInMainHand(player, ItemStack.EMPTY);
+        assertTrue(RayTracer.getBlockReachDistance(player) == 4.5D, "Reach stayed at " + RayTracer.getBlockReachDistance(player) + " after putting the beam away");
         helper.succeed();
     }
 
@@ -736,7 +756,7 @@ public class LegacyGapsGameTests implements FabricGameTest {
         Player player = player(helper, new BlockPos(1, 1, 0));
         BlockPos feet = helper.absolutePos(new BlockPos(1, 1, 0));
         player.moveTo(feet.getX() + 0.5, feet.getY() + 1.5 - player.getEyeHeight(), feet.getZ() + 0.5, 0.0F, 0.0F);
-        player.setItemInHand(InteractionHand.MAIN_HAND, beam);
+        holdInMainHand(player, beam);
         ExcavationBeamItem item = (ExcavationBeamItem) beam.getItem();
         BlockPos hit = helper.absolutePos(new BlockPos(1, 2, 10));
         assertTrue(item.getNumModes(beam) == 2, "The beam should have Single and Cross");
