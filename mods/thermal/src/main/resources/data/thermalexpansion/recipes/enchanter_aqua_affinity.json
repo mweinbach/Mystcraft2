@@ -1,0 +1,22 @@
+{
+  "type": "thermalexpansion:enchanter",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "minecraft:prismarine_crystals"
+    },
+    {
+      "fluid": "cofh_core:experience",
+      "amount": 3000
+    }
+  ],
+  "result": [
+    {
+      "item": "minecraft:enchanted_book",
+      "nbt": "{StoredEnchantments:[{id:\"minecraft:aqua_affinity\",lvl:1s}]}"
+    }
+  ],
+  "energy": 24000
+}

@@ -622,6 +622,8 @@ thermalexpansion:device_heat_sink
 thermalexpansion:device_item_buffer
 thermalexpansion:device_lexicon
 thermalexpansion:device_mob_catcher
+thermalexpansion:dynamo_enervation
+thermalexpansion:dynamo_reactant
 thermalexpansion:florb
 thermalexpansion:florb_magmatic
 thermalexpansion:frame_cell
@@ -638,6 +640,8 @@ thermalexpansion:frame_tesseract_empty
 thermalexpansion:frame_tesseract_full
 thermalexpansion:illuminator
 thermalexpansion:lumium_lamp
+thermalexpansion:machine_enchanter
+thermalexpansion:machine_enchanter_empowered_augment
 thermalexpansion:morb
 thermalexpansion:morb_reusable
 thermalexpansion:morb_stasis

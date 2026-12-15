@@ -1,0 +1,56 @@
+{
+  "variants": {
+    "facing=north,active=false": {
+      "model": "thermalexpansion:block/dynamo_reactant",
+      "x": 90
+    },
+    "facing=east,active=false": {
+      "model": "thermalexpansion:block/dynamo_reactant",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,active=false": {
+      "model": "thermalexpansion:block/dynamo_reactant",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,active=false": {
+      "model": "thermalexpansion:block/dynamo_reactant",
+      "x": 90,
+      "y": 270
+    },
+    "facing=up,active=false": {
+      "model": "thermalexpansion:block/dynamo_reactant"
+    },
+    "facing=down,active=false": {
+      "model": "thermalexpansion:block/dynamo_reactant",
+      "x": 180
+    },
+    "facing=north,active=true": {
+      "model": "thermalexpansion:block/dynamo_reactant_active",
+      "x": 90
+    },
+    "facing=east,active=true": {
+      "model": "thermalexpansion:block/dynamo_reactant_active",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,active=true": {
+      "model": "thermalexpansion:block/dynamo_reactant_active",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,active=true": {
+      "model": "thermalexpansion:block/dynamo_reactant_active",
+      "x": 90,
+      "y": 270
+    },
+    "facing=up,active=true": {
+      "model": "thermalexpansion:block/dynamo_reactant_active"
+    },
+    "facing=down,active=true": {
+      "model": "thermalexpansion:block/dynamo_reactant_active",
+      "x": 180
+    }
+  }
+}

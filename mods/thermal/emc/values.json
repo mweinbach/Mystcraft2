@@ -3095,6 +3095,16 @@
       "itemalchemy": 4291,
       "source": "recipe"
     },
+    "thermalexpansion:dynamo_enervation": {
+      "projecte": 10366,
+      "itemalchemy": 10353,
+      "source": "recipe"
+    },
+    "thermalexpansion:dynamo_reactant": {
+      "projecte": 4264,
+      "itemalchemy": 4251,
+      "source": "recipe"
+    },
     "thermalexpansion:florb": {
       "projecte": 25,
       "itemalchemy": 25,
@@ -3159,6 +3169,16 @@
     "thermalexpansion:lumium_lamp": {
       "projecte": 461,
       "itemalchemy": 427,
+      "source": "recipe"
+    },
+    "thermalexpansion:machine_enchanter": {
+      "projecte": 38328,
+      "itemalchemy": 26019,
+      "source": "recipe"
+    },
+    "thermalexpansion:machine_enchanter_empowered_augment": {
+      "projecte": 26024,
+      "itemalchemy": 13743,
       "source": "recipe"
     },
     "thermalexpansion:morb": {

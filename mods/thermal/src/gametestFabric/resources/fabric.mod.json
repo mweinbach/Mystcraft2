@@ -33,6 +33,8 @@
       "cofh.gametest.ThermalExpansionStorageGameTests",
       "cofh.gametest.ThermalExpansionTesseractGameTests",
       "cofh.gametest.ThermalExpansionTierGameTests",
+      "cofh.gametest.ThermalExpansionDynamoGameTests",
+      "cofh.gametest.ThermalExpansionEnchanterGameTests",
       "cofh.gametest.ThermalFoundationElementalGameTests",
       "cofh.gametest.ThermalExpansion1710SpongeGameTests",
       "cofh.gametest.ThermalExpansion1710PlateGameTests",

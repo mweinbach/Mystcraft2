@@ -268,6 +268,16 @@ namespaces). Adaptations shared by every part:
   creative conversion (full, every side sending) are kept; Holding uses modern's multiplier. `BakeryCell` is
   `render/CellModel` (Fabric renderer API); `GuiCell` keeps the 1.12 background and layout on cofh.core panels.
 - **Lang.** The 1.12 `.lang` files are copied verbatim (1.12 keys) to JSON; blocks and items return their 1.12 key.
+- **Arcane Ensorcellator.** `TileEnchanter` extends modern `MachineBlockEntity`; `EnchanterManager` matches modern
+  recipes (`thermalexpansion:enchanter`, `enchanter_empowered`, `MachineRecipeSerializer`) in either slot order and hands
+  the machine base a `SimpleMachineRecipe` of the matched stacks; the Arcana Slot lock travels in the config/GUI packets;
+  the Recombinant Focus is a modern `AugmentItem` with the `EnchanterEmpowered` attribute. Upstream-file edits: the block
+  is added to `data/minecraft/tags/blocks/mineable/pickaxe.json` and `#thermal:machines` (blocks, items).
+- **Reactant and Enervation Dynamos.** `TileDynamoReactant`/`TileDynamoEnervation` extend modern `DynamoBlockEntity`;
+  `ReactantManager`/`EnervationManager` became `ReactantFuelManager`/`EnervationFuelManager` fed by recipe types
+  (`thermalexpansion:reactant_fuel`, `enervation_fuel`, `DynamoFuelSerializer`) instead of the 1.12 content JSON and IMC;
+  `IEnergyContainerItem` draining goes through `FabricTransfer.getEnergyStorage`. Upstream-file edits: the two blocks are
+  added to `data/minecraft/tags/blocks/mineable/pickaxe.json` and `#thermal:dynamos` (blocks, items).
 - **Machine levels (modern files changed).** `AugmentableBlockEntity`: `tierProfile()` (`ThermalTiers`), the level as
   the base-mod attribute in `resetAttributes`, per-slot augment validators and `updateAugmentState` limited to the
   level's slots (`getActiveAugmentSlots`), `migrateLegacyAugments` on load/placement, the level overlay in the render

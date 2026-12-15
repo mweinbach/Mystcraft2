@@ -56,5 +56,8 @@
   "thermal:spinach": "cutout",
   "thermal:strawberry": "cutout",
   "thermal:tea": "cutout",
-  "thermal:tomato": "cutout"
+  "thermal:tomato": "cutout",
+  "thermalexpansion:dynamo_enervation": "cutout",
+  "thermalexpansion:dynamo_reactant": "cutout",
+  "thermalexpansion:machine_enchanter": "cutout"
 }

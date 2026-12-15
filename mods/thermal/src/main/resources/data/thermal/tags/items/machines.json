@@ -14,6 +14,7 @@
     "thermal:machine_bottler",
     "thermal:machine_brewer",
     "thermal:machine_crystallizer",
-    "thermal:machine_crafter"
+    "thermal:machine_crafter",
+    "thermalexpansion:machine_enchanter"
   ]
 }

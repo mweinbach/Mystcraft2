@@ -31,6 +31,7 @@ public class ThermalCompatGameTests implements FabricGameTest {
             "cofh.thermal.expansion.compat.emi.TExpEmiPlugin",
             "cofh.thermaldynamics.compat.emi.TDEmiPlugin",
             "cofh.thermalexpansion.compat.emi.TELegacyEmiPlugin",
+            "cofh.thermalexpansion.compat.emi.TEMachineEmiPlugin",
             "cofh.thermalfoundation.compat.emi.TFEquipmentEmiPlugin",
             "cofh.thermalexpansion.compat.emi.TEDevicesEmiPlugin");
 

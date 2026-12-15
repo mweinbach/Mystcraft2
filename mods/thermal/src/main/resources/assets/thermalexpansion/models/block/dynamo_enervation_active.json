@@ -1,0 +1,9 @@
+{
+  "parent": "thermalexpansion:block/dynamo_enervation",
+  "textures": {
+    "top": "thermalexpansion:block/dynamos/dynamo_enervation_active",
+    "side": "thermalexpansion:block/dynamos/dynamo_enervation_side_active",
+    "bottom": "thermalexpansion:block/dynamos/dynamo_enervation_bottom_active",
+    "coil": "thermal:block/dynamos/dynamo_coil_rf_active"
+  }
+}

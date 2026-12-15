@@ -1,0 +1,7 @@
+{
+  "type": "thermalexpansion:enervation_fuel",
+  "ingredient": {
+    "tag": "forge:storage_blocks/redstone"
+  },
+  "energy": 640000
+}

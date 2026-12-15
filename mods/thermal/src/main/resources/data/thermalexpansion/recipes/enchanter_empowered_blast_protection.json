@@ -1,0 +1,22 @@
+{
+  "type": "thermalexpansion:enchanter_empowered",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "minecraft:gunpowder"
+    },
+    {
+      "fluid": "cofh_core:experience",
+      "amount": 3000
+    }
+  ],
+  "result": [
+    {
+      "item": "minecraft:enchanted_book",
+      "nbt": "{StoredEnchantments:[{id:\"minecraft:blast_protection\",lvl:4s}]}"
+    }
+  ],
+  "energy": 72000
+}

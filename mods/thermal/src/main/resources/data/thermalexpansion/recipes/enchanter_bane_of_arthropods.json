@@ -1,0 +1,22 @@
+{
+  "type": "thermalexpansion:enchanter",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "minecraft:spider_eye"
+    },
+    {
+      "fluid": "cofh_core:experience",
+      "amount": 1500
+    }
+  ],
+  "result": [
+    {
+      "item": "minecraft:enchanted_book",
+      "nbt": "{StoredEnchantments:[{id:\"minecraft:bane_of_arthropods\",lvl:1s}]}"
+    }
+  ],
+  "energy": 12000
+}

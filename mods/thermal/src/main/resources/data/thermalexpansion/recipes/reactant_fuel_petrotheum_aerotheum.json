@@ -1,0 +1,13 @@
+{
+  "type": "thermalexpansion:reactant_fuel",
+  "ingredients": [
+    {
+      "tag": "forge:dusts/petrotheum"
+    },
+    {
+      "fluid": "thermalfoundation:aerotheum",
+      "amount": 100
+    }
+  ],
+  "energy": 400000
+}

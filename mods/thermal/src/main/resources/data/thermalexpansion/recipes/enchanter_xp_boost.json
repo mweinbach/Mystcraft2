@@ -1,0 +1,22 @@
+{
+  "type": "thermalexpansion:enchanter",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "minecraft:experience_bottle"
+    },
+    {
+      "fluid": "cofh_core:experience",
+      "amount": 1500
+    }
+  ],
+  "result": [
+    {
+      "item": "minecraft:enchanted_book",
+      "nbt": "{StoredEnchantments:[{id:\"ensorcellation:xp_boost\",lvl:1s}]}"
+    }
+  ],
+  "energy": 12000
+}

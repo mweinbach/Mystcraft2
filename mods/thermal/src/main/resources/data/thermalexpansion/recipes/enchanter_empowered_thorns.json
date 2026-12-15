@@ -1,0 +1,22 @@
+{
+  "type": "thermalexpansion:enchanter_empowered",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "minecraft:rose_bush"
+    },
+    {
+      "fluid": "cofh_core:experience",
+      "amount": 7500
+    }
+  ],
+  "result": [
+    {
+      "item": "minecraft:enchanted_book",
+      "nbt": "{StoredEnchantments:[{id:\"minecraft:thorns\",lvl:3s}]}"
+    }
+  ],
+  "energy": 180000
+}
