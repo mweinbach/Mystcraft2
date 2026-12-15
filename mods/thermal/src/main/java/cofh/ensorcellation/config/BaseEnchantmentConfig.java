@@ -290,6 +290,40 @@ public class BaseEnchantmentConfig implements IBaseConfig {
         //                .defineInRange("Max Level", 1, 1, MAX_ENCHANT_LEVEL);
         builder.pop();
 
+        // Port: upstream's unregistered nyi enchantments, finished by the port (Prospecting, Smashing, Smelting, Mob Capture).
+        builder.push("Prospecting");
+        enableProspecting = builder
+                .comment("If TRUE, the Prospecting Enchantment is available for Pickaxes.")
+                .define("Enable", true);
+        treasureProspecting = builder
+                .comment(treasure)
+                .define("Treasure", false);
+        levelProspecting = builder
+                .comment(level)
+                .defineInRange("Max Level", 3, 1, MAX_ENCHANT_LEVEL);
+        chanceProspecting = builder
+                .comment("Adjust this value to set the chance per level of a find when mining natural stone (in percentage).")
+                .defineInRange("Effect Chance", ProspectingEnchantment.chance, 1, 100);
+        builder.pop();
+
+        builder.push("Smashing");
+        enableSmashing = builder
+                .comment("If TRUE, the Smashing Enchantment is available for Pickaxes.")
+                .define("Enable", true);
+        treasureSmashing = builder
+                .comment(treasure)
+                .define("Treasure", false);
+        builder.pop();
+
+        builder.push("Smelting");
+        enableSmelting = builder
+                .comment("If TRUE, the Smelting Enchantment is available for various Tools.")
+                .define("Enable", true);
+        treasureSmelting = builder
+                .comment(treasure)
+                .define("Treasure", false);
+        builder.pop();
+
         // BOWS
         builder.push("Hunter's Bounty");
         enableHunter = builder
@@ -366,6 +400,24 @@ public class BaseEnchantmentConfig implements IBaseConfig {
         playerStealPilfering = builder
                 .comment("This sets whether or not the Enchantment works on Players.")
                 .define("Allow Player Stealing", true);
+        builder.pop();
+
+        builder.push("Mob Capture");
+        enableMobCapture = builder
+                .comment("If TRUE, the Mob Capture Enchantment is available for Fishing Rods.")
+                .define("Enable", true);
+        treasureMobCapture = builder
+                .comment(treasure)
+                .define("Treasure", true);
+        levelMobCapture = builder
+                .comment(level)
+                .defineInRange("Max Level", 2, 1, MAX_ENCHANT_LEVEL);
+        baseChanceMobCapture = builder
+                .comment("Adjust this value to set the base chance of catching a reeled-in mob in a spawn egg (in percentage).")
+                .defineInRange("Base Capture Chance", MobCaptureEnchantment.captureBase, 0, 100);
+        levelChanceMobCapture = builder
+                .comment("Adjust this value to set the additional capture chance per level of the Enchantment (in percentage).")
+                .defineInRange("Capture Chance / Level", MobCaptureEnchantment.captureLevel, 0, 100);
         builder.pop();
 
         // HOES
@@ -574,6 +626,20 @@ public class BaseEnchantmentConfig implements IBaseConfig {
             enc.setTreasureEnchantment(treasureExcavating.get());
             //            ((EnchantmentCoFH) EXCAVATING).setMaxLevel(levelExcavating.get());
         }
+        if (ENCHANTMENTS.get(ID_PROSPECTING) instanceof EnchantmentCoFH enc) {
+            enc.setEnable(enableProspecting.get());
+            enc.setTreasureEnchantment(treasureProspecting.get());
+            enc.setMaxLevel(levelProspecting.get());
+            ProspectingEnchantment.chance = chanceProspecting.get();
+        }
+        if (ENCHANTMENTS.get(ID_SMASHING) instanceof EnchantmentCoFH enc) {
+            enc.setEnable(enableSmashing.get());
+            enc.setTreasureEnchantment(treasureSmashing.get());
+        }
+        if (ENCHANTMENTS.get(ID_SMELTING) instanceof EnchantmentCoFH enc) {
+            enc.setEnable(enableSmelting.get());
+            enc.setTreasureEnchantment(treasureSmelting.get());
+        }
         // BOWS
         if (ENCHANTMENTS.get(ID_HUNTER) instanceof EnchantmentCoFH enc) {
             enc.setEnable(enableHunter.get());
@@ -606,6 +672,13 @@ public class BaseEnchantmentConfig implements IBaseConfig {
             enc.setEnable(enablePilfering.get());
             enc.setTreasureEnchantment(treasurePilfering.get());
             PilferingEnchantment.allowPlayerStealing = playerStealPilfering.get();
+        }
+        if (ENCHANTMENTS.get(ID_MOB_CAPTURE) instanceof EnchantmentCoFH enc) {
+            enc.setEnable(enableMobCapture.get());
+            enc.setTreasureEnchantment(treasureMobCapture.get());
+            enc.setMaxLevel(levelMobCapture.get());
+            MobCaptureEnchantment.captureBase = baseChanceMobCapture.get();
+            MobCaptureEnchantment.captureLevel = levelChanceMobCapture.get();
         }
         // HOES
         if (ENCHANTMENTS.get(ID_FURROWING) instanceof EnchantmentCoFH enc) {
@@ -741,6 +814,23 @@ public class BaseEnchantmentConfig implements IBaseConfig {
     // TOOLS
     private Supplier<Boolean> enableExcavating;
     private Supplier<Boolean> treasureExcavating;
+
+    private Supplier<Boolean> enableProspecting;
+    private Supplier<Boolean> treasureProspecting;
+    private Supplier<Integer> levelProspecting;
+    private Supplier<Integer> chanceProspecting;
+
+    private Supplier<Boolean> enableSmashing;
+    private Supplier<Boolean> treasureSmashing;
+
+    private Supplier<Boolean> enableSmelting;
+    private Supplier<Boolean> treasureSmelting;
+
+    private Supplier<Boolean> enableMobCapture;
+    private Supplier<Boolean> treasureMobCapture;
+    private Supplier<Integer> levelMobCapture;
+    private Supplier<Integer> baseChanceMobCapture;
+    private Supplier<Integer> levelChanceMobCapture;
 
     // BOWS
     private Supplier<Boolean> enableHunter;

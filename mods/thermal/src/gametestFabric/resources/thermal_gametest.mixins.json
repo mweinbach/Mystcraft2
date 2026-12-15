@@ -4,7 +4,8 @@
   "package": "cofh.gametest.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
-    "PehkuiDevMobMixin"
+    "PehkuiDevMobMixin",
+    "FishingHookAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

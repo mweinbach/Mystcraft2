@@ -66,31 +66,15 @@ public final class ToolAugments {
     }
 
     /**
-     * The drops of a block harvested with {@code tool}, smelted if it carries the Smelting Augment.
+     * The drops of a block harvested with {@code tool}, smelted if it carries the Smelting Augment (or Ensorcellation's
+     * Smelting enchantment; see {@link cofh.ensorcellation.event.HarvestEvents}, which the harvest hook calls).
      */
     public static List<ItemStack> smeltDrops(List<ItemStack> drops, ServerLevel level, ItemStack tool) {
 
-        if (drops.isEmpty() || !hasSmelting(tool) || EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, tool) > 0) {
+        if (drops.isEmpty() || !cofh.ensorcellation.event.HarvestEvents.smelts(tool) || EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, tool) > 0) {
             return drops;
         }
-        List<ItemStack> smelted = new ArrayList<>(drops.size());
-        for (ItemStack drop : drops) {
-            if (drop.isEmpty()) {
-                smelted.add(drop);
-                continue;
-            }
-            ItemStack result = level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SimpleContainer(drop), level)
-                    .map(recipe -> recipe.getResultItem().copy())
-                    .filter(stack -> !stack.isEmpty())
-                    .orElse(ItemStack.EMPTY);
-            if (result.isEmpty()) {
-                smelted.add(drop);
-            } else {
-                result.setCount(Math.min(result.getMaxStackSize(), result.getCount() * drop.getCount()));
-                smelted.add(result);
-            }
-        }
-        return smelted;
+        return cofh.ensorcellation.event.HarvestEvents.smelt(drops, level);
     }
 
     /**

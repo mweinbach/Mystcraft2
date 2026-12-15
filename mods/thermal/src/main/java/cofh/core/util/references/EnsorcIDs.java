@@ -59,6 +59,7 @@ public class EnsorcIDs {
 
     // FISHING RODS
     public static final String ID_ANGLER = "angler";
+    public static final String ID_MOB_CAPTURE = "mob_capture";
     public static final String ID_PILFERING = "pilfering";
 
     // HOES

@@ -45,6 +45,9 @@ public class EnsorcEnchantments {
         MendingEnchantmentAlt mending = new MendingEnchantmentAlt();
         mending.setEnable(false);
         VanillaOverrides.register(MENDING, mending);
+
+        // Port: upstream's unregistered nyi.SoulSpeedEnchantmentImp (horse armor), finished by the port.
+        VanillaOverrides.register(SOUL_SPEED, new SoulSpeedEnchantmentImp());
     }
 
     public static final RegistryObject<EnchantmentCoFH> PROTECTION_MAGIC = ENCHANTMENTS.register(ID_PROTECTION_MAGIC, () -> new ProtectionEnchantmentImp(UNCOMMON, MAGIC, ARMOR_SLOTS));
@@ -71,6 +74,10 @@ public class EnsorcEnchantments {
     public static final RegistryObject<EnchantmentCoFH> VORPAL = ENCHANTMENTS.register(ID_VORPAL, VorpalEnchantment::new);
 
     public static final RegistryObject<EnchantmentCoFH> EXCAVATING = ENCHANTMENTS.register(ID_EXCAVATING, ExcavatingEnchantment::new);
+    // Port: upstream's unregistered nyi enchantments, finished by the port.
+    public static final RegistryObject<EnchantmentCoFH> PROSPECTING = ENCHANTMENTS.register(ID_PROSPECTING, ProspectingEnchantment::new);
+    public static final RegistryObject<EnchantmentCoFH> SMASHING = ENCHANTMENTS.register(ID_SMASHING, SmashingEnchantment::new);
+    public static final RegistryObject<EnchantmentCoFH> SMELTING = ENCHANTMENTS.register(ID_SMELTING, SmeltingEnchantment::new);
 
     public static final RegistryObject<EnchantmentCoFH> HUNTER = ENCHANTMENTS.register(ID_HUNTER, HunterEnchantment::new);
     public static final RegistryObject<EnchantmentCoFH> QUICK_DRAW = ENCHANTMENTS.register(ID_QUICK_DRAW, QuickdrawEnchantment::new);
@@ -79,6 +86,7 @@ public class EnsorcEnchantments {
 
     public static final RegistryObject<EnchantmentCoFH> ANGLER = ENCHANTMENTS.register(ID_ANGLER, AnglerEnchantment::new);
     public static final RegistryObject<EnchantmentCoFH> PILFERING = ENCHANTMENTS.register(ID_PILFERING, PilferingEnchantment::new);
+    public static final RegistryObject<EnchantmentCoFH> MOB_CAPTURE = ENCHANTMENTS.register(ID_MOB_CAPTURE, MobCaptureEnchantment::new);
 
     public static final RegistryObject<EnchantmentCoFH> BULWARK = ENCHANTMENTS.register(ID_BULWARK, BulwarkEnchantment::new);
     public static final RegistryObject<EnchantmentCoFH> PHALANX = ENCHANTMENTS.register(ID_PHALANX, PhalanxEnchantment::new);
