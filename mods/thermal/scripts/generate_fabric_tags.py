@@ -77,6 +77,7 @@ TOOL_ACTION_TAGS = {
     'items/pickaxes': ['thermal:flux_drill'],  # RFDrillItem: PICKAXE_DIG
     'items/shovels': ['thermal:flux_drill'],  # RFDrillItem: SHOVEL_DIG
     'items/axes': ['thermal:flux_saw'],  # RFSawItem: DEFAULT_AXE_ACTIONS
+    'items/hoes': ['redstone_arsenal:flux_hoe'],  # FluxHoeItem (finished by the port): a HoeItem, DEFAULT_HOE_ACTIONS
 }
 # The same material under another c: name some Fabric mods use. The forge: bridge also accepts the alias, and Thermal's
 # items join it, so Thermal's recipes take the other mods' items and theirs take Thermal's. Neither name is an Almost

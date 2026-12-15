@@ -61,7 +61,8 @@ public class RSAItems {
         ITEMS.register("flux_shovel", () -> new FluxShovelItem(MATERIAL_FLUX_METAL, 2.5F, -3.0F, new Item.Properties().stacksTo(1).tab(tools).rarity(rarity), energy, xfer));
         ITEMS.register("flux_pickaxe", () -> new FluxPickaxeItem(MATERIAL_FLUX_METAL, 2, -2.8F, new Item.Properties().stacksTo(1).tab(tools).rarity(rarity), energy, xfer));
         ITEMS.register("flux_axe", () -> new FluxAxeItem(MATERIAL_FLUX_METAL, 6.5F, -3.0F, new Item.Properties().stacksTo(1).tab(tools).rarity(rarity), energy, xfer));
-        //ITEMS.register("flux_hoe", () -> new FluxHoeItem(MATERIAL_FLUX_METAL, -1.0F, new Item.Properties().stacksTo(1).tab(tools).rarity(rarity), energy, xfer));
+        // Port: registered (commented out upstream); finished by the port, see FluxHoeItem#useOn.
+        ITEMS.register("flux_hoe", () -> new FluxHoeItem(MATERIAL_FLUX_METAL, -1.0F, new Item.Properties().stacksTo(1).tab(tools).rarity(rarity), energy, xfer));
         ITEMS.register("flux_sickle", () -> new FluxSickleItem(MATERIAL_FLUX_METAL, 3.5F, -2.6F, new Item.Properties().stacksTo(1).tab(tools).rarity(rarity), energy, xfer));
         ITEMS.register("flux_excavator", () -> new FluxExcavatorItem(MATERIAL_FLUX_METAL, 3.0F, -3.0F, new Item.Properties().stacksTo(1).tab(tools).rarity(rarity), energy, xfer));
         ITEMS.register("flux_hammer", () -> new FluxHammerItem(MATERIAL_FLUX_METAL, 6.0F, -3.4F, new Item.Properties().stacksTo(1).tab(tools).rarity(rarity), energy, xfer));

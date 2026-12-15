@@ -1,12 +1,18 @@
 package cofh.archersparadox.init;
 
 import cofh.archersparadox.entity.projectile.*;
+import cofh.archersparadox.inventory.container.QuiverContainer;
+import cofh.archersparadox.item.QuiverItem;
+import cofh.core.util.ProxyUtils;
 import cofh.lib.item.ArrowItemCoFH;
+import cofh.lib.util.helpers.MenuHelper;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import cofh.lib.util.RegistryObject;
 
 import static cofh.archersparadox.ArchersParadox.AP_GROUP;
+import static cofh.archersparadox.ArchersParadox.CONTAINERS;
 import static cofh.archersparadox.ArchersParadox.ITEMS;
 import static cofh.archersparadox.init.APIDs.*;
 
@@ -20,8 +26,9 @@ public class APItems {
 
     }
 
-    // ITEMS.register(ID_QUIVER, () -> new QuiverItem(new Item.Properties().stacksTo(1).tab(group), 5));
-    // CONTAINERS.register(ID_QUIVER,()->IForgeMenuType.create((windowId,inv,data)->new QuiverContainer(windowId, inv, ProxyUtils.getClientPlayer())));
+    // Port: upstream's commented-out Quiver, finished by the port (QuiverItem).
+    public static final RegistryObject<Item> QUIVER_ITEM = ITEMS.register(ID_QUIVER, () -> new QuiverItem(new Item.Properties().stacksTo(1).tab(AP_GROUP), 5));
+    public static final RegistryObject<MenuType<QuiverContainer>> QUIVER_CONTAINER = CONTAINERS.register(ID_QUIVER, () -> MenuHelper.create((windowId, inv, data) -> new QuiverContainer(windowId, inv, ProxyUtils.getClientPlayer())));
 
     public static final RegistryObject<Item> EXPLOSIVE_ARROW_ITEM = ITEMS.register(ID_EXPLOSIVE_ARROW, () -> new ArrowItemCoFH(ExplosiveArrow.FACTORY, new Item.Properties().tab(AP_GROUP)));
     public static final RegistryObject<Item> QUARTZ_ARROW_ITEM = ITEMS.register(ID_QUARTZ_ARROW, () -> new ArrowItemCoFH(QuartzArrow.FACTORY, new Item.Properties().tab(AP_GROUP)));
