@@ -6,7 +6,8 @@
     "tools_complement",
     "archers_paradox",
     "redstone_arsenal",
-    "thermaldynamics"
+    "thermaldynamics",
+    "omgourd"
   ],
   "loaders": {
     "projecte": "fabric",
@@ -29,7 +30,8 @@
     "tools_complement": "src/main/resources",
     "archers_paradox": "src/main/resources",
     "redstone_arsenal": "src/main/resources",
-    "thermaldynamics": "src/main/resources"
+    "thermaldynamics": "src/main/resources",
+    "omgourd": "src/main/resources"
   },
   "conditions": {
     "thermal:flag": {
@@ -383,6 +385,102 @@
       "projecte": 5288,
       "itemalchemy": 5219,
       "why": "Long Range Linking Viaduct: The Fluid Encapsulator fills the Viaduct (1192/1123) with 1,000 mB of resonant ender (four ender pearls, 4,096, which the crucible melts at 250 mB each), the only way to make it; the duct is priced at that cost so the encapsulator never gains."
+    },
+    "omgourd:carved_pumpkin_1": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_2": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_3": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_4": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_5": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_6": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_7": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_8": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_9": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_10": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_11": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_12": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_13": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_14": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_15": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_16": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_17": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_18": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_19": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_20": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_21": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_22": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_23": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_24": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
     }
   },
   "exclude": {

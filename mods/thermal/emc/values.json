@@ -81,6 +81,246 @@
     "cofh_core:dev_stick": {
       "excluded": "A developer debugging item with no recipe."
     },
+    "omgourd:carved_pumpkin_1": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_10": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_11": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_12": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_13": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_14": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_15": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_16": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_17": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_18": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_19": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_2": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_20": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_21": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_22": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_23": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_24": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_3": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_4": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_5": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_6": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_7": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_8": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:carved_pumpkin_9": {
+      "projecte": 144,
+      "itemalchemy": 9,
+      "source": "explicit"
+    },
+    "omgourd:jack_o_lantern_1": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_10": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_11": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_12": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_13": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_14": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_15": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_16": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_17": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_18": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_19": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_2": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_20": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_21": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_22": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_23": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_24": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_3": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_4": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_5": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_6": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_7": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_8": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
+    "omgourd:jack_o_lantern_9": {
+      "projecte": 153,
+      "itemalchemy": 18,
+      "source": "recipe"
+    },
     "redstone_arsenal:flux_axe": {
       "projecte": 42301,
       "itemalchemy": 16930,
