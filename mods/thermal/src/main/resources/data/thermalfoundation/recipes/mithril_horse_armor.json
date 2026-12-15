@@ -1,0 +1,30 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "forge:ingots/mithril"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "I I",
+    "LCL",
+    "I I"
+  ],
+  "key": {
+    "I": {
+      "tag": "forge:ingots/mithril"
+    },
+    "C": {
+      "tag": "minecraft:wool"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
+  },
+  "result": {
+    "item": "thermalfoundation:mithril_horse_armor"
+  }
+}

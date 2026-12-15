@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermalfoundation:aluminum_leggings",
+    "thermalfoundation:platinum_leggings",
+    "thermalfoundation:steel_leggings",
+    "thermalfoundation:iridium_leggings",
+    "thermalfoundation:mithril_leggings"
+  ]
+}

@@ -8,6 +8,10 @@
     "tools_complement:lead_excavator",
     "tools_complement:lead_hammer",
     "tools_complement:lead_sickle",
-    "tools_complement:lead_knife"
+    "tools_complement:lead_knife",
+    "thermalfoundation:lead_bow",
+    "thermalfoundation:lead_fishing_rod",
+    "thermalfoundation:lead_shears",
+    "thermalfoundation:lead_shield"
   ]
 }

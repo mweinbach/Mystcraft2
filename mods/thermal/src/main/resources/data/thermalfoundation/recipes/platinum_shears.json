@@ -1,0 +1,23 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "forge:ingots/platinum"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I",
+    "I "
+  ],
+  "key": {
+    "I": {
+      "tag": "forge:ingots/platinum"
+    }
+  },
+  "result": {
+    "item": "thermalfoundation:platinum_shears"
+  }
+}

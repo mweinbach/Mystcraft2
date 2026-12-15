@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "thermalfoundation:steel_sword",
+    "thermalfoundation:steel_shovel",
+    "thermalfoundation:steel_pickaxe",
+    "thermalfoundation:steel_axe",
+    "thermalfoundation:steel_hoe",
+    "thermalfoundation:steel_sickle",
+    "thermalfoundation:steel_hammer",
+    "thermalfoundation:steel_excavator",
+    "thermalfoundation:steel_bow",
+    "thermalfoundation:steel_fishing_rod",
+    "thermalfoundation:steel_shears",
+    "thermalfoundation:steel_shield"
+  ]
+}

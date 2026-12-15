@@ -1,6 +1,11 @@
 {
   "replace": false,
   "values": [
+    "thermalfoundation:aluminum_axe",
+    "thermalfoundation:platinum_axe",
+    "thermalfoundation:steel_axe",
+    "thermalfoundation:iridium_axe",
+    "thermalfoundation:mithril_axe",
     "minecraft:wooden_axe",
     "minecraft:stone_axe",
     "minecraft:iron_axe",

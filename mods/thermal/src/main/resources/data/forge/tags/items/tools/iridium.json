@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "thermalfoundation:iridium_sword",
+    "thermalfoundation:iridium_shovel",
+    "thermalfoundation:iridium_pickaxe",
+    "thermalfoundation:iridium_axe",
+    "thermalfoundation:iridium_hoe",
+    "thermalfoundation:iridium_sickle",
+    "thermalfoundation:iridium_hammer",
+    "thermalfoundation:iridium_excavator",
+    "thermalfoundation:iridium_bow",
+    "thermalfoundation:iridium_fishing_rod",
+    "thermalfoundation:iridium_shears",
+    "thermalfoundation:iridium_shield"
+  ]
+}

@@ -10,6 +10,9 @@
     "tools_complement:iron_excavator",
     "tools_complement:iron_hammer",
     "tools_complement:iron_sickle",
-    "tools_complement:iron_knife"
+    "tools_complement:iron_knife",
+    "thermalfoundation:iron_bow",
+    "thermalfoundation:iron_fishing_rod",
+    "thermalfoundation:iron_shield"
   ]
 }
