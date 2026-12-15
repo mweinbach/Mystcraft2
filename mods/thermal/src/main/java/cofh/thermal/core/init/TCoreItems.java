@@ -78,10 +78,6 @@ public class TCoreItems {
         flagUniqueAugment(ITEMS.get("side_config_augment"));
         flagUniqueAugment(ITEMS.get("xp_storage_augment"));
 
-        flagUniqueAugment(ITEMS.get("upgrade_augment_1"));
-        flagUniqueAugment(ITEMS.get("upgrade_augment_2"));
-        flagUniqueAugment(ITEMS.get("upgrade_augment_3"));
-
         flagUniqueAugment(ITEMS.get("rf_coil_augment"));
         flagUniqueAugment(ITEMS.get("rf_coil_storage_augment"));
         flagUniqueAugment(ITEMS.get("rf_coil_xfer_augment"));
@@ -242,17 +238,12 @@ public class TCoreItems {
 
     private static void registerUpgradeAugments() {
 
-        CreativeModeTab group = THERMAL_ITEMS;
-        final float[] upgradeMods = new float[]{1.0F, 2.0F, 3.0F, 4.0F, 6.0F, 8.5F};
-        // final float[] upgradeMods = new float[]{1.0F, 1.5F, 2.0F, 2.5F, 3.0F, 3.5F};
-
+        // Port: Integral Components duplicated Thermal Expansion 1.12's block levels. They stay registered so worlds keep
+        // them, but are no longer augments: a loose one turns into the matching Thermal Foundation kit and an installed
+        // one becomes the level of its block or item (cofh.thermal.lib.util.ThermalTiers).
         for (int i = 1; i <= 3; ++i) {
-            int tier = i;
-            registerItem("upgrade_augment_" + i, () -> new AugmentItem(new Item.Properties().tab(group),
-                    AugmentDataHelper.builder()
-                            .type(TAG_AUGMENT_TYPE_UPGRADE)
-                            .mod(TAG_AUGMENT_BASE_MOD, upgradeMods[tier])
-                            .build()).setShowInGroups(getFlag(FLAG_UPGRADE_AUGMENTS)));
+            int index = i;
+            registerItem("upgrade_augment_" + i, () -> new cofh.thermal.lib.item.LegacyUpgradeAugmentItem(new Item.Properties(), index).setShowInGroups(FALSE));
         }
     }
 

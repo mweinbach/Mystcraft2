@@ -103,7 +103,8 @@ public class ReconfigurableBakedModel extends UnderlayBakedModel implements IDyn
             int itemHash = new ComparableItemStack(stack).hashCode();
             int configHash = Arrays.hashCode(sideConfigRaw);
 
-            BakedModel ret = MODEL_CACHE.get(Arrays.asList(itemHash, configHash));
+            int tier = TierOverlays.index(stack);
+            BakedModel ret = MODEL_CACHE.get(Arrays.asList(itemHash, configHash, tier));
             if (ret == null) {
                 ModelUtils.WrappedBakedModelBuilder builder = new ModelUtils.WrappedBakedModelBuilder(model);
 
@@ -127,8 +128,17 @@ public class ReconfigurableBakedModel extends UnderlayBakedModel implements IDyn
                 builder.addFaceQuad(WEST, cachedQuads[4]);
                 builder.addFaceQuad(EAST, cachedQuads[5]);
 
+                // Port: Thermal Expansion 1.12 level overlay.
+                if (tier > 0) {
+                    for (Direction dir : Direction.values()) {
+                        List<BakedQuad> faceQuads = builder.getQuads(dir);
+                        if (!faceQuads.isEmpty()) {
+                            builder.addFaceQuad(dir, TierOverlays.quad(faceQuads.get(0), tier, false));
+                        }
+                    }
+                }
                 ret = builder.build();
-                MODEL_CACHE.put(Arrays.asList(itemHash, configHash), ret);
+                MODEL_CACHE.put(Arrays.asList(itemHash, configHash, tier), ret);
             }
             return ret;
         }

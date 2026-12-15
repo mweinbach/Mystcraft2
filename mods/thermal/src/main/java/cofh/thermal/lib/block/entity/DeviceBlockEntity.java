@@ -61,6 +61,13 @@ public abstract class DeviceBlockEntity extends AugmentableBlockEntity {
     }
 
     // region AUGMENTS
+    /** Port: devices had no levels in 1.12; they take the Integral Component mapping. */
+    @Override
+    public cofh.thermal.lib.util.ThermalTiers.Profile tierProfile() {
+
+        return cofh.thermal.lib.util.ThermalTiers.INTEGRAL;
+    }
+
     protected float baseMod = 1.0F;
 
     @Override

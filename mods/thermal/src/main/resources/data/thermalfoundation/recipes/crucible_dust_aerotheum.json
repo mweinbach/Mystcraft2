@@ -1,0 +1,13 @@
+{
+  "type": "thermal:crucible",
+  "ingredient": {
+    "tag": "forge:dusts/aerotheum"
+  },
+  "result": [
+    {
+      "fluid": "thermalfoundation:aerotheum",
+      "amount": 250
+    }
+  ],
+  "energy": 8000
+}

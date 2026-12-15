@@ -38,8 +38,9 @@ public class CellModel extends LegacyBakedModel {
     private final TextureAtlasSprite[] meter = new TextureAtlasSprite[10];
     private final TextureAtlasSprite[] config = new TextureAtlasSprite[3];
     private final TextureAtlasSprite center;
-    /** 1.12 {@code BakeryFrame}: the Energy Cell Frame item is the basic frame without a core. */
+    /** 1.12 {@code BakeryFrame}: Cell Frame items are the frame of their level; empty frames have no core. */
     private final boolean frameOnly;
+    private final int frameTier;
 
     public static List<ResourceLocation> sprites() {
 
@@ -66,10 +67,21 @@ public class CellModel extends LegacyBakedModel {
 
     public static CellModel frame(Function<ResourceLocation, TextureAtlasSprite> sprites, ItemTransforms transforms) {
 
-        return new CellModel(sprites, transforms, true);
+        return new CellModel(sprites, transforms, true, 0);
+    }
+
+    /** A Cell Frame item of the given level; {@code filled} frames show the redstone core. */
+    public static LegacyModels.Factory frame(int tier, boolean filled) {
+
+        return (sprites, transforms) -> new CellModel(sprites, transforms, !filled, tier);
     }
 
     private CellModel(Function<ResourceLocation, TextureAtlasSprite> sprites, ItemTransforms transforms, boolean frameOnly) {
+
+        this(sprites, transforms, frameOnly, -1);
+    }
+
+    private CellModel(Function<ResourceLocation, TextureAtlasSprite> sprites, ItemTransforms transforms, boolean frameOnly, int frameTier) {
 
         super(transforms, sprites.apply(new ResourceLocation(TEX + "storage/cell_side_0")));
         for (int i = 0; i < 6; i++) {
@@ -85,6 +97,7 @@ public class CellModel extends LegacyBakedModel {
         config[2] = sprites.apply(new ResourceLocation(TEX + "config/cell_config_orange"));
         center = sprites.apply(new ResourceLocation("thermal:block/fluids/redstone_still"));
         this.frameOnly = frameOnly;
+        this.frameTier = frameTier;
     }
 
     @Override
@@ -94,7 +107,10 @@ public class CellModel extends LegacyBakedModel {
         int level;
         byte[] sides = null;
         Direction facing = null;
-        if (stack != null) {
+        if (stack != null && frameTier >= 0) {
+            tier = frameTier;
+            level = 1;
+        } else if (stack != null) {
             tier = Levels.isCreative(stack) ? 5 : Levels.getLevel(stack);
             level = stack.getItem() instanceof ItemBlockCell item && item.getEnergyStored(stack) > 0 ? 1 : 0;
         } else {

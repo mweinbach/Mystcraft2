@@ -1,4 +1,14 @@
 {
   "thermalexpansion:cell": 5271,
-  "thermalexpansion:frame_cell": 2020
+  "thermalexpansion:frame_cell": 2020,
+  "thermalexpansion:frame_cell_hardened": 0,
+  "thermalexpansion:frame_cell_reinforced": 0,
+  "thermalexpansion:frame_cell_reinforced_filled": 0,
+  "thermalexpansion:frame_cell_resonant": 0,
+  "thermalexpansion:frame_cell_resonant_filled": 0,
+  "thermalexpansion:frame_cell_signalum": 0,
+  "thermalexpansion:frame_cell_signalum_filled": 0,
+  "thermalexpansion:frame_tesseract_empty": 12756,
+  "thermalexpansion:frame_tesseract_full": 16852,
+  "thermalexpansion:tesseract": 19264
 }

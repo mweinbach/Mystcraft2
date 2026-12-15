@@ -15,7 +15,7 @@ import static cofh.core.util.helpers.AugmentableHelper.setAttributeFromAugmentMa
 import static cofh.lib.api.ContainerType.ENERGY;
 import static cofh.lib.util.constants.NBTTags.*;
 
-public abstract class EnergyContainerItemAugmentable extends EnergyContainerItem implements IAugmentableItem {
+public abstract class EnergyContainerItemAugmentable extends EnergyContainerItem implements cofh.thermal.lib.item.ITieredAugmentableItem {
 
     protected IntSupplier numSlots = () -> 0;
     protected BiPredicate<ItemStack, List<ItemStack>> augValidator = (e, f) -> true;
@@ -86,6 +86,31 @@ public abstract class EnergyContainerItemAugmentable extends EnergyContainerItem
     }
     // endregion
 
+    // region TIERS
+    /** Port: level rules of this item (it took Integral Components), or {@code null} for none. */
+    @javax.annotation.Nullable
+    protected cofh.thermal.lib.util.ThermalTiers.Profile tierProfile;
+
+    @Override
+    @javax.annotation.Nullable
+    public cofh.thermal.lib.util.ThermalTiers.Profile getTierProfile() {
+
+        return tierProfile;
+    }
+
+    @Override
+    public net.minecraft.network.chat.Component getName(ItemStack stack) {
+
+        return tierName(stack, super.getName(stack));
+    }
+
+    @Override
+    public net.minecraft.world.item.Rarity getRarity(ItemStack stack) {
+
+        return tierRarity(stack, super.getRarity(stack));
+    }
+    // endregion
+
     // region IAugmentableItem
     @Override
     public int getAugmentSlots(ItemStack augmentable) {
@@ -103,6 +128,7 @@ public abstract class EnergyContainerItemAugmentable extends EnergyContainerItem
     public void updateAugmentState(ItemStack container, List<ItemStack> augments) {
 
         container.getOrCreateTag().put(TAG_PROPERTIES, new CompoundTag());
+        applyTierProperties(container);
         for (ItemStack augment : augments) {
             CompoundTag augmentData = AugmentDataHelper.getAugmentData(augment);
             if (augmentData == null) {

@@ -268,7 +268,46 @@ namespaces). Adaptations shared by every part:
   creative conversion (full, every side sending) are kept; Holding uses modern's multiplier. `BakeryCell` is
   `render/CellModel` (Fabric renderer API); `GuiCell` keeps the 1.12 background and layout on cofh.core panels.
 - **Lang.** The 1.12 `.lang` files are copied verbatim (1.12 keys) to JSON; blocks and items return their 1.12 key.
+- **Machine levels (modern files changed).** `AugmentableBlockEntity`: `tierProfile()` (`ThermalTiers`), the level as
+  the base-mod attribute in `resetAttributes`, per-slot augment validators and `updateAugmentState` limited to the
+  level's slots (`getActiveAugmentSlots`), `migrateLegacyAugments` on load/placement, the level overlay in the render
+  attachment (`ModelData#with` added, `ModelUtils.TIER`), a model refresh when the level changes on the client.
+  `MachineBlockEntity`, `DynamoBlockEntity` (Creative: full output without fuel), `DeviceBlockEntity` (Nullifier opts
+  out), `ChargeBenchBlockEntity` (4 augment slots), `TinkerBenchBlockEntity`, `EnergyCellBlockEntity`,
+  `FluidCellBlockEntity`, `DeviceRockGenTile` (fractional output carried over, no augment slots) return a profile.
+  `BlockItemAugmentable`, `Energy/Fluid/InventoryContainerItemAugmentable` and `AugmentableMinecartItem` implement
+  `ITieredAugmentableItem` (level name/rarity, level base mod written into `Properties`, kits in a grid); the tools,
+  cells and carts that accepted Integral Components set the `INTEGRAL` profile; `AugmentableMinecart` keeps a `Level`.
+  `RegistrationHelper#registerAugmentableBlock` has profile overloads used by `TExpBlocks` and `TCoreBlocks`.
+  `AugmentableTileScreen` shows only the level's augment slots. `ReconfigurableBakedModel`, `UnderlayBakedModel`,
+  `DynamoBakedModel` (item override added) and `ThermalTextures` draw the 1.12 level overlay (`TierOverlays`).
+- **Integral Components deprecated.** `TCoreItems` registers `upgrade_augment_1..3` as `LegacyUpgradeAugmentItem` (no
+  augment data, hidden, turns into its kit) and no longer flags them unique; their three recipes in
+  `data/thermal/recipes/augments/` are deleted; the guidebook entry `technology/augments/integral_components` is
+  rewritten as "Levels and Upgrade Kits" (translated copies removed), the `augments` category icon is the Expanded RF
+  Coil, and the English pages that link it say "Levels (Upgrade Kits)" (Igneous Extruder and Holding text updated).
+  `IUpgradeableItem` gained `hasLevels`/`allowsCreative`; the legacy EMI plugin hides the deprecated items and skips
+  creative kit recipes where Creative is off.
 - **Recipes** come from `scripts/generate_legacy_recipes.py`, one module per part in `scripts/legacy_recipes/`.
+- **Tesseract (1.7.10).** `TileTesseract` extends modern `AugmentableBlockEntity` (security, redstone control,
+  panels) with default redstone mode low; CoFH Lib's `EnderRegistry`/`ServerEnderChannelRegistry` became
+  `TesseractRegistry` (loaded Tesseracts, a global recursion guard) and `TesseractFrequencies` (world saved data);
+  `RegistryEnderAttuned.Packet` and the tile info packets became `network/TesseractPackets` (checked against the open
+  screen). The Tesseract registers its own Fabric storages for its block entity type and sends inside the caller's
+  transaction instead of buffering; its cofh.lib handlers wrap a transaction (or, in a close callback, defer to the
+  next tick). Frames are items; `RenderTesseract`/`RenderTesseractStarfield` are a renderer API model and an end-portal
+  block entity renderer; `GuiTesseract` uses vanilla text fields on the 1.7.10 background.
+
+- **Elemental fluids** (`TFFluids`, `BlockFluidPyrotheum`/`Cryotheum`/`Aerotheum`/`Petrotheum`/`Mana`, CoFH Core's
+  `BlockFluidCore`/`BlockFluidInteractive`) are `cofh.thermalfoundation.fluid`: CoFH's modern `FluidCoFH`/
+  `FlowingFluidCoFH`/`FluidAttributes` instead of Forge fluids, the block effects in the fluid's scheduled tick (1.12
+  `updateTick`), `onEntityCollidedWithBlock` in `entityInside`, `getWeakPower` in `getSignal`. Forge's
+  `isEntityInsideMaterial`/drowning became Fluid Physics properties (new `FluidAttributes.Properties#entityPhysics`
+  to leave Aerotheum out); `canDisplace` became a `canSpreadTo` override; Aerotheum's upward `BlockFluidClassic` flow
+  is its own mirror of vanilla's flow; the interaction tables use 1.19 blocks (tags for leaves); the
+  `DamageHelper` sources are `Elementals`; the 1.12 options are `[Fluid.<Name>]` in `thermalexpansion-server.toml`.
+  Forge's face-sensitive fire hooks (`isFlammable`, `getFireSpreadSpeed`, `isFireSource`) are not reproduced. The
+  dusts (`ItemMaterial` 1024-1028) are items `dust_<name>`; buckets replace Forge's universal bucket.
 - **Equipment.** `TFEquipment`'s enum sets are one registration class (`init/TFEquipment`) registering only items
   Tools Complement lacks (PARITY). CoFH Core 1.12's tool classes map onto the port's `cofh.lib.item`/`cofh.core.item`
   ones (`SwordItemCoFH`, `SickleItem`, `HammerItem`...); `ItemBowCore`, `ItemFishingRodCore`, `ItemShearsCore` and

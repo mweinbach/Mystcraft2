@@ -66,6 +66,7 @@ public class FluidReservoirItem extends FluidContainerItemAugmentable implements
 
         numSlots = () -> ThermalCoreConfig.storageAugments;
         augValidator = createAllowValidator(TAG_AUGMENT_TYPE_UPGRADE, TAG_AUGMENT_TYPE_FLUID);
+        tierProfile = cofh.thermal.lib.util.ThermalTiers.INTEGRAL; // Port: took Integral Components; now has levels.
     }
 
     @Override

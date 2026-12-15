@@ -218,6 +218,13 @@ public class TinkerBenchBlockEntity extends AugmentableBlockEntity implements IT
     // endregion
 
     // region AUGMENTS
+    /** Port: no 1.12 counterpart; the Integral Component mapping. */
+    @Override
+    public cofh.thermal.lib.util.ThermalTiers.Profile tierProfile() {
+
+        return cofh.thermal.lib.util.ThermalTiers.INTEGRAL;
+    }
+
     @Override
     protected Predicate<ItemStack> augValidator() {
 

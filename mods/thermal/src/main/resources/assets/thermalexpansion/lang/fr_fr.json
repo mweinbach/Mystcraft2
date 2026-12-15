@@ -529,5 +529,12 @@
   "tile.thermalexpansion.storage.cache.name": "Cache",
   "tile.thermalexpansion.storage.cell.name": "Cellule d'énergie",
   "tile.thermalexpansion.storage.strongbox.name": "Strongbox",
-  "tile.thermalexpansion.storage.tank.name": "Tank portable"
+  "tile.thermalexpansion.storage.tank.name": "Tank portable",
+  "info.cofh.frequency": "Fréquence",
+  "info.cofh.items": "Objets",
+  "info.cofh.all": "Tous",
+  "info.cofh.sending": "Envoie",
+  "info.cofh.receiving": "Reçoit",
+  "info.cofh.tutorial.tabRedstone": "L'onglet de Contrôle Redstone configure la façon dont cette machine réagit à la Redstone.",
+  "info.cofh.tutorial.tabConfiguration.2": "L'onglet de configuration détermine les modes de fonctionnement de cette machine."
 }

@@ -103,6 +103,7 @@ public class EnergyCellBlockItem extends BlockItemAugmentable implements IEnergy
     public void updateAugmentState(ItemStack container, List<ItemStack> augments) {
 
         container.getOrCreateTag().put(TAG_PROPERTIES, new CompoundTag());
+        applyTierProperties(container);
         for (ItemStack augment : augments) {
             CompoundTag augmentData = AugmentDataHelper.getAugmentData(augment);
             if (augmentData == null) {

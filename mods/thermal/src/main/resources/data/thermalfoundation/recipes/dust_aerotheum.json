@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermal:blitz_powder"
+    },
+    {
+      "item": "thermal:blitz_powder"
+    },
+    {
+      "tag": "forge:dusts/redstone"
+    },
+    {
+      "tag": "forge:dusts/niter"
+    }
+  ],
+  "result": {
+    "item": "thermalfoundation:dust_aerotheum",
+    "count": 2
+  }
+}

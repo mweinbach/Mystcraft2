@@ -7,7 +7,7 @@
   ],
   "key": {
     "D": {
-      "item": "minecraft:blaze_powder"
+      "tag": "forge:dusts/pyrotheum"
     },
     "G": {
       "tag": "forge:gears/lumium"

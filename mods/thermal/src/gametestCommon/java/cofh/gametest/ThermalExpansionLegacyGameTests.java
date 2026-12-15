@@ -160,6 +160,49 @@ public class ThermalExpansionLegacyGameTests implements FabricGameTest {
         });
     }
 
+    /** 1.12 "classic crafting": recipes load only with the option on; the shaped upgrade keeps energy and checks the level. */
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void classicCellRecipesUpgradeTheGivenLevel(GameTestHelper helper) {
+
+        var recipes = helper.getLevel().getRecipeManager();
+        assertTrue(recipes.byKey(new ResourceLocation("thermalexpansion", "cell_upgrade_hardened")).isEmpty(), "A classic recipe loaded with ClassicCrafting off");
+        com.google.gson.JsonObject json;
+        try (var in = ThermalExpansionLegacyGameTests.class.getResourceAsStream("/data/thermalexpansion/recipes/cell_upgrade_signalum.json")) {
+            json = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (Exception e) {
+            throw new GameTestAssertException("Cannot read the classic recipe: " + e);
+        }
+        var recipe = cofh.thermalfoundation.crafting.ShapedUpgradeRecipe.SERIALIZER.fromJson(new ResourceLocation("thermalexpansion", "cell_upgrade_signalum"), json);
+        CraftingContainer grid = new CraftingContainer(new AbstractContainerMenu(null, 0) {
+
+            @Override
+            public ItemStack quickMoveStack(Player player, int index) {
+
+                return ItemStack.EMPTY;
+            }
+
+            @Override
+            public boolean stillValid(Player player) {
+
+                return true;
+            }
+        }, 3, 3);
+        ItemBlockCell cellItem = (ItemBlockCell) TECells.CELL_ITEM.get();
+        ItemStack signalum = new ItemStack(item("thermal", "signalum_ingot"));
+        for (int slot : new int[]{1, 3, 5, 7}) {
+            grid.setItem(slot, signalum.copy());
+        }
+        grid.setItem(4, cellItem.create(1, false));
+        assertTrue(!recipe.matches(grid, helper.getLevel()), "The Signalum classic upgrade took a Hardened cell (1.12 needs Reinforced)");
+        ItemStack reinforced = cellItem.create(2, false);
+        cellItem.setEnergyStored(reinforced, 777777);
+        grid.setItem(4, reinforced);
+        assertTrue(recipe.matches(grid, helper.getLevel()), "The Signalum classic upgrade refused a Reinforced cell");
+        ItemStack out = recipe.assemble(grid);
+        assertTrue(Levels.getLevel(out) == 3 && cellItem.getEnergyStored(out) == 777777, "The classic upgrade made level " + Levels.getLevel(out) + " with " + cellItem.getEnergyStored(out) + " RF");
+        helper.succeed();
+    }
+
     @GameTest (template = EMPTY_STRUCTURE)
     public void kitRecipesAndGridUpgrades(GameTestHelper helper) {
 
