@@ -139,6 +139,12 @@ public final class AddonShowcaseClient implements ClientModInitializer {
             client(Minecraft::stop, 1);
             return;
         }
+        // -PshowcaseScenes=finish photographs only the content the port finished (FinishShowcase).
+        if ("finish".equals(System.getProperty("thermal.showcase.scenes"))) {
+            FinishShowcase.script(this);
+            client(Minecraft::stop, 1);
+            return;
+        }
 
         // Archer's Paradox arrows (and Redstone Arsenal's flux arrow and trident), in flight.
         server("arrows in flight", this::arrowsInFlight, 12);
@@ -376,6 +382,7 @@ public final class AddonShowcaseClient implements ClientModInitializer {
             ownScreen = false;
         }, 5);
         SmallModsShowcase.script(this);
+        FinishShowcase.script(this);
         client(Minecraft::stop, 1);
     }
 
@@ -444,7 +451,7 @@ public final class AddonShowcaseClient implements ClientModInitializer {
     }
 
     @SafeVarargs
-    private void tooltip(String tabName, String name, boolean details, Supplier<ItemStack>... stacks) {
+    final void tooltip(String tabName, String name, boolean details, Supplier<ItemStack>... stacks) {
 
         client(mc -> {
             CoreClientConfig.alwaysShowDetails = () -> details;

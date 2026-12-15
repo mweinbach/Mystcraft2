@@ -20,4 +20,7 @@ public class TInoIDs {
     public static final String ID_POTION_INFUSER = "potion_infuser";
     public static final String ID_POTION_QUIVER = "potion_quiver";
 
+    // Port: upstream's unregistered WirelessChargerBlockEntity, finished by the port.
+    public static final String ID_WIRELESS_CHARGER = "wireless_charger";
+
 }
