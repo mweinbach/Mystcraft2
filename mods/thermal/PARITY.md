@@ -15,7 +15,9 @@ come.
 - **Thermal Innovation, Cultivation and Locomotion** are ported (tools, crops, foods, rails and carts) and covered by
   `ThermalAddonGameTests` (registration, recipes, powered CoFH rails, crop and mushroom soils, grass seed drops, drill
   harvest level), but not played through. Their gaps:
-  - Upstream left the Flux Pump, Flux Grapple and wireless charger unregistered; they are not ported.
+  - Upstream left the Flux Pump, Flux Grapple and wireless charger unregistered. The port finishes all three: the Flux
+    Pump (see the 1.12 additions below), the Fluxhook (hook entity, Pull and Tether modes) and the Wireless Charger
+    (designs in UPSTREAM.md). The Fluxhook has no reach augment (1.20.1's `reach_range_augment` is not in this jar).
   - The quiver, capacitor, magnet, reservoir and potion infuser work from Trinkets slots when Trinkets is installed
     (quiver: back or belt; the others: a `chest/charm` slot the port adds), as upstream did from Curios slots, and from
     the inventory otherwise. The capacitor and reservoir also fill items worn in Trinkets slots.
@@ -100,9 +102,8 @@ Optional integrations, each tested with the mod in the GameTest run (Tekxit 4 sh
 
 - Upstream has no per-arrow enable flags (only damage, strength, radius and similar options) and no recipe conditions;
   the port keeps that.
-- Not registered because they are unfinished upstream: the quiver (commented out and does not compile upstream; no
-  model, recipe or lang) and fletcher trades (handler body commented out, its config switch missing).
-  `CoFHAddonUnshippedContentGameTests` keeps them out.
+- The Quiver and the Fletcher trades are unfinished upstream (commented out); the port finishes them from the commented
+  1.19 code (and Archer's Paradox 1.16.5's trade switch). The Quiver does not feed crossbows.
 - The server config is global (`config/archers_paradox-server.toml`), not per world, and is not synced to clients
   (true of every CoFH module's server config in the port); the arrows run on the server, so only a client's tooltip
   numbers can differ.
@@ -123,9 +124,10 @@ Optional integrations, each tested with the mod in the GameTest run (Tekxit 4 sh
 - Block experience is only changed when it drops through `Block#popExperience`.
 - Shields from other mods that are neither a `ShieldItem` nor use the `BLOCK` animation are not treated as shields
   (Forge's `ToolActions.SHIELD_BLOCK`).
-- The `nyi` enchantments (Mob Capture, Prospecting, Smashing, Smelting, Soul Speed override) are unfinished upstream
-  (commented-out 1.16 stubs without effect code; the Soul Speed override is not in upstream's overrides) and stay
-  unregistered.
+- Prospecting, Smashing, Smelting, Mob Capture and Soul Speed on horse armor are unfinished upstream (commented-out
+  1.16 stubs); the port finishes them (designs in UPSTREAM.md). Smashing reads Thermal's Pulverizer recipes instead of
+  1.12's ore dictionary and ignores Fortune; Prospecting's finds and Mob Capture's chances are the port's. Smelting and
+  the Fluxbore's Smelting augment smelt in one pass, so together they smelt once.
 - Preservation keeps upstream's cost rule; an item with no prior-work penalty gives a 0-level result, which vanilla's
   anvil does not hand out. Not verified against Forge's anvil.
 - Books for the custom-category enchantments are listed in the creative tab of their base vanilla category (Forge
@@ -143,8 +145,8 @@ Optional integrations, each tested with the mod in the GameTest run (Tekxit 4 sh
   `ForgeGui.rightHeight`, so other mods' rows are not accounted for.
 - Uncharged Flux Pickaxe/Hammer/Excavator no longer refuse Forge tool actions (nothing in vanilla asks); their harvest
   checks and dig speeds still need energy.
-- The Flux Hoe is ported but, as upstream, not registered (registration commented out upstream, no recipe, empowered
-  mode without behaviour). The Flux Elytra has no EMC (ProjectE leaves the vanilla elytra unvalued). Its chest texture
+- The Flux Hoe is unregistered upstream (no recipe, empowered mode without behaviour); the port registers it, gives it a
+  recipe and makes the empowered mode till a 3x3 area. The Flux Elytra has no EMC (ProjectE leaves the vanilla elytra unvalued). Its chest texture
   is transparent and the empowered elytra uses the same wings, as upstream.
 
 ### Oh My Gourd, Uneffectual and No Night Vision Flashing
@@ -158,6 +160,12 @@ Optional integrations, each tested with the mod in the GameTest run (Tekxit 4 sh
   (upstream's extension left Forge's `isVisibleInGui` at true). Row spacing still counts every active effect, and config
   changes need a restart, as upstream.
 - **No Night Vision Flashing.** Ported in full; no known gaps.
+
+### Visuals that still need a client check
+
+GameTests cover the behaviour; these were not seen in a client (or only as still frames): the Fluxhook mid-pull and
+Tether swinging in real play (motion is server-sent, like knockback) and its first-person held model scale; Soul Speed
+particles under a ridden horse; the Wireless Charger's active/idle look; the Excavation Beam has no beam visual.
 
 ### Tekxit 4 and Almost Unified
 

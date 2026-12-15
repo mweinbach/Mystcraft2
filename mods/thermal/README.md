@@ -92,6 +92,10 @@ Merged like the eight modules above, with upstream packages and namespaces; prov
   Cultivation and Innovation 1.12's extras are in: the Harvest Scythe, Seed Bag, Excavation Beam, Rich Phyto-Soil and
   Flux Pump (FluiVac), the Fluxbore/Fluxsaw Tunnel and Cube modes, Fluxsaw shearing and the Smelting/Insight tool
   augments (`LegacyGapsGameTests`).
+- **Finished by the port.** Content upstream shipped unregistered or commented out is finished and registered:
+  Ensorcellation's Prospecting, Smashing, Smelting, Mob Capture and Soul Speed on horse armor, Redstone Arsenal's Flux
+  Hoe, Archer's Paradox's Quiver and fletcher trades, and Thermal Innovation's Fluxhook and Wireless Charger
+  (`FinishedContentGameTests`; designs in UPSTREAM.md).
 
 CoFH Core also exposes Fabric events for shield blocks (partial blocks), projectile impacts and death drops
 (`cofh.lib.api.event`).

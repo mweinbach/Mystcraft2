@@ -8,6 +8,7 @@ archers_paradox:lightning_arrow
 archers_paradox:phantasmal_arrow
 archers_paradox:prismarine_arrow
 archers_paradox:quartz_arrow
+archers_paradox:quiver
 archers_paradox:shulker_arrow
 archers_paradox:slime_arrow
 archers_paradox:spore_arrow
@@ -77,6 +78,7 @@ redstone_arsenal:flux_gem
 redstone_arsenal:flux_gem_block
 redstone_arsenal:flux_hammer
 redstone_arsenal:flux_helmet
+redstone_arsenal:flux_hoe
 redstone_arsenal:flux_ingot
 redstone_arsenal:flux_leggings
 redstone_arsenal:flux_metal_block
@@ -274,6 +276,7 @@ thermal:fluid_tank_augment
 thermal:fluid_tank_creative_augment
 thermal:flux_capacitor
 thermal:flux_drill
+thermal:flux_grapple
 thermal:flux_magnet
 thermal:flux_pump
 thermal:flux_saw
@@ -289,6 +292,7 @@ thermal:gold_coin
 thermal:gold_dust
 thermal:gold_gear
 thermal:gold_plate
+thermal:grapple_hook
 thermal:gray_rockwool
 thermal:green_bean
 thermal:green_bean_block
@@ -607,6 +611,7 @@ thermal:upgrade_augment_2
 thermal:upgrade_augment_3
 thermal:watering_can
 thermal:white_rockwool
+thermal:wireless_charger
 thermal:wrench
 thermal:xp_crystal
 thermal:xp_stew

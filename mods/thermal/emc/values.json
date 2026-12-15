@@ -53,6 +53,11 @@
       "itemalchemy": 77,
       "source": "recipe"
     },
+    "archers_paradox:quiver": {
+      "projecte": 356,
+      "itemalchemy": 356,
+      "source": "recipe"
+    },
     "archers_paradox:shulker_arrow": {
       "projecte": 558,
       "itemalchemy": 558,
@@ -392,6 +397,11 @@
     "redstone_arsenal:flux_helmet": {
       "projecte": 52124,
       "itemalchemy": 20984,
+      "source": "recipe"
+    },
+    "redstone_arsenal:flux_hoe": {
+      "projecte": 39934,
+      "itemalchemy": 14572,
       "source": "recipe"
     },
     "redstone_arsenal:flux_ingot": {
@@ -1365,6 +1375,11 @@
       "itemalchemy": 13999,
       "source": "recipe"
     },
+    "thermal:flux_grapple": {
+      "projecte": 13416,
+      "itemalchemy": 13375,
+      "source": "recipe"
+    },
     "thermal:flux_magnet": {
       "projecte": 3512,
       "itemalchemy": 3495,
@@ -1439,6 +1454,11 @@
       "projecte": 2048,
       "itemalchemy": 2043,
       "source": "conversion gold_plate_from_ingot"
+    },
+    "thermal:grapple_hook": {
+      "projecte": 1024,
+      "itemalchemy": 1016,
+      "source": "recipe"
     },
     "thermal:gray_rockwool": {
       "projecte": 20,
@@ -3026,6 +3046,11 @@
     "thermal:white_rockwool": {
       "projecte": 4,
       "itemalchemy": 4,
+      "source": "recipe"
+    },
+    "thermal:wireless_charger": {
+      "projecte": 15677,
+      "itemalchemy": 15657,
       "source": "recipe"
     },
     "thermal:wrench": {
