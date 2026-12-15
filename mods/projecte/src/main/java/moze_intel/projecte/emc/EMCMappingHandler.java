@@ -31,6 +31,7 @@ import moze_intel.projecte.emc.mappers.TagMapper;
 import moze_intel.projecte.emc.pregenerated.PregeneratedEMC;
 import moze_intel.projecte.gameObjs.container.TransmutationContainer;
 import moze_intel.projecte.impl.capability.KnowledgeImpl;
+import moze_intel.projecte.impl.share.KnowledgeSharing;
 import moze_intel.projecte.network.PacketHandler;
 import moze_intel.projecte.network.packets.to_client.SyncEmcPKT.EmcPKTInfo;
 import moze_intel.projecte.network.packets.to_client.knowledge.UpdateTransmutationTargetsPkt;
@@ -180,6 +181,8 @@ public final class EMCMappingHandler {
 		loadIndex++;
 		MinecraftServer server = LogicalSides.currentServer();
 		if (server != null) {
+			//Port: share groups' pools are pruned once each and synced to their members
+			KnowledgeSharing.pruneStaleKnowledge(server);
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				PECapabilities.find(PECapabilities.KNOWLEDGE_CAPABILITY, player).ifPresent(knowledge -> {
 					if (knowledge instanceof KnowledgeImpl.DefaultImpl impl && impl.pruneStaleKnowledge()) {
