@@ -31,7 +31,10 @@
       "cofh.gametest.ThermalDynamicsEmiGameTests",
       "cofh.gametest.ThermalCompatGameTests",
       "cofh.gametest.ThermalPlatformGameTests",
-      "cofh.gametest.ThermalUnificationGameTests"
+      "cofh.gametest.ThermalUnificationGameTests",
+      "cofh.gametest.OMGourdGameTests",
+      "cofh.gametest.UneffectualGameTests",
+      "cofh.gametest.NoNVFlashGameTests"
     ]
   },
   "mixins": [
