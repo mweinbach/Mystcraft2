@@ -57,7 +57,8 @@ public final class LegacyAutotest implements ClientModInitializer {
             new LegacyAutotestDynamoTiers(),
             new LegacyAutotestElementals(),
             new LegacyAutotest1710Plates(),
-            new LegacyAutotest1710Lights()
+            new LegacyAutotest1710Lights(),
+            new LegacyAutotest1710Devices()
     );
 
     public record Step(String name, Consumer<ServerLevel> server, Consumer<Minecraft> client, double x, double y, double z, float yaw, float pitch, int delay, boolean gui) {
