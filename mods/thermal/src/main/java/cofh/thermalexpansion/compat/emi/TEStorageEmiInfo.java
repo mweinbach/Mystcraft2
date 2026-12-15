@@ -72,7 +72,7 @@ public final class TEStorageEmiInfo {
 
     }
 
-    /** Two pages per kind (EMI does not scroll long text): how it is used, and what each level holds. */
+    /** Three pages per kind (EMI does not scroll long text): how it is used, how it is upgraded, and what each level holds. */
     private static void kind(List<TELegacyEmiInfo.Page> pages, String name, Creator creator, ItemStack creativeStack, boolean block, List<Component> usage, IntFunction<String> stats) {
 
         List<ItemStack> stacks = new ArrayList<>();
@@ -80,9 +80,9 @@ public final class TEStorageEmiInfo {
             stacks.add(creator.create(level, false));
         }
         stacks.add(creativeStack);
-        List<Component> text = new ArrayList<>(usage);
-        text.add(Component.translatable(block ? "info.thermalexpansion.emi.leveled" : "info.thermalexpansion.emi.tools"));
-        pages.add(new TELegacyEmiInfo.Page(new ResourceLocation("thermalexpansion", "/info/" + name), stacks, text));
+        pages.add(new TELegacyEmiInfo.Page(new ResourceLocation("thermalexpansion", "/info/" + name), stacks, new ArrayList<>(usage)));
+        pages.add(new TELegacyEmiInfo.Page(new ResourceLocation("thermalexpansion", "/info/" + name + "_upgrades"), stacks,
+                List.of(Component.translatable(block ? "info.thermalexpansion.emi.leveled" : "info.thermalexpansion.emi.tools"))));
         List<Component> levels = new ArrayList<>();
         for (int level = 0; level <= Levels.MAX; level++) {
             levels.add(levelStats(level, stats.apply(level)));

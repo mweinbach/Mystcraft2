@@ -527,7 +527,7 @@ public class ThermalExpansionStorageGameTests implements FabricGameTest {
 
         List<String> ids = TELegacyEmiInfo.pages().stream().map(p -> p.id().toString()).toList();
         for (String page : List.of("tank", "cache", "strongbox", "capacitor", "reservoir", "satchel")) {
-            assertTrue(ids.contains("thermalexpansion:/info/" + page) && ids.contains("thermalexpansion:/info/" + page + "_levels"), "No information pages for " + page + ": " + ids);
+            assertTrue(ids.contains("thermalexpansion:/info/" + page) && ids.contains("thermalexpansion:/info/" + page + "_levels") && ids.contains("thermalexpansion:/info/" + page + "_upgrades"), "No information pages for " + page + ": " + ids);
         }
         helper.succeed();
     }

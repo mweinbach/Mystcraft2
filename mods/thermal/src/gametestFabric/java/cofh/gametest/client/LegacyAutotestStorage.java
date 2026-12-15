@@ -131,7 +131,7 @@ public class LegacyAutotestStorage implements LegacyAutotest.Section {
         test.cam("storage_strongboxes", l -> {
             TileStrongbox open = (TileStrongbox) l.getBlockEntity(new BlockPos(12, Y, z + 8));
             l.blockEvent(open.getBlockPos(), open.getBlockState().getBlock(), 1, 1);
-        }, 7, Y + 2.2, z + 11.5, 7, Y + 0.3, z + 8, 20);
+        }, 6.5, Y + 3.2, z + 14.5, 6.5, Y + 0.3, z + 8.5, 20);
         test.gui("gui_tank", l -> {
             BlockPos pos = new BlockPos(6, Y, z + 2);
             MenuHelper.openScreen(serverPlayer(l), (TileTank) l.getBlockEntity(pos), pos);
@@ -216,7 +216,7 @@ public class LegacyAutotestStorage implements LegacyAutotest.Section {
 
         static void add(LegacyAutotest test, int z) {
 
-            for (String page : new String[]{"tank", "tank_levels", "cache", "cache_levels", "strongbox", "strongbox_levels", "capacitor", "capacitor_levels", "reservoir", "reservoir_levels", "satchel", "satchel_levels"}) {
+            for (String page : new String[]{"tank", "tank_upgrades", "tank_levels", "cache", "cache_levels", "strongbox", "strongbox_levels", "capacitor", "capacitor_levels", "reservoir", "reservoir_levels", "satchel", "satchel_upgrades", "satchel_levels"}) {
                 test.gui("gui_emi_" + page + "_info", l -> {
                 }, mc -> {
                     var recipe = dev.emi.emi.api.EmiApi.getRecipeManager().getRecipe(new ResourceLocation("thermalexpansion", "/info/" + page));
