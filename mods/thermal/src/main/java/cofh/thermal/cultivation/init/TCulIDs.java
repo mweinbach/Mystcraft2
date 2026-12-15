@@ -78,6 +78,9 @@ public class TCulIDs {
     // endregion
 
     public static final String ID_WATERING_CAN = "watering_can";
+    // Port: Thermal Cultivation 1.12's unreleased Harvest Scythe and Seed Bag, finished.
+    public static final String ID_HARVEST_SCYTHE = "harvest_scythe";
+    public static final String ID_SEED_BAG = "seed_bag";
     public static final String ID_JAR = "jar";
 
 }

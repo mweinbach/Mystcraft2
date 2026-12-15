@@ -14,6 +14,7 @@
     "ViaductRiderMixin"
   ],
   "client": [
+    "client.AbstractClientPlayerBeamMixin",
     "client.ClientPacketListenerMixin",
     "client.EntityRenderDispatcherMixin"
   ],

@@ -3,6 +3,7 @@ package cofh.thermal.innovation.init;
 import cofh.thermal.innovation.item.*;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import cofh.core.reach.ReachHelper;
 import cofh.core.util.helpers.AugmentDataHelper;
 import cofh.thermal.lib.item.AugmentItem;
 
@@ -33,6 +34,7 @@ public class TInoItems {
         RFSawItem.setupEnchants();
 
         flagUniqueAugment(ITEMS.get(ToolAugments.ID_TOOL_SMELTING_AUGMENT));
+        ReachHelper.registerBlockReach(ExcavationBeamItem::getReachBonus);
     }
 
     // region HELPERS
@@ -46,6 +48,7 @@ public class TInoItems {
         int arrows = 80;
 
         registerItem(ID_FLUX_DRILL, () -> new RFDrillItem(new Item.Properties().stacksTo(1).tab(group), energy, xfer).setModId(ID_THERMAL_INNOVATION));
+        registerItem(ID_EXCAVATION_BEAM, () -> new ExcavationBeamItem(new Item.Properties().stacksTo(1).tab(group), energy, xfer).setModId(ID_THERMAL_INNOVATION));
         registerItem(ID_FLUX_SAW, () -> new RFSawItem(new Item.Properties().stacksTo(1).tab(group), energy, xfer).setModId(ID_THERMAL_INNOVATION));
         // registerItem(ID_FLUX_PUMP, () -> new RFPumpItem(new Item.Properties().maxStackSize(1).group(group), energy, xfer).setModId(ID_THERMAL_INNOVATION));
         registerItem(ID_FLUX_CAPACITOR, () -> new RFCapacitorItem(new Item.Properties().stacksTo(1).tab(group), energy * 10, xfer).setModId(ID_THERMAL_INNOVATION));

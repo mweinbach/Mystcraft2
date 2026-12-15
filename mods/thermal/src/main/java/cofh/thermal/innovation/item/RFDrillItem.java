@@ -86,12 +86,20 @@ public class RFDrillItem extends EnergyContainerItemAugmentable implements IColo
     @Override
     protected void tooltipDelegate(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, TooltipFlag flagIn) {
 
+        addModeTooltip(stack, worldIn, tooltip, flagIn);
+        super.tooltipDelegate(stack, worldIn, tooltip, flagIn);
+    }
+
+    /**
+     * Port: split out so the Excavation Beam (a Fluxbore) can describe its own modes.
+     */
+    protected void addModeTooltip(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, TooltipFlag flagIn) {
+
         // Port: 1.12's tunnel and 3x3x3 modes follow the square areas (AreaToolModes).
         tooltip.add(AreaToolModes.describe(getMode(stack), getRadius(stack), false).withStyle(ChatFormatting.ITALIC));
         if (getNumModes(stack) > 1) {
             addModeChangeTooltip(this, stack, worldIn, tooltip, flagIn);
         }
-        super.tooltipDelegate(stack, worldIn, tooltip, flagIn);
     }
 
     @Override

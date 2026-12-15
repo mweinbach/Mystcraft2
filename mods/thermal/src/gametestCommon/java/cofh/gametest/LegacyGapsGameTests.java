@@ -6,6 +6,19 @@ import cofh.lib.api.item.IAreaEffectItem;
 import cofh.core.item.IAugmentableItem;
 import cofh.lib.api.item.IEnergyContainerItem;
 import cofh.thermal.innovation.item.AreaToolModes;
+import cofh.thermal.innovation.item.ExcavationBeamItem;
+import cofh.core.reach.ReachHelper;
+import cofh.lib.util.raytracer.RayTracer;
+import net.minecraft.world.entity.EquipmentSlot;
+import cofh.thermal.cultivation.item.HarvestScytheItem;
+import cofh.thermal.cultivation.item.SeedBagItem;
+import cofh.thermal.core.item.SatchelItem;
+import cofh.lib.inventory.SimpleItemInv;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import cofh.thermal.innovation.item.ToolAugments;
 import cofh.core.util.helpers.AugmentDataHelper;
 import cofh.ensorcellation.event.CommonEvents;
@@ -390,7 +403,10 @@ public class LegacyGapsGameTests implements FabricGameTest {
         }
         ((IAugmentableItem) stack.getItem()).updateAugmentState(stack, augments);
         IEnergyContainerItem energy = (IEnergyContainerItem) stack.getItem();
-        energy.receiveEnergy(stack, energy.getMaxEnergyStored(stack), false);
+        // Item transfer is rate limited: charge until full.
+        while (energy.receiveEnergy(stack, energy.getMaxEnergyStored(stack), false) > 0) {
+            // charging
+        }
         return stack;
     }
 
@@ -587,6 +603,143 @@ public class LegacyGapsGameTests implements FabricGameTest {
             assertTrue(experience >= 11 && experience <= 29, "A zombie killed with an Insight 6 Fluxbore dropped " + experience + " experience, not 11-29");
             helper.succeed();
         });
+    }
+    // endregion
+
+    // region HARVEST SCYTHE / SEED BAG
+    private static ServerPlayer serverPlayer(GameTestHelper helper, BlockPos feet) {
+
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = new ServerPlayer(level.getServer(), level, new GameProfile(UUID.randomUUID(), "legacy_gaps_server"), null);
+        new ServerGamePacketListenerImpl(level.getServer(), new Connection(PacketFlow.SERVERBOUND), player);
+        BlockPos pos = helper.absolutePos(feet);
+        player.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 90.0F);
+        return player;
+    }
+
+    private static void farm(GameTestHelper helper, int radius, BlockState crop) {
+
+        for (BlockPos pos : BlockPos.betweenClosed(2 - radius, 1, 2 - radius, 2 + radius, 1, 2 + radius)) {
+            helper.setBlock(pos, Blocks.FARMLAND);
+            if (crop != null) {
+                helper.setBlock(pos.above(), crop);
+            }
+        }
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void harvestScytheHarvestsGrownCropsAround(GameTestHelper helper) {
+
+        farm(helper, 1, mature(Blocks.WHEAT));
+        helper.setBlock(new BlockPos(1, 2, 1), Blocks.WHEAT.defaultBlockState());
+        ItemStack scythe = chargedTool("thermal:harvest_scythe", 0);
+        IEnergyContainerItem energy = (IEnergyContainerItem) scythe.getItem();
+        int before = energy.getEnergyStored(scythe);
+        ServerPlayer player = serverPlayer(helper, new BlockPos(2, 3, 2));
+        player.setItemInHand(InteractionHand.MAIN_HAND, scythe);
+
+        assertTrue(player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(2, 2, 2))), "The scythe could not harvest wheat");
+        for (BlockPos pos : BlockPos.betweenClosed(1, 2, 1, 3, 2, 3)) {
+            if (pos.getX() == 1 && pos.getZ() == 1) {
+                helper.assertBlockPresent(Blocks.WHEAT, pos);
+            } else {
+                helper.assertBlockPresent(Blocks.AIR, pos);
+            }
+        }
+        int used = before - energy.getEnergyStored(player.getMainHandItem());
+        assertTrue(used == 8 * HarvestScytheItem.ENERGY_PER_USE, "Eight crops should cost " + 8 * HarvestScytheItem.ENERGY_PER_USE + " RF, not " + used);
+        helper.succeed();
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void harvestScytheAreaFollowsAugmentsAndEnergy(GameTestHelper helper) {
+
+        farm(helper, 2, mature(Blocks.WHEAT));
+        Player player = player(helper, new BlockPos(2, 3, 2));
+        BlockPos center = helper.absolutePos(new BlockPos(2, 2, 2));
+        ItemStack scythe = chargedTool("thermal:harvest_scythe", 1);
+        HarvestScytheItem item = (HarvestScytheItem) scythe.getItem();
+        assertTrue(item.getNumModes(scythe) == 2, "One Area augment should give two modes, not " + item.getNumModes(scythe));
+        item.setMode(scythe, 0);
+        assertTrue(item.getAreaEffectBlocks(scythe, center, player).size() == 8, "Mode 0 should harvest 3x3");
+        item.setMode(scythe, 1);
+        assertTrue(item.getAreaEffectBlocks(scythe, center, player).size() == 24, "Mode 1 should harvest 5x5");
+        ItemStack low = new ItemStack(item);
+        item.receiveEnergy(low, HarvestScytheItem.ENERGY_PER_USE * 3, false);
+        assertTrue(item.getAreaEffectBlocks(low, center, player).size() == 2, "With energy for three crops the scythe should take two more");
+        helper.succeed();
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void seedBagHoldsOneSeedAndPlantsAnArea(GameTestHelper helper) {
+
+        farm(helper, 1, null);
+        ItemStack bag = new ItemStack(item("thermal:seed_bag"));
+        SeedBagItem seedBag = (SeedBagItem) bag.getItem();
+        assertTrue(SeedBagItem.isSeed(new ItemStack(Items.WHEAT_SEEDS)) && SeedBagItem.isSeed(new ItemStack(Items.CARROT)) && !SeedBagItem.isSeed(new ItemStack(Items.DIRT)), "Seed detection");
+        SimpleItemInv inventory = seedBag.getContainerInventory(bag);
+        assertTrue(inventory.insertItem(0, new ItemStack(Items.WHEAT_SEEDS, 16), false).isEmpty(), "The bag refused wheat seeds");
+        assertTrue(inventory.insertItem(1, new ItemStack(Items.CARROT, 4), false).getCount() == 4, "The bag took a second kind of seed");
+        assertTrue(inventory.insertItem(1, new ItemStack(Items.DIRT), false).getCount() == 1, "The bag took dirt");
+        inventory.write(seedBag.getOrCreateInvTag(bag));
+
+        Player player = player(helper, new BlockPos(2, 3, 2));
+        int planted = seedBag.plant(helper.getLevel(), player, bag, helper.absolutePos(new BlockPos(2, 1, 2)));
+        assertTrue(planted == 9, "The bag planted " + planted + " seeds on 3x3 farmland, not 9");
+        for (BlockPos pos : BlockPos.betweenClosed(1, 2, 1, 3, 2, 3)) {
+            helper.assertBlockPresent(Blocks.WHEAT, pos);
+        }
+        assertTrue(seedBag.getContainerInventory(bag).getStackInSlot(0).getCount() == 7, "Planting nine should leave seven seeds");
+
+        ItemEntity seeds = new ItemEntity(helper.getLevel(), player.getX(), player.getY(), player.getZ(), new ItemStack(Items.WHEAT_SEEDS, 3));
+        ItemEntity carrots = new ItemEntity(helper.getLevel(), player.getX(), player.getY(), player.getZ(), new ItemStack(Items.CARROT, 3));
+        assertTrue(SatchelItem.onItemPickup(player, seeds, bag) && seeds.getItem().isEmpty(), "The bag did not collect its seed");
+        assertTrue(!SatchelItem.onItemPickup(player, carrots, bag) && carrots.getItem().getCount() == 3, "The bag collected another seed");
+        assertTrue(seedBag.getContainerInventory(bag).getStackInSlot(0).getCount() == 10, "Collected seeds did not land in the bag");
+        helper.succeed();
+    }
+    // endregion
+
+    // region EXCAVATION BEAM
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void excavationBeamReachesSixteenBlocks(GameTestHelper helper) {
+
+        Player player = player(helper, new BlockPos(1, 1, 0));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item("thermal:excavation_beam")));
+        assertTrue(RayTracer.getBlockReachDistance(player) == 4.5D, "An uncharged Excavation Beam extended reach to " + RayTracer.getBlockReachDistance(player));
+        ItemStack beam = chargedTool("thermal:excavation_beam", 0);
+        player.setItemInHand(InteractionHand.MAIN_HAND, beam);
+        if (ReachHelper.usesAttributes()) {
+            assertTrue(beam.getAttributeModifiers(EquipmentSlot.MAINHAND).containsKey(ReachHelper.blockReachAttribute()), "No Reach Entity Attributes reach modifier on the charged beam");
+        } else {
+            assertTrue(ExcavationBeamItem.getReachBonus(player) == ExcavationBeamItem.BEAM_REACH - ExcavationBeamItem.BASE_REACH, "Beam reach bonus " + ExcavationBeamItem.getReachBonus(player));
+            assertTrue(RayTracer.getBlockReachDistance(player) == ExcavationBeamItem.BEAM_REACH, "Charged beam reach is " + RayTracer.getBlockReachDistance(player) + ", not 16");
+        }
+        helper.succeed();
+    }
+
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void excavationBeamCrossModeFromAfar(GameTestHelper helper) {
+
+        ItemStack beam = chargedTool("thermal:excavation_beam", 0);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 10, 2, 3, 10)) {
+            helper.setBlock(pos, Blocks.STONE);
+        }
+        Player player = player(helper, new BlockPos(1, 1, 0));
+        BlockPos feet = helper.absolutePos(new BlockPos(1, 1, 0));
+        player.moveTo(feet.getX() + 0.5, feet.getY() + 1.5 - player.getEyeHeight(), feet.getZ() + 0.5, 0.0F, 0.0F);
+        player.setItemInHand(InteractionHand.MAIN_HAND, beam);
+        ExcavationBeamItem item = (ExcavationBeamItem) beam.getItem();
+        BlockPos hit = helper.absolutePos(new BlockPos(1, 2, 10));
+        assertTrue(item.getNumModes(beam) == 2, "The beam should have Single and Cross");
+        assertTrue(item.getAreaEffectBlocks(beam, hit, player).isEmpty(), "Single mode mined an area");
+        float single = beam.getDestroySpeed(Blocks.STONE.defaultBlockState());
+        item.setMode(beam, 1);
+        assertArea(helper, item.getAreaEffectBlocks(beam, hit, player), List.of(new BlockPos(0, 2, 10), new BlockPos(2, 2, 10), new BlockPos(1, 1, 10), new BlockPos(1, 3, 10)), "Cross mode ten blocks away");
+        assertTrue(beam.getDestroySpeed(Blocks.STONE.defaultBlockState()) < single, "Cross mode should mine slower (1.12 MODE_EFF)");
+        assertTrue(item.validAugment(beam, new ItemStack(item("thermal:" + ToolAugments.ID_TOOL_SMELTING_AUGMENT)), List.of()), "The beam refuses the Smelting Augment (1.12 took Smelting)");
+        assertTrue(ExcavationBeamItem.getZoom(player) == 0.0F, "Zoom without use");
+        helper.succeed();
     }
     // endregion
 

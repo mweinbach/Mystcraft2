@@ -312,6 +312,9 @@
   "item.thermal.tool_insight_augment.desc": "Blocks and mobs drop more experience when harvested with a Fluxbore.",
   "item.thermal.tool_smelting_augment": "Smelting Augment",
   "item.thermal.tool_smelting_augment.desc": "Blocks harvested with a Fluxbore drop their smelted results.",
+  "item.thermal.harvest_scythe": "Harvest Scythe",
+  "item.thermal.excavation_beam": "Excavation Beam",
+  "item.thermal.seed_bag": "Seed Bag",
 
   "item.thermal.dynamo_ender_coil_augment": "Ender Frequency Tuner",
   "item.thermal.dynamo_force_coil_augment": "Beam Projection Array",
@@ -502,6 +505,11 @@
 
   "info.thermal.tinker_bench_mode_augment": "Mode: Augment",
   "info.thermal.tinker_bench_mode_charge": "Mode: Charge/Fill",
+  "info.thermal.harvest_scythe.use": "Harvests the fully grown crops around a harvested crop.",
+  "info.thermal.seed_bag.use": "Stores one kind of seed and plants it in an area; use on the top of soil.",
+  "info.thermal.seed_bag.seed": "Seed",
+  "info.thermal.excavation_beam.use": "Mines blocks up to 16 blocks away. Hold use to zoom.",
+  "info.thermal.excavation_beam.cross": "Cross",
   "info.thermal.tunnel": "Tunnel",
 
   "info.thermal.beekeeper_armor": "Protects from stings.",
