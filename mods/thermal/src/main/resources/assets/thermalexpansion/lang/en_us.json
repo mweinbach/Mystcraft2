@@ -620,5 +620,16 @@
   "info.thermalexpansion.emi.satchel": "Use: open; sneak-use: filter; sneak-use on an inventory: empty it there. Auto-collect: mode key. Lock it in a grid.",
   "info.thermalexpansion.emi.satchel_void": "destroys what it collects or is given.",
   "info.thermalexpansion.emi.satchel_creative": "hands out endless copies of one item.",
-  "info.thermalexpansion.emi.void": "Void"
+  "info.thermalexpansion.emi.void": "Void",
+  "gui.thermalexpansion.apparatus.cycle": "Cycle: %s ticks",
+  "gui.thermalexpansion.apparatus.buffer": "Buffered: %s stacks",
+  "gui.thermalexpansion.apparatus.collector.mode.on": "Equipment: On",
+  "gui.thermalexpansion.apparatus.collector.mode.off": "Equipment: Off",
+  "gui.thermalexpansion.apparatus.collector.equipment.on": "Collecting equipment",
+  "gui.thermalexpansion.apparatus.collector.equipment.off": "Collecting items only",
+  "gui.thermalexpansion.apparatus.collector.equipment.info": "Equipment mode also takes the gear of creatures in the area that would always drop it, and of players other than the owner, the owner's friends and team.",
+  "info.thermalexpansion.emi.apparatus_collector": "Every 16 ticks it takes the dropped items in front of its face (3 x 3, 2 deep; Area augments enlarge it) into the inventory behind it. What that refuses waits in a buffer, and nothing new is taken until it is empty.",
+  "info.thermalexpansion.emi.apparatus_collector.port": "Unlike the Vacuumulator (Thermal's Item Collector: all around itself, into its own filtered inventory, with experience), the Acquisition Apparatus is directional, has no inventory or filter and passes items straight through.",
+  "info.thermalexpansion.emi.apparatus": "Apparatus face any direction (use a wrench to turn one up or down) and have levels like the machines: upgrade kits raise the level, which speeds the apparatus up and opens augment slots for Area and energy augments.",
+  "info.thermalexpansion.emi.apparatus_collector.finished": "Finished by the port: 320 RF per operation that collects something; levels speed the cycle; an equipment mode (GUI toggle) also strips gear creatures would always drop, and the gear of players other than the owner, friends and team."
 }
