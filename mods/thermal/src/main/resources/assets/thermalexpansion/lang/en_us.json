@@ -532,5 +532,20 @@
   "tile.thermalexpansion.storage.tank.name": "Portable Tank",
   "itemGroup.thermalexpansion.creative_tab": "Thermal Expansion: Classic",
   "info.thermalexpansion.emi.leveled": "One block for every level: Upgrade and Conversion Kits raise a placed block in place, and broken blocks keep their level, contents and settings.",
-  "info.thermalexpansion.emi.cell_creative": "always full, sends without draining (Creative Conversion Kit)."
+  "info.thermalexpansion.emi.cell_creative": "always full, sends without draining (Creative Conversion Kit).",
+  "itemGroup.thermalexpansion.florbs": "Thermal Expansion: Florbs",
+  "itemGroup.thermalexpansion.morbs": "Thermal Expansion: Morbs",
+  "emi.category.thermalexpansion.factorizer_combine": "Factorizer - Combine",
+  "emi.category.thermalexpansion.factorizer_split": "Factorizer - Split",
+  "emi.category.thermalexpansion.coolant": "Coolant",
+  "info.thermalexpansion.emi.device": "Devices need no power and have side configuration, redstone control and security; broken devices keep their settings.",
+  "info.thermalexpansion.emi.heat_sink": "Each tick, with the coolant's factor as percent chance, runs adjacent Thermal machines and dynamos for one extra tick. See Coolant for coolant strengths.",
+  "info.thermalexpansion.emi.lexicon": "Items are equivalent when they share an item tag such as forge:ingots/copper (1.12: ore dictionary names).",
+  "info.thermalexpansion.emi.florb": "Filled with 1,000 mB of any fluid that has a block in a Fluid Encapsulator (1.12: Fluid Transposer); fluids of 1,000 K or more need a Magmatic Florb. Thrown, it places the fluid where it lands.",
+  "info.thermalexpansion.emi.morb": "Only mobs with spawn eggs can be caught. After a release a Standard Morb comes back 25% of the time, a Reusable Morb always. The Creature Encaptulator fills Morbs automatically.",
+  "info.thermalexpansion.emi.coolant_rf": "%s RF per bucket",
+  "info.thermalexpansion.emi.coolant_factor": "%s%% per tick",
+  "item.thermalexpansion.morb.stasis.name": "Stasis Morb",
+  "info.thermalexpansion.morb.a.2": "Released mobs are held in stasis.",
+  "info.thermalexpansion.emi.morb_stasis": "Stasis Morb (finished by the port; 1.12 shipped only its texture): works like a Reusable Morb, and the mob it releases is held in stasis, without AI and never despawning."
 }

@@ -22,6 +22,7 @@ public final class TELegacyParts {
     public static void register() {
 
         TECells.register();
+        TEDevices.register();
     }
 
 }

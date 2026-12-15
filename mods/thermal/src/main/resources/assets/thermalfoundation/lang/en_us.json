@@ -615,5 +615,6 @@
   "tile.thermalfoundation.storage.steel.name": "Block of Steel",
   "tile.thermalfoundation.storage.tin.name": "Block of Tin",
   "itemGroup.thermalfoundation.utils": "Thermal Foundation: Classic Utilities",
-  "info.thermalfoundation.emi.kits": "Use a kit on a placed block (sneaking is not needed). Where a block kind's UpgradeKitCrafting option is on, kits also work in a crafting grid."
+  "info.thermalfoundation.emi.kits": "Use a kit on a placed block (sneaking is not needed). Where a block kind's UpgradeKitCrafting option is on, kits also work in a crafting grid.",
+  "info.thermalfoundation.emi.tome_lexicon": "Knowledge: choose the preferred item of each item group (an item tag such as forge:ingots/copper). Press the mode key to empower it; the empowered Lexicon transmutes items between equivalent forms and turns items you pick up into your preferred forms."
 }

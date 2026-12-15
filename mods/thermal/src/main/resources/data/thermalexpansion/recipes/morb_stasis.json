@@ -1,0 +1,26 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermalexpansion:config",
+      "option": "MorbRecipes"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermalexpansion:morb_reusable"
+    },
+    {
+      "item": "thermal:blizz_powder"
+    },
+    {
+      "item": "thermal:blizz_powder"
+    },
+    {
+      "item": "minecraft:packed_ice"
+    }
+  ],
+  "result": {
+    "item": "thermalexpansion:morb_stasis"
+  }
+}

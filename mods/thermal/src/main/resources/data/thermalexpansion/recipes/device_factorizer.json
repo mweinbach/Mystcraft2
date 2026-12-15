@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " X ",
+    "YCY",
+    "IPI"
+  ],
+  "key": {
+    "C": {
+      "item": "thermalexpansion:frame_device"
+    },
+    "I": {
+      "tag": "forge:gears/iron"
+    },
+    "P": {
+      "item": "thermal:redstone_servo"
+    },
+    "X": {
+      "item": "minecraft:crafting_table"
+    },
+    "Y": {
+      "tag": "forge:ingots/lead"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:device_factorizer"
+  }
+}
