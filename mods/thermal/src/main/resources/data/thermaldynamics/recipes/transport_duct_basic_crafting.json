@@ -1,0 +1,45 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:not",
+      "value": {
+        "condition": "thermaldynamics:config",
+        "option": "UseFluidTransposer"
+      }
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermaldynamics:transport_duct_frame"
+    },
+    {
+      "item": "thermaldynamics:transport_duct_frame"
+    },
+    {
+      "item": "thermaldynamics:transport_duct_frame"
+    },
+    {
+      "item": "thermaldynamics:transport_duct_frame"
+    },
+    {
+      "item": "thermaldynamics:transport_duct_frame"
+    },
+    {
+      "item": "thermaldynamics:transport_duct_frame"
+    },
+    {
+      "item": "thermaldynamics:transport_duct_frame"
+    },
+    {
+      "item": "thermaldynamics:transport_duct_frame"
+    },
+    {
+      "item": "thermalfoundation:aerotheum_bucket"
+    }
+  ],
+  "result": {
+    "item": "thermaldynamics:transport_duct_basic",
+    "count": 8
+  }
+}

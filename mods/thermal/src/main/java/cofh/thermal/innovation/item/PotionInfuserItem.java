@@ -57,6 +57,7 @@ public class PotionInfuserItem extends FluidContainerItemAugmentable implements 
 
         numSlots = () -> ThermalCoreConfig.toolAugments;
         augValidator = createAllowValidator(TAG_AUGMENT_TYPE_UPGRADE, TAG_AUGMENT_TYPE_FLUID, TAG_AUGMENT_TYPE_POTION, TAG_AUGMENT_TYPE_FILTER);
+        tierProfile = cofh.thermal.lib.util.ThermalTiers.INTEGRAL; // Port: took Integral Components; now has levels.
     }
 
     public PotionInfuserItem(Properties builder, int fluidCapacity, Predicate<FluidStack> validator) {

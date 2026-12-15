@@ -31,6 +31,9 @@
       "cofh.gametest.ThermalDynamicsExtraDuctGameTests",
       "cofh.gametest.ThermalExpansionLegacyGameTests",
       "cofh.gametest.ThermalExpansionStorageGameTests",
+      "cofh.gametest.ThermalExpansionTesseractGameTests",
+      "cofh.gametest.ThermalExpansionTierGameTests",
+      "cofh.gametest.ThermalFoundationElementalGameTests",
       "cofh.gametest.ThermalDynamicsEmiGameTests",
       "cofh.gametest.ThermalCompatGameTests",
       "cofh.gametest.ThermalPlatformGameTests"

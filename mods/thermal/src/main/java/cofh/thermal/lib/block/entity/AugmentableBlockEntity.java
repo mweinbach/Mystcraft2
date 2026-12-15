@@ -182,9 +182,12 @@ public abstract class AugmentableBlockEntity extends TileCoFH implements ISecura
 
         super.onPlacedBy(worldIn, pos, state, placer, stack);
 
-        if (isTierable() && stack.getTag() != null) {
+        if (isTierable() && stack.getTag() != null && stack.getTag().contains(TAG_TIER)) {
             tier = Math.max(0, Math.min(LEVEL_MAX, stack.getTag().getByte(TAG_TIER)));
             creativeTier = stack.getTag().getBoolean(TAG_TIER_CREATIVE);
+        } else {
+            // An item from before levels existed: its Integral Components and augments decide the level.
+            migrateLegacyAugments(true);
         }
         enchantments = stack.getEnchantmentTags();
 
@@ -529,7 +532,80 @@ public abstract class AugmentableBlockEntity extends TileCoFH implements ISecura
     /** Whether this block has 1.12 levels. */
     public boolean isTierable() {
 
-        return false;
+        return tierProfile() != null;
+    }
+
+    /**
+     * The level rules of this kind of block ({@link cofh.thermal.lib.util.ThermalTiers}), or {@code null} for a block
+     * without levels or one that scales itself (the Energy Cell).
+     */
+    @Nullable
+    public cofh.thermal.lib.util.ThermalTiers.Profile tierProfile() {
+
+        return null;
+    }
+
+    /** Augment slots usable at the current level (the rest stay empty; 1.12's {@code NUM_AUGMENTS}). */
+    public int getActiveAugmentSlots() {
+
+        cofh.thermal.lib.util.ThermalTiers.Profile profile = tierProfile();
+        if (profile == null) {
+            return augSize();
+        }
+        return profile.augmentSlots(creativeTier ? LEVEL_MAX : tier, augSize());
+    }
+
+    /**
+     * Augment slots the GUI shows: the usable ones, plus any higher one that still holds an augment (for example after
+     * the slot configuration changed), so it can be taken out.
+     */
+    public int getVisibleAugmentSlots() {
+
+        int visible = getActiveAugmentSlots();
+        for (int i = visible; i < augments.size(); ++i) {
+            if (!augments.get(i).isEmpty()) {
+                visible = i + 1;
+            }
+        }
+        return visible;
+    }
+
+    /**
+     * Deprecated Integral Components in the augment slots become this block's level (Hardened, Reinforced, Resonant)
+     * and are removed. A block saved before levels existed ({@code legacy}) also rises until its remaining augments
+     * fit, so no augment is lost; the augments then move to the lowest slots.
+     */
+    protected void migrateLegacyAugments(boolean legacy) {
+
+        if (!isTierable() || augments.isEmpty()) {
+            return;
+        }
+        int target = tier;
+        for (ItemStorageCoFH slot : augments) {
+            int legacyLevel = cofh.thermal.lib.util.ThermalTiers.legacyUpgradeLevel(slot.getItemStack());
+            if (legacyLevel >= 0) {
+                target = Math.max(target, legacyLevel);
+                slot.setItemStack(ItemStack.EMPTY);
+            }
+        }
+        List<ItemStack> kept = new ArrayList<>();
+        for (ItemStorageCoFH slot : augments) {
+            if (!slot.isEmpty()) {
+                kept.add(slot.getItemStack());
+            }
+        }
+        cofh.thermal.lib.util.ThermalTiers.Profile profile = tierProfile();
+        if (legacy && profile != null) {
+            while (target < LEVEL_MAX && profile.augmentSlots(target, augSize()) < kept.size()) {
+                ++target;
+            }
+        }
+        if (!creativeTier && target > tier) {
+            tier = target;
+        }
+        for (int i = 0; i < augments.size(); ++i) {
+            augments.get(i).setItemStack(i < kept.size() ? kept.get(i) : ItemStack.EMPTY);
+        }
     }
 
     public int getTier() {
@@ -545,13 +621,15 @@ public abstract class AugmentableBlockEntity extends TileCoFH implements ISecura
     /** 1.12 "Creative" config option of the block kind. */
     protected boolean tierCreativeAllowed() {
 
-        return true;
+        cofh.thermal.lib.util.ThermalTiers.Profile profile = tierProfile();
+        return profile == null || profile.creative;
     }
 
     /** 1.12 "ClassicCrafting" option of the block kind: only the creative kit works in the world. */
     protected boolean tierClassicRecipes() {
 
-        return false;
+        cofh.thermal.lib.util.ThermalTiers.Profile profile = tierProfile();
+        return profile != null && profile.classicRecipes;
     }
 
     public void setTier(int tier, boolean creative) {
@@ -578,6 +656,10 @@ public abstract class AugmentableBlockEntity extends TileCoFH implements ISecura
     @Override
     public boolean canUpgrade(ItemStack upgrade) {
 
+        cofh.thermal.lib.util.ThermalTiers.Profile profile = tierProfile();
+        if (profile != null && !profile.upgradable) {
+            return false;
+        }
         return isTierable() && cofh.lib.api.upgrade.IUpgradeable.canApply(upgrade, tier, creativeTier, tierClassicRecipes(), tierCreativeAllowed());
     }
 
@@ -594,6 +676,33 @@ public abstract class AugmentableBlockEntity extends TileCoFH implements ISecura
             setTier(kit.getUpgradeLevel(upgrade), false);
         }
         return true;
+    }
+
+    /** Level overlay the block model draws: 0 none (Basic or no levels), 1-4 Hardened..Resonant, 5 Creative. */
+    public int getTierRenderIndex() {
+
+        if (tierProfile() == null) {
+            return 0;
+        }
+        return creativeTier ? 5 : tier;
+    }
+
+    @Override
+    public Object getRenderAttachmentData() {
+
+        cofh.lib.client.model.ModelData data = getModelData();
+        int index = getTierRenderIndex();
+        return index > 0 ? data.with(cofh.core.client.renderer.model.ModelUtils.TIER, index) : data;
+    }
+
+    @Override
+    public void onDataPacket(net.minecraft.network.Connection net, net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket pkt) {
+
+        int prevIndex = getTierRenderIndex();
+        super.onDataPacket(net, pkt);
+        if (level != null && prevIndex != getTierRenderIndex()) {
+            cofh.lib.client.model.ModelData.requestRefresh(this);
+        }
     }
 
     protected void readTier(CompoundTag nbt) {
@@ -631,6 +740,7 @@ public abstract class AugmentableBlockEntity extends TileCoFH implements ISecura
         if (nbt.contains(TAG_AUGMENTS)) {
             inventory.readSlotsUnordered(nbt.getList(TAG_AUGMENTS, TAG_COMPOUND), invSize() - augSize());
         }
+        migrateLegacyAugments(!nbt.contains(TAG_TIER));
         updateAugmentState();
 
         tankInv.read(nbt);
@@ -702,7 +812,10 @@ public abstract class AugmentableBlockEntity extends TileCoFH implements ISecura
 
         augments = new ArrayList<>(numAugments);
         for (int i = 0; i < numAugments; ++i) {
-            ItemStorageCoFH slot = new ItemStorageCoFH(1, augValidator());
+            // Port: slots above the level's augment count (1.12 NUM_AUGMENTS) accept nothing.
+            Predicate<ItemStack> validator = augValidator();
+            int index = i;
+            ItemStorageCoFH slot = new ItemStorageCoFH(1, stack -> index < getActiveAugmentSlots() && validator.test(stack));
             augments.add(slot);
             inventory.addSlot(slot, INTERNAL);
         }
@@ -712,8 +825,9 @@ public abstract class AugmentableBlockEntity extends TileCoFH implements ISecura
     protected final void updateAugmentState() {
 
         resetAttributes();
-        for (ItemStorageCoFH slot : augments) {
-            ItemStack augment = slot.getItemStack();
+        int active = getActiveAugmentSlots();
+        for (int i = 0; i < active; ++i) {
+            ItemStack augment = augments.get(i).getItemStack();
             CompoundTag augmentData = AugmentDataHelper.getAugmentData(augment);
             if (augmentData == null) {
                 continue;
@@ -744,6 +858,13 @@ public abstract class AugmentableBlockEntity extends TileCoFH implements ISecura
         creativeEnergy = false;
         creativeTanks = false;
         // creativeSlots = false;
+
+        // Port: the level scales the block like a base-mod augment, set before any storage is resized.
+        cofh.thermal.lib.util.ThermalTiers.Profile profile = tierProfile();
+        if (profile != null) {
+            augmentNBT.putFloat(TAG_AUGMENT_BASE_MOD, profile.scale(creativeTier ? LEVEL_MAX : tier));
+            creativeEnergy = creativeTier;
+        }
     }
 
     protected void setAttributesFromAugment(CompoundTag augmentData) {

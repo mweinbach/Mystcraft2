@@ -226,6 +226,13 @@ public class FluidMinecart extends AugmentableMinecart implements MenuProvider {
         return item -> AugmentDataHelper.hasAugmentData(item) && AUG_VALIDATOR.test(item, getAugmentsAsList());
     }
 
+    /** Port: the cart took Integral Components; it now has levels (Integral Component mapping). */
+    @Override
+    public cofh.thermal.lib.util.ThermalTiers.Profile tierProfile() {
+
+        return cofh.thermal.lib.util.ThermalTiers.INTEGRAL;
+    }
+
     @Override
     protected void finalizeAttributes(Map<Enchantment, Integer> enchantmentMap) {
 

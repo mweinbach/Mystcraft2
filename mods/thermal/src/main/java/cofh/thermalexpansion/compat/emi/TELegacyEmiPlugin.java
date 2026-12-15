@@ -36,7 +36,7 @@ public class TELegacyEmiPlugin implements EmiPlugin {
         List<Item> leveled = new ArrayList<>();
         List<Item> kits = new ArrayList<>();
         for (Item item : Registry.ITEM) {
-            if (item instanceof IUpgradeableItem) {
+            if (item instanceof IUpgradeableItem u && u.hasLevels()) {
                 leveled.add(item);
                 registry.setDefaultComparison(EmiStack.of(item), levels);
             }
@@ -51,6 +51,8 @@ public class TELegacyEmiPlugin implements EmiPlugin {
             }
         }
         TEStorageEmi.register(registry);
+        // Deprecated Integral Components (levels and kits replace them) are hidden.
+        registry.removeEmiStacks(stack -> stack.getItemStack().getItem() instanceof cofh.thermal.lib.item.LegacyUpgradeAugmentItem);
         for (TELegacyEmiInfo.Page page : TELegacyEmiInfo.pages()) {
             List<EmiIngredient> stacks = page.stacks().stream().map(s -> (EmiIngredient) EmiStack.of(s)).toList();
             List<Component> text = page.text().stream().map(c -> (Component) Component.literal(c.getString())).toList();
@@ -66,6 +68,9 @@ public class TELegacyEmiPlugin implements EmiPlugin {
             ItemStack kit = new ItemStack(kitItem);
             IUpgradeItem upgrade = (IUpgradeItem) kitItem;
             for (int level = 0; level <= 4; level++) {
+                if (upgrade.getUpgradeType(kit) == UpgradeType.CREATIVE && !upgradeable.allowsCreative(new ItemStack(item))) {
+                    break;
+                }
                 if (upgrade.getUpgradeType(kit) != UpgradeType.CREATIVE) {
                     int kitLevel = upgrade.getUpgradeLevel(kit);
                     boolean applies = upgrade.getUpgradeType(kit) == UpgradeType.INCREMENTAL ? kitLevel == level + 1 : kitLevel > level;

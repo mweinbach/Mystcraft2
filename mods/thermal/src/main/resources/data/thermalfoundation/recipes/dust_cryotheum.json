@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermal:blizz_powder"
+    },
+    {
+      "item": "thermal:blizz_powder"
+    },
+    {
+      "tag": "forge:dusts/redstone"
+    },
+    {
+      "item": "minecraft:snowball"
+    }
+  ],
+  "result": {
+    "item": "thermalfoundation:dust_cryotheum",
+    "count": 2
+  }
+}

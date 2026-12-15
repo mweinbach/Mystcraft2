@@ -16,6 +16,18 @@ public interface IUpgradeableItem {
     /** Whether kits may upgrade this kind of item in a crafting grid at all (1.12 UpgradeKitCrafting/ClassicCrafting). */
     boolean allowsGridUpgrade(ItemStack stack, ItemStack kit);
 
+    /** Whether this item has levels at all (an item class may be shared by kinds with and without levels). */
+    default boolean hasLevels() {
+
+        return true;
+    }
+
+    /** Whether the Creative Conversion Kit applies to this kind (1.12's per-block "Creative" option). */
+    default boolean allowsCreative(ItemStack stack) {
+
+        return true;
+    }
+
     default int getItemLevel(ItemStack stack) {
 
         CompoundTag tag = stack.getTag();
@@ -37,7 +49,7 @@ public interface IUpgradeableItem {
     /** A copy of {@code stack} raised by {@code kit}, or empty when the kit does not apply. */
     default ItemStack upgradeItem(ItemStack stack, ItemStack kit) {
 
-        if (!allowsGridUpgrade(stack, kit) || !(kit.getItem() instanceof IUpgradeItem upgrade)) {
+        if (!hasLevels() || !allowsGridUpgrade(stack, kit) || !(kit.getItem() instanceof IUpgradeItem upgrade)) {
             return ItemStack.EMPTY;
         }
         int level = getItemLevel(stack);
@@ -46,7 +58,7 @@ public interface IUpgradeableItem {
         boolean ok = switch (upgrade.getUpgradeType(kit)) {
             case INCREMENTAL -> !creative && kitLevel == level + 1;
             case FULL -> !creative && kitLevel > level;
-            case CREATIVE -> !creative;
+            case CREATIVE -> !creative && allowsCreative(stack);
         };
         if (!ok) {
             return ItemStack.EMPTY;

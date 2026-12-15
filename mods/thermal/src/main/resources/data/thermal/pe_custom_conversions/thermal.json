@@ -1556,6 +1556,24 @@
         "ingredients": [
           "FAKE|no_emc"
         ]
+      },
+      {
+        "output": "thermal:upgrade_augment_1",
+        "ingredients": [
+          "FAKE|no_emc"
+        ]
+      },
+      {
+        "output": "thermal:upgrade_augment_2",
+        "ingredients": [
+          "FAKE|no_emc"
+        ]
+      },
+      {
+        "output": "thermal:upgrade_augment_3",
+        "ingredients": [
+          "FAKE|no_emc"
+        ]
       }
     ]
   }

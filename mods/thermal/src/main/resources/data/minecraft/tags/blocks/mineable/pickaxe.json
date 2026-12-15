@@ -95,6 +95,7 @@
     "thermal:steel_block",
     "redstone_arsenal:flux_metal_block",
     "redstone_arsenal:flux_gem_block",
-    "thermalexpansion:cell"
+    "thermalexpansion:cell",
+    "thermalexpansion:tesseract"
   ]
 }

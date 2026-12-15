@@ -12,6 +12,7 @@ public final class TFLegacyParts {
     public static void register() {
 
         TFLegacyItems.register();
+        TFElementals.register();
     }
 
 }

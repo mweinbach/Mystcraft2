@@ -23,6 +23,8 @@ public final class TELegacyParts {
 
         TECells.register();
         TEStorage.register();
+        TETesseract.register();
+        TETiers.register();
     }
 
 }
