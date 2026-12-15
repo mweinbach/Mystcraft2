@@ -309,3 +309,19 @@ tasks.matching { it.name == 'runAutotestClient' }.configureEach {
     // Each run starts from a fresh world and an empty report.
     doFirst { delete layout.buildDirectory.dir('autotest-client/saves'), layout.buildDirectory.dir('autotest-client/autotest') }
 }
+
+// Every development client (runClient and the autotest/showcase clients) starts muted: the run directory's
+// options.txt gets soundCategory_master:0.0 and soundCategory_music:0.0 before launch (created if missing).
+tasks.matching { it.name == 'runClient' || (it.name.startsWith('run') && it.name.endsWith('Client')) }.configureEach { task ->
+    doFirst {
+        File dir = task.workingDir
+        dir.mkdirs()
+        File options = new File(dir, 'options.txt')
+        List<String> lines = options.exists() ? options.readLines('UTF-8') : []
+        ['soundCategory_master', 'soundCategory_music'].each { key ->
+            lines.removeAll { it.startsWith(key + ':') }
+            lines.add(key + ':0.0')
+        }
+        options.write(lines.join('\n') + '\n', 'UTF-8')
+    }
+}
