@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Port (finished by the port): upstream's commented-out {@code GrappleHookRenderer} drew the {@code grapple_hook} item
- * at the hook, turned along its flight. The port keeps that and adds the cable: a straight line from the hand holding
+ * at the hook, turned with its flight. The port keeps that and adds the cable: a straight line from the hand holding
  * the Fluxhook to the hook (vanilla {@code FishingHookRenderer}'s hand position and line strip, without the sag), dark
  * steel with a flux-red core while the cable pulls.
  */
@@ -57,9 +57,10 @@ public class GrappleHookRenderer extends EntityRenderer<GrappleHook> {
     public void render(GrappleHook hook, float entityYaw, float partialTicks, PoseStack stack, MultiBufferSource buffer, int packedLight) {
 
         stack.pushPose();
-        stack.mulPose(Vector3f.YP.rotationDegrees(Mth.lerp(partialTicks, hook.yRotO, hook.getYRot()) - 90.0F));
-        stack.mulPose(Vector3f.ZP.rotationDegrees(Mth.lerp(partialTicks, hook.xRotO, hook.getXRot()) - 45.0F));
-        stack.scale(1.0F, 1.0F, 1.0F);
+        // The flat item faces along the flight, so the hook is seen whole from the thrower's side.
+        stack.mulPose(Vector3f.YP.rotationDegrees(Mth.lerp(partialTicks, hook.yRotO, hook.getYRot())));
+        stack.mulPose(Vector3f.XP.rotationDegrees(-Mth.lerp(partialTicks, hook.xRotO, hook.getXRot())));
+        stack.scale(1.6F, 1.6F, 1.6F);
         itemRenderer.renderStatic(hookStack(), ItemTransforms.TransformType.GROUND, packedLight, OverlayTexture.NO_OVERLAY, stack, buffer, hook.getId());
         stack.popPose();
 

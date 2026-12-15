@@ -99,9 +99,11 @@ public final class AddonShowcaseClient implements ClientModInitializer {
     private float yaw = 180.0F;
     private float pitch;
     boolean ownScreen;
+    /** Set by a scene that opens a menu on purpose (FinishShowcase): container screens are left open while it is true. */
+    boolean keepScreens;
     Consumer<ServerPlayer> everyTick;
     /** Where the last scene put the player (set on the server thread), so shots wait for the client to get there. */
-    private static volatile Vec3 target;
+    static volatile Vec3 target;
     private java.util.function.Predicate<Minecraft> awaiting;
     private int awaitTicks;
 
@@ -1007,7 +1009,7 @@ public final class AddonShowcaseClient implements ClientModInitializer {
             }
             return;
         }
-        if (mc.screen != null && !(ownScreen && (mc.screen instanceof CreativeModeInventoryScreen || mc.screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen))) {
+        if (mc.screen != null && !(keepScreens && mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen) && !(ownScreen && (mc.screen instanceof CreativeModeInventoryScreen || mc.screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen))) {
             if (!(mc.screen instanceof ReceivingLevelScreen) || ready) {
                 mc.setScreen(null);
             }

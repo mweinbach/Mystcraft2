@@ -130,6 +130,7 @@ final class FinishShowcase {
             }
             mc.setScreen(null);
             s.ownScreen = false;
+            s.keepScreens = false;
         }, 10);
     }
     // endregion
@@ -195,23 +196,28 @@ final class FinishShowcase {
         s.server("fluxhook recalled", (level, player) -> player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND), 30);
         // Pull mode: the player is drawn to the wall.
         s.server("fluxhook pull mode", (level, player) -> {
+            // A farther wall, so the pull lasts long enough to photograph.
+            wall(level, -10, 6, 8, Blocks.AIR);
+            wall(level, -15, 8, 10, Blocks.STONE_BRICKS);
             AddonShowcaseClient.standPlayer(level, player, GameType.SURVIVAL);
             player.getCooldowns().removeCooldown(player.getMainHandItem().getItem());
             ItemStack grapple = charged("thermal:flux_grapple");
             player.setItemSlot(EquipmentSlot.MAINHAND, grapple);
             player.setYRot(180.0F);
-            player.setXRot(-8.0F);
+            player.setXRot(-5.0F);
         }, 10);
         s.client(mc -> s.view(mc, CameraType.THIRD_PERSON_BACK, true, 180.0F, 5.0F), 5);
         s.server("fluxhook pulls", (level, player) -> {
             player.setYRot(180.0F);
-            player.setXRot(-8.0F);
+            player.setXRot(-5.0F);
             player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND);
-        }, 9);
+            // The player is meant to move now: do not wait for it to be back at its start.
+            AddonShowcaseClient.target = null;
+        }, 12);
         s.client(mc -> s.report.add("fluxhook pull: player at " + mc.player.position() + " moving " + mc.player.getDeltaMovement()), 1);
         s.shot("finish_fluxhook_pulling");
         s.client(mc -> { }, 30);
-        s.client(mc -> s.report.add("fluxhook pull: player ended at " + mc.player.position() + " (wall at z = -10)"), 1);
+        s.client(mc -> s.report.add("fluxhook pull: player ended at " + mc.player.position() + " (wall at z = -15)"), 1);
     }
     // endregion
 
@@ -225,10 +231,14 @@ final class FinishShowcase {
             ItemStack quiver = quiverWith(new ItemStack(Items.ARROW, 64), new ItemStack(Registry.ITEM.get(new ResourceLocation("archers_paradox", "quartz_arrow")), 16),
                     ItemStack.EMPTY, new ItemStack(Items.SPECTRAL_ARROW, 8), new ItemStack(Registry.ITEM.get(new ResourceLocation("archers_paradox", "blaze_arrow")), 4));
             ((QuiverItem) quiver.getItem()).setMode(quiver, 1);
-            player.getInventory().selected = 0;
-            player.getInventory().setItem(0, quiver);
-            player.getInventory().setItem(1, new ItemStack(Items.BOW));
-            MenuHelper.openScreen(player, (MenuProvider) quiver.getItem());
+            // The client decides the selected hotbar slot; put the quiver in it.
+            int selected = player.getInventory().selected;
+            player.getInventory().setItem(selected, quiver);
+            player.getInventory().setItem((selected + 1) % 9, new ItemStack(Items.BOW));
+        }, 10);
+        s.server("quiver menu opens", (level, player) -> {
+            s.keepScreens = true;
+            MenuHelper.openScreen(player, (MenuProvider) player.getMainHandItem().getItem());
         }, 20);
         s.client(mc -> s.report.add("quiver menu: screen " + (mc.screen == null ? "none" : mc.screen.getClass().getSimpleName())), 1);
         s.shot("finish_quiver_menu");
@@ -264,6 +274,7 @@ final class FinishShowcase {
         s.shot("finish_wireless_charger_charging");
         s.server("wireless charger menu", (level, player) -> {
             if (level.getBlockEntity(chargerPos) instanceof WirelessChargerBlockEntity charger) {
+                s.keepScreens = true;
                 MenuHelper.openScreen(player, charger, chargerPos);
             }
         }, 20);

@@ -39,7 +39,11 @@ public class QuiverContainer extends ContainerCoFH {
 
         allowSwap = false;
 
-        containerStack = player.getMainHandItem();
+        containerStack = player.getMainHandItem().getItem() instanceof QuiverItem ? player.getMainHandItem() : player.getOffhandItem();
+        if (!(containerStack.getItem() instanceof QuiverItem)) {
+            // Client side before the inventory update arrives: an empty quiver; the menu's slot sync fills it.
+            containerStack = new ItemStack(cofh.archersparadox.init.APItems.QUIVER_ITEM.get());
+        }
         containerItem = (QuiverItem) containerStack.getItem();
 
         numSlots = MathHelper.clamp(containerItem.getContainerSlots(containerStack), 0, MAX_SLOTS);
