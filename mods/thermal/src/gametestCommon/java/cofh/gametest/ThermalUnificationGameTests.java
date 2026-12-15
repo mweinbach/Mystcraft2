@@ -275,6 +275,40 @@ public class ThermalUnificationGameTests implements FabricGameTest {
         helper.succeed();
     }
 
+    /**
+     * Every crafting page of the Thermalpedia (upstream's book data, read by the server like any data) finds a recipe.
+     */
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void everyThermalpediaCraftingPageFindsARecipe(GameTestHelper helper) {
+
+        RecipeManager manager = helper.getLevel().getRecipeManager();
+        Set<String> ids = new TreeSet<>();
+        var resources = helper.getLevel().getServer().getResourceManager().listResources("patchouli_books",
+                id -> id.getNamespace().equals("thermal") && id.getPath().startsWith("patchouli_books/guidebook/en_us/entries/") && id.getPath().endsWith(".json"));
+        assertTrue(!resources.isEmpty(), "The Thermalpedia's entries are not in the server's data");
+        resources.forEach((file, resource) -> {
+            try (var reader = resource.openAsReader()) {
+                for (var page : com.google.gson.JsonParser.parseReader(reader).getAsJsonObject().getAsJsonArray("pages")) {
+                    var object = page.getAsJsonObject();
+                    String type = object.has("type") ? object.get("type").getAsString() : "";
+                    if (type.equals("thermal:crafting_page") || type.equals("thermal:double_crafting_page")) {
+                        for (String key : List.of("recipe", "A.recipe", "B.recipe")) {
+                            if (object.has(key)) {
+                                ids.add(object.get(key).getAsString());
+                            }
+                        }
+                    }
+                }
+            } catch (java.io.IOException | RuntimeException e) {
+                throw new GameTestAssertException(file + " does not read: " + e);
+            }
+        });
+        assertTrue(ids.contains("thermal:storage/tin_block"), "The crafting pages were not found: " + ids);
+        List<String> missing = ids.stream().filter(id -> GuidebookRecipes.crafting(manager, new ResourceLocation(id)).isEmpty()).toList();
+        assertTrue(missing.isEmpty(), "Thermalpedia crafting pages without a recipe: " + missing);
+        helper.succeed();
+    }
+
     private static CraftingRecipe shapeless(String name, String result, String ingredient) {
 
         return new ShapelessRecipe(new ResourceLocation("thermal_gametest", name), "", new ItemStack(item(result)),
