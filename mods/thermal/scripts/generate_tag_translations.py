@@ -52,7 +52,11 @@ OVERRIDES = {
     'forge:storage_blocks/raw_copper': 'Raw Copper Blocks',
     'forge:storage_blocks/raw_iron': 'Raw Iron Blocks',
     'forge:storage_blocks/raw_gold': 'Raw Gold Blocks',
+    'c:saw_dusts': 'Sawdust',
 }
+# Redstone Arsenal's materials are \"Flux-Infused\".
+OVERRIDES.update({f'c:flux_infused_{form}': f'Flux-Infused {form.capitalize()}'
+                  for form in ('blocks', 'dusts', 'gears', 'gems', 'ingots', 'nuggets')})
 
 
 def words(text: str) -> str:

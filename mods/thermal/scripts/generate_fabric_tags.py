@@ -11,6 +11,10 @@ optional entry. Fabric resources replace shared resources at the same path, so t
 also writes c: tags holding Thermal's own content so Fabric mods see it. c: tags never reference forge: tags, so the
 two namespaces cannot form a cycle.
 
+The c: names follow the patterns Almost Unified reads (c:<material>_ingots, c:<material>_blocks, c:raw_<material>_ores,
+...), one unify tag per item, so Tekxit 4's AU config unifies Thermal's metals with Tech Reborn's, Mekanism's and
+Industrial Revolution's. CONVENTION_ALIASES and ADDON_CONVENTION_TAGS add c: names upstream's forge: tags lack.
+
   generate_fabric_tags.py          rewrite the bridges from scripts/forge-tags.json (Forge 43.5.0's tag data)
   generate_fabric_tags.py --check  fail if the checked-in bridges are out of date
 """
@@ -73,6 +77,27 @@ TOOL_ACTION_TAGS = {
     'items/pickaxes': ['thermal:flux_drill'],  # RFDrillItem: PICKAXE_DIG
     'items/shovels': ['thermal:flux_drill'],  # RFDrillItem: SHOVEL_DIG
     'items/axes': ['thermal:flux_saw'],  # RFSawItem: DEFAULT_AXE_ACTIONS
+}
+# The same material under another c: name some Fabric mods use. The forge: bridge also accepts the alias, and Thermal's
+# items join it, so Thermal's recipes take the other mods' items and theirs take Thermal's. Neither name is an Almost
+# Unified material in Tekxit 4, so this only widens ingredients (an alias that AU unified would put the item in two
+# unify tags).
+CONVENTION_ALIASES = {
+    'items/dusts/niter': ['saltpeter_dusts'],  # niter is saltpeter: Tech Reborn's and ICBM's saltpeter dust
+    'items/dusts/wood': ['saw_dusts'],  # Tech Reborn's saw dust
+}
+# c: tags for add-on materials upstream never tagged: Redstone Arsenal 1.19 ships no forge: material tags. Named after
+# the items ("Flux-Infused Ingot") so they cannot meet Flux Networks' unrelated flux dust in c:flux_dusts; the Obsidian
+# Rod is a plain obsidian rod (upstream registers no flux plate). These follow the <material>_<form>s names Almost Unified's patterns read.
+ADDON_CONVENTION_TAGS = {
+    'items/flux_infused_ingots': ['redstone_arsenal:flux_ingot'],
+    'items/flux_infused_nuggets': ['redstone_arsenal:flux_nugget'],
+    'items/flux_infused_dusts': ['redstone_arsenal:flux_dust'],
+    'items/flux_infused_gears': ['redstone_arsenal:flux_gear'],
+    'items/flux_infused_gems': ['redstone_arsenal:flux_gem'],
+    'items/flux_infused_blocks': ['redstone_arsenal:flux_metal_block'],
+    'blocks/flux_infused_blocks': ['redstone_arsenal:flux_metal_block'],
+    'items/obsidian_rods': ['redstone_arsenal:obsidian_rod'],
 }
 
 
@@ -147,7 +172,8 @@ def bridges(forge, shared, core=True, reserved=()):
         name = convention_name(kind, path) if kind in CONVENTION_KINDS else None
         if key not in forge and name is None:
             continue
-        convention = [optional(f'#c:{name}')] if name else []
+        aliases = CONVENTION_ALIASES.get(key, []) if name else []
+        convention = [optional(f'#c:{c_name}') for c_name in ([name] if name else []) + aliases]
         if core:
             files[f'forge/tags/{key}.json'] = merge(shared.get(key, []), forge.get(key, []), convention)
         elif key not in forge:
@@ -155,8 +181,9 @@ def bridges(forge, shared, core=True, reserved=()):
         if name and key in shared and name not in reserved:
             own = [value for value in (to_convention(kind, entry) for entry in shared[key]) if value is not None]
             if own:
-                target = f'c/tags/{kind}/{name}.json'
-                files[target] = merge(files.get(target, []), own)
+                for c_name in [name] + aliases:
+                    target = f'c/tags/{kind}/{c_name}.json'
+                    files[target] = merge(files.get(target, []), own)
     return files
 
 
@@ -186,7 +213,7 @@ def recipe_references(data=MOD / 'src/main/resources/data'):
 
 def wanted_files():
     files = bridges(json.loads(FORGE_TAGS.read_text()), {**recipe_references(), **read_shared(SHARED_TAGS)})
-    for key, values in TOOL_ACTION_TAGS.items():
+    for key, values in {**TOOL_ACTION_TAGS, **ADDON_CONVENTION_TAGS}.items():
         kind, _, name = key.partition('/')
         target = f'c/tags/{kind}/{name}.json'
         files[target] = merge(files.get(target, []), values)
