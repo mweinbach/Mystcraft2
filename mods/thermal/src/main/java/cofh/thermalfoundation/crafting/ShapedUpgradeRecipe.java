@@ -80,7 +80,25 @@ public class ShapedUpgradeRecipe extends ShapedRecipe {
         @Override
         public ShapedUpgradeRecipe fromJson(ResourceLocation id, JsonObject json) {
 
-            return new ShapedUpgradeRecipe(RecipeSerializer.SHAPED_RECIPE.fromJson(id, json), GsonHelper.getAsInt(json, "level"), GsonHelper.getAsInt(json, "from", -1));
+            ShapedRecipe base = RecipeSerializer.SHAPED_RECIPE.fromJson(id, json);
+            // Key entries may carry "nbt" (e.g. the level of the leveled ingredient) for recipe viewers; matching
+            // still checks the level through "from".
+            com.google.gson.JsonObject key = GsonHelper.getAsJsonObject(json, "key");
+            com.google.gson.JsonArray pattern = GsonHelper.getAsJsonArray(json, "pattern");
+            net.minecraft.core.NonNullList<net.minecraft.world.item.crafting.Ingredient> ingredients = base.getIngredients();
+            for (int y = 0; y < pattern.size(); y++) {
+                String row = pattern.get(y).getAsString();
+                for (int x = 0; x < row.length(); x++) {
+                    String c = String.valueOf(row.charAt(x));
+                    if (key.has(c) && key.get(c).isJsonObject() && key.getAsJsonObject(c).has("nbt")) {
+                        ingredients.set(y * base.getWidth() + x, net.minecraft.world.item.crafting.Ingredient.of(cofh.lib.util.crafting.CraftingHelper.getItemStack(key.getAsJsonObject(c), true)));
+                    }
+                }
+            }
+            // The result may carry NBT (e.g. 1.12's Void Satchel variant), which vanilla's shaped result ignores.
+            ItemStack result = cofh.lib.util.crafting.CraftingHelper.getItemStack(GsonHelper.getAsJsonObject(json, "result"), true);
+            base = new ShapedRecipe(id, base.getGroup(), base.getWidth(), base.getHeight(), ingredients, result);
+            return new ShapedUpgradeRecipe(base, GsonHelper.getAsInt(json, "level"), GsonHelper.getAsInt(json, "from", -1));
         }
 
         @Override

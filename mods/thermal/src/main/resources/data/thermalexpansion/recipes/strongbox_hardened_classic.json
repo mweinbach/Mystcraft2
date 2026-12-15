@@ -1,0 +1,29 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermalexpansion:config",
+      "option": "StrongboxClassicCrafting"
+    }
+  ],
+  "type": "thermalfoundation:shaped_upgrade",
+  "pattern": [
+    "YIY",
+    "ICI",
+    "YIY"
+  ],
+  "key": {
+    "C": {
+      "tag": "forge:chests/wooden"
+    },
+    "I": {
+      "tag": "forge:ingots/tin"
+    },
+    "Y": {
+      "tag": "forge:ingots/invar"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:strongbox"
+  },
+  "level": 1
+}

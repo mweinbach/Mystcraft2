@@ -1,5 +1,8 @@
 {
   "values": [
+    "thermalexpansion:tank",
+    "thermalexpansion:cache",
+    "thermalexpansion:strongbox",
     "thermal:charcoal_block",
     "thermal:signalum_block",
     "thermal:lumium_block",

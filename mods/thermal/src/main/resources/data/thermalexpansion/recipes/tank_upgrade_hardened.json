@@ -1,0 +1,28 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermalexpansion:config",
+      "option": "TankClassicCrafting"
+    }
+  ],
+  "type": "thermalfoundation:shaped_upgrade",
+  "pattern": [
+    " I ",
+    "ICI",
+    " I "
+  ],
+  "key": {
+    "C": {
+      "item": "thermalexpansion:tank",
+      "nbt": "{Level:0b,BlockEntityTag:{Level:0b}}"
+    },
+    "I": {
+      "tag": "forge:ingots/invar"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:tank"
+  },
+  "level": 1,
+  "from": 0
+}

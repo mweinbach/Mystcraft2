@@ -1,0 +1,24 @@
+{
+  "type": "thermalfoundation:shaped_upgrade",
+  "pattern": [
+    " R ",
+    "IXI",
+    "R R"
+  ],
+  "level": 4,
+  "result": {
+    "item": "thermalexpansion:satchel",
+    "nbt": "{Level:4b,Void:1b}"
+  },
+  "key": {
+    "I": {
+      "tag": "forge:cobblestone"
+    },
+    "R": {
+      "tag": "forge:leather"
+    },
+    "X": {
+      "item": "minecraft:lava_bucket"
+    }
+  }
+}

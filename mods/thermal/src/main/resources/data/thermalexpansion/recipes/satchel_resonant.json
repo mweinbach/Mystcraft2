@@ -1,0 +1,25 @@
+{
+  "type": "thermalfoundation:shaped_upgrade",
+  "pattern": [
+    " R ",
+    "IXI",
+    "R R"
+  ],
+  "key": {
+    "I": {
+      "tag": "forge:ingots/enderium"
+    },
+    "R": {
+      "tag": "forge:nuggets/signalum"
+    },
+    "X": {
+      "item": "thermalexpansion:satchel",
+      "nbt": "{Level:3b}"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:satchel"
+  },
+  "level": 4,
+  "from": 3
+}

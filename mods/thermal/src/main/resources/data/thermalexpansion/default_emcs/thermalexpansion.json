@@ -1,4 +1,6 @@
 {
+  "thermalexpansion:cache": 1011,
+  "thermalexpansion:capacitor": 1016,
   "thermalexpansion:cell": 5271,
   "thermalexpansion:device_factorizer": 4204,
   "thermalexpansion:device_fluid_buffer": 3925,
@@ -22,5 +24,9 @@
   "thermalexpansion:morb": 138,
   "thermalexpansion:morb_reusable": 231,
   "thermalexpansion:morb_stasis": 1840,
+  "thermalexpansion:reservoir": 1593,
+  "thermalexpansion:satchel": 438,
+  "thermalexpansion:strongbox": 820,
+  "thermalexpansion:tank": 511,
   "thermalexpansion:tesseract": 19264
 }

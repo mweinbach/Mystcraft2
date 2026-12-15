@@ -3030,6 +3030,16 @@
       "itemalchemy": 254,
       "source": "recipe"
     },
+    "thermalexpansion:cache": {
+      "projecte": 1015,
+      "itemalchemy": 1011,
+      "source": "recipe"
+    },
+    "thermalexpansion:capacitor": {
+      "projecte": 1016,
+      "itemalchemy": 1016,
+      "source": "recipe"
+    },
     "thermalexpansion:cell": {
       "projecte": 5292,
       "itemalchemy": 5271,
@@ -3070,6 +3080,26 @@
       "projecte": 35548,
       "itemalchemy": 16852,
       "source": "conversion tesseract_frame_fill"
+    },
+    "thermalexpansion:reservoir": {
+      "projecte": 1597,
+      "itemalchemy": 1593,
+      "source": "recipe"
+    },
+    "thermalexpansion:satchel": {
+      "projecte": 438,
+      "itemalchemy": 438,
+      "source": "recipe"
+    },
+    "thermalexpansion:strongbox": {
+      "projecte": 820,
+      "itemalchemy": 820,
+      "source": "recipe"
+    },
+    "thermalexpansion:tank": {
+      "projecte": 515,
+      "itemalchemy": 511,
+      "source": "recipe"
     },
     "thermalexpansion:tesseract": {
       "projecte": 37960,
