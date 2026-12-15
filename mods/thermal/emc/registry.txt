@@ -610,7 +610,19 @@ thermaldynamics:transport_duct_frame
 thermaldynamics:transport_duct_linking
 thermaldynamics:transport_duct_long_range
 thermalexpansion:cell
+thermalexpansion:device_factorizer
+thermalexpansion:device_fluid_buffer
+thermalexpansion:device_heat_sink
+thermalexpansion:device_item_buffer
+thermalexpansion:device_lexicon
+thermalexpansion:device_mob_catcher
+thermalexpansion:florb
+thermalexpansion:florb_magmatic
 thermalexpansion:frame_cell
+thermalexpansion:frame_device
+thermalexpansion:morb
+thermalexpansion:morb_reusable
+thermalexpansion:morb_stasis
 thermalfoundation:creative_conversion_kit
 thermalfoundation:hardened_upgrade_kit
 thermalfoundation:reinforced_conversion_kit
@@ -619,6 +631,7 @@ thermalfoundation:resonant_conversion_kit
 thermalfoundation:resonant_upgrade_kit
 thermalfoundation:signalum_conversion_kit
 thermalfoundation:signalum_upgrade_kit
+thermalfoundation:tome_lexicon
 tools_complement:bronze_axe
 tools_complement:bronze_boots
 tools_complement:bronze_chestplate

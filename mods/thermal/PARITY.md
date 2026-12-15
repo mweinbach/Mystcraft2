@@ -347,7 +347,7 @@ Activator, Breaker) come from the `1.7.10` branch of the same repository. Modern
 | Tiered modern machines, dynamos and devices (1.12 machine levels) | modern ids | Planned (next phase) |
 | Portable Tanks, Caches, Strongboxes, Flux Capacitors, Satchels, Reservoirs | | Planned |
 | Tesseract (1.7.10) | | Planned |
-| Item Buffer, Fluid Buffer, Lexicon, Factorizer, Mob Catcher, Heat Sink; Florbs and Morbs | | Planned |
+| Item Buffer, Fluid Buffer, Lexicon, Factorizer, Mob Catcher, Heat Sink; Florbs and Morbs; Forge Lexicon (TF) | `thermalexpansion:device_{item_buffer,fluid_buffer,lexicon,factorizer,mob_catcher,heat_sink}`, `thermalexpansion:frame_device`, `thermalexpansion:florb`, `florb_magmatic`, `morb`, `morb_reusable`, `morb_stasis`, `thermalfoundation:tome_lexicon` | Done (GameTests, looks checked in the autotest client): 1.12 transfer timings and amounts, side types, redstone control, security, the 1.12 GUIs; Factorizer and Coolant EMI categories; Florbs place fluids, Morbs catch and release mobs, dispensers throw both; the Stasis Morb is finished by the port. See [Devices, Florbs, Morbs and the Forge Lexicon](#devices-florbs-morbs-and-the-forge-lexicon) |
 | Reactant and Enervation dynamos | | Planned |
 | Sponge, Plates, Illuminators, Workbench, Activator, Breaker (1.7.10) | | Planned |
 | Metal tools/armor Tools Complement lacks; elemental fluids and dusts | | Planned |
@@ -361,3 +361,65 @@ Activator, Breaker) come from the `1.7.10` branch of the same repository. Modern
 | `dustCryotheum` (Signalum Upgrade Kit), `dustPyrotheum` (Resonant Upgrade Kit) | Blizz Powder, Blaze Powder until the classic elemental dusts are ported |
 | `blockGlassHardened` | `#thermal:glass/hardened` |
 | Classic cell frames and classic cell recipes (`ClassicCrafting`) | Not ported; the option only stops kits working in the world |
+| Device Frame (`ItemFrame.frameDevice`) | Ported as `thermalexpansion:frame_device` (1.12 recipe; modern Thermal has no device frame) |
+| Redstone Servo (`ItemMaterial.redstoneServo`), Crystal Slag, Rosin glob, `dustWood` | `thermal:redstone_servo`, `thermal:slag`, `thermal:rosin`, `#forge:dusts/wood` |
+| `chestWood`, `blockGlass`, `workbench`, `gearIron`/`gearCopper` | `#forge:chests/wooden`, `#forge:glass`, the vanilla Crafting Table, `#forge:gears/iron`/`#forge:gears/copper` |
+| Florb fills (Fluid Transposer, 1,600 RF, every placeable fluid) | Fluid Encapsulator default fill recipes made at every reload for every placeable fluid (1,600 RF times the Encapsulator's energy scale), shown in EMI like the bucket fills |
+| Stasis Morb (no 1.12 recipe) | Designed: Reusable Morb + 2 Blizz Powder + Packed Ice |
+
+### Devices, Florbs, Morbs and the Forge Lexicon
+
+1.12's single `thermalexpansion:device` meta block is one block per device, named by its 1.12 tile entity id. The
+devices ported are the ones modern Thermal lacks (the 1.12 Aqueous Accumulator, Nullifier, Arboreal Extractor, Fisher,
+Insightful Condenser, Decoctive Diffuser and Item Collector have modern counterparts; so does the unfinished 1.12 chunk
+loader). 1.12 devices had no levels or augments, so these have none either.
+
+- **Base** (`TileDeviceBase` on modern's `Reconfigurable4WayBlockEntity`, no augment slots): side configuration is always
+  on; 1.12's side types None, Input, Output, Open and Omni are modern's None, Input, Output, Accessible and Both. The
+  Securable, DisableAutoInput and DisableAutoOutput options of `[Device]` are kept. Devices keep side configuration,
+  redstone control and owner on the item through modern's block entity item data; with modern's keep options, also
+  their contents (1.12 dropped contents). Hardness 15/25 and the 1.12 light levels while active. The model is
+  `render/DeviceModel` (1.12 `BakeryDevice`: casing, face or active face, config overlays); the screens use the 1.12
+  backgrounds with cofh.core panels, and 1.12's sprite-sheet buttons are `ElementSheetButton`.
+- **Item Allocator**: 9 slots; every 16 ticks pushes up to `amountOutput` (default 4, 0-64) from its last slots and pulls
+  up to `amountInput` into its first free slot per side, round-robin; comparator output. The 1.12 9-slot filter is
+  cofh.core's item filter with 9 slots (allow/deny list and NBT; the ore dictionary and metadata options have no 1.19
+  meaning). It opens with sneak-use, as in 1.12, or the filter tab.
+- **Fluid Allocator**: three 8,000 mB tanks filled in order and drained from the last, 1,000 mB (0-8,000) per operation
+  both ways, every 8 ticks; tank locks keep their fluid when empty.
+- **Thermal Mediator** (Heat Sink): coolants from `CoolantManager` (Water 250,000 RF/1,000 mB factor 20, Gelid
+  Cryotheum `thermalfoundation:cryotheum` 3,000,000/60 when installed); 100 mB at a time; with the factor as percent
+  chance per tick it runs every adjacent block implementing `cofh.lib.api.block.entity.IAccelerable` for one extra
+  process tick and spends 5 cooling RF per RF used. Modern `MachineBlockEntity` and `DynamoBlockEntity` implement it (1.12:
+  machines, dynamos and apparatus). Sides are None or Input only. 1.12's Forestry and IndustrialCraft 2 coolants have no
+  Fabric 1.19.2 counterparts. The face shows the coolant under the active texture.
+- **Factorizer**: `FactorizerManager` is a Thermal recipe manager rebuilt on every reload (server and client): 1.12's
+  sandstone, red sandstone and glowstone Combine recipes, quartz both ways, and every 3x3 crafting recipe of nine
+  identical items both ways (1.12 also scanned ore names; their storage blocks and nuggets come from those crafting
+  recipes). Recipes match by item. EMI shows Combine and Split on the 1.12 background.
+- **Creature Encaptulator**: every 60 ticks (random offset) moves Morbs in/out (16 at a time) and catches mobs within
+  `Radius` (default 5) into its four outputs by mode (all, hostile, passive). Change: only empty Morbs are accepted as
+  input (1.12 accepted filled ones and overwrote them).
+- **Lexical Transmuter** and **Forge Lexicon**: 1.12's ore dictionary groups are item tags `forge:<kind>/<material>` for
+  1.12's prefixes (`storage_blocks`, `ores`, `dusts`, `ingots`, `nuggets`, `gems`, `plates`); an item's group is its
+  first such tag. 1.12's whitelist/blacklist files are the `[Lexicon]` options `Kinds` and `Blacklist` (in
+  `thermalexpansion-server.toml`, with `[Tome.Lexicon]`, since the Thermal Foundation module has no config file). The
+  transmuter's nine array slots are ghost copies kept outside its inventory, so they never drop. The tome's Knowledge
+  screen lists tag ids instead of ore names (search, scroll, set/clear preference); Transmutation is 1.12's screen.
+  1.12 converted picked-up items in `EntityItemPickupEvent`; Fabric has no such event, so an empowered Lexicon in the
+  inventory converts items within the player's pickup box on the tick before pickup (no mixin). Preferences live in
+  the player's persistent data and survive respawning.
+- **Florbs**: `ItemFlorb` keeps 1.12's `Fluid` tag (now the fluid id); a source fluid with a block can be held, hot
+  fluids (1,000 K or more by Fabric's fluid temperature) need the Magmatic Florb. The model is cofh.core's fluid
+  container model with the 1.12 mask. A thrown Florb places the source block (not water in ultra-warm dimensions, 1.12:
+  Nether biomes) or drops back; gaseous fluids fall slower. Recipes need `EnableRecipe`; `Blacklist` takes fluid ids.
+- **Morbs**: the entity's save data with its `id` at the top of the item tag (1.12 layout; position, motion and UUID
+  removed); valid mobs are those with spawn eggs minus `Blacklist`; tinted by the egg's colours. Standard Morbs return
+  25% of the time, Reusable always. The Morbs tab lists a generic Morb per valid mob.
+- **Stasis Morb** (finished by the port): 1.12 shipped a "stasis" variant in `morb.json` and its texture but no item,
+  behaviour or name (none in the 1.10.2, 1.11.2 or dev branches either). It is a Reusable Morb whose released mob gets
+  NoAI and is never despawned; named "Stasis Morb"; recipe as in the table above.
+- **Creative tabs**: 1.12's Florbs and Morbs tabs are `thermalexpansion:florbs` and `thermalexpansion:morbs`; the
+  devices and frame are in the Classic tab, the tome in Thermal Foundation's tab.
+- Not ported: per-device `Enable` options (1.12 hid disabled devices and their recipes), JEI's Factorizer/Coolant client
+  toggles, the 1.12 coolant shown on dynamo augments (modern augments are different).

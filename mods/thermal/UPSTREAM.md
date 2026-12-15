@@ -269,6 +269,32 @@ namespaces). Adaptations shared by every part:
   `render/CellModel` (Fabric renderer API); `GuiCell` keeps the 1.12 background and layout on cofh.core panels.
 - **Lang.** The 1.12 `.lang` files are copied verbatim (1.12 keys) to JSON; blocks and items return their 1.12 key.
 - **Recipes** come from `scripts/generate_legacy_recipes.py`, one module per part in `scripts/legacy_recipes/`.
+- **Devices.** `BlockDevice`'s meta types are one block each (`init/TEDevices`); `TileDeviceBase` extends modern
+  `Reconfigurable4WayBlockEntity` without augments and maps 1.12's side types onto modern's; default sides are set with
+  `initSideConfig` (modern's `setSideConfig` would build the tank handlers before the subclass adds its tanks). Device
+  ticks keep 1.12's timings; `isActive` drives the block state (light, face). `BakeryDevice` is `render/DeviceModel`;
+  `GuiDeviceBase` keeps the 1.12 backgrounds on cofh.core panels, 1.12 sheet buttons are `ElementSheetButton`, and
+  client-to-server settings go through `TileConfigPacket`/`ContainerConfigPacket`.
+- **Item Allocator** filter: cofh.core's `ItemFilter` with 9 slots (1.12 `ItemFilter(9)`), rebuilt in
+  `finalizeAttributes` since modern makes filters from augments.
+- **Fluid Allocator**: 1.12's per-side `IFluidHandler` is `TileFluidBuffer.BufferHandler`; `FluidTankCore` locks are a
+  validator plus a remembered fluid.
+- **Thermal Mediator**: CoFH Core 1.12's `IAccelerable` is `cofh.lib.api.block.entity.IAccelerable`, implemented by
+  modern `MachineBlockEntity` (an extra `processTick` while active with enough energy) and `DynamoBlockEntity`.
+  `CoolantManager` keys coolants by fluid id.
+- **Factorizer**: `FactorizerManager` is an `IManager` registered with `ThermalRecipeManagers`, rebuilt from the recipe
+  manager on reload (1.12 scanned at load); `ComparableItemStackValidated` keys are items.
+- **Lexicon**: Thermal Foundation's `LexiconManager` and `OreDictionaryArbiter` lookups are item tags
+  (`forge:<kind>/<material>`); player data uses cofh's persistent entity data and Fabric's `ServerPlayerEvents.COPY_FROM`;
+  the `EntityItemPickupEvent` conversion is an inventory-tick conversion of items in pickup reach. The tome's
+  `ContainerInventoryItem`-based screens are plain menus (no hidden player slots in Knowledge); `ElementListBox`,
+  `SliderVertical` and `ElementTextField` are drawn by `GuiLexiconStudy` with a vanilla `EditBox`.
+- **Florbs/Morbs**: `EntityThrowable` subclasses are `ThrowableItemProjectile`s drawn by vanilla's `ThrownItemRenderer`
+  (1.12 rendered the item too); `onImpact` is `onHit`; `ModelFlorb` is cofh.core's fluid container item model;
+  `canPlayerEdit` is `mayUseItemAt`; `EntityList` lookups are `EntityType` ids; spawn eggs come from `SpawnEggItem`.
+  Florb fills are added to modern `BottlerRecipeManager` through a new `DEFAULT_RECIPE_HOOKS`/`addDefaultFillRecipe`
+  (shown in EMI with the converted recipes). The dispenser behaviours are `AbstractProjectileDispenseBehavior`s.
+- **Stasis Morb** (`morb_stasis`) is finished by the port from the unused 1.12 model variant and texture.
 
 ## Thermal Dynamics 1.12
 
