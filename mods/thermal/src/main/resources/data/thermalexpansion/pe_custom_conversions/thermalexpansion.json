@@ -15,7 +15,16 @@
     }
   },
   "values": {
-    "before": {},
+    "before": {
+      "thermalexpansion:illuminator": 1360,
+      "thermalexpansion:plate_impulse": 3841,
+      "thermalexpansion:plate_signal": 2945,
+      "thermalexpansion:plate_teleport": 35626,
+      "thermalexpansion:plate_translocate": 6401,
+      "thermalexpansion:workbench_hardened": 2292,
+      "thermalexpansion:workbench_reinforced": 3408,
+      "thermalexpansion:workbench_resonant": 25368
+    },
     "conversion": [
       {
         "output": "thermalexpansion:frame_cell_hardened",
@@ -55,6 +64,18 @@
       },
       {
         "output": "thermalexpansion:frame_cell_signalum_filled",
+        "ingredients": [
+          "FAKE|no_emc"
+        ]
+      },
+      {
+        "output": "thermalexpansion:sponge_creative",
+        "ingredients": [
+          "FAKE|no_emc"
+        ]
+      },
+      {
+        "output": "thermalexpansion:workbench_creative",
         "ingredients": [
           "FAKE|no_emc"
         ]
