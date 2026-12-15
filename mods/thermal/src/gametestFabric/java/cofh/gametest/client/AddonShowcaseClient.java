@@ -101,9 +101,11 @@ public final class AddonShowcaseClient implements ClientModInitializer {
     boolean ownScreen;
     /** Leave whatever screen the server opened (an item or block GUI) open for the next shots. */
     boolean keepScreen;
+    /** Set by a scene that opens a menu on purpose (FinishShowcase): container screens are left open while it is true. */
+    boolean keepScreens;
     Consumer<ServerPlayer> everyTick;
     /** Where the last scene put the player (set on the server thread), so shots wait for the client to get there. */
-    private static volatile Vec3 target;
+    static volatile Vec3 target;
     private java.util.function.Predicate<Minecraft> awaiting;
     private int awaitTicks;
 
@@ -144,6 +146,12 @@ public final class AddonShowcaseClient implements ClientModInitializer {
         // -PshowcaseScenes=legacy photographs only the Team CoFH legacy additions (LegacyShowcase).
         if ("legacy".equals(System.getProperty("thermal.showcase.scenes"))) {
             LegacyShowcase.script(this);
+            client(Minecraft::stop, 1);
+            return;
+        }
+        // -PshowcaseScenes=finish photographs only the content the port finished (FinishShowcase).
+        if ("finish".equals(System.getProperty("thermal.showcase.scenes"))) {
+            FinishShowcase.script(this);
             client(Minecraft::stop, 1);
             return;
         }
@@ -385,6 +393,7 @@ public final class AddonShowcaseClient implements ClientModInitializer {
         }, 5);
         SmallModsShowcase.script(this);
         LegacyShowcase.script(this);
+        FinishShowcase.script(this);
         client(Minecraft::stop, 1);
     }
 
@@ -1009,7 +1018,7 @@ public final class AddonShowcaseClient implements ClientModInitializer {
             }
             return;
         }
-        if (mc.screen != null && !keepScreen && !(ownScreen && (mc.screen instanceof CreativeModeInventoryScreen || mc.screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen))) {
+        if (mc.screen != null && !keepScreen && !(keepScreens && mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen) && !(ownScreen && (mc.screen instanceof CreativeModeInventoryScreen || mc.screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen))) {
             if (!(mc.screen instanceof ReceivingLevelScreen) || ready) {
                 mc.setScreen(null);
             }

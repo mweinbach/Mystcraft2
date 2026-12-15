@@ -44,6 +44,8 @@ public class ThermalInnovation {
 
         setFlag(ID_DEVICE_POTION_DIFFUSER, true);
         setFlag(ID_CHARGE_BENCH, true);
+        // Port: the Wireless Charger (finished by the port).
+        setFlag(cofh.thermal.innovation.init.TInoIDs.ID_WIRELESS_CHARGER, true);
     }
 
     // region INITIALIZATION
@@ -56,6 +58,7 @@ public class ThermalInnovation {
     public void clientSetup() {
 
         TInoClientSetupEvents.register();
+        net.minecraft.client.gui.screens.MenuScreens.register(cofh.thermal.innovation.init.TInoBlocks.WIRELESS_CHARGER_CONTAINER.get(), cofh.thermal.innovation.client.gui.WirelessChargerScreen::new);
     }
     // endregion
 }

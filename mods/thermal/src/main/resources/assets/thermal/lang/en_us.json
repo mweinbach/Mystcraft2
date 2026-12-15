@@ -66,6 +66,7 @@
   "death.attack.blizz": "%1$s met a frigid fate!",
 
   "entity.thermal.basalz": "Basalz",
+  "entity.thermal.flux_grapple": "Grapple Hook",
   "entity.thermal.blitz": "Blitz",
   "entity.thermal.blizz": "Blizz",
 
@@ -413,6 +414,8 @@
 
   "block.thermal.charge_bench": "Energetic Infuser",
   "block.thermal.charge_bench.desc": "Used to charge multiple items quickly.",
+  "block.thermal.wireless_charger": "Wireless Charger",
+  "block.thermal.wireless_charger.desc": "Charges the energy items of nearby players.",
   "block.thermal.tinker_bench": "Tinker's Workbench",
   "block.thermal.tinker_bench.desc": "Used to augment, charge, and fill items.",
 
@@ -498,6 +501,10 @@
   "info.thermal.charge_bench.0": "Charges items with Redstone Flux.",
   "info.thermal.charge_bench.1": "Items can be inserted and removed with automation.",
   "info.thermal.charge_bench.2": "Feel the hum.",
+  "info.thermal.wireless_charger.0": "Charges the Redstone Flux items carried by nearby players: armor, hands, inventory and worn slots.",
+  "info.thermal.wireless_charger.1": "Shares its transfer rate between them. Area augments increase its range.",
+  "info.thermal.wireless_charger.2": "Power to the people.",
+  "info.thermal.wireless_charger.players": "Players",
 
   "info.thermal.tinker_bench.0": "Multipurpose table for augmenting, recharging, and refilling.",
   "info.thermal.tinker_bench.1": "Storages may be filled using their respective slots.",
@@ -543,6 +550,7 @@
   "item.thermal.drill_head": "Drill Head",
   "item.thermal.laser_diode": "Laser Diode",
   "item.thermal.saw_blade": "Saw Blade",
+  "item.thermal.grapple_hook": "Grapple Hook",
 
   "item.thermal.rf_potato": "Capacitato",
   "item.thermal.rf_potato.desc": "Stores Redstone Flux.",
@@ -658,6 +666,7 @@
   "block.thermal.item_cell.keyword": "cache item storage",
 
   "block.thermal.charge_bench.keyword": "energy recharger rf",
+  "block.thermal.wireless_charger.keyword": "energy recharger rf wireless",
   "block.thermal.tinker_bench.keyword": "augment recharger refiller upgrade",
 
   "block.thermal.chunk_loader.keyword": "chunk chunkloader loader",
@@ -1099,6 +1108,9 @@
 
   "info.thermal.magnet.mode.0": "Auto-Attract Disabled",
   "info.thermal.magnet.mode.1": "Auto-Attract Enabled",
+  "info.thermal.grapple.use": "Use to fire the hook; use again to recall it.",
+  "info.thermal.grapple.mode.0": "Pull: Draws You to the Hook",
+  "info.thermal.grapple.mode.1": "Tether: Holds the Cable; Sneak to Reel In",
   "info.thermal.magnet.use": "Use to attract items at the target location.",
   "info.thermal.magnet.use.sneak": "Use while sneaking to configure.",
 
@@ -1126,6 +1138,8 @@
 
   "item.thermal.flux_magnet": "FluxoMagnet",
   "item.thermal.flux_magnet.desc": "Attracts items using Redstone Flux.",
+  "item.thermal.flux_grapple": "Fluxhook",
+  "item.thermal.flux_grapple.desc": "Pulls players using Redstone Flux.",
 
   "item.thermal.flux_pump": "FluiVac",
   "item.thermal.flux_pump.desc": "Transfers fluids using Redstone Flux.",

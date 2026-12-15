@@ -286,7 +286,8 @@ loom {
             programArgs '--width', '1600', '--height', '900'
             vmArg '-Dthermal.showcase=true'
             vmArg "-Dthermal.showcase.dir=${providers.gradleProperty('showcaseDir').getOrElse(layout.buildDirectory.dir('addon-showcase/shots').get().asFile.path)}"
-            // -PshowcaseScenes=smallmods photographs only Oh My Gourd, Uneffectual and No Night Vision Flashing.
+            // -PshowcaseScenes=smallmods photographs only Oh My Gourd, Uneffectual and No Night Vision Flashing;
+            // -PshowcaseScenes=finish only the content the port finished (Fluxhook, Quiver, Wireless Charger, ...).
             vmArg "-Dthermal.showcase.scenes=${providers.gradleProperty('showcaseScenes').getOrElse('all')}"
         }
     }
@@ -304,4 +305,17 @@ tasks.named('runGametest') {
 tasks.matching { it.name == 'runAutotestClient' }.configureEach {
     // Each run starts from a fresh world and an empty report.
     doFirst { delete layout.buildDirectory.dir('autotest-client/saves'), layout.buildDirectory.dir('autotest-client/autotest') }
+}
+// Every client run is muted: before launch, <runDir>/options.txt gets (or is patched to) master and music volume 0.
+def muteClientRun = { File runDir ->
+    runDir.mkdirs()
+    File options = new File(runDir, 'options.txt')
+    List<String> lines = options.exists() ? options.readLines('UTF-8') : []
+    lines.removeAll { it.startsWith('soundCategory_master:') || it.startsWith('soundCategory_music:') }
+    lines << 'soundCategory_master:0.0' << 'soundCategory_music:0.0'
+    options.write(lines.join('\n') + '\n', 'UTF-8')
+}
+['runClient': '../run/fabric-client', 'runDynamicsAutotestClient': 'build/autotest-dynamics-client',
+ 'runAutotestClient': 'build/autotest-client', 'runAddonShowcaseClient': 'build/addon-showcase'].each { name, dir ->
+    tasks.matching { it.name == name }.configureEach { doFirst { muteClientRun(file(dir)) } }
 }

@@ -26,8 +26,10 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -76,6 +78,12 @@ public class FluxHoeItem extends HoeItemCoFH implements IMultiModeFluxItem {
         return getEnchantmentValue(stack) > 0;
     }
 
+    /**
+     * Port (finished by the port): upstream never registers the Flux Hoe and its empowered mode only changes the model.
+     * Quelled, it tills one block for {@link #ENERGY_PER_USE} RF, like a hoe. Empowered, it tills the clicked block and
+     * the eight around it on the same level for {@link #ENERGY_PER_USE_EMPOWERED} RF, the way the empowered Flux
+     * Hammer and Excavator work a 3x3 area; the clicked block must be tillable.
+     */
     @Override
     public InteractionResult useOn(UseOnContext context) {
 
@@ -84,28 +92,43 @@ public class FluxHoeItem extends HoeItemCoFH implements IMultiModeFluxItem {
             return InteractionResult.PASS;
         }
         Level level = context.getLevel();
-        BlockPos blockpos = context.getClickedPos();
+        BlockPos center = context.getClickedPos();
+        Player player = context.getPlayer();
         // Port: Forge's getToolModifiedState(HOE_TILL); vanilla's (and Fabric's TillableBlockRegistry's) table.
-        Pair<Predicate<UseOnContext>, Consumer<UseOnContext>> pair = TILLABLES.get(level.getBlockState(blockpos).getBlock());
-        if (pair == null) {
+        if (!canTill(context)) {
             return InteractionResult.PASS;
-        } else {
-            Predicate<UseOnContext> predicate = pair.getFirst();
-            Consumer<UseOnContext> consumer = pair.getSecond();
-            if (predicate.test(context)) {
-                Player player = context.getPlayer();
-                level.playSound(player, blockpos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                if (!level.isClientSide) {
-                    consumer.accept(context);
-                    if (player != null) {
-                        useEnergy(stack, false, player.getAbilities().instabuild);
+        }
+        boolean empowered = player != null && isEmpowered(stack) && hasEnergy(stack, true);
+        List<UseOnContext> targets = new ArrayList<>();
+        targets.add(context);
+        if (empowered) {
+            for (int dx = -1; dx <= 1; ++dx) {
+                for (int dz = -1; dz <= 1; ++dz) {
+                    if (dx == 0 && dz == 0) {
+                        continue;
+                    }
+                    BlockHitResult hit = new BlockHitResult(context.getClickLocation().add(dx, 0, dz), context.getClickedFace(), center.offset(dx, 0, dz), context.isInside());
+                    UseOnContext target = new UseOnContext(player, context.getHand(), hit);
+                    if (canTill(target)) {
+                        targets.add(target);
                     }
                 }
-                return InteractionResult.sidedSuccess(level.isClientSide);
-            } else {
-                return InteractionResult.PASS;
             }
         }
+        level.playSound(player, center, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);
+        if (!level.isClientSide) {
+            for (UseOnContext target : targets) {
+                TILLABLES.get(level.getBlockState(target.getClickedPos()).getBlock()).getSecond().accept(target);
+            }
+            useEnergy(stack, empowered, player != null && player.getAbilities().instabuild);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    protected static boolean canTill(UseOnContext context) {
+
+        Pair<Predicate<UseOnContext>, Consumer<UseOnContext>> pair = TILLABLES.get(context.getLevel().getBlockState(context.getClickedPos()).getBlock());
+        return pair != null && pair.getFirst().test(context);
     }
 
     @Override

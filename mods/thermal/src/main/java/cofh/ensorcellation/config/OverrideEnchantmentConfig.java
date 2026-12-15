@@ -122,6 +122,13 @@ public class OverrideEnchantmentConfig implements IBaseConfig {
                 .defineInRange("Effect Chance", 15, 1, 100);
         builder.pop();
 
+        // Port: upstream's unregistered nyi.SoulSpeedEnchantmentImp, finished by the port.
+        builder.push("Soul Speed");
+        enableSoulSpeed = builder
+                .comment("If TRUE, the Soul Speed Enchantment works on Horse Armor too: a horse wearing it moves faster on Soul Sand and Soul Soil.")
+                .define("Enable", true);
+        builder.pop();
+
         builder.push("Mending");
         alternateMending = builder
                 .comment("If TRUE, the Mending Enchantment is replaced with a new Enchantment - Preservation. This enchantment allows you to repair items at an Anvil without paying an increasing XP cost for every time you repair it. Additionally, these repairs have a much lower chance of damaging the anvil.")
@@ -181,6 +188,9 @@ public class OverrideEnchantmentConfig implements IBaseConfig {
             enc.setMaxLevel(levelThorns.get());
             ThornsEnchantmentImp.chance = chanceThorns.get();
         }
+        if (VanillaOverrides.get(SOUL_SPEED) instanceof EnchantmentCoFH enc) {
+            enc.setEnable(enableSoulSpeed.get());
+        }
         if (VanillaOverrides.get(MENDING) instanceof EnchantmentCoFH enc) {
             enableMendingOverride = alternateMending.get();
             enc.setEnable(alternateMending.get());
@@ -223,6 +233,8 @@ public class OverrideEnchantmentConfig implements IBaseConfig {
     private Supplier<Boolean> enableThorns;
     private Supplier<Integer> levelThorns;
     private Supplier<Integer> chanceThorns;
+
+    private Supplier<Boolean> enableSoulSpeed;
 
     private Supplier<Boolean> alternateMending;
     private Supplier<Boolean> treasureMending;

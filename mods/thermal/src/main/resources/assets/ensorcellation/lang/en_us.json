@@ -68,6 +68,9 @@
   "enchantment.ensorcellation.magic_protection": "Magic Protection",
   "enchantment.ensorcellation.magic_protection.desc": "Reduces damage taken from magical sources.",
 
+  "enchantment.ensorcellation.mob_capture": "Mob Capture",
+  "enchantment.ensorcellation.mob_capture.desc": "Reeled-in mobs may be caught in a spawn egg.",
+
   "enchantment.ensorcellation.phalanx": "Phalanx",
   "enchantment.ensorcellation.phalanx.desc": "Allows the wielder to move faster while using a shield.",
 
@@ -76,6 +79,9 @@
 
   "enchantment.ensorcellation.preservation": "Preservation",
   "enchantment.ensorcellation.preservation.desc": "Removes the increasing XP cost for repairing an item.",
+
+  "enchantment.ensorcellation.prospecting": "Prospecting",
+  "enchantment.ensorcellation.prospecting.desc": "Mining natural stone may turn up nuggets, gems and other small finds.",
 
   "enchantment.ensorcellation.quick_draw": "Quick Draw",
   "enchantment.ensorcellation.quick_draw.desc": "Decreases the amount of time needed to fully draw a bow.",

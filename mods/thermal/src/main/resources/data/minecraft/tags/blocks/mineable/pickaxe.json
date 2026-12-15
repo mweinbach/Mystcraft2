@@ -30,6 +30,7 @@
     "thermal:device_nullifier",
     "thermal:device_potion_diffuser",
     "thermal:charge_bench",
+    "thermal:wireless_charger",
     "thermal:energy_cell",
     "thermal:fluid_cell",
     "thermal:apatite_ore",

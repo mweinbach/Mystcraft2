@@ -1,0 +1,38 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermal:flag",
+      "flag": "wireless_charger"
+    },
+    {
+      "condition": "thermal:flag",
+      "flag": "charge_bench"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "E": {
+      "tag": "forge:ender_pearls"
+    },
+    "I": {
+      "tag": "forge:ingots/signalum"
+    },
+    "C": {
+      "item": "thermal:charge_bench"
+    },
+    "X": {
+      "tag": "forge:ingots/lead"
+    },
+    "P": {
+      "item": "thermal:rf_coil"
+    }
+  },
+  "pattern": [
+    " E ",
+    "ICI",
+    "XPX"
+  ],
+  "result": {
+    "item": "thermal:wireless_charger"
+  }
+}
