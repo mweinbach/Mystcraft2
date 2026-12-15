@@ -15,6 +15,7 @@
       "moze_intel.projecte.gametest.MatterGameTests",
       "moze_intel.projecte.gametest.RingGameTests",
       "moze_intel.projecte.gametest.ItemGameTests",
+      "moze_intel.projecte.gametest.ShareGameTests",
       "moze_intel.projecte.gametest.fabric.FabricMekanismGameTests",
       "moze_intel.projecte.gametest.fabric.FabricTrinketsGameTests",
       "moze_intel.projecte.gametest.fabric.FabricTransferGameTests"

@@ -1,0 +1,21 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "thermal:item/excavation_beam",
+    "layer1": "thermal:item/excavation_beam_empty"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "state": 0.5
+      },
+      "model": "thermal:item/excavation_beam_charged"
+    },
+    {
+      "predicate": {
+        "state": 0.75
+      },
+      "model": "thermal:item/excavation_beam_active"
+    }
+  ]
+}

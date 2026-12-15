@@ -15,6 +15,7 @@
     "BushBlockMixin",
     "ChorusFruitItemMixin",
     "CropBlockMixin",
+    "DispenserBlockMixin",
     "EnchantmentHelperMixin",
     "EnderManMixin",
     "EntityDropCaptureMixin",

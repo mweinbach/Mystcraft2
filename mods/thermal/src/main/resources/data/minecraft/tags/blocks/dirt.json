@@ -1,5 +1,6 @@
 {
   "values": [
-    "thermal:phytosoil"
+    "thermal:phytosoil",
+    "thermal:rich_phytosoil"
   ]
 }

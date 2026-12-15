@@ -28,6 +28,9 @@ MIXINS |= {'redstone_arsenal.mixins.json': 'cofh.redstonearsenal.mixin'}
 MIXINS |= {'cofh_reach.mixins.json': 'cofh.core.reach.mixin'}
 PROVIDES |= {'thermaldynamics'}
 PROVIDES |= {'thermalfoundation', 'thermalexpansion'}
+PROVIDES |= {'omgourd', 'uneffectual', 'no_nv_flash'}
+MIXINS |= {'uneffectual.mixins.json': 'cofh.uneffectual.mixin'}
+MIXINS |= {'nonvflash.mixins.json': 'cofh.nonvflash.mixin'}
 
 GAMETEST_SOURCES = [MOD / 'src' / name / 'java' for name in ('gametestCommon', 'gametestFabric')]
 

@@ -8,7 +8,8 @@
     "redstone_arsenal",
     "thermaldynamics",
     "thermalfoundation",
-    "thermalexpansion"
+    "thermalexpansion",
+    "omgourd"
   ],
   "loaders": {
     "projecte": "fabric",
@@ -33,7 +34,8 @@
     "redstone_arsenal": "src/main/resources",
     "thermaldynamics": "src/main/resources",
     "thermalfoundation": "src/main/resources",
-    "thermalexpansion": "src/main/resources"
+    "thermalexpansion": "src/main/resources",
+    "omgourd": "src/main/resources"
   },
   "conditions": {
     "thermal:flag": {
@@ -453,6 +455,106 @@
       "projecte": 35626,
       "itemalchemy": 23260,
       "why": "Its recipe takes a Hardened Energy Cell as a Fabric NBT ingredient (the classic cell at Level 1), which ProjectE does not map: four enderium ingots (5,490/2,421 each), three bronze ingots (99 each), the Translocation Plate (6,401/6,332) and the cell priced as a Basic Cell plus a Hardened Upgrade Kit (5,292 + 1,676 / 5,271 + 1,676); priced at that sum."
+    },
+    "omgourd:carved_pumpkin_1": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_2": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_3": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_4": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_5": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_6": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_7": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_8": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_9": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_10": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_11": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_12": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_13": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_14": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_15": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_16": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_17": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_18": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_19": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_20": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_21": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_22": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_23": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "omgourd:carved_pumpkin_24": {
+      "like": "minecraft:carved_pumpkin",
+      "why": "Oh My Gourd's carvings are a vanilla carved pumpkin cut further with shears (no recipe), so each is worth one."
+    },
+    "thermal:rich_phytosoil_tilled": {
+      "emc": 350,
+      "why": "Rich Phyto-Soil (350: five Phyto-Soil, two Phytogro and two bone meal make five) tilled with a hoe; it drops itself only with Silk Touch."
     }
   },
   "exclude": {

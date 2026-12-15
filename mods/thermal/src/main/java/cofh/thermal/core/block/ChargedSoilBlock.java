@@ -15,6 +15,12 @@ public class ChargedSoilBlock extends SoilBlock {
 
     public static final IntegerProperty CHARGED = IntegerProperty.create("charged", 0, 4);
 
+    /**
+     * Growth ticks given to the plant above per soil tick before charge (1 for Phyto-Soil). Port: Rich Phyto-Soil, the
+     * next tier (finished from Thermal Cultivation 1.12's unimplemented "rich" soil), gives 2.
+     */
+    protected int baseBoost = 1;
+
     public ChargedSoilBlock(Properties properties) {
 
         super(properties);
@@ -36,14 +42,26 @@ public class ChargedSoilBlock extends SoilBlock {
 
         if (PlantType.isPlant(aboveState.getBlock()) && aboveState.isRandomlyTicking()) {
             int charge = state.getValue(CHARGED);
-            int boost = 1 + charge;
+            int boost = baseBoost + charge;
             for (int i = 0; i < boost; ++i) {
                 aboveState.randomTick(worldIn, abovePos, rand);
             }
-            if (rand.nextInt(boost) > 0) {
+            // Port: charge drains as on Phyto-Soil at the same charge, whatever the base boost.
+            if (rand.nextInt(1 + charge) > 0) {
                 worldIn.setBlock(pos, state.setValue(CHARGED, Math.max(0, charge - 1)), 2);
             }
         }
+    }
+
+    public ChargedSoilBlock baseBoost(int baseBoost) {
+
+        this.baseBoost = baseBoost;
+        return this;
+    }
+
+    public int getBaseBoost() {
+
+        return baseBoost;
     }
 
     public static void charge(BlockState state, Level worldIn, BlockPos pos) {

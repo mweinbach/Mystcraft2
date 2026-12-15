@@ -19,7 +19,7 @@
       "cofh.gametest.ToolsComplementGameTests",
       "cofh.gametest.ThermalIntegrationGameTests",
       "cofh.gametest.ThermalIntegrationCompatGameTests",
-      "cofh.gametest.CoFHAddonUnshippedContentGameTests",
+      "cofh.gametest.FinishedContentGameTests",
       "cofh.gametest.ArchersParadoxGameTests",
       "cofh.gametest.EnsorcellationGameTests",
       "cofh.gametest.RedstoneArsenalGameTests",
@@ -46,7 +46,12 @@
       "cofh.gametest.ThermalExpansionApparatusGameTests",
       "cofh.gametest.ThermalDynamicsEmiGameTests",
       "cofh.gametest.ThermalCompatGameTests",
-      "cofh.gametest.ThermalPlatformGameTests"
+      "cofh.gametest.ThermalPlatformGameTests",
+      "cofh.gametest.ThermalUnificationGameTests",
+      "cofh.gametest.OMGourdGameTests",
+      "cofh.gametest.UneffectualGameTests",
+      "cofh.gametest.NoNVFlashGameTests",
+      "cofh.gametest.LegacyGapsGameTests"
     ]
   },
   "mixins": [

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "thermal:block/wireless_charger"
+    },
+    "active=true": {
+      "model": "thermal:block/wireless_charger_active"
+    }
+  }
+}

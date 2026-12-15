@@ -5,6 +5,10 @@
     {
       "id": "#c:wood_dusts",
       "required": false
+    },
+    {
+      "id": "#c:saw_dusts",
+      "required": false
     }
   ]
 }

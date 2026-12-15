@@ -79,12 +79,12 @@ import java.util.function.Supplier;
 public final class AddonShowcaseClient implements ClientModInitializer {
 
     /** The scenes are built high above the terrain of a normal world, at y = 64 + DY. */
-    private static final int DY = 136;
+    static final int DY = 136;
     private static final BlockPos ORIGIN = new BlockPos(0, 64 + DY, 0);
     private static final int RADIUS = 16;
 
     private final List<Step> steps = new ArrayList<>();
-    private final List<String> report = new ArrayList<>();
+    final List<String> report = new ArrayList<>();
     private final List<TooltipSpot> tooltips = new ArrayList<>();
     private Path outDir;
 
@@ -95,13 +95,17 @@ public final class AddonShowcaseClient implements ClientModInitializer {
     private int wait;
 
     // Per-tick state the script sets.
-    private boolean holdUse;
+    boolean holdUse;
     private float yaw = 180.0F;
     private float pitch;
-    private boolean ownScreen;
-    private Consumer<ServerPlayer> everyTick;
+    boolean ownScreen;
+    /** Leave whatever screen the server opened (an item or block GUI) open for the next shots. */
+    boolean keepScreen;
+    /** Set by a scene that opens a menu on purpose (FinishShowcase): container screens are left open while it is true. */
+    boolean keepScreens;
+    Consumer<ServerPlayer> everyTick;
     /** Where the last scene put the player (set on the server thread), so shots wait for the client to get there. */
-    private static volatile Vec3 target;
+    static volatile Vec3 target;
     private java.util.function.Predicate<Minecraft> awaiting;
     private int awaitTicks;
 
@@ -133,6 +137,24 @@ public final class AddonShowcaseClient implements ClientModInitializer {
             reset(level);
             flyPlayer(level, player, 0.5D, DY + 64.5D, 0.0D, 180.0F, 0.0F);
         }, 40);
+        // -PshowcaseScenes=smallmods photographs only Oh My Gourd, Uneffectual and No Night Vision Flashing.
+        if ("smallmods".equals(System.getProperty("thermal.showcase.scenes"))) {
+            SmallModsShowcase.script(this);
+            client(Minecraft::stop, 1);
+            return;
+        }
+        // -PshowcaseScenes=legacy photographs only the Team CoFH legacy additions (LegacyShowcase).
+        if ("legacy".equals(System.getProperty("thermal.showcase.scenes"))) {
+            LegacyShowcase.script(this);
+            client(Minecraft::stop, 1);
+            return;
+        }
+        // -PshowcaseScenes=finish photographs only the content the port finished (FinishShowcase).
+        if ("finish".equals(System.getProperty("thermal.showcase.scenes"))) {
+            FinishShowcase.script(this);
+            client(Minecraft::stop, 1);
+            return;
+        }
 
         // Archer's Paradox arrows (and Redstone Arsenal's flux arrow and trident), in flight.
         server("arrows in flight", this::arrowsInFlight, 12);
@@ -369,6 +391,9 @@ public final class AddonShowcaseClient implements ClientModInitializer {
             mc.setScreen(null);
             ownScreen = false;
         }, 5);
+        SmallModsShowcase.script(this);
+        LegacyShowcase.script(this);
+        FinishShowcase.script(this);
         client(Minecraft::stop, 1);
     }
 
@@ -391,7 +416,7 @@ public final class AddonShowcaseClient implements ClientModInitializer {
         }
     }
 
-    private void tab(String tabName, float scroll, String name) {
+    void tab(String tabName, float scroll, String name) {
 
         client(mc -> {
             tooltips.clear();
@@ -437,7 +462,7 @@ public final class AddonShowcaseClient implements ClientModInitializer {
     }
 
     @SafeVarargs
-    private void tooltip(String tabName, String name, boolean details, Supplier<ItemStack>... stacks) {
+    final void tooltip(String tabName, String name, boolean details, Supplier<ItemStack>... stacks) {
 
         client(mc -> {
             CoreClientConfig.alwaysShowDetails = () -> details;
@@ -461,7 +486,7 @@ public final class AddonShowcaseClient implements ClientModInitializer {
                 mc.player.getFieldOfViewModifier(), mc.player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED))), 1);
     }
 
-    private void log(Supplier<String> line) {
+    void log(Supplier<String> line) {
 
         client(mc -> log(line.get()), 1);
     }
@@ -727,7 +752,7 @@ public final class AddonShowcaseClient implements ClientModInitializer {
         return types;
     }
 
-    private static void reset(ServerLevel level) {
+    static void reset(ServerLevel level) {
 
         BlockPos min = ORIGIN.offset(-RADIUS, -1, -RADIUS);
         for (int x = min.getX(); x <= ORIGIN.getX() + RADIUS; ++x) {
@@ -753,7 +778,7 @@ public final class AddonShowcaseClient implements ClientModInitializer {
         level.getServer().setDifficulty(Difficulty.PEACEFUL, true);
     }
 
-    private static void flyPlayer(ServerLevel level, ServerPlayer player, double x, double y, double z, float yaw, float pitch) {
+    static void flyPlayer(ServerLevel level, ServerPlayer player, double x, double y, double z, float yaw, float pitch) {
 
         target = new Vec3(x, y, z);
         player.setGameMode(GameType.CREATIVE);
@@ -763,13 +788,13 @@ public final class AddonShowcaseClient implements ClientModInitializer {
         player.setDeltaMovement(Vec3.ZERO);
     }
 
-    private static void tp(ServerLevel level, ServerPlayer player, double x, double y, double z, float yaw, float pitch) {
+    static void tp(ServerLevel level, ServerPlayer player, double x, double y, double z, float yaw, float pitch) {
 
         player.teleportTo(level, x, y, z, yaw, pitch);
         target = new Vec3(x, y, z);
     }
 
-    private static void standPlayer(ServerLevel level, ServerPlayer player, GameType type) {
+    static void standPlayer(ServerLevel level, ServerPlayer player, GameType type) {
 
         player.setGameMode(type);
         player.getAbilities().flying = false;
@@ -781,7 +806,7 @@ public final class AddonShowcaseClient implements ClientModInitializer {
         player.getFoodData().setFoodLevel(20);
     }
 
-    private static void equip(ServerPlayer player, ItemStack head, ItemStack chest, ItemStack legs, ItemStack feet) {
+    static void equip(ServerPlayer player, ItemStack head, ItemStack chest, ItemStack legs, ItemStack feet) {
 
         player.setItemSlot(EquipmentSlot.HEAD, head);
         player.setItemSlot(EquipmentSlot.CHEST, chest);
@@ -789,7 +814,7 @@ public final class AddonShowcaseClient implements ClientModInitializer {
         player.setItemSlot(EquipmentSlot.FEET, feet);
     }
 
-    private static ItemStack item(String namespace, String path) {
+    static ItemStack item(String namespace, String path) {
 
         Item item = Registry.ITEM.get(new ResourceLocation(namespace, path));
         if (item == Items.AIR) {
@@ -832,7 +857,7 @@ public final class AddonShowcaseClient implements ClientModInitializer {
         return EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment(namespace, path), level));
     }
 
-    private void view(Minecraft mc, CameraType camera, boolean hideGui, float yaw, float pitch) {
+    void view(Minecraft mc, CameraType camera, boolean hideGui, float yaw, float pitch) {
 
         // Third-person shots zoom in (the camera stays 4 blocks away) so the player model fills the frame.
         mc.options.fov().set(camera.isFirstPerson() ? 70 : 45);
@@ -892,7 +917,7 @@ public final class AddonShowcaseClient implements ClientModInitializer {
     // endregion
 
     // region RUNNER
-    private interface ServerAction {
+    interface ServerAction {
 
         void run(ServerLevel level, ServerPlayer player);
 
@@ -906,12 +931,12 @@ public final class AddonShowcaseClient implements ClientModInitializer {
 
     }
 
-    private void client(Consumer<Minecraft> action, int delay) {
+    void client(Consumer<Minecraft> action, int delay) {
 
         steps.add(new Step(action, delay));
     }
 
-    private void server(String label, ServerAction action, int delay) {
+    void server(String label, ServerAction action, int delay) {
 
         serverOnly(label, action, delay);
         awaitScene();
@@ -948,7 +973,7 @@ public final class AddonShowcaseClient implements ClientModInitializer {
         }, delay));
     }
 
-    private void shot(String name) {
+    void shot(String name) {
 
         steps.add(new Step(mc -> {
             Path file = outDir.resolve(name + ".png");
@@ -993,7 +1018,7 @@ public final class AddonShowcaseClient implements ClientModInitializer {
             }
             return;
         }
-        if (mc.screen != null && !(ownScreen && mc.screen instanceof CreativeModeInventoryScreen)) {
+        if (mc.screen != null && !keepScreen && !(keepScreens && mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen) && !(ownScreen && (mc.screen instanceof CreativeModeInventoryScreen || mc.screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen))) {
             if (!(mc.screen instanceof ReceivingLevelScreen) || ready) {
                 mc.setScreen(null);
             }

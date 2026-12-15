@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "thermal:item/excavation_beam",
+    "layer1": "thermal:item/excavation_beam_charged"
+  }
+}

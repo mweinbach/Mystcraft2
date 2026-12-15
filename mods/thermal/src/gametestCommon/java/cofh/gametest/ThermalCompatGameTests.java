@@ -83,7 +83,7 @@ public class ThermalCompatGameTests implements FabricGameTest {
             ItemStack book = recipe.get().getResultItem();
             assertTrue(Registry.ITEM.getKey(book.getItem()).equals(new ResourceLocation("patchouli", "guide_book"))
                     && book.hasTag() && "thermal:guidebook".equals(book.getTag().getString("patchouli:book")), "The guidebook recipe makes " + book + " " + book.getTag());
-            PatchouliCheck.run();
+            PatchouliCheck.run(helper.getLevel().getRecipeManager());
         }
         helper.succeed();
     }
@@ -110,8 +110,18 @@ public class ThermalCompatGameTests implements FabricGameTest {
      */
     private static final class PatchouliCheck {
 
-        static void run() {
+        static void run(net.minecraft.world.item.crafting.RecipeManager manager) {
 
+            // The guidebook's crafting pages work against the loaded recipes (the client hands Patchouli the same
+            // RecipeManager): own recipe, Almost Unified-style removals fall back in GuidebookRecipes.
+            for (String id : List.of("thermal:storage/tin_block", "thermal:storage/lead_block", "thermal:storage/bronze_block")) {
+                cofh.thermal.core.compat.patchouli.CraftingProcessor processor = new cofh.thermal.core.compat.patchouli.CraftingProcessor();
+                processor.setup(new ResourceLocation(id), manager);
+                vazkii.patchouli.api.IVariable out = processor.process("out");
+                assertTrue(out != null && processor.process("title") != null && processor.process("in4") != null, "The Thermalpedia page for " + id + " is blank");
+                ItemStack made = out.as(ItemStack.class);
+                assertTrue(Registry.ITEM.getKey(made.getItem()).getPath().equals(id.substring(id.lastIndexOf('/') + 1)), id + " shows " + made);
+            }
             ItemStack book = vazkii.patchouli.api.PatchouliAPI.get().getBookStack(new ResourceLocation("thermal", "guidebook"));
             if (book.isEmpty()) {
                 // Patchouli 1.19.2-77 cuts a book's path at the first "data/" in its absolute path (BookRegistry#init),

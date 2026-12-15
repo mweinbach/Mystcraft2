@@ -79,23 +79,28 @@ public class RFDrillItem extends EnergyContainerItemAugmentable implements IColo
         ProxyUtils.registerColorable(this);
 
         numSlots = () -> ThermalCoreConfig.toolAugments;
-        augValidator = createAllowValidator(TAG_AUGMENT_TYPE_UPGRADE, TAG_AUGMENT_TYPE_RF, TAG_AUGMENT_TYPE_AREA_EFFECT);
+        // Port: also the 1.12 Smelting/Insight "Tool" augments (ToolAugments).
+        augValidator = createAllowValidator(TAG_AUGMENT_TYPE_UPGRADE, TAG_AUGMENT_TYPE_RF, TAG_AUGMENT_TYPE_AREA_EFFECT, ToolAugments.TAG_AUGMENT_TYPE_TOOL);
         tierProfile = cofh.thermal.lib.util.ThermalTiers.INTEGRAL; // Port: took Integral Components; now has levels.
     }
 
     @Override
     protected void tooltipDelegate(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, TooltipFlag flagIn) {
 
-        int radius = getMode(stack) * 2 + 1;
-        if (radius <= 1) {
-            tooltip.add(Component.translatable("info.cofh.single_block").withStyle(ChatFormatting.ITALIC));
-        } else {
-            tooltip.add(Component.translatable("info.cofh.area").append(": " + radius + "x" + radius).withStyle(ChatFormatting.ITALIC));
-        }
+        addModeTooltip(stack, worldIn, tooltip, flagIn);
+        super.tooltipDelegate(stack, worldIn, tooltip, flagIn);
+    }
+
+    /**
+     * Port: split out so the Excavation Beam (a Fluxbore) can describe its own modes.
+     */
+    protected void addModeTooltip(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, TooltipFlag flagIn) {
+
+        // Port: 1.12's tunnel and 3x3x3 modes follow the square areas (AreaToolModes).
+        tooltip.add(AreaToolModes.describe(getMode(stack), getRadius(stack), false).withStyle(ChatFormatting.ITALIC));
         if (getNumModes(stack) > 1) {
             addModeChangeTooltip(this, stack, worldIn, tooltip, flagIn);
         }
-        super.tooltipDelegate(stack, worldIn, tooltip, flagIn);
     }
 
     @Override
@@ -186,6 +191,8 @@ public class RFDrillItem extends EnergyContainerItemAugmentable implements IColo
             return;
         }
         setAttributeFromAugmentAdd(subTag, augmentData, TAG_AUGMENT_RADIUS);
+        setAttributeFromAugmentAdd(subTag, augmentData, ToolAugments.TAG_AUGMENT_TOOL_SMELTING);
+        setAttributeFromAugmentAdd(subTag, augmentData, ToolAugments.TAG_AUGMENT_TOOL_INSIGHT);
 
         super.setAttributesFromAugment(container, augmentData);
     }
@@ -253,7 +260,7 @@ public class RFDrillItem extends EnergyContainerItemAugmentable implements IColo
     @Override
     public int getNumModes(ItemStack stack) {
 
-        return 1 + getRadius(stack);
+        return AreaToolModes.getNumModes(getRadius(stack));
     }
 
     @Override
@@ -263,12 +270,7 @@ public class RFDrillItem extends EnergyContainerItemAugmentable implements IColo
             return;
         }
         player.level.playSound(null, player.blockPosition(), SoundEvents.LEVER_CLICK, SoundSource.PLAYERS, 0.4F, 1.0F - 0.1F * getMode(stack));
-        int radius = getMode(stack) * 2 + 1;
-        if (radius <= 1) {
-            ProxyUtils.setOverlayMessage(player, Component.translatable("info.cofh.single_block"));
-        } else {
-            ProxyUtils.setOverlayMessage(player, Component.translatable("info.cofh.area").append(": " + radius + "x" + radius));
-        }
+        ProxyUtils.setOverlayMessage(player, AreaToolModes.describe(getMode(stack), getRadius(stack), false));
     }
     // endregion
 
@@ -277,7 +279,7 @@ public class RFDrillItem extends EnergyContainerItemAugmentable implements IColo
     @Override
     public ImmutableList<BlockPos> getAreaEffectBlocks(ItemStack stack, BlockPos pos, Player player) {
 
-        return AreaEffectHelper.getBreakableBlocksRadius(stack, pos, player, getMode(stack));
+        return AreaToolModes.getAreaEffectBlocks(stack, pos, player, getMode(stack), getRadius(stack), false);
     }
     // endregion
 }

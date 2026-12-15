@@ -32,6 +32,8 @@ public class PEPermissions {
 	public static final CommandPermissionNode COMMAND_KNOWLEDGE_LEARN = nodeSubCommand(COMMAND_KNOWLEDGE, "learn");
 	public static final CommandPermissionNode COMMAND_KNOWLEDGE_UNLEARN = nodeSubCommand(COMMAND_KNOWLEDGE, "unlearn");
 	public static final CommandPermissionNode COMMAND_KNOWLEDGE_TEST = nodeSubCommand(COMMAND_KNOWLEDGE, "test");
+	//Port: /projecte share (not upstream), open to every player like the root command
+	public static final CommandPermissionNode COMMAND_SHARE = new CommandPermissionNode(node("command.share"), Commands.LEVEL_ALL, true);
 
 	private static String node(String name) {
 		return PECore.MODID + "." + name;

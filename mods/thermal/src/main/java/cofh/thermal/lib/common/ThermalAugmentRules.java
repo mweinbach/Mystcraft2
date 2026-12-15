@@ -1,5 +1,7 @@
 package cofh.thermal.lib.common;
 
+import cofh.thermal.innovation.item.ToolAugments;
+
 import cofh.core.util.helpers.AugmentDataHelper;
 import cofh.core.util.helpers.ItemHelper;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
@@ -46,7 +48,11 @@ public class ThermalAugmentRules {
                 TAG_AUGMENT_MACHINE_SPEED,
 
                 TAG_AUGMENT_POTION_AMPLIFIER,
-                TAG_AUGMENT_POTION_DURATION
+                TAG_AUGMENT_POTION_DURATION,
+
+                // Port: the Fluxbore's 1.12 Smelting/Insight as augments (ToolAugments).
+                ToolAugments.TAG_AUGMENT_TOOL_SMELTING,
+                ToolAugments.TAG_AUGMENT_TOOL_INSIGHT
         ));
         // Multiplicative
         ATTR_MULT.addAll(Arrays.asList(
@@ -85,7 +91,10 @@ public class ThermalAugmentRules {
                 TAG_AUGMENT_RADIUS,
                 TAG_AUGMENT_REACH,
 
-                TAG_AUGMENT_POTION_AMPLIFIER
+                TAG_AUGMENT_POTION_AMPLIFIER,
+
+                ToolAugments.TAG_AUGMENT_TOOL_SMELTING,
+                ToolAugments.TAG_AUGMENT_TOOL_INSIGHT
         ));
         // Type Exclusive
         TYPE_EXC.addAll(Arrays.asList(

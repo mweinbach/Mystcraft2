@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:peanut",
+    {
+      "id": "#c:crops/peanut",
+      "required": false
+    }
+  ]
+}

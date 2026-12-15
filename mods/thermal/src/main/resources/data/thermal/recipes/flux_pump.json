@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": {
+      "item": "minecraft:bucket"
+    },
+    "I": {
+      "tag": "forge:ingots/iron"
+    },
+    "P": {
+      "item": "thermal:rf_coil"
+    },
+    "X": {
+      "tag": "forge:ingots/lead"
+    }
+  },
+  "pattern": [
+    "B B",
+    "IPI",
+    "XIX"
+  ],
+  "result": {
+    "item": "thermal:flux_pump"
+  }
+}

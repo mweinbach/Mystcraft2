@@ -1,11 +1,13 @@
 package ports.gridwright.fabric;
 
 import ports.gridwright.automation.ChunkWards;
+import ports.gridwright.grid.GridShareCommand;
 import ports.gridwright.item.AngelRingFlight;
 import ports.gridwright.registry.ModUtilities;
 import ports.gridwright.storage.DrumBlockEntity;
 import ports.gridwright.storage.FluidTank;
 import ports.gridwright.storage.TrashCanBlockEntity;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
@@ -31,6 +33,7 @@ final class FabricUtilityEvents {
 
     static void register() {
         ServerTickEvents.END_SERVER_TICK.register(AngelRingFlight::tick);
+        CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) -> GridShareCommand.register(dispatcher));
         ServerTickEvents.END_SERVER_TICK.register(ChunkWards::tick);
         ServerWorldEvents.UNLOAD.register((server, level) -> FabricFakePlayer.unload(level));
         FluidStorage.SIDED.registerForBlockEntity((drum, side) -> new TankStorage(drum.tank()), ModUtilities.DRUM.get());

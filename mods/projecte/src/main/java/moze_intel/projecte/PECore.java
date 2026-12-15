@@ -43,6 +43,8 @@ import moze_intel.projecte.integration.IntegrationHelper;
 import moze_intel.projecte.network.PacketHandler;
 import moze_intel.projecte.network.ThreadCheckUUID;
 import moze_intel.projecte.network.commands.ClearKnowledgeCMD;
+import moze_intel.projecte.network.commands.ShareCMD;
+import moze_intel.projecte.impl.share.KnowledgeSharing;
 import moze_intel.projecte.network.commands.DumpMissingEmc;
 import moze_intel.projecte.network.commands.EMCCMD;
 import moze_intel.projecte.network.commands.KnowledgeCMD;
@@ -135,6 +137,7 @@ public class PECore {
 		CustomIngredientSerializer.register(FullKleinStarIngredient.SERIALIZER);
 		PlayerEvents.register();
 		TickEvents.register();
+		KnowledgeSharing.register();
 		PEEvents.ADD_RELOAD_LISTENERS.register(PECore::addReloadListeners);
 		CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> tagsUpdated());
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) -> registerCommands(dispatcher, context));
@@ -311,6 +314,7 @@ public class PECore {
 				.then(ShowBagCMD.register(context))
 				.then(EMCCMD.register(context))
 				.then(KnowledgeCMD.register(context))
+				.then(ShareCMD.register(context))
 		);
 	}
 

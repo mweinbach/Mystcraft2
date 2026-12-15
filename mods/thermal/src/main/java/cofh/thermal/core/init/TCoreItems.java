@@ -147,6 +147,8 @@ public class TCoreItems {
 
         registerItem("drill_head", () -> new ItemCoFH(new Item.Properties().tab(group)).setShowInGroups(getFlag(FLAG_TOOL_COMPONENTS)));
         registerItem("saw_blade", () -> new ItemCoFH(new Item.Properties().tab(group)).setShowInGroups(getFlag(FLAG_TOOL_COMPONENTS)));
+        // Port: the Fluxhook's hook (Thermal 1.20.1's tool component; 1.19 referenced it but never registered it).
+        registerItem("grapple_hook", () -> new ItemCoFH(new Item.Properties().tab(group)).setShowInGroups(getFlag(FLAG_TOOL_COMPONENTS)));
         registerItem("laser_diode", () -> new ItemCoFH(new Item.Properties().tab(group)).setShowInGroups(FALSE));//.setShowInGroups(getFeature(FLAG_TOOL_COMPONENTS))); // TODO: Implement
     }
 

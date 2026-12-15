@@ -15,9 +15,11 @@ Read [`NOTICE.md`](NOTICE.md) first: Gridwright contains no Extra Utilities 2 co
 language files, and is not affiliated with it. Every number below is Gridwright's own.
 
 - Mod ID `gridwright`, package `ports.gridwright`, licence MIT ([`LICENSE`](LICENSE)).
-- **In progress.** Both loaders build and pass the shared resource parity check. Each passed
-  all 167 server GameTests with the recipe viewers and again with the EMC integrations.
-  See [loader parity](docs/PARITY.md) for the scope of visual and gameplay checks.
+- **In progress.** Both loaders built and passed the shared resource parity check, and each passed
+  all 167 server GameTests of the time with the recipe viewers and again with the EMC integrations.
+  The Fabric build, now the only one, passes all 175 server GameTests (including the
+  [share group](#sharing-grid-power) tests) with EMI, JEI and REI, and again with Item Alchemy and
+  ProjectE. See [loader parity](docs/PARITY.md) for the scope of visual and gameplay checks.
 
 Read [DESIGN.md](DESIGN.md) when adding content. It records the native 128x128 art direction,
 materials, compact model patterns, interaction guidance and visual review expectations.
@@ -40,7 +42,7 @@ between frames on the furnace generator and portal. The Forge client remains unv
 
 | Feature | Blocks/items | Behaviour |
 | --- | --- | --- |
-| Grid Power | — | Every producer and consumer belongs to the player who placed it. If that player is on a scoreboard team, the block joins the team's grid instead (and follows them if they change teams). GP is a rate, never stored. Each tick a grid's **capacity** is the sum of its producers' output and its **demand** the sum of its working consumers' needs; while demand exceeds capacity **every** consumer on that grid stops. Blocks placed by commands or machines have no owner and join no grid. Right-click any grid block to see its grid's capacity and demand. |
+| Grid Power | — | Every producer and consumer belongs to the player who placed it. If that player is in a [share group](#sharing-grid-power), the block joins the group's grid; otherwise, if they are on a scoreboard team, it joins the team's grid (and follows them when they join or leave a group or team). GP is a rate, never stored. Each tick a grid's **capacity** is the sum of its producers' output and its **demand** the sum of its working consumers' needs; while demand exceeds capacity **every** consumer on that grid stops. Blocks placed by commands or machines have no owner and join no grid. Right-click any grid block to see its grid's capacity and demand. |
 | Diminishing returns | — | Within one grid, the k-th strongest producer of one block type (from 0) adds `output × 32 / (32 + k)`. Mixing producer types pays more than repeating one. |
 | Solar panel | `solar_panel` | 4 GP while the sun is above the horizon with open sky above, 2 GP in rain or a thunderstorm, 0 at night, underground or in dimensions without a day cycle. Day and night come from the time alone, so a storm halves output but never turns noon into night. |
 | Lunar panel | `lunar_panel` | The night-time mirror of the solar panel. |
@@ -65,6 +67,40 @@ only starts an item whose container (bucket, bowl, bottle) fits in its output sl
 may insert fuel on any face and take only containers. Energy and GP are deliberately separate: the
 phase 2d power converter is the only bridge between them, and every round trip through it loses three
 quarters of the power (see below).
+
+### Sharing Grid Power
+
+Players can pool their grids with `/gridwright share`. Every subcommand works at permission level 0,
+because players only manage their own sharing.
+
+| Command | Who | Effect |
+| --- | --- | --- |
+| `/gridwright share add <player>` | anyone not in a group, or a group's owner | Invites an online player. The invite lasts 5 minutes and is renewed by inviting again. The invitee gets clickable **[Accept]** / **[Deny]** buttons. |
+| `/gridwright share accept <owner>` | the invitee | Joins the inviter's group. The first acceptance creates the group, with the inviter as its owner. You must leave your current group first. Any other invites you had are dropped. |
+| `/gridwright share deny <owner>` | the invitee | Declines the invite. The inviter is told, if they are online. |
+| `/gridwright share remove <player>` | the group's owner | Removes a member, who may be offline, or withdraws a pending invite. |
+| `/gridwright share leave` | any member | Leaves the group. If the owner leaves, the member who has been in the group longest becomes the owner. |
+| `/gridwright share list` | anyone | Shows your group (owner, size and members), the invites you sent and the invites you received. |
+| `/gridwright share list <player>` | operators (level 2) | Shows another player's group and invites. |
+
+- **One grid.** All members' producers and consumers report to the group's single grid. Its capacity
+  is the sum of every member's producers, with diminishing returns applied across the whole group,
+  and its demand is the sum of every member's consumers. GP is still a rate and is never stored, so
+  an overload stops every member's consumers. The Angel Ring draws from the group's grid as well.
+- **Consent.** Joining moves all of the joiner's blocks onto the shared grid, so it needs the invitee's
+  acceptance. A player is in at most one group. A group that drops to one player is disbanded.
+- **Blocks follow their owner.** A block's grid is looked up from its owner every tick, so blocks
+  move when their owner joins, leaves or is removed, with no need to re-place them. Their own grid
+  comes back as soon as they leave.
+- **Teams.** An explicit share group takes precedence over a scoreboard team. A team member who
+  joins a group takes their blocks off the team's grid, while teammates outside the group keep the
+  team grid. Leaving the group returns the blocks to the team grid. To pool a whole team with someone
+  else, invite each teammate.
+- **Persistence.** Groups are kept in the overworld's saved data (`data/gridwright_share_groups.dat`).
+  They survive restarts and keep applying to offline members' blocks. Pending invites are not saved
+  and lapse on restart.
+- **Readout.** Right-clicking a grid block on a shared grid shows, for example, `Grid of Alex's share
+  group (3 players): 12.0 GP available, 4.0 GP used`.
 
 ## Quarries and mechanical blocks (phase 2c)
 

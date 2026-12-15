@@ -64,8 +64,6 @@ Forge API call was rewritten onto vanilla and Fabric API; nothing in the jar ref
 - `MobEffectEvent.Remove` and `EntityTeleportEvent` posts (no Fabric equivalents for other mods to listen to).
 - Compatibility modules for Forge-only mods (Quark flags, IMC). The JEI plugin became an EMI plugin and the
   Patchouli processors were restored (see the table); Curios became Trinkets (CoFH add-ons section).
-- Thermal Innovation's Flux Pump, Flux Grapple (and its hook entity and renderer) and wireless charger block entity,
-  which upstream ships but never registers, and their item models stay unused.
 - The data folders of the three addon modules' `forge` and `thermal` global loot modifiers (replaced in Java, above).
 - `TntBlockCoFH#getWeakChanges` (true). Forge reads it only in `Level#updateNeighbourForOutputSignal`, to call
   `onNeighborChange` on the block behind a redstone conductor, and neither the CoFH TNT blocks nor vanilla's `TntBlock`
@@ -207,9 +205,10 @@ commented out and every tool and armor flag is switched on in its constructor), 
 - `ArrowItemCoFH#isInfinite` is a plain method (vanilla bows let Infinity cover only `minecraft:arrow`, which matches
   Forge's default for every arrow that does not opt in, i.e. all of them).
 - `ForgeEventFactory.onProjectileImpact` calls in the copied `tick`s (Phantasmal, Prismarine, Frost) are `ProjectileImpactCallback`.
-- Removed: `APCommonSetupEvents` (its villager-trade body is commented out upstream), and `QuiverItem`,
-  `QuiverContainer`, `QuiverScreen` (commented out and never registered upstream; their texture and lang key stay
-  unused, as do those of the unregistered redstone, bonemeal, displacement, magma and glowstone arrows).
+- `QuiverItem`/`QuiverContainer`/`QuiverScreen` restored and finished (Fabric menu type; the item implements
+  `IArcheryAmmoItem` instead of the capability wrapper); `APCommonSetupEvents` registers the fletcher trades through
+  `TradeOfferHelper` with an `Enable Fletcher Trades` config. The textures and lang keys of the unregistered redstone,
+  bonemeal, displacement, magma and glowstone arrows stay unused.
 
 ### Ensorcellation
 
@@ -220,7 +219,7 @@ commented out and every tool and armor flag is switched on in its constructor), 
 - `FrostWalkerEnchantmentImp.freezeNearby`: Forge's `onBlockPlace` check removed (vanilla Frost Walker has none).
 - Event classes are static handlers called from the hooks in the table, logic kept; `CommonEvents` also holds the
   Reach helpers and CoFH Core's Volley/Quick Draw handlers.
-- The `nyi` package (unregistered upstream) compiles unchanged except two commented-out Forge imports.
+- The `nyi` package (unregistered upstream) is finished and registered; see "Content finished by the port".
 - Reach moved to `cofh.core.reach` (Ensorcellation's own reach mixins removed); `CommonEvents` registers the Reach
   bonus with `ReachHelper` and, with Reach Entity Attributes, puts upstream's `UUID_ENCH_REACH_DISTANCE` modifier on its
   reach attribute; its death drops are a `LivingDropsCallback` listener.
@@ -241,6 +240,247 @@ commented out and every tool and armor flag is switched on in its constructor), 
 - `FluxElytraLayer` draws the elytra model itself; `FluxTridentBEWLR` is a `DynamicItemRenderer`;
   `FluxShieldingOverlay` places its row from vanilla's right-hand HUD rows.
 - Not copied: `capability/CapabilityFluxShielding.java` and the unreferenced `textures/tmp` files.
+
+### Oh My Gourd, Uneffectual and No Night Vision Flashing
+
+They are constructed by `ThermalSuite` after the other add-ons; `config/uneffectual-client.toml` and
+`config/no_nv_flash-client.toml` load with the suite's other client configs (Oh My Gourd has no config upstream).
+
+
+| Forge feature | Fabric replacement |
+| --- | --- |
+| Oh My Gourd's, Uneffectual's and No NV Flash's `@Mod` classes | `OMGourd`, `Uneffectual` and `NoNVFlash` are plain classes constructed by `ThermalSuite`; `OMGourd#commonSetup` (upstream's `enqueueWork(OMGBlocks::setup)`) and `Uneffectual#clientSetup` run from `ThermalSuite`/`ThermalSuiteClient` |
+| `PlayerInteractEvent.RightClickBlock` (Oh My Gourd's carving) | Fabric `UseBlockCallback` in `cofh.omgourd.event.CommonEvents`, which runs at the same point (before the block's and item's use) |
+| `ForgeConfigSpec` CLIENT configs (Uneffectual, No NV Flash) | CoFH `ConfigManager` client configs (`new ConfigManager("uneffectual")`, `new ConfigManager("no_nv_flash")`), same file names and keys as Forge wrote |
+| `IClientMobEffectExtensions#isVisibleInInventory` (Uneffectual set it false per configured effect by reflection into `MobEffect.effectRenderer`) | `cofh.uneffectual.mixin.EffectRenderingInventoryScreenMixin` (`uneffectual.mixins.json`): `@ModifyExpressionValue` on the sorted effect list in `renderEffects`, filtered by `Uneffectual.filterInventoryEffects` |
+| No NV Flash's `GameRendererMixin` (`@Inject` HEAD, cancellable) | Same mixin class and package (`nonvflash.mixins.json`) as a MixinExtras `@WrapMethod` that does not call the original; the body is `NoNVFlash.getNightVisionScale` |
+| OMGourd `CreativeModeTab(-1, id)` | `FabricItemGroupBuilder` tab `omgourd:omgourd`; the lang files carry the Fabric key `itemGroup.omgourd.omgourd` beside upstream's `itemGroup.omgourd` (like Archer's Paradox) |
+
+#### CoFH Core class restored
+
+- `cofh.core.block.CarvedPumpkinBlockCoFH` from CoFH Core `58b83bd0ef16`, unchanged (uses the existing
+  `thermal.accesswidener` entries that make `CarvedPumpkinBlock.PUMPKINS_PREDICATE` accessible and mutable).
+
+#### Oh My Gourd
+
+- `OMGourd` loses `@Mod`; registers through `DeferredRegisterCoFH.create(Registry.BLOCK_REGISTRY/ITEM_REGISTRY, ...)`;
+  the data generator package (`cofh.omgourd.data`) is not copied, `src/main/generated` (loot tables, recipes, item models,
+  `forge:pumpkins/carved` tags) is merged into the resources; the block and item `forge:pumpkins/carved` tags are unioned
+  with Thermal's (`minecraft:carved_pumpkin` + `omgourd:carved_pumpkin_1..24`; jack o'lanterns are not tagged, as upstream).
+  Upstream's `logo.png` is `omgourd.png`. `en_us`/`ru_ru` gain the Fabric tab key `itemGroup.omgourd.omgourd`.
+- `CommonEvents`: the `@SubscribeEvent` handler is registered on `UseBlockCallback`; added `getCarving(block, previous)`
+  (the map lookup the handler did inline). Spectators are skipped (Forge did not fire `RightClickBlock` for them; Fabric's
+  callback runs before that check). Behaviour change: upstream swung the hand on the client and let the event continue;
+  the port returns `sidedSuccess`, which swings the hand, sends the use packet, and ends the interaction on both sides —
+  so after a carving the off hand and the held item's own `use` no longer run in the same click (upstream, a knife would
+  also start its throw charge, and shears in both hands would carve two steps per click).
+
+#### Uneffectual
+
+- `Uneffectual` loses `@Mod`; `Config` is an `IBaseConfig` (`"Hidden Effects"`, same comment and empty-list default);
+  non-string list entries are read with `String.valueOf` instead of failing.
+- Upstream resolved each configured id with `ResourceLocation.tryParse` at client setup and swapped that effect's
+  Forge render extension by reflection. The port keeps the parsed ids (`Uneffectual.setHiddenEffects`) and compares
+  registry names when the inventory renders (so effects of mods initialised after Thermal are covered); invalid ids are
+  skipped like upstream's caught exception. The unused `getAllFields` helper and the `NO_RENDER` extension are removed.
+
+#### No Night Vision Flashing
+
+- `NoNVFlash` loses `@Mod`; `Config` is an `IBaseConfig` with upstream's three values and ranges. The suppliers get
+  defaults (true, 20, 1.0) until the config loads (upstream's were null). The mixin body moved to
+  `NoNVFlash.getNightVisionScale(LivingEntity)` / `(boolean, int)` so it can be tested; logic unchanged (always
+  `Max Brightness`; with `Fade Out`, a linear fade over the last `Fade Out Ticks` ticks).
+
+
+### Team CoFH legacy content and duplicate replacements
+
+Code from Capable Cauldrons/Composters, Right Click Get Crops, and Thermal Cultivation, Thermal Innovation and CoFH Core
+1.12 that the jar uses (PARITY.md lists what each adds):
+
+| Upstream | Port | Change |
+|---|---|---|
+| CapableCauldrons 1.19.x `CauldronUtils#dispenseBucket`, `DispenserBlockMixin` | `cofh.core.compat.capable.CapableContainers`, `cofh.core.mixin.DispenserBlockMixin` | Only the dispenser behaviour; moves fluid through Fabric's `CauldronStorage`/bucket storages instead of a block entity tank; skips fish buckets. The block entity, `CauldronTank` and piston mixin are not needed (Fabric API's `CauldronFluidContent`) |
+| CapableComposters 1.19.x `ComposterUtils#dispenseCompostable`, `ComposterSlot` | same classes | Dispenser composting through Fabric's `ComposterWrapper` top storage; side-face bone meal as an `ItemStorage.SIDED` fallback returning Fabric's bottom storage. No block entity/piston mixin |
+| RightClickGetCrops 1.19.x `RCGCEvents` (IHarvestable branch) | `cofh.core.compat.rightclickharvest.RightClickHarvestCompat` | Only with Right Click Harvest loaded; Fabric `UseBlockCallback` phase before RCH; honours RCH's requireHoe/hoe tag/hunger settings |
+| ThermalInnovation 1.12 `ItemMultiRFTool#getAOEBlocksTunnel2/3`, `getAOEBlocksCube3` | `AreaEffectHelper#getBreakableBlocksTunnel`, `AreaToolModes`; `RFDrillItem`, `RFSawItem` | Appended to the modern mode cycle |
+| ThermalInnovation 1.12 `ItemSaw#itemInteractionForEntity` | `RFSawItem#interactLivingEntity` | `IShearable` → vanilla `Shearable`; no Fortune |
+| CoFH Core 1.12 `EnchantmentSmelting`/`EnchantmentInsight` + `EventHandler` (HarvestDrops, BreakEvent, LivingDeath) | `ToolAugments`, `thermal:tool_*_augment`, `ToolAugmentBlockMixin`, `ToolAugmentLivingEntityMixin` | Enchantments → Fluxbore augments (new "Tool" type) |
+| ThermalCultivation 1.12 `ItemScythe` | `cofh.thermal.cultivation.item.HarvestScytheItem` | Tiers → augments; area through `IAreaEffectItem`/`AreaEffectEvents` |
+| ThermalCultivation 1.12 `ItemSeedBag`, `ContainerSeedBag` | `cofh.thermal.cultivation.item.SeedBagItem` (extends `SatchelItem`) | Satchel menu; `SatchelItem` gains `collects()` and `addUseTooltip()` hooks |
+| ThermalInnovation 1.12 `ItemLaser` | `cofh.thermal.innovation.item.ExcavationBeamItem` (extends `RFDrillItem`), `AbstractClientPlayerBeamMixin` | Reach via REA modifier / `cofh.core.reach`; `RFDrillItem` gains `addModeTooltip()` |
+| — | `RayTracer#getBlockReachDistance` | Port fix: reach bonus included, as upstream's `Player#getReachDistance` |
+| ThermalCultivation 1.12 `BlockSoil` (rich) | `ChargedSoilBlock#baseBoost`, `TCulBlocks` (`rich_phytosoil`, `rich_phytosoil_tilled`) | Phyto-Soil's next tier: base boost 2 (Phyto-Soil keeps 1) |
+| ThermalInnovation 1.12 `ItemPump` + ThermalInnovation 1.19.x `RFPumpItem` | `cofh.thermal.innovation.item.RFPumpItem`, `TInoItems` | Registered; `use` implemented (pump into inventory fluid containers through Fabric transfer), filter augment, area modes kept |
+| CoFH Core `AreaEffectClientEvents` | same | Port fix: re-entry guard, as Fabric's `BLOCK_OUTLINE` fires from `renderHitOutline` (StackOverflowError in a real client with any area tool) |
+| — | `ToolAugments.EXPERIENCE_OBSERVERS` | Test seam: GameTests observe the Insight XP passed to `popExperience`/`dropExperience` |
+
+
+### Unification (Tekxit 4 / Almost Unified)
+
+- `cofh.thermal.core.compat.patchouli.CraftingProcessor`: `setup` resolves the recipe through the new
+  `GuidebookRecipes`, which falls back to a recipe making the page's item, or its `c:`-tag-unified item, when a pack tool
+  such as Almost Unified removed the page's recipe; it is split into `setup(ResourceLocation, RecipeManager)`. Upstream
+  logged "Thermalpedia missing the crafting recipe" and left the page blank.
+- Generated tags (`scripts/generate_fabric_tags.py`): Redstone Arsenal's materials get port-owned
+  `c:flux_infused_*`/`c:obsidian_rods` tags (upstream has none); niter and sawdust also join
+  `c:saltpeter_dusts`/`c:saw_dusts`; `forge:crops/*`/`forge:seeds/*` bridge to Farmer's Delight's `c:crops/*`/`c:seeds/*`.
+
+
+### Content finished by the port
+
+Upstream shipped these without registering them or with their code commented out; the port finished them (user
+decision), from upstream code, art and lang where they exist and designed where they stop. Each has a recipe, lang,
+loot where it is a block, EMC and GameTests (`FinishedContentGameTests`).
+
+#### Ensorcellation: Prospecting, Smashing, Smelting, Mob Capture, Soul Speed on horse armor
+
+- **Smelting** (`ensorcellation:smelting`, digger tools, rare, max I, not with Silk Touch): every drop of a harvested
+  block becomes its furnace result. It shares one code path with Thermal Innovation's `thermal:tool_smelting_augment`
+  (`cofh.ensorcellation.event.HarvestEvents`, called from `ToolAugmentBlockMixin` where the loot drops are computed):
+  a tool with the augment, the enchantment, or both smelts **once** (GameTest: a Fluxbore with both mines stone as
+  stone, not smooth stone).
+- **Smashing** (`ensorcellation:smashing`, pickaxes = `PickaxeItem` or `#c:pickaxes`, rare, max I, not with Silk Touch):
+  a block in `#c:ores`/`#forge:ores` that Thermal's Pulverizer accepts drops the recipe's primary output at its chance
+  instead of its loot (iron ore → 2 iron dust, diamond ore → 2–3 diamonds, lapis ore → 12–13 lapis); no by-products;
+  Fortune does not multiply it (1.12's smashed ore ignored Fortune too). Runs before Smelting, as in 1.12 (Smashing +
+  Smelting: iron ore → 2 iron ingots). The table comes from Pulverizer data, so modded ores with Pulverizer recipes are
+  covered without an ore dictionary.
+- **Prospecting** (`ensorcellation:prospecting`, pickaxes, rare, max III, not with Silk Touch): breaking
+  `#minecraft:base_stone_overworld`/`#minecraft:base_stone_nether` has `Effect Chance` (default 2) percent per level to
+  add one roll of `ensorcellation:gameplay/prospecting` (nuggets incl. Thermal's, coal, flint, redstone, lapis, Thermal
+  gems/dusts, raw ores, 1-weight emerald/diamond) or `.../prospecting_nether` (gold nuggets, quartz, glowstone,
+  sulfur, niter, magma cream, raw gold). Nothing else in the jar adds finds to mined stone (checked: Insight adds XP,
+  the Excavation Beam/Harvest Scythe break blocks, no Thermal machine or augment drops ore from stone).
+- **Mob Capture** (`ensorcellation:mob_capture`, fishing rods, very rare, treasure, max II): upstream's unused
+  `captureBase = 10`/`captureLevel = 5` are the capture chance in percent (`10 + 5 × level`: 15 %/20 %). Reeling in a
+  hooked mob (`FishingHook#retrieve`, in place of the pull) may catch it: the mob is removed and its vanilla spawn egg
+  flies to the angler like a fished item, with the mob's NBT in `EntityTag` minus UUID, position, motion, rotation,
+  passengers, leash, brain and transient state, so using the egg releases the same mob (name, health, equipment,
+  variant, age) where the egg is used. Not catchable: non-`Mob`s (players, armor stands), mobs without a spawn egg,
+  `#c:bosses`, `#ensorcellation:mob_capture_blacklist` (ender dragon, wither, elder guardian, warden), pets owned by
+  someone else.
+- **Soul Speed override** (`Soul Speed` in `ensorcellation-server.toml` → `Overrides`, default on): installed through
+  `VanillaOverrides` like the other overrides; Soul Speed goes on horse armor at the anvil (`canEnchant`). Horses wear
+  armor in the CHEST slot while vanilla reads Soul Speed from FEET, so `EnchantmentMixin` adds a horse's CHEST item to
+  `Enchantment#getSlotItems` for Soul Speed only; vanilla's own Soul Speed code in `LivingEntity` (speed modifier on soul
+  sand/soil, no slowdown, particles) then runs for horses unchanged (GameTest: horse on soul sand gets the Soul Speed
+  modifier, +0.0615 at III; a horse with plain armor does not).
+- Config (`ensorcellation-server.toml` → `Enchantments`): `Prospecting` (Enable, Treasure, Max Level 3, Effect Chance 2),
+  `Smashing` and `Smelting` (Enable, Treasure), `Mob Capture` (Enable, Treasure, Max Level 2, Base Capture Chance 10,
+  Capture Chance / Level 5). All enabled by default.
+
+#### Redstone Arsenal: Flux Hoe
+
+- Registered like its siblings (`RSAItems`, Redstone Arsenal registers its tools unconditionally): tier flux metal,
+  attack speed -1.0, RA's energy/transfer.
+- Quelled: tills one block (vanilla/Fabric tillable table) for 500 RF. Empowered: the clicked block and the 8 around it
+  on the same level, each only where it can be tilled (air above), for 2000 RF (`ENERGY_PER_USE_EMPOWERED`), the way
+  the empowered hammer/excavator work a 3x3; the clicked block must be tillable. Uncharged: nothing.
+- Recipe `redstone_arsenal:flux_hoe` (hoe shape: 2 flux-infused ingots, 2 flux-infused obsidian rods, like the other
+  flux tools). Tag `#c:hoes` (via `generate_fabric_tags.py` `TOOL_ACTION_TAGS`: it is a `HoeItem`, Forge's
+  `DEFAULT_HOE_ACTIONS`).
+- GameTests: registration, energy storage, recipe, `#c:hoes`; uncharged does nothing; quelled = 1 block / 500 RF;
+  empowered = 8 of 9 (one covered) / 2000 RF; untillable target = nothing, no energy.
+
+#### Archer's Paradox: Quiver and fletcher trades
+
+- Quiver: 5 slots, only arrow items in `#minecraft:arrows`; use (main hand) opens the menu (the Satchel's layout,
+  quiver's hotbar slot locked, the selected slot framed in AP orange); mode key cycles the selected slot (overlay
+  "Slot N: <arrow>"); tooltip lists the slots and marks the selected one. As `IArcheryAmmoItem` it is found by bows in
+  a hand, a Trinkets back/belt slot (tags added) or the inventory, through `ArcheryHelper` (vanilla bows via
+  `BowItemMixin`, CoFH bows directly); it fires and consumes the selected arrow (`ArrowItem#createArrow`, so tipped and
+  AP arrows keep their behaviour). Port choices: an empty selected slot falls through to the next slot with arrows;
+  Infinity covers plain arrows only (the port's rule everywhere); no dye or security (the texture has no tint layer).
+  Crossbows do not draw from it (vanilla crossbows only take arrow items, as with the Potion Quiver).
+- Distinct from the Potion Quiver (Thermal: one count of plain arrows tipped from a potion tank) and the Flux Quiver
+  (RA: RF-made flux arrows): it holds the player's own arrow stacks and switches between them.
+- Art (port-made, documented): `quiver_filled.png` = upstream `quiver.png` with three fletchings cut from AP's
+  `projectiles/training_arrow.png` behind the opening; `models/item/quiver.json` switches to it (`arrows` property)
+  when the quiver holds arrows.
+- Recipe `archers_paradox:quiver`: `SLL / S L / SLL`, S = `#forge:string`, L = `#forge:leather`.
+- Lang (en_us): `item.archers_paradox.quiver.desc`, `info.archers_paradox.quiver.{0,1,2,use,mode,empty_slot}`.
+- Fletcher trades: upstream's (= AP 1.16.5/1.20.1) — novice training arrows; apprentice prismarine/quartz/slime;
+  journeyman blaze/frost/lightning; expert challenge; master phantasmal — each emeralds + vanilla arrows, via Fabric
+  `TradeOfferHelper.registerVillagerOffers` at common setup; `Enable Fletcher Trades` (default true) restored in
+  `archers_paradox-server.toml`, read when a villager rolls offers. AP 1.20.1's Wandering Trader trades (verdant/spore
+  arrows) are not part of this (not in 1.19.x's commented body).
+- GameTests: registration/recipe/Trinkets tags/distinct item; firing from the inventory with a vanilla bow (selected
+  empty slot falls through to Quartz Arrows, one consumed, a QuartzArrow entity spawned), selecting slot 3 fires a
+  plain arrow, Infinity rule, empty quiver is not ammo; menu has 5+36 slots, takes arrows (spectral, AP, tipped) and
+  refuses stone/sticks, saves on close; fletcher levels 1–5 offer exactly upstream's arrows for emeralds + arrows, and
+  none with the switch off.
+
+#### Thermal Innovation: Fluxhook (`thermal:flux_grapple`)
+
+- Kept the 1.19 entity design (server-authoritative `GrappleHook` projectile, `thermal:flux_grapple` entity type,
+  0.25×0.25, not saved, not summonable, tracking range 8, updated every tick) with 1.20.1's numbers, name, recipes,
+  config and `grapple_hook` item:
+  - Use fires the hook (200 RF; fails without it unless creative) along the look vector at `0.75*base+1.25` blocks/tick;
+    it hooks the first living entity or block collider; at 24 blocks it turns back. Use again, switching away from the
+    grapple, the block breaking, the target dying, leaving 1.25× reach or running out of energy recalls it; when it is
+    back the grapple reloads for `20/base` ticks.
+  - Mode 0 **Pull** (default): the owner is moved straight at the hook at `0.4*base+0.6` blocks/tick (never past it), up
+    to 80 ticks (upstream's `AUTO_MAX_DURATION`), stopping within 1.75 blocks or when stuck against a wall; 50 RF/tick.
+  - Mode 1 **Tether**: the cable keeps its length; when the owner is farther it pulls them back (keeping their sideways
+    motion, so they can swing) and sneaking reels it in (50 RF/tick while reeling); slack costs nothing.
+  - A hooked entity and the owner are pulled towards each other by upstream's mass split.
+  - Motion is set on the server and sent like knockback (`hurtMarked`); fall distance resets while the cable pulls.
+  - Augments: Upgrade (base mod → speeds, reload) and RF (capacity/transfer). Upstream's placeholder Area/Filter
+    allowances are dropped; 1.20.1's reach augment is not ported (no `reach_range_augment` item in this jar), reach is a
+    flat 24.
+- Renderer: the `grapple_hook` item at the hook turned along its flight (upstream), plus the cable: a straight line strip
+  from the holding hand (vanilla FishingHookRenderer's hand position) to the hook, steel grey, red-banded while taut.
+- Item model state: 0.25 hook out, 0.5 charged, 0.75 both (client keeps a map of hooks per owner).
+- Art (port-made): `flux_grapple_charged.png` and `flux_grapple_active_charged.png` = upstream's two textures with the
+  launcher barrel's highlight pixels recoloured to the Fluxbore's charged reds (grip untouched); the shipped models were
+  rewritten to these four textures (the `_color` variants and the missing layer textures removed). `grapple_hook.png`,
+  its model and recipe are Thermal 1.20.1's (Team CoFH, same license).
+- Registration: like its Innovation siblings (unconditional, `THERMAL_TOOLS` tab); `grapple_hook` behind the
+  `tool_components` flag like `drill_head`/`saw_blade`. Config `thermal-server.toml` → Tools → Grapple: Base Capacity
+  50000, Energy Per Use 200, Energy Per Tick 50.
+- Lang (en_us only; no locale has these keys): `item.thermal.flux_grapple` "Fluxhook" + desc, `item.thermal.grapple_hook`,
+  `entity.thermal.flux_grapple`, `info.thermal.grapple.use`, `info.thermal.grapple.mode.0/1`.
+- GameTests: registration/recipes/energy storage; fired at a wall it costs 200 RF, hooks the wall face, pulls the player
+  (+z motion), spends per-tick energy, a second use recalls it and it reloads; with 100 RF it does not fire; fired into
+  the sky it turns back at 24±3 blocks and returns; a hooked cow and the player are pulled towards each other (share
+  strictly between 0 and 1); Tether: slack = no pull and no energy, taut = pulls back, sneaking reels in (energy), and
+  emptying the hand drops the hook.
+
+#### Thermal Innovation: Wireless Charger
+
+- Block `thermal:wireless_charger` (`TileBlockActive`, metal, lantern sound, light 7 when active, pickaxe), block
+  entity, menu and screen, behind a `wireless_charger` flag set by Thermal Innovation (like the Charge Bench's flag).
+- While its redstone control allows, every tick it shares up to its transfer rate (4,000 RF/t base, scaled by
+  Upgrade/RF augments) between every Team Reborn Energy item that can take more, carried by players (not spectators)
+  in a cube of radius 4 (9×9×9; +1 per Area augment): armor, off hand, inventory, Trinkets slots. Each item is offered
+  an equal part of what is left, so one large battery cannot take everything. It fills from cables (any side) or an
+  energy item in its charge slot. Active (lit, animated) while it sends energy; shows the area outline like other area
+  devices (`IAreaEffectTile`).
+- Distinct from the Charge Bench (charges items placed in its slots) and the Flux Capacitor (battery item that charges
+  its holder).
+- Menu/screen: the Soil Infuser's layout and background texture (`textures/gui/container/soil_infuser.png`): energy
+  bar, charge slot, augment slots, a flux gauge for the share of the transfer rate in use, "Area: 9 x 9 x 9" and
+  "Players: N" (served last tick).
+- Art (port-made, derived from the Charge Bench): `wireless_charger.png` = `charge_bench.png` with the red arrow window
+  replaced by a broadcast glyph (base + two arcs, dim); `wireless_charger_active.png` = 4 frames lighting the base and
+  arcs in turn (charge bench reds, frametime 4); `wireless_charger_top.png` = `charge_bench_top.png` with a dark socket
+  and red lens in the pad; bottom = `charge_bench_bottom.png`.
+- Recipe `thermal:wireless_charger` (`thermal:flag` wireless_charger + charge_bench): `" E "/"ICI"/"XPX"`, E =
+  `#forge:ender_pearls`, I = `#forge:ingots/signalum`, C = Charge Bench, X = `#forge:ingots/lead`, P = RF coil. Loot
+  table (drops itself, `cofh_core:nbt_sync`), `#minecraft:mineable/pickaxe`.
+- Lang (en_us): `block.thermal.wireless_charger` + desc + keyword, `info.thermal.wireless_charger.0/1/2`, `.players`.
+- GameTests: registration (block, item, block entity type, menu), recipe, pickaxe tag, loot table, block entity on
+  placement; charging: a player 3 blocks away gets their inventory capacitor, flux helmet and off-hand Fluxbore charged,
+  a player 10 blocks away gets nothing, the charger spends energy, never more than its RF/t in a tick, turns active; an
+  Area augment raises the radius to 5; empty, it goes idle.
+
+Platform rows for these:
+
+| Forge feature | Fabric replacement |
+| --- | --- |
+| Forge `HarvestDropsEvent` (CoFH Core 1.12 Smelting/Smashing) | `ToolAugmentBlockMixin` → `HarvestEvents` on the drops `Block#dropResources` gets |
+| `VillagerTradesEvent` (Archer's Paradox fletcher trades) | Fabric `TradeOfferHelper.registerVillagerOffers`; listings return nothing when the switch is off |
+| `IForgeItem#onUsingTick` / `ForgeEventFactory.onProjectileImpact` (Fluxhook draft) | The hook entity's own server tick; no impact event (the hook only attaches) |
 
 ### Add-on behaviour fixes
 

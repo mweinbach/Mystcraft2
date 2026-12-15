@@ -186,6 +186,25 @@ Sources (search results, 2026-10-24):
 <https://ftb.fandom.com/wiki/Halitosis_Generator>, <https://ftb.fandom.com/wiki/Mechanical_Crafter>,
 <https://forum.feed-the-beast.com/threads/extra-utilities-2-chunk-loading-ward.195723/>.
 
+### Grid Power sharing, 2026-12-14
+
+The same rules applied. No code, data, art or language files were viewed. The only outside input was
+one web search summary of public player-facing pages (the FTB Wiki *Grid Power* pages and a Reddit
+thread). It said the original has a chat command that lets a player give another player one-way
+access to their Grid Power, and that two players must each share with the other to pool power both
+ways.
+
+Gridwright does not copy that design. Its design is the repository's own, from the coordinator's
+request ("a new command for Gridwright to share GP from generators" with other players):
+
+- the `/gridwright share add|accept|deny|remove|leave|list` command tree and its wording;
+- consent-based groups that the invitee must accept, and invites that lapse after 5 minutes;
+- full pooling into one grid instead of one-way access;
+- owner hand-over, disbanding at one member, and precedence over scoreboard teams;
+- storage in world saved data.
+
+Every translation string was written for this repository.
+
 ## Art
 
 [The production generator](scripts/generate_textures.py) draws Gridwright's own native 128px

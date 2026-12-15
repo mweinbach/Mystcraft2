@@ -9,9 +9,12 @@
     "LevelNeighbourTileMixin",
     "LivingEntityMixin",
     "PlayerMixin",
+    "ToolAugmentBlockMixin",
+    "ToolAugmentLivingEntityMixin",
     "ViaductRiderMixin"
   ],
   "client": [
+    "client.AbstractClientPlayerBeamMixin",
     "client.ClientPacketListenerMixin",
     "client.EntityRenderDispatcherMixin"
   ],

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermal:frost_melon_seeds",
+    {
+      "id": "#c:seeds/frost_melon",
+      "required": false
+    }
+  ]
+}

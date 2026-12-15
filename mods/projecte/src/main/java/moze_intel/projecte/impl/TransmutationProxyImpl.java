@@ -4,6 +4,7 @@ import com.google.common.base.Preconditions;
 import java.util.UUID;
 import moze_intel.projecte.api.capabilities.IKnowledgeProvider;
 import moze_intel.projecte.api.capabilities.PECapabilities;
+import moze_intel.projecte.impl.share.KnowledgeSharing;
 import moze_intel.projecte.network.packets.to_client.ClientCapabilities;
 import moze_intel.projecte.api.proxy.ITransmutationProxy;
 import moze_intel.projecte.utils.LogicalSides;
@@ -34,7 +35,8 @@ public class TransmutationProxyImpl implements ITransmutationProxy {
 			if (player != null) {
 				return PECapabilities.find(PECapabilities.KNOWLEDGE_CAPABILITY, player).orElseThrow(NullPointerException::new);
 			}
-			return TransmutationOffline.forPlayer(playerUUID);
+			//Port: an offline share group member reads the group's knowledge and EMC
+			return KnowledgeSharing.offlineProvider(playerUUID, () -> TransmutationOffline.forPlayer(playerUUID));
 		}
 	}
 

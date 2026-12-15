@@ -3,7 +3,7 @@ package cofh.thermal.core.compat.patchouli;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import org.apache.logging.log4j.LogManager;
 import vazkii.patchouli.api.IComponentProcessor;
@@ -23,10 +23,22 @@ public class CraftingProcessor implements IComponentProcessor {
 
         if (!variables.has("recipe"))
             return;
-        ResourceLocation recipeId = new ResourceLocation(variables.get("recipe").asString());
-        Optional<? extends Recipe<?>> recipe = Minecraft.getInstance().level.getRecipeManager().byKey(recipeId);
-        if (recipe.isPresent() && recipe.get() instanceof CraftingRecipe) {
-            this.recipe = (CraftingRecipe) recipe.get();
+        setup(new ResourceLocation(variables.get("recipe").asString()), Minecraft.getInstance().level.getRecipeManager());
+    }
+
+    /**
+     * Fabric port: split from {@link #setup(IVariableProvider)} so the GameTests can run it against the server's
+     * recipes. A recipe a pack tool removed (Almost Unified's duplicate removal) falls back to the recipe that makes the
+     * item now; see {@link GuidebookRecipes}.
+     */
+    public void setup(ResourceLocation recipeId, RecipeManager manager) {
+
+        Optional<CraftingRecipe> recipe = GuidebookRecipes.crafting(manager, recipeId);
+        this.recipe = recipe.orElse(null);
+        if (recipe.isPresent()) {
+            if (!this.recipe.getId().equals(recipeId)) {
+                LogManager.getLogger().debug("Thermalpedia shows " + this.recipe.getId() + " for the missing crafting recipe " + recipeId);
+            }
         } else {
             LogManager.getLogger().warn("Thermalpedia missing the crafting recipe: " + recipeId);
         }
