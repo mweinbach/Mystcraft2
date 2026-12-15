@@ -3030,6 +3030,11 @@
       "itemalchemy": 254,
       "source": "recipe"
     },
+    "thermalexpansion:apparatus_collector": {
+      "projecte": 6706,
+      "itemalchemy": 6665,
+      "source": "recipe"
+    },
     "thermalexpansion:cache": {
       "projecte": 1015,
       "itemalchemy": 1011,

@@ -609,6 +609,7 @@ thermaldynamics:transport_duct_basic
 thermaldynamics:transport_duct_frame
 thermaldynamics:transport_duct_linking
 thermaldynamics:transport_duct_long_range
+thermalexpansion:apparatus_collector
 thermalexpansion:cache
 thermalexpansion:capacitor
 thermalexpansion:cell

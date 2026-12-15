@@ -360,6 +360,7 @@ Activator, Breaker) come from the `1.7.10` branch of the same repository. Modern
 | Satchels (Basic .. Resonant, Void, Creative) | `thermalexpansion:satchel` | Done: 9/18/27/36/45 slots (+9 per Holding level), filter of 3/6/9/12/15 ghost slots (white/blacklist, tags, damage, NBT), auto-collect (mode key) through Thermal's pickup hook, sneak-use on an inventory empties it there, security (Lock in a grid, claimed on first use), two dye colours, CoFH Core 1.12 storage and filter GUIs; Void destroys what it collects or is given; creative: endless copies of one item. Kept beside modern's `thermal:satchel`. Looks checked in-game |
 | Tesseract (1.7.10) | `thermalexpansion:tesseract`, frames `thermalexpansion:frame_tesseract_empty`, `frame_tesseract_full` | Done: energy, items and fluids between every loaded Tesseract on the same frequency (0-999) and channel, in any dimension; per-resource send / receive / send-receive / blocked modes; public channel or the owner's (private, friends, team); named frequencies saved with the world; redstone control (default low, as 1.7.10); security; frequency and modes kept on the item; 1.7.10 screen and configuration panel; animated frame and starfield core. Looks checked in-game. See [Tesseract](#tesseract) |
 | Item Buffer, Fluid Buffer, Lexicon, Factorizer, Mob Catcher, Heat Sink; Florbs and Morbs; Forge Lexicon (TF) | `thermalexpansion:device_{item_buffer,fluid_buffer,lexicon,factorizer,mob_catcher,heat_sink}`, `thermalexpansion:frame_device`, `thermalexpansion:florb`, `florb_magmatic`, `morb`, `morb_reusable`, `morb_stasis`, `thermalfoundation:tome_lexicon` | Done (GameTests, looks checked in the autotest client): 1.12 transfer timings and amounts, side types, redstone control, security, the 1.12 GUIs; Factorizer and Coolant EMI categories; Florbs place fluids, Morbs catch and release mobs, dispensers throw both; the Stasis Morb is finished by the port. See [Devices, Florbs, Morbs and the Forge Lexicon](#devices-florbs-morbs-and-the-forge-lexicon) |
+| Acquisition Apparatus (1.12 `block/apparatus`, finished by the port) | `thermalexpansion:apparatus_collector` | Done (GameTests, looks checked in the autotest client): 1.12 `TileCollector` (directional 3 x 3, 2 deep area, 16-tick cycle, redstone control, push-through to Output sides, `StuffedInv` retry buffer, charge slot); finished by the port: energy per operation, levels (Machine profile), Area augments, equipment mode, GUI, recipe. Not a duplicate of `thermal:device_collector`. See [Acquisition Apparatus](#acquisition-apparatus) |
 | Reactant and Enervation dynamos | | Planned |
 | Sponge, Plates, Illuminators, Workbench, Activator, Breaker (1.7.10) | | Planned |
 | Metal tools/armor Tools Complement lacks (TFEquipment) | `thermalfoundation:<metal>_<kind>` | Done: aluminum, platinum and steel tool and armor sets; bows, fishing rods, shears, shields and horse armor of all twelve 1.12 metals; iron/gold/diamond bows, rods, shields and gold/diamond shears; 1.12 numbers, textures, models and recipes. Iridium and Mana Infused (mithril) sets, commented out in 1.12, finished by the port. Looks checked in-game. See [Equipment](#equipment) |
@@ -396,6 +397,7 @@ Activator, Breaker) come from the `1.7.10` branch of the same repository. Modern
 | `chestWood`, `blockGlass`, `workbench`, `gearIron`/`gearCopper` | `#forge:chests/wooden`, `#forge:glass`, the vanilla Crafting Table, `#forge:gears/iron`/`#forge:gears/copper` |
 | Florb fills (Fluid Transposer, 1,600 RF, every placeable fluid) | Fluid Encapsulator default fill recipes made at every reload for every placeable fluid (1,600 RF times the Encapsulator's energy scale), shown in EMI like the bucket fills |
 | Stasis Morb (no 1.12 recipe) | Designed: Reusable Morb + 2 Cryotheum Dust (`#forge:dusts/cryotheum`) + Packed Ice |
+| Acquisition Apparatus (no 1.12 recipe: `BlockApparatus#addRecipes` was empty) | Designed in the 1.12 machine/device shape: Hopper over tin ingots (`#forge:ingots/tin`) and `thermal:machine_frame`, copper gears (`#forge:gears/copper`) and `thermal:rf_coil` |
 
 ### Tesseract
 
@@ -717,3 +719,52 @@ loader). 1.12 devices had no levels or augments, so these have none either.
   devices and frame are in the Classic tab, the tome in Thermal Foundation's tab.
 - Not ported: per-device `Enable` options (1.12 hid disabled devices and their recipes), JEI's Factorizer/Coolant client
   toggles, the 1.12 coolant shown on dynamo augments (modern augments are different).
+
+### Acquisition Apparatus
+
+1.12's `thermalexpansion:apparatus` meta block (Breaker, Collector) is one block per apparatus. The Breaker is the
+single breaker block of the 1.7.10 port (Terrain Smasher, `thermalexpansion:device_breaker`), so only the Collector is
+added here, as `thermalexpansion:apparatus_collector` ("Acquisition Apparatus", 1.12 tile entity id, name key, hardness
+15/25, textures `textures/block/apparatus`). Code: `block/apparatus/{BlockApparatus,ItemBlockApparatus,
+TileApparatusBase,TileCollector,ApparatusReconfigModule}`, `render/ApparatusModel`, `gui/client/apparatus/GuiCollector`.
+
+- **1.12 behaviour kept**: six facings (placed facing the player horizontally, a wrench turns it through all six; a new
+  face is cleared and the side behind it becomes an Output, as 1.12's `setFacing`); every 16 ticks while redstone
+  control allows, it first offers its buffer to the inventories on its Output sides and, once the buffer is empty,
+  takes every dropped item in the area in front of its face (`2 * radius + 1` wide and high, `depth + 1` deep from the
+  block in front; radius 1 and depth 1 give 3 x 3, 2 deep) and pushes it out at once. What an inventory refuses stays in
+  the `StuffedInv` buffer (saved under 1.12's NBT name) and nothing new is collected until it is empty. Side types are
+  None and Output only; the face is never configured; auto-output can be switched off. The 1.12 charge slot (under the
+  energy bar) charges the apparatus from an energy item. Securable (1.12's `Securable` option was commented out, so
+  always on).
+- **Differences from `thermal:device_collector` (Vacuumulator)**: the modern collector gathers items and experience in a
+  radius-4 box around itself into its own 15-slot inventory, with an item filter, without energy. The apparatus is
+  directional (only the area in front of its face), has no inventory or filter, passes items straight through to the
+  inventories on its Output sides (the buffer only holds what they refuse), uses energy, has levels, and can strip
+  equipment. It is therefore not a duplicate.
+- **Finished by the port** (1.12 registered the apparatus without recipes, energy configuration, level use, working
+  augments or a GUI of its own):
+  - *Energy*: 1.12 never set an energy cost (`postAugmentInstall`: "calculate energy cost"). An operation that collects
+    something costs 320 RF (16 ticks of a modern machine's base 20 RF/t); an empty cycle is free. Storage 50,000 RF and
+    200 RF/t in, as modern's powered devices, scaled by the level. Without the energy for an operation it does nothing
+    and the face stays inactive (1.12 drew the active face whenever redstone control allowed).
+  - *Levels*: 1.12's item stored a level that nothing read. The apparatus uses the Machine level profile (kits; augment
+    slots 0/1/2/3/4 at Basic..Resonant; storage and transfer x1/1.5/2/2.5/3), and the level speeds the cycle to
+    `16 / scale` ticks (16, 11, 8, 6, 5). The area does not grow with the level (augments do that).
+  - *Augments*: 1.12's apparatus Radius/Depth augments (items named "WIP", never registered) are modern's Area augments
+    (`thermal:area_radius_augment`, and the 1.7.10 port's depth augment); each adds to the base radius 1 / depth 1 (1.12's
+    `preAugmentInstall` reset the area to 0 on every augment update, so a placed 1.12 collector only covered one block).
+    Energy (RF coil) augments are also accepted.
+  - *Equipment mode*: 1.12 declared `augmentEntityCollection` but nothing set it. It is a GUI toggle (no new augment
+    item): the apparatus also takes, into its buffer, equipment that living things in the area would always drop (mobs:
+    a drop chance of at least 100%, as for items they picked up; armour stands and other non-mob living things:
+    everything) and the equipment of players other than the owner, the owner's friends and the owner's team (1.12's
+    `ignoreOwner`/`ignoreFriends`/`ignoreTeam`). Players in creative or spectator mode, and every player when the
+    apparatus has no owner, are left alone (1.12 stripped every player when the apparatus was not secured). The mode is
+    kept on the item and copied by the Redprint.
+  - *GUI*: 1.12's `GuiCollector` was an empty powered screen on the Breaker's texture. `textures/gui/apparatus/collector.png`
+    is that texture with a toggle-button sheet derived from cofh core's 20 px buttons (green tint when on); the screen
+    shows the area, the cycle and the buffered stacks, the energy bar and charge slot, and the information, redstone,
+    side configuration (apparatus textures, Output overlay), security and augment tabs.
+  - The buffer is dropped when the block is broken (1.12 lost it). Recipe in the table above; EMI information pages.
+- Not ported: the 1.12 fake player of `TileApparatusBase` (the Collector never used it).
