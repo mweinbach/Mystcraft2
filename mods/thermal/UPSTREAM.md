@@ -330,7 +330,9 @@ namespaces). Adaptations shared by every part:
   `LightModel`, `Device1710Model`). CoFH Core's `CoFHFakePlayer` is `util/FakePlayer1710` (Fabric API 0.77 has no fake
   player); Forge interaction and break events are the Fabric callbacks, invoked for it. CoFH's `SignalAir` is reused
   for the Signal Plate; the Teleport Plate's frequencies are `TeleportRegistry` world saved data. Shaped recipes whose
-  result keeps NBT are `thermalexpansion:crafting_shaped_nbt` (`util/ShapedNBTRecipe`). 1.12's commented-out
+  result keeps NBT are `thermalexpansion:crafting_shaped_nbt` (`util/ShapedNBTRecipe`); 1.7.10's `RecipeUpgrade(7, ...)`
+  from a Basic Strongbox is the same recipe with `copy_max_level`/`copy_max_items`/`copy_strip`, and `TileWorkbench`
+  imports the Strongbox's `Items` list into its inventory. 1.12's commented-out
   `BlockLight` and apparatus `TileBreaker` are merged into the 1.7.10 blocks.
 - **Axial Enhancement (modern file changed).** `TCoreItems.registerAreaAugments` registers `thermal:area_depth_augment`
   (type `Area`, `Depth` 1), whose name and item model upstream shipped without the item; its texture is derived

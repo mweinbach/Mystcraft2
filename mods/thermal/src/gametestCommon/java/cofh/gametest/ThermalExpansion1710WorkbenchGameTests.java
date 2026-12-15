@@ -176,4 +176,60 @@ public class ThermalExpansion1710WorkbenchGameTests implements FabricGameTest {
         helper.succeed();
     }
 
+    /**
+     * 1.7.10's {@code RecipeUpgrade(7, ...)}: a Basic Strongbox's contents move into the new workbench; the recipe does
+     * not match for a higher-level Strongbox or for more stacks than the workbench holds.
+     */
+    @GameTest (template = EMPTY_STRUCTURE)
+    public void strongboxRecipeMovesItsContents(GameTestHelper helper) {
+
+        net.minecraft.world.item.Item strongbox = net.minecraft.core.Registry.ITEM.get(new net.minecraft.resources.ResourceLocation("thermalexpansion", "strongbox"));
+        java.util.function.BiFunction<Integer, Integer, ItemStack> box = (level, stacks) -> {
+            ItemStack stack = new ItemStack(strongbox);
+            net.minecraft.nbt.ListTag items = new net.minecraft.nbt.ListTag();
+            for (int i = 0; i < stacks; i++) {
+                net.minecraft.nbt.CompoundTag tag = new ItemStack(Items.DIAMOND, 5).save(new net.minecraft.nbt.CompoundTag());
+                tag.putShort("Slot", (short) i);
+                tag.putInt("Count", 5);
+                items.add(tag);
+            }
+            stack.getOrCreateTagElement("BlockEntityTag").put("Items", items);
+            if (level > 0) {
+                stack.getOrCreateTag().putByte("Level", level.byteValue());
+            }
+            return stack;
+        };
+        java.util.function.Function<ItemStack, ItemStack> craft = input -> {
+            CraftingContainer grid = new CraftingContainer(new AbstractContainerMenu(null, 0) {
+
+                @Override
+                public ItemStack quickMoveStack(Player player, int index) {
+
+                    return ItemStack.EMPTY;
+                }
+
+                @Override
+                public boolean stillValid(Player player) {
+
+                    return true;
+                }
+            }, 3, 3);
+            grid.setItem(1, new ItemStack(Items.PAPER));
+            grid.setItem(3, new ItemStack(Items.COPPER_INGOT));
+            grid.setItem(4, new ItemStack(Items.CRAFTING_TABLE));
+            grid.setItem(5, new ItemStack(Items.COPPER_INGOT));
+            grid.setItem(7, input);
+            return helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, helper.getLevel()).map(r -> r.assemble(grid)).orElse(ItemStack.EMPTY);
+        };
+        ItemStack basic = craft.apply(box.apply(0, 3));
+        assertTrue(basic.is(TE1710Workbenches.WORKBENCH_ITEMS.get(BlockWorkbench.Type.BASIC).get()), "A Basic Strongbox made " + basic);
+        assertTrue(basic.getTag() != null && !basic.getTag().contains("Level"), "The Strongbox's level was copied: " + basic.getTag());
+        TileWorkbench placed = bench(helper, BlockWorkbench.Type.BASIC);
+        placed.load(basic.getTagElement("BlockEntityTag"));
+        assertTrue(count(placed, Items.DIAMOND) == 15, "The workbench holds " + count(placed, Items.DIAMOND) + " of the Strongbox's 15 diamonds");
+        assertTrue(craft.apply(box.apply(1, 3)).isEmpty(), "A Hardened Strongbox made a Basic Workbench");
+        assertTrue(craft.apply(box.apply(0, 19)).isEmpty(), "19 stacks do not fit a Basic Workbench, but the recipe matched");
+        helper.succeed();
+    }
+
 }

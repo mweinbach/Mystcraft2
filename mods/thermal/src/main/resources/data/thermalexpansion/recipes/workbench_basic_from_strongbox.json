@@ -1,0 +1,34 @@
+{
+  "type": "thermalexpansion:crafting_shaped_nbt",
+  "pattern": [
+    " X ",
+    "ICI",
+    " P "
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:paper"
+    },
+    "I": {
+      "tag": "forge:ingots/copper"
+    },
+    "C": {
+      "item": "minecraft:crafting_table"
+    },
+    "P": {
+      "item": "thermalexpansion:strongbox"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:workbench_basic"
+  },
+  "copy_nbt": "P",
+  "copy_max_level": 0,
+  "copy_strip": [
+    "Level",
+    "Creative",
+    "Enchantments",
+    "RepairCost"
+  ],
+  "copy_max_items": 18
+}

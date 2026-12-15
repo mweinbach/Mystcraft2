@@ -325,6 +325,9 @@ public class TileWorkbench extends AugmentableBlockEntity {
     public void load(CompoundTag nbt) {
 
         super.load(nbt);
+        if (nbt.contains("Items", Tag.TAG_LIST)) {
+            importStrongbox(nbt.getList("Items", Tag.TAG_COMPOUND));
+        }
         int oldSchematics = nbt.contains("Schems") ? nbt.getByte("Schems") : type.schematics;
         if (oldSchematics != type.schematics) {
             remapInventory(nbt, oldSchematics);
@@ -350,6 +353,28 @@ public class TileWorkbench extends AugmentableBlockEntity {
         nbt.putByte("Mode", (byte) selectedSchematic);
         nbt.putByte("Schems", (byte) type.schematics);
         writeGrid(nbt);
+    }
+
+    /**
+     * A Basic Workbench made from a Basic Strongbox (1.7.10 {@code RecipeUpgrade(7, ...)}) gets the Strongbox's items,
+     * in slot order, in its inventory; the recipe only matches when they fit.
+     */
+    protected void importStrongbox(ListTag items) {
+
+        int next = 0;
+        for (int i = 0; i < items.size() && next < storageSlots.size(); i++) {
+            CompoundTag tag = items.getCompound(i);
+            ItemStack stack = ItemStack.of(tag);
+            if (tag.contains("Count", Tag.TAG_INT)) {
+                stack.setCount(tag.getInt("Count"));
+            }
+            while (next < storageSlots.size() && !storageSlots.get(next).isEmpty()) {
+                next++;
+            }
+            if (!stack.isEmpty() && next < storageSlots.size()) {
+                storageSlots.get(next++).setItemStack(stack);
+            }
+        }
     }
 
     /** Contents saved by another tier (an upgrade): schematics stay schematics, the rest fills the inventory in order. */
