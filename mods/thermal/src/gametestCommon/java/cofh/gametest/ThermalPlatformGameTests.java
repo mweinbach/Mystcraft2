@@ -219,15 +219,15 @@ public class ThermalPlatformGameTests implements FabricGameTest {
                 .thenIdle(3)
                 .thenExecute(() -> assertTrue(light(helper, abs) == 0, "The light changed without a light check"))
                 .thenExecute(() -> cell(helper, pos).onLoad())
-                .thenIdle(3)
+                // The server light engine runs its queued checks between ticks; under a full test batch that can take
+                // longer than a fixed idle, so the checks that expect a change wait for it (within the test timeout).
+                .thenWaitUntil(() -> assertTrue(light(helper, abs) == 8, "A full energy cell gives light " + light(helper, abs) + " after its block entity loads"))
                 .thenExecute(() -> {
-                    assertTrue(light(helper, abs) == 8, "A full energy cell gives light " + light(helper, abs) + " after its block entity loads");
                     StorageCellBlockEntity cell = cell(helper, pos);
                     cell.getEnergyStorage().setEnergyStored(0);
                     updateTrackers(cell);
                 })
-                .thenIdle(3)
-                .thenExecute(() -> assertTrue(light(helper, abs) == 0, "An emptied energy cell still gives light " + light(helper, abs)))
+                .thenWaitUntil(() -> assertTrue(light(helper, abs) == 0, "An emptied energy cell still gives light " + light(helper, abs)))
                 .thenSucceed();
     }
 

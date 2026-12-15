@@ -102,6 +102,7 @@
     "thermalexpansion:machine_enchanter",
     "thermalexpansion:device_heat_sink",
     "thermalexpansion:device_item_buffer",
+    "thermalexpansion:apparatus_collector",
     "thermalexpansion:device_fluid_buffer",
     "thermalexpansion:device_lexicon",
     "thermalexpansion:device_factorizer",

@@ -386,6 +386,15 @@ namespaces). Adaptations shared by every part:
   Florb fills are added to modern `BottlerRecipeManager` through a new `DEFAULT_RECIPE_HOOKS`/`addDefaultFillRecipe`
   (shown in EMI with the converted recipes). The dispenser behaviours are `AbstractProjectileDispenseBehavior`s.
 - **Stasis Morb** (`morb_stasis`) is finished by the port from the unused 1.12 model variant and texture.
+- **Acquisition Apparatus.** `BlockApparatus`'s Collector type is `thermalexpansion:apparatus_collector` (`init/TEApparatus`;
+  the Breaker type is the 1.7.10 port's Terrain Smasher). `TileApparatusBase` extends modern `AugmentableBlockEntity`
+  with its own six-way reconfiguration (`ApparatusReconfigModule`: None/Output only, face never configured) instead of
+  1.12's `TilePowered`; it takes the Machine level profile and modern Area augments (attributes `Radius`/`Depth`) for
+  1.12's `APPARATUS_RADIUS`/`APPARATUS_DEPTH`. `InventoryHelper.addToInventory` is `FabricTransfer.getItemHandler` on the
+  neighbour (block-only storages too); `EntityLiving.inventoryHandsDropChances`/`inventoryArmorDropChances` is
+  `Mob#getEquipmentDropChance` (access widener); `RegistrySocial.playerHasAccess` is `SocialUtils.isFriendOrSelf`. The
+  CCL bakery texture passes are `render/ApparatusModel`. Energy cost, level use, the equipment mode, the GUI texture and
+  the recipe are finished by the port (PARITY.md).
 
 ## Thermal Dynamics 1.12
 

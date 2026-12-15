@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " X ",
+    "YCY",
+    "IPI"
+  ],
+  "key": {
+    "C": {
+      "item": "thermal:machine_frame"
+    },
+    "I": {
+      "tag": "forge:gears/copper"
+    },
+    "P": {
+      "item": "thermal:rf_coil"
+    },
+    "X": {
+      "item": "minecraft:hopper"
+    },
+    "Y": {
+      "tag": "forge:ingots/tin"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:apparatus_collector"
+  }
+}
