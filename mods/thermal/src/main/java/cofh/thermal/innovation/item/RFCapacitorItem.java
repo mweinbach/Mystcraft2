@@ -52,6 +52,7 @@ public class RFCapacitorItem extends EnergyContainerItemAugmentable implements I
 
         numSlots = () -> ThermalCoreConfig.storageAugments;
         augValidator = ENERGY_STORAGE_VALIDATOR;
+        tierProfile = cofh.thermal.lib.util.ThermalTiers.INTEGRAL; // Port: took Integral Components; now has levels.
     }
 
     @Override

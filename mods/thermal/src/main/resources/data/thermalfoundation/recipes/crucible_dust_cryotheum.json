@@ -1,0 +1,13 @@
+{
+  "type": "thermal:crucible",
+  "ingredient": {
+    "tag": "forge:dusts/cryotheum"
+  },
+  "result": [
+    {
+      "fluid": "thermalfoundation:cryotheum",
+      "amount": 250
+    }
+  ],
+  "energy": 8000
+}

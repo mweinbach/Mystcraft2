@@ -33,6 +33,34 @@ public class ItemBlockCell extends EnergyCellBlockItem implements cofh.lib.api.u
         setEnchantability(10);
     }
 
+    // The cell scales itself by level (TileCell.capacity), not through a modern tier profile.
+    @Override
+    public boolean hasLevels() {
+
+        return true;
+    }
+
+    @Override
+    public boolean allowsCreative(ItemStack stack) {
+
+        return TileCell.enableCreative;
+    }
+
+    @Override
+    public void setItemLevel(ItemStack stack, int level, boolean creative) {
+
+        CompoundTag tag = stack.getOrCreateTag();
+        CompoundTag blockTag = stack.getOrCreateTagElement(TAG_BLOCK_ENTITY);
+        for (CompoundTag t : new CompoundTag[]{tag, blockTag}) {
+            t.putByte(TAG_LEVEL, (byte) level);
+            if (creative) {
+                t.putBoolean(TAG_CREATIVE, true);
+            } else {
+                t.remove(TAG_CREATIVE);
+            }
+        }
+    }
+
     /** A new cell of the given level (1.12 {@code setDefaultTag}); creative cells are full. */
     public ItemStack create(int level, boolean creative) {
 

@@ -1,0 +1,28 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermalexpansion:config",
+      "option": "CellClassicCrafting"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IGI",
+    "GCG",
+    "IGI"
+  ],
+  "key": {
+    "C": {
+      "tag": "forge:gems/diamond"
+    },
+    "G": {
+      "tag": "thermal:glass/hardened"
+    },
+    "I": {
+      "tag": "forge:ingots/electrum"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:frame_cell_reinforced"
+  }
+}

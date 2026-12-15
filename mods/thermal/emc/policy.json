@@ -66,9 +66,10 @@
       "field": "option",
       "default": true,
       "holds": {
-        "CellUpgradeKitCrafting": false
+        "CellUpgradeKitCrafting": false,
+        "CellClassicCrafting": false
       },
-      "why": "Thermal Expansion 1.12's legacy config options; upgrading in a crafting grid (UpgradeKitCrafting) is off by default as in 1.12."
+      "why": "Thermal Expansion 1.12's legacy config options at their defaults: upgrading in a crafting grid (UpgradeKitCrafting) and the classic cell recipes (ClassicCrafting) are off, as in 1.12."
     }
   },
   "remainders": {
@@ -99,6 +100,13 @@
         "projecte"
       ],
       "why": "Jarred foods leave their jar in the crafting grid, and ProjectE's crafting mapper subtracts it from a recipe's cost."
+    },
+    "thermalfoundation:*_bucket": {
+      "item": "minecraft:bucket",
+      "systems": [
+        "projecte"
+      ],
+      "why": "Thermal Foundation 1.12's fluid buckets leave an empty bucket in the crafting grid (the Thermal Dynamics bucket fallbacks), and ProjectE's crafting mapper subtracts it from a recipe's cost."
     }
   },
   "vanilla": {
@@ -392,9 +400,19 @@
       "why": "The Fluid Encapsulator fills the opaque Signalum-Plated Itemduct (621/621) with 200 mB of energized glowstone (four fifths of a glowstone dust, 307.2, rounded down to 307); the impulse duct is priced at that cost, rounded down so the encapsulator never gains."
     },
     "thermaldynamics:transport_duct_linking": {
-      "projecte": 5288,
-      "itemalchemy": 5219,
-      "why": "Long Range Linking Viaduct: The Fluid Encapsulator fills the Viaduct (1192/1123) with 1,000 mB of resonant ender (four ender pearls, 4,096, which the crucible melts at 250 mB each), the only way to make it; the duct is priced at that cost so the encapsulator never gains."
+      "projecte": 4894,
+      "itemalchemy": 4825,
+      "why": "Long Range Linking Viaduct: The Fluid Encapsulator fills the Viaduct (798/729) with 1,000 mB of resonant ender (four ender pearls, 4,096, which the crucible melts at 250 mB each), the only way to make it; the duct is priced at that cost so the encapsulator never gains."
+    },
+    "thermaldynamics:energy_duct_super": {
+      "projecte": 10632,
+      "itemalchemy": 9321,
+      "why": "Cryo-Stabilized Fluxduct: the Fluid Encapsulator fills the empty duct (9,032/7,721) with 500 mB of Gelid Cryotheum (two Cryotheum Dust, 1,600, which the crucible melts at 250 mB each), the only way to make it with UseFluidTransposer on; the duct is priced at that cost so the encapsulator never gains."
+    },
+    "thermaldynamics:transport_duct_basic": {
+      "projecte": 798,
+      "itemalchemy": 729,
+      "why": "Viaduct: the Fluid Encapsulator treats the frame (424/355) with 100 mB of Zephyrean Aerotheum (two fifths of an Aerotheum Dust, 374.4, rounded down to 374), the only way to make it with UseFluidTransposer on; the duct is priced at that cost, rounded down so the encapsulator never gains."
     }
   },
   "exclude": {
@@ -433,7 +451,17 @@
     "thermal:potion_cake": "Crafted with potions, whose NBT neither ProjectE nor Item Alchemy can price.",
     "redstone_arsenal:flux_elytra": "Crafted around a vanilla elytra, which ProjectE leaves unvalued; an elytra is a one-per-End-ship trophy, so neither system prices the flux version.",
     "thermaldynamics:cover": "A cover's block lives in its NBT, which ProjectE and Item Alchemy do not price, so one value for every cover would let covers of cheap blocks be sold as dear ones (or the reverse). Covers have no EMC.",
-    "thermalfoundation:creative_conversion_kit": "Creative item with no recipe (1.12 gave it none either); it makes any leveled block creative."
+    "thermalfoundation:creative_conversion_kit": "Creative item with no recipe (1.12 gave it none either); it makes any leveled block creative.",
+    "thermalexpansion:frame_cell_hardened": "1.12 classic-crafting cell frame: its recipes load only with the ClassicCrafting option (off by default), so it has no default recipe to price it.",
+    "thermalexpansion:frame_cell_reinforced": "1.12 classic-crafting cell frame: its recipes load only with the ClassicCrafting option (off by default), so it has no default recipe to price it.",
+    "thermalexpansion:frame_cell_reinforced_filled": "1.12 classic-crafting cell frame: its recipes load only with the ClassicCrafting option (off by default), so it has no default recipe to price it.",
+    "thermalexpansion:frame_cell_signalum": "1.12 classic-crafting cell frame: its recipes load only with the ClassicCrafting option (off by default), so it has no default recipe to price it.",
+    "thermalexpansion:frame_cell_signalum_filled": "1.12 classic-crafting cell frame: its recipes load only with the ClassicCrafting option (off by default), so it has no default recipe to price it.",
+    "thermalexpansion:frame_cell_resonant": "1.12 classic-crafting cell frame: its recipes load only with the ClassicCrafting option (off by default), so it has no default recipe to price it.",
+    "thermalexpansion:frame_cell_resonant_filled": "1.12 classic-crafting cell frame: its recipes load only with the ClassicCrafting option (off by default), so it has no default recipe to price it.",
+    "thermal:upgrade_augment_1": "Deprecated Integral Component: no recipe, and it turns into its Thermal Foundation kit in a player's inventory (block levels replace Integral Components).",
+    "thermal:upgrade_augment_2": "Deprecated Integral Component: no recipe, and it turns into its Thermal Foundation kit in a player's inventory (block levels replace Integral Components).",
+    "thermal:upgrade_augment_3": "Deprecated Integral Component: no recipe, and it turns into its Thermal Foundation kit in a player's inventory (block levels replace Integral Components)."
   },
   "conversions": [
     {
@@ -1384,6 +1412,60 @@
       "ingredients": {
         "redstone_arsenal:flux_ingot": 4
       }
+    },
+    {
+      "name": "tesseract_frame_fill",
+      "why": "The Fluid Encapsulator fills an empty Tesseract Frame with 1,000 mB of Resonant Ender, which the bottler process prices at one ender pearl per 250 mB (1.7.10 used a Fluid Transposer).",
+      "output": "thermalexpansion:frame_tesseract_full",
+      "ingredients": {
+        "thermalexpansion:frame_tesseract_empty": 1,
+        "minecraft:ender_pearl": 4
+      }
+    },
+    {
+      "name": "pyrotheum_bucket",
+      "why": "The Magma Crucible melts one Pyrotheum Dust into 250 mB (1.12 crucible_tf.json).",
+      "output": "thermalfoundation:pyrotheum_bucket",
+      "ingredients": {
+        "minecraft:bucket": 1,
+        "thermalfoundation:dust_pyrotheum": 4
+      }
+    },
+    {
+      "name": "cryotheum_bucket",
+      "why": "The Magma Crucible melts one Cryotheum Dust into 250 mB (1.12 crucible_tf.json).",
+      "output": "thermalfoundation:cryotheum_bucket",
+      "ingredients": {
+        "minecraft:bucket": 1,
+        "thermalfoundation:dust_cryotheum": 4
+      }
+    },
+    {
+      "name": "aerotheum_bucket",
+      "why": "The Magma Crucible melts one Aerotheum Dust into 250 mB (1.12 crucible_tf.json).",
+      "output": "thermalfoundation:aerotheum_bucket",
+      "ingredients": {
+        "minecraft:bucket": 1,
+        "thermalfoundation:dust_aerotheum": 4
+      }
+    },
+    {
+      "name": "petrotheum_bucket",
+      "why": "The Magma Crucible melts one Petrotheum Dust into 250 mB (1.12 crucible_tf.json).",
+      "output": "thermalfoundation:petrotheum_bucket",
+      "ingredients": {
+        "minecraft:bucket": 1,
+        "thermalfoundation:dust_petrotheum": 4
+      }
+    },
+    {
+      "name": "mana_bucket",
+      "why": "The Magma Crucible melts one Mana Dust into 250 mB (the port finished Primal Mana with the other elemental dusts' crucible recipe).",
+      "output": "thermalfoundation:mana_bucket",
+      "ingredients": {
+        "minecraft:bucket": 1,
+        "thermalfoundation:dust_mana": 4
+      }
     }
   ],
   "recipe_processes": [
@@ -1487,6 +1569,26 @@
           "item": "thermal:crude_oil_bucket",
           "per": 1000,
           "container": "minecraft:bucket"
+        },
+        "thermalfoundation:pyrotheum": {
+          "item": "thermalfoundation:dust_pyrotheum",
+          "per": 250
+        },
+        "thermalfoundation:cryotheum": {
+          "item": "thermalfoundation:dust_cryotheum",
+          "per": 250
+        },
+        "thermalfoundation:aerotheum": {
+          "item": "thermalfoundation:dust_aerotheum",
+          "per": 250
+        },
+        "thermalfoundation:petrotheum": {
+          "item": "thermalfoundation:dust_petrotheum",
+          "per": 250
+        },
+        "thermalfoundation:mana": {
+          "item": "thermalfoundation:dust_mana",
+          "per": 250
         }
       },
       "free": [
@@ -1594,6 +1696,26 @@
           "item": "thermal:crude_oil_bucket",
           "per": 1000,
           "container": "minecraft:bucket"
+        },
+        "thermalfoundation:pyrotheum": {
+          "item": "thermalfoundation:dust_pyrotheum",
+          "per": 250
+        },
+        "thermalfoundation:cryotheum": {
+          "item": "thermalfoundation:dust_cryotheum",
+          "per": 250
+        },
+        "thermalfoundation:aerotheum": {
+          "item": "thermalfoundation:dust_aerotheum",
+          "per": 250
+        },
+        "thermalfoundation:petrotheum": {
+          "item": "thermalfoundation:dust_petrotheum",
+          "per": 250
+        },
+        "thermalfoundation:mana": {
+          "item": "thermalfoundation:dust_mana",
+          "per": 250
         }
       },
       "free": [
@@ -1701,6 +1823,26 @@
           "item": "thermal:crude_oil_bucket",
           "per": 1000,
           "container": "minecraft:bucket"
+        },
+        "thermalfoundation:pyrotheum": {
+          "item": "thermalfoundation:dust_pyrotheum",
+          "per": 250
+        },
+        "thermalfoundation:cryotheum": {
+          "item": "thermalfoundation:dust_cryotheum",
+          "per": 250
+        },
+        "thermalfoundation:aerotheum": {
+          "item": "thermalfoundation:dust_aerotheum",
+          "per": 250
+        },
+        "thermalfoundation:petrotheum": {
+          "item": "thermalfoundation:dust_petrotheum",
+          "per": 250
+        },
+        "thermalfoundation:mana": {
+          "item": "thermalfoundation:dust_mana",
+          "per": 250
         }
       },
       "free": [
@@ -1808,6 +1950,26 @@
           "item": "thermal:crude_oil_bucket",
           "per": 1000,
           "container": "minecraft:bucket"
+        },
+        "thermalfoundation:pyrotheum": {
+          "item": "thermalfoundation:dust_pyrotheum",
+          "per": 250
+        },
+        "thermalfoundation:cryotheum": {
+          "item": "thermalfoundation:dust_cryotheum",
+          "per": 250
+        },
+        "thermalfoundation:aerotheum": {
+          "item": "thermalfoundation:dust_aerotheum",
+          "per": 250
+        },
+        "thermalfoundation:petrotheum": {
+          "item": "thermalfoundation:dust_petrotheum",
+          "per": 250
+        },
+        "thermalfoundation:mana": {
+          "item": "thermalfoundation:dust_mana",
+          "per": 250
         }
       },
       "free": [
@@ -1915,6 +2077,26 @@
           "item": "thermal:crude_oil_bucket",
           "per": 1000,
           "container": "minecraft:bucket"
+        },
+        "thermalfoundation:pyrotheum": {
+          "item": "thermalfoundation:dust_pyrotheum",
+          "per": 250
+        },
+        "thermalfoundation:cryotheum": {
+          "item": "thermalfoundation:dust_cryotheum",
+          "per": 250
+        },
+        "thermalfoundation:aerotheum": {
+          "item": "thermalfoundation:dust_aerotheum",
+          "per": 250
+        },
+        "thermalfoundation:petrotheum": {
+          "item": "thermalfoundation:dust_petrotheum",
+          "per": 250
+        },
+        "thermalfoundation:mana": {
+          "item": "thermalfoundation:dust_mana",
+          "per": 250
         }
       },
       "free": [
@@ -2022,6 +2204,26 @@
           "item": "thermal:crude_oil_bucket",
           "per": 1000,
           "container": "minecraft:bucket"
+        },
+        "thermalfoundation:pyrotheum": {
+          "item": "thermalfoundation:dust_pyrotheum",
+          "per": 250
+        },
+        "thermalfoundation:cryotheum": {
+          "item": "thermalfoundation:dust_cryotheum",
+          "per": 250
+        },
+        "thermalfoundation:aerotheum": {
+          "item": "thermalfoundation:dust_aerotheum",
+          "per": 250
+        },
+        "thermalfoundation:petrotheum": {
+          "item": "thermalfoundation:dust_petrotheum",
+          "per": 250
+        },
+        "thermalfoundation:mana": {
+          "item": "thermalfoundation:dust_mana",
+          "per": 250
         }
       },
       "free": [
@@ -2129,6 +2331,26 @@
           "item": "thermal:crude_oil_bucket",
           "per": 1000,
           "container": "minecraft:bucket"
+        },
+        "thermalfoundation:pyrotheum": {
+          "item": "thermalfoundation:dust_pyrotheum",
+          "per": 250
+        },
+        "thermalfoundation:cryotheum": {
+          "item": "thermalfoundation:dust_cryotheum",
+          "per": 250
+        },
+        "thermalfoundation:aerotheum": {
+          "item": "thermalfoundation:dust_aerotheum",
+          "per": 250
+        },
+        "thermalfoundation:petrotheum": {
+          "item": "thermalfoundation:dust_petrotheum",
+          "per": 250
+        },
+        "thermalfoundation:mana": {
+          "item": "thermalfoundation:dust_mana",
+          "per": 250
         }
       },
       "free": [
@@ -2236,6 +2458,26 @@
           "item": "thermal:crude_oil_bucket",
           "per": 1000,
           "container": "minecraft:bucket"
+        },
+        "thermalfoundation:pyrotheum": {
+          "item": "thermalfoundation:dust_pyrotheum",
+          "per": 250
+        },
+        "thermalfoundation:cryotheum": {
+          "item": "thermalfoundation:dust_cryotheum",
+          "per": 250
+        },
+        "thermalfoundation:aerotheum": {
+          "item": "thermalfoundation:dust_aerotheum",
+          "per": 250
+        },
+        "thermalfoundation:petrotheum": {
+          "item": "thermalfoundation:dust_petrotheum",
+          "per": 250
+        },
+        "thermalfoundation:mana": {
+          "item": "thermalfoundation:dust_mana",
+          "per": 250
         }
       },
       "free": [

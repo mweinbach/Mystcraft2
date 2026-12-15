@@ -223,9 +223,9 @@ same repository, and the parts no version had are the port's design:
 | 1.12 | 1.19.2 |
 | --- | --- |
 | Fluid Transposer: empty Redstone Energy / Signalum / Resonant Fluxduct + 200 mB Destabilized Redstone, 800 RF | Fluid Encapsulator (`thermal:bottler`) with 200 mB `thermal:redstone`, 800 RF |
-| Fluid Transposer: empty Cryo-Stabilized Fluxduct + 500 mB Gelid Cryotheum | Crafting: empty duct + 2 Blizz Powder + Snowball + Redstone (1.19 Thermal has no cryotheum fluid; 500 mB was two cryotheum dust) |
+| Fluid Transposer: empty Cryo-Stabilized Fluxduct + 500 mB Gelid Cryotheum, 4,000 RF | Fluid Encapsulator with 500 mB of the port's Thermal Foundation 1.12 `thermalfoundation:cryotheum`, 4,000 RF; with `UseFluidTransposer` off, 1.12's fallback (two empty ducts + a Cryotheum bucket → two). The interim blizz powder crafting recipe was removed |
 | `blockGlassHardened` | `#thermal:glass/hardened` |
-| Fluid Transposer: Viaduct Frame + 100 mB Aerotheum, 800 RF | Crafting: frame + Blitz Powder (1.19 Thermal has no aerotheum fluid) |
+| Fluid Transposer: Viaduct Frame + 100 mB Aerotheum, 800 RF | Fluid Encapsulator with 100 mB of `thermalfoundation:aerotheum`, 800 RF; with `UseFluidTransposer` off, eight frames + an Aerotheum bucket → eight. The interim blitz powder crafting recipe was removed |
 | Fluid Transposer: Viaduct + 1,000 mB Resonant Ender, 8,000 RF | Fluid Encapsulator with 1,000 mB `thermal:ender`, 8,000 RF |
 | Fluid Transposer: Itemduct / Signalum-Plated Itemduct + 200 mB Energized Glowstone, 800 RF | Fluid Encapsulator with 200 mB `thermal:glowstone`, 800 RF |
 | Dense / Vacuum itemducts (shapeless with NBT result) | Same ingredients; results carry `DenseType` through the port's `thermaldynamics:crafting_shapeless_nbt` serializer (vanilla 1.19 recipes cannot set NBT) |
@@ -342,15 +342,16 @@ Activator, Breaker) come from the `1.7.10` branch of the same repository. Modern
 
 | 1.12 content | Id | Status |
 | --- | --- | --- |
-| Energy Cells (Basic, Hardened, Reinforced, Signalum, Resonant, Creative) | `thermalexpansion:cell`, frame `thermalexpansion:frame_cell` | Done: 2M RF x 1/4/9/16/25 and 1,000 RF/t x the same, sends from its output sides every tick (default bottom), receive/send limits in the 1.12 GUI, side configuration, redstone control, security, Holding, kits in place (creative: full, sends on every side without draining), level and energy kept on the item, item charge/drain. Looks checked in-game |
+| Energy Cells (Basic, Hardened, Reinforced, Signalum, Resonant, Creative) | `thermalexpansion:cell`, frame `thermalexpansion:frame_cell` | Done: 2M RF x 1/4/9/16/25 and 1,000 RF/t x the same, sends from its output sides every tick (default bottom), receive/send limits in the 1.12 GUI, side configuration, redstone control, security, Holding, kits in place (creative: full, sends on every side without draining), level and energy kept on the item, item charge/drain. 1.12 "classic crafting" (`Storage.Cell.ClassicCrafting`): Hardened/Reinforced/Signalum/Resonant frames (empty and filled), classic cell recipes and shaped upgrades (`thermalfoundation:shaped_upgrade`, level-checked, contents kept) load instead of in-world kits. Looks checked in-game |
 | Upgrade / Conversion / Creative Conversion Kits | `thermalfoundation:*_kit` | Done: 1.12 rules (incremental needs the level below, conversion any lower level), used on any leveled block; grid upgrades behind each kind's UpgradeKitCrafting option (off by default, as 1.12) |
-| Tiered modern machines, dynamos and devices (1.12 machine levels) | modern ids | Planned (next phase) |
+| Tiered modern machines, dynamos and devices (1.12 machine levels) | modern ids (`thermal:machine_*`, `thermal:dynamo_*`, `thermal:charge_bench`, `thermal:device_rock_gen`; every other block or item that took Integral Components) | Done: one block per machine type with 1.12 levels Basic..Resonant (+ Creative, off by default as in 1.12): RF/t, energy storage and transfer x1/1.5/2/2.5/3 and 0/1/2/3/4 augment slots, the same kits upgrade in place, level kept on the item ("Redstone Furnace (Resonant)", 1.12 rarity), 1.12 level overlays on the modern models; Integral Components deprecated (become the level or the kit). See [Machine levels](#machine-levels). Looks checked in-game |
 | Portable Tanks, Caches, Strongboxes, Flux Capacitors, Satchels, Reservoirs | | Planned |
-| Tesseract (1.7.10) | | Planned |
+| Tesseract (1.7.10) | `thermalexpansion:tesseract`, frames `thermalexpansion:frame_tesseract_empty`, `frame_tesseract_full` | Done: energy, items and fluids between every loaded Tesseract on the same frequency (0-999) and channel, in any dimension; per-resource send / receive / send-receive / blocked modes; public channel or the owner's (private, friends, team); named frequencies saved with the world; redstone control (default low, as 1.7.10); security; frequency and modes kept on the item; 1.7.10 screen and configuration panel; animated frame and starfield core. Looks checked in-game. See [Tesseract](#tesseract) |
 | Item Buffer, Fluid Buffer, Lexicon, Factorizer, Mob Catcher, Heat Sink; Florbs and Morbs | | Planned |
 | Reactant and Enervation dynamos | | Planned |
 | Sponge, Plates, Illuminators, Workbench, Activator, Breaker (1.7.10) | | Planned |
-| Metal tools/armor Tools Complement lacks; elemental fluids and dusts | | Planned |
+| Metal tools/armor Tools Complement lacks | | Planned |
+| Elemental fluids and dusts: Blazing Pyrotheum, Gelid Cryotheum, Zephyrean Aerotheum, Tectonic Petrotheum, Primal Mana | fluids `thermalfoundation:<name>` (`_flowing`), blocks `fluid_<name>`, `<name>_bucket`, `dust_<name>` | Done: real fluids with source/flowing blocks and buckets, 1.12 properties, every 1.12 world and entity effect (Aerotheum flows upwards), drowning/fog through Fluid Physics and CoFH's fluid hooks, the 1.12 production chain (crafting, Magma Crucible, Centrifugal Separator, Magmatic Dynamo, Transposer cryotheum fills) and the Thermal Dynamics/kit recipes switched back to them. Mana Dust's recipe and Mana's commented-out transmutations finished by the port. Looks checked in-game ([below](#elemental-fluids-and-dusts)) |
 | 1.12 machines with modern counterparts as separate blocks; machine augments; dynamos and devices modern already has | | Not ported by design: modern's machines get 1.12's levels instead (no duplicates) |
 
 ### Recipe substitutions
@@ -358,6 +359,194 @@ Activator, Breaker) come from the `1.7.10` branch of the same repository. Modern
 | 1.12 | 1.19.2 |
 | --- | --- |
 | Electrum Flux Transmission Coil (`powerCoilElectrum`) | `thermal:rf_coil` |
-| `dustCryotheum` (Signalum Upgrade Kit), `dustPyrotheum` (Resonant Upgrade Kit) | Blizz Powder, Blaze Powder until the classic elemental dusts are ported |
+| `dustObsidian` (Petrotheum Dust) | `#forge:dusts/obsidian` (e.g. Mekanism), `#c:obsidian_dusts` or an obsidian block: modern Thermal has no obsidian dust |
+| Centrifugal Separator: 2 Petrotheum Dust → 2 basalz powder, obsidian dust, redstone | `thermal:centrifuge` without the obsidian dust |
+| Magma Crucible (`crucible_tf.json`): dust → 250 mB, 8,000 RF | `thermal:crucible`, same amounts and energy |
+| Magmatic Dynamo: Pyrotheum 2,000,000 RF per bucket | `thermal:magmatic_fuel`, 2,000,000 RF per bucket (twenty times modern lava) |
+| Fluid Transposer cryotheum fills (`TransposerManager`) | Fluid Encapsulator (`thermal:bottler`) recipes under `thermalexpansion`, same amounts and energy; the crystal fills are not ported (modern Thermal has no 1.12 crystals) |
+| Mana Dust, Primal Mana (no recipe in 1.12) | Finished by the port: one of each elemental dust and lapis lazuli craft a Mana Dust; the Magma Crucible melts it into 250 mB |
 | `blockGlassHardened` | `#thermal:glass/hardened` |
-| Classic cell frames and classic cell recipes (`ClassicCrafting`) | Not ported; the option only stops kits working in the world |
+| Fluid Transposer frame fills (4,000 mB Destabilized Redstone, 16,000 RF) | Fluid Encapsulator with 4,000 mB `thermal:redstone`, 16,000 RF |
+| Tesseract Frame fill: Fluid Transposer, 16,000 RF + 1,000 mB `fluidEnder` (1.7.10) | Fluid Encapsulator (`thermal:bottler`), 16,000 RF + 1,000 mB `thermal:ender` |
+| `gemDiamond`, `ingotEnderium`, `ingotSilver`, `ingotBronze` (Tesseract, Tesseract Frame) | `#forge:gems/diamond`, `#forge:ingots/enderium`, `#forge:ingots/silver`, `#forge:ingots/bronze` |
+| Tesseract secure recipe (`TECraftingHandler.addSecureRecipe`) | cofh_core's lock recipe (Tesseract added to `#cofh_core:crafting/securable`), or a Lock used on the placed Tesseract |
+
+### Tesseract
+
+Ported from Thermal Expansion 4 (`TE_1.7.10`: `block/ender/{BlockEnder,TileTesseract,ItemBlockEnder}`,
+`gui/client/ender/GuiTesseract`, `gui/element/{TabConfigTesseract,ListBoxElementEnderText}`,
+`render/{RenderTesseract,RenderTesseractStarfield}`) and the CoFH Core / CoFH Lib 1.7.10 ender registry
+(`RegistryEnderAttuned`, `cofh.lib.transport.{EnderRegistry,ServerEnderChannelRegistry}`).
+
+| 1.7.10 | 1.19.2 Fabric |
+| --- | --- |
+| `EnderRegistry`: input/output lists per channel and frequency, filled when a Tesseract registers | `TesseractRegistry`: one list of loaded Tesseracts per channel and frequency (all dimensions); modes are read when sending, so a mode change needs no re-registration. Tesseracts register on load/tuning and leave when broken, retuned or unloaded (`setRemoved`), and re-check their registration every tick |
+| Channel `_public_` or the owner's lower-case name | `_public_` or the owner's UUID (private, friends and team share the owner's channel, as all non-public modes did in 1.7.10); unowned Tesseracts are public |
+| `EnderFrequencies.cfg` in the save | `TesseractFrequencies` saved data (`data/thermalexpansion_tesseract.dat`, overworld storage); names up to 30 characters |
+| `RegistryEnderAttuned.Packet`, tile info packets | `thermalexpansion:tesseract` channel: the screen sends settings and name changes; the server applies them only for a player with that Tesseract's screen open and access to it, and sends the channel's names to players whose open screen uses it (1.7.10 marked this FIXME) |
+| Items: one slot; a stack is sent at once and an undeliverable rest waits in the slot (retried every 32 ticks, lost when broken) | The Tesseract is a Fabric Transfer API participant: an insert goes to the receivers' neighbours inside the caller's transaction, so it takes only what they can take now and stores nothing. Only a cofh.lib handler asked to execute inside a transaction's close callbacks (which may not open transactions) keeps what it was given and sends it next tick, refusing more of that resource meanwhile; waiting items drop when broken |
+| `isSendingEnergy` etc. stop a Tesseract receiving its own send | Kept, plus a global guard: while any Tesseract sends a resource, no Tesseract may start sending that resource, so loops through other blocks cannot recurse (1.7.10 could) |
+| Receivers skip adjacent Tesseracts; round robin over receivers and sides (`*TrackerRemote`, `*TrackerAdjacent`) | Same; trackers advance only when the transaction commits |
+| Tesseract Frame (Empty/Full) metadata frame blocks | Items `frame_tesseract_empty`/`frame_tesseract_full` (crafting components only), drawn as the frame without / with the Ender core |
+| CCL block renderer, starfield shader (or end-portal texture layers) | Fabric renderer API model (`render/TesseractModel`: frame outside, inner walls 0.1875 in, animated active textures when tuned and enabled, still Resonant Ender core when untuned); tuned cores are drawn by a block entity renderer with vanilla's end portal render type (`render/RenderTesseract`) |
+| `GuiTesseract` (GuiBaseAdv text fields, list box, slider), `TabConfigTesseract`, `TabRedstone`, `TabSecurity`, `TabInfo` | `GuiTesseract` on the 1.7.10 background with vanilla text fields and the 1.7.10 buttons; list rows drawn in code (tuned frequency on Resonant Ender); `TesseractConfigPanel` with the 1.7.10 mode icons; cofh.core redstone, security and info panels; the info panel also carries 1.7.10's tutorial tab text |
+
+Finished by the port: 1.7.10 only told the player who changed a frequency name about it (its `ALTER_NAME_LIST`
+handler is marked FIXME); every player with a screen on that channel now gets the new list.
+
+Gaps and differences:
+- Unloaded Tesseracts are not linked (as in 1.7.10); nothing force-loads chunks.
+- Throughput is unlimited per call, as in 1.7.10; the sender's neighbour decides how much it pushes.
+- 1.7.10's `IEnderAttuned#setFrequency` API for other mods (only for public Tesseracts) has no counterpart.
+- 1.7.10 shipped BuildCraft gate trigger textures (`Trigger_Tesseract_*`) but no trigger code; they are not ported (this
+  jar has no BuildCraft gate integration).
+- 1.7.10's `Sky_Ender` texture (the starfield without shaders) is not needed: the end portal render type always works.
+- A cofh.lib adapter that simulated an item insert into the Tesseract and executes it in a close callback gets the
+  items accepted into the waiting list even if the receivers filled up in between; they are delivered when there is
+  room.
+
+### Machine levels
+
+Thermal Expansion 1.12 kept one block per machine and dynamo with the level in NBT; the port gives modern Thermal's own
+blocks that system instead of adding the 1.12 machine blocks, so there is one block per machine type.
+
+| 1.12 machine | Modern block | Levels |
+| --- | --- | --- |
+| Redstone Furnace, Pulverizer, Sawmill, Induction Smelter, Phytogenic Insolator, Centrifugal Separator, Magma Crucible, Fractionating Still, Alchemical Imbuer | `thermal:machine_furnace`, `_pulverizer`, `_sawmill`, `_smelter`, `_insolator`, `_centrifuge`, `_crucible`, `_refinery`, `_brewer` | 1.12 (Machine) |
+| Compactor | `thermal:machine_press` | 1.12 (Machine) |
+| Fluid Transposer | `thermal:machine_bottler` | 1.12 (Machine) |
+| Glacial Precipitator | `thermal:machine_chiller` | 1.12 (Machine) |
+| Sequential Fabricator | `thermal:machine_crafter` | 1.12 (Machine) |
+| Energetic Infuser | `thermal:charge_bench` | 1.12 (Machine) |
+| Igneous Extruder | `thermal:device_rock_gen` | 1.12 (Machine): the level scales the output rate (1/1.5/2/2.5/3 blocks per cycle, fractions carried over); it takes no augments |
+| (no 1.12 machine) | `thermal:machine_pyrolyzer`, `thermal:machine_crystallizer` | 1.12 (Machine), as modern machines |
+| Arcane Ensorcellator | none in modern Thermal | Ported as a new tiered machine (see its section) |
+| Steam, Magmatic, Compression, Gourmand, Numismatic dynamos | `thermal:dynamo_stirling`, `_magmatic`, `_compression`, `_gourmand`, `_numismatic` | 1.12 (Dynamo) |
+| (no 1.12 dynamo) | `thermal:dynamo_lapidary`, `thermal:dynamo_disenchantment` | 1.12 (Dynamo), as modern dynamos |
+| Reactant, Enervation dynamos | none in modern Thermal | Ported as new tiered dynamos (see their section) |
+
+Per-level stats (1.12 `TileMachineBase`/`TileDynamoBase`: `POWER_SCALING` 100/150/200/250/300 percent, `ENERGY_SCALING`
+100 so RF per operation is unchanged, `NUM_AUGMENTS` 0/1/2/3/4; 1.12 storage was 1,000 x RF/t, so it scales with the
+same factor). The base values stay modern's (configurable per machine), so for example the Redstone Furnace and a
+Magmatic Dynamo:
+
+| Level | Scale | Augment slots | Redstone Furnace RF/t / storage / receive | Magmatic Dynamo RF/t / storage / send |
+| --- | ---: | ---: | --- | --- |
+| Basic | 1x | 0 | 20 / 50,000 / 200 | 40 / 50,000 / 400 |
+| Hardened | 1.5x | 1 | 30 / 75,000 / 300 | 60 / 75,000 / 600 |
+| Reinforced | 2x | 2 | 40 / 100,000 / 400 | 80 / 100,000 / 800 |
+| Signalum | 2.5x | 3 | 50 / 125,000 / 500 | 100 / 125,000 / 1,000 |
+| Resonant | 3x | 4 | 60 / 150,000 / 600 | 120 / 150,000 / 1,200 |
+| Creative | 3x | 4 | never runs out of energy (port addition; 1.12 creative machines only unlocked creative augments) | full output without fuel (port addition) |
+
+- **Where it lives.** `ThermalTiers` profiles (`MACHINE`, `DYNAMO`, `INTEGRAL`) in modern `cofh.thermal.lib.util`; the
+  level is the base-mod attribute, set in `AugmentableBlockEntity#resetAttributes` before any storage is resized, so
+  augments still multiply on top. Augment slots above the level's count accept nothing and are hidden in the screen
+  (the augment tab is gone at Basic, as in 1.12); a slot that still holds an augment stays visible so it can be taken out.
+  `config/thermalexpansion-server.toml` has 1.12's `[Machine]`/`[Dynamo]` options (Upgradable, Creative, ClassicCrafting,
+  UpgradeKitCrafting, CustomAugmentScaling + `AugmentSlots`, CustomPowerScaling + `PowerScaling`) and `[Integral]`.
+- **Items.** `BlockItemAugmentable` implements `IUpgradeableItem`: one item per level in the creative tab and EMI,
+  "Redstone Furnace (Resonant)" with 1.12's rarity, the level's augment slots for the Tinker Bench, kit upgrades in a
+  grid behind UpgradeKitCrafting (off by default, as 1.12). EMI shows kit recipes for every level and an information
+  page per kind (`/info/tiers/machine`, `dynamo`, `integral`).
+- **Looks.** 1.12 drew `machine_overlay_<level>` (coloured corner brackets) over a machine; the port adds that sprite as
+  an extra quad on every face of the modern model (`TierOverlays`, through `ReconfigurableBakedModel`,
+  `DynamoBakedModel` and `UnderlayBakedModel`; on dynamos it is stretched over the shorter faces, and 1.12's
+  dynamo-model overlay layout is not used because modern dynamos have a different model). The Charge Bench and Tinker
+  Bench keep their vanilla-JSON models and show their level only on the item.
+- **Integral Components** (`thermal:upgrade_augment_1/2/3`: Hardened 2x, Reinforced 3x, Resonant 4x; `_4` was never
+  registered) duplicated levels. They stay registered for old worlds but have no recipe, no augment data and are hidden:
+  a loose one becomes `thermalfoundation:hardened_upgrade_kit` / `reinforced_conversion_kit` / `resonant_conversion_kit`
+  in a player's inventory; one installed in a block becomes that block's level (Hardened 1, Reinforced 2, Resonant 4) when
+  the block loads or is placed from an old item; one installed in a tool, minecart or block item becomes the item's level
+  (checked every second in player inventories). A block saved before levels existed also rises until its other
+  augments fit, so no augment is lost. On machines and dynamos the Resonant Integral Component's 4x becomes Resonant's 3x
+  (1.12); everything else keeps its old factor (below).
+- **Other blocks and items that took Integral Components** (devices except the Nullifier, the Tinker Bench, modern
+  Energy and Fluid Cells, the Flux Drill, Saw, Magnet and Capacitor, Fluid Reservoir, Potion Infuser and Quiver,
+  Watering Can, Satchel, Energy and Fluid Minecarts) get levels on the port's `INTEGRAL` mapping: base mod
+  x1/2/3/3.5/4 (the Integral Components' factors, Signalum between), modern slot counts, no Creative. 1.12 devices had
+  no levels (`TileDeviceBase#setLevel` forces 0), so this is not 1.12 behaviour; it keeps one upgrade path instead of
+  two. Placed blocks take kits in the world; tools and minecarts are upgraded with a kit in a crafting grid; their name
+  shows the level once above Basic.
+- **Guidebook.** The Integral Components entry is now "Levels and Upgrade Kits" (same id, so every link still works; the
+  translated copies were removed so Patchouli falls back to the English entry); English pages that listed Integral
+  Components link to it as "Levels (Upgrade Kits)"; the Igneous Extruder and Holding pages give the level figures.
+  Translated pages other than that entry still say "Integral Components".
+- **Gaps.** 1.12's `SmallStorage`, `DisableAutoInput/Output` and level-gated auto-input/output/redstone control are not
+  ported (modern machines have those features at every level).
+
+### Elemental fluids and dusts
+Thermal Foundation 1.12's `TFFluids` elemental fluids and `ItemMaterial` dusts, registered by `TFElementals` (one line
+in `TFLegacyParts`); classes in `cofh.thermalfoundation.fluid`.
+- **Content.** Fluids `thermalfoundation:pyrotheum`, `cryotheum`, `aerotheum`, `petrotheum`, `mana` (and `_flowing`),
+  blocks `fluid_<name>` (1.12's registry names), buckets `<name>_bucket` (1.12 used Forge's universal bucket; named
+  "<fluid> Bucket"), dusts `dust_<name>` (1.12 `material` 1024-1028) tagged `#forge:dusts/<name>` (with the generated
+  `c:<name>_dusts` bridges). No equivalent fluid or dust exists in modern Thermal or the Tekxit 4 pack. 1.12's
+  luminosity, density, viscosity, temperature, rarity, tick rates, hardness and particle colours are kept.
+- **Infrastructure.** CoFH's modern fluid helpers (`FluidCoFH`, `FlowingFluidCoFH`, `FluidAttributes`,
+  `FluidRenderRegistration`): Fabric fluid variant attributes (tanks, ducts, EMI), world and GUI rendering, the
+  underwater overlay and fog (the particle colour, as 1.12's `getFogColor`, 3-6 blocks deep) through CoFH's fog hooks.
+  Entity physics through the Fluid Physics library: no swimming (1.12's custom materials had none), drowning in
+  Cryotheum, Petrotheum and Mana (1.12 counted the head as inside a fluid of non-negative density; Pyrotheum excluded
+  itself). Aerotheum has no entity physics (new `FluidAttributes.Properties#entityPhysics(false)`): 1.12 never counted
+  entities as inside a negative-density fluid, and its effects work by touch.
+- **World effects** run at the start of each scheduled fluid tick (1.12 `updateTick`: placement and neighbour changes):
+  Pyrotheum ignites flammable neighbours, puts fire on top of solid ones and bakes cobblestone/ice/water to stone,
+  sand to glass, clay to terracotta, grass to dirt, melts snow and turns cobblestone stairs (1.12 `stone_stairs`) into
+  stone brick stairs keeping their shape; Cryotheum freezes water and lava sources (ice, obsidian) and flowing water
+  and lava (snow, stone), turns grass blocks to dirt, withers leaves (`#minecraft:leaves`), grass and ferns, puts out
+  fire and snows on top of solid blocks; Petrotheum breaks stone, cobblestone, stone bricks and mossy cobblestone to gravel (only the six faces,
+  as 1.12; `Extreme` breaks and drops any stone block); Mana transmutes (dirt, coarse dirt, glass, redstone and lapis
+  ore with their deepslate forms, farmland, lead ore and blocks to gold) or leaves snow or fire on solid blocks and gives
+  a redstone signal of 15. Pyrotheum, Cryotheum, Petrotheum and Mana sources sink through their own flow (Pyrotheum
+  also into flammable blocks). 1.12's options are `[Fluid.<Name>]` in `config/thermalexpansion-server.toml`.
+- **Entity effects** (1.12 `onEntityCollidedWithBlock`, in `entityInside`): Pyrotheum slows and burns (2, armour
+  piercing fire damage, "death.attack.pyrotheum") all but fire-immune entities and detonates creepers (power 6,
+  mobGriefing); Cryotheum puts out, slows and chills (2; Blazes 10) and turns zombies and creepers into snow golems,
+  hastening and healing Blizzes and snow golems; Aerotheum caps living entities' motion, halves falls, gives
+  Levitation to the living and scatters projectiles; Petrotheum gives Haste; Mana teleports touching entities now and
+  then (1.12's offsets of +8 to +24 blocks are kept).
+- **Aerotheum** rises: vanilla fluids only flow down, so it has its own mirror image of vanilla's flow (a block above
+  Aerotheum is a rising column; a block that cannot rise spreads sideways two levels per block, without vanilla's slope
+  search). Sources float up through their column and dissipate above `MaxHeight` (120) or near it under a ceiling.
+  Spreading layers render on the floor of their block space (vanilla's renderer).
+- **Production and uses.** Dust crafting (1.12 recipes), Magma Crucible (`thermal:crucible`, 250 mB per dust, 8,000 RF),
+  Centrifugal Separator (`thermal:centrifuge`), Pyrotheum as Magmatic Dynamo fuel (2,000,000 RF per bucket), the Fluid
+  Transposer's cryotheum fills as Fluid Encapsulator recipes, and the 1.12 recipes that took them: the Cryo-Stabilized
+  Fluxduct and Viaduct fills, the Signalum and Resonant Upgrade Kits (see the substitution tables).
+- **Finished by the port.** 1.12 registered Mana Dust and Primal Mana without any way to make them: Mana Dust is
+  crafted from one of each elemental dust and lapis lazuli, and melts into Primal Mana like the others. Mana's
+  transmutations 1.12 kept commented out are enabled with their 1.19 blocks: stained glass to glass, diamond ore to tin
+  ore (1.12 `blockOre` 1), cauldron to orange carpet, cactus to a cake with five bites eaten, enchanting table to
+  brewing stand, bookshelf to chest, ender chest to a Resonant Ender source, dragon egg to bedrock, double smooth stone,
+  sandstone and quartz slabs to their smooth blocks.
+- **Adaptations.** Vanilla flow loses a whole number of levels per block, so the fluids spread three blocks from a
+  source (1.12: four for Pyrotheum and Cryotheum, five for the others). As in 1.12 (`canDisplace`) they never displace
+  other fluids. Interaction sounds play (1.12 called the client-only `playSound` on the server, so Pyrotheum's and
+  Petrotheum's were silent). Drips under ceilings are coloured dust particles. 1.12's silver to mithril (Mana) and
+  Energized Glowstone to glowstone (Cryotheum) are not reproduced: there is no mithril, and modern Thermal's glowstone
+  fluid has no block.
+- **Not reproduced.** Forge's face-sensitive fire hooks (Pyrotheum's `isFlammable` on its sides, `getFireSpreadSpeed`
+  800, `isFireSource`): vanilla's flammability has no face, so registering the block would let fire burn forever on top
+  of every pool, which 1.12 never allowed; Pyrotheum still lights its surroundings through its own tick. Thermal
+  Expansion 1.12's other uses (Pulverizer/Redstone Furnace augment fluids, Reactant and Enervation dynamo fuels,
+  coolant, Arcane Ensorcellator, Insightful Condenser catalyst) belong to machines this port replaces with modern ones.
+- **Assets.** The fluid textures are Thermal Foundation 1.12's (`textures/blocks/fluid`); modern Thermal already ships
+  byte-identical copies under `thermal:block/fluids`, which the fluids use. The dust textures (animated) are copied from
+  1.12. The bucket icons are composited by the port from modern Thermal's redstone bucket and the fluid textures.
+- **EMC.** Dusts follow their crafting recipes; a bucket is an empty bucket and four dust (the crucible's 250 mB each);
+  the Cryo-Stabilized Fluxduct, Viaduct and (so the encapsulator never gains) the Linking Viaduct are priced at their
+  Fluid Encapsulator inputs (`emc/policy.json`).
+- **EMI.** Three information pages per fluid (blocks, entities, making and uses) with its bucket and dust; every recipe
+  shows through EMI's and Thermal's plugins.
+- **Tests.** `ThermalFoundationElementalGameTests`: registration (fluids, blocks, buckets with Fabric fluid storage,
+  dust tags, attributes, Fluid Physics), bucket place/pick up, each fluid's world effects in place (Cryotheum: ice,
+  obsidian, leaves, snow; Pyrotheum: stone, glass, water, terracotta, corner stairs, fire; Petrotheum: gravel, faces
+  only; Mana: grass, sand, gold, lapis, lit lamp, the finished transmutations), Aerotheum rising and levitating, sources
+  sinking, entity effects (burning, fire immunity, creeper explosion, snow golems, Blaze damage, extinguishing, Haste),
+  the crafting/crucible/centrifuge/Magmatic recipes and the Thermal Dynamics, kit and Transposer recipes.
+- **In-game check.** The legacy autotest client (`LegacyAutotestElementals`) shows each fluid as a two-deep pool of
+  sources and a source spreading into flowing fluid on the floor, inside a windowed Hardened Fluiduct and a Fluid Cell,
+  Aerotheum rising in a column, the fog seen from inside each pool, the buckets and dusts in the hotbar, and with EMI
+  an information page and the recipes and uses of Cryotheum and Pyrotheum Dust.

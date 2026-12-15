@@ -1,0 +1,35 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermalexpansion:config",
+      "option": "CellClassicCrafting"
+    }
+  ],
+  "type": "thermalfoundation:shaped_upgrade",
+  "pattern": [
+    "YXY",
+    "ICI",
+    "YPY"
+  ],
+  "key": {
+    "C": {
+      "item": "thermalexpansion:frame_cell"
+    },
+    "I": {
+      "tag": "forge:ingots/lead"
+    },
+    "P": {
+      "item": "thermal:rf_coil"
+    },
+    "X": {
+      "item": "minecraft:redstone_block"
+    },
+    "Y": {
+      "tag": "forge:ingots/invar"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:cell"
+  },
+  "level": 1
+}

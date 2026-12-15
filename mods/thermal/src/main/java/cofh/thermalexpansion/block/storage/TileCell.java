@@ -320,6 +320,7 @@ public class TileCell extends StorageCellBlockEntity implements ITickableTile.IS
 
     static {
         TEConfig.addCondition("CellUpgradeKitCrafting", () -> enableUpgradeKitCrafting && !enableClassicRecipes);
+        TEConfig.addCondition("CellClassicCrafting", () -> enableClassicRecipes);
     }
     // endregion
 

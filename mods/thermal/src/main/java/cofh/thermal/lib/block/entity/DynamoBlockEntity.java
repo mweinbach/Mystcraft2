@@ -95,6 +95,16 @@ public abstract class DynamoBlockEntity extends AugmentableBlockEntity implement
     public void tickServer() {
 
         boolean curActive = isActive;
+        if (creativeTier) {
+            // Port: a Creative dynamo (Creative Conversion Kit) generates its full output without fuel.
+            isActive = redstoneControl.getState();
+            if (isActive) {
+                energyStorage.modify(processTick);
+                transferRF();
+            }
+            updateActiveState(curActive);
+            return;
+        }
         if (isActive) {
             processTick();
             if (canProcessFinish()) {
@@ -292,6 +302,13 @@ public abstract class DynamoBlockEntity extends AugmentableBlockEntity implement
     // endregion
 
     // region AUGMENTS
+    /** 1.12 dynamo levels (TileDynamoBase). */
+    @Override
+    public cofh.thermal.lib.util.ThermalTiers.Profile tierProfile() {
+
+        return cofh.thermal.lib.util.ThermalTiers.DYNAMO;
+    }
+
     protected float energyMod = 1.0F;
     protected boolean throttleFeature = false;
 
