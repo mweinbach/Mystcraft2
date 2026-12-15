@@ -155,6 +155,7 @@ public class CoFHCore {
 
         CoreFlags.manager().setup();
         cofh.core.compat.trinkets.TrinketsProxy.register();
+        cofh.core.compat.rightclickharvest.RightClickHarvestCompat.register();
 
         TileNBTSync.setup();
         ArmorEvents.setup();

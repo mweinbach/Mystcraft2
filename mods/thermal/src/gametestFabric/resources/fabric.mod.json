@@ -30,7 +30,8 @@
       "cofh.gametest.ThermalDynamicsExtraDuctGameTests",
       "cofh.gametest.ThermalDynamicsEmiGameTests",
       "cofh.gametest.ThermalCompatGameTests",
-      "cofh.gametest.ThermalPlatformGameTests"
+      "cofh.gametest.ThermalPlatformGameTests",
+      "cofh.gametest.LegacyGapsGameTests"
     ]
   },
   "mixins": [
