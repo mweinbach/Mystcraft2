@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "thermalexpansion:item/morb/morb_reusable"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "thermalexpansion:full": 1
+      },
+      "model": "thermalexpansion:item/morb_reusable_full"
+    }
+  ]
+}

@@ -35,6 +35,7 @@
       "cofh.gametest.ThermalExpansionTierGameTests",
       "cofh.gametest.ThermalFoundationElementalGameTests",
       "cofh.gametest.ThermalFoundationEquipmentGameTests",
+      "cofh.gametest.ThermalExpansionDevicesGameTests",
       "cofh.gametest.ThermalDynamicsEmiGameTests",
       "cofh.gametest.ThermalCompatGameTests",
       "cofh.gametest.ThermalPlatformGameTests"

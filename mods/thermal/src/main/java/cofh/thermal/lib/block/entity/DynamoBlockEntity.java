@@ -42,7 +42,7 @@ import static cofh.lib.util.constants.NBTTags.*;
 import static cofh.thermal.lib.common.ThermalAugmentRules.DYNAMO_NO_FLUID_VALIDATOR;
 import static cofh.thermal.lib.common.ThermalAugmentRules.DYNAMO_VALIDATOR;
 
-public abstract class DynamoBlockEntity extends AugmentableBlockEntity implements ITickableTile.IServerTickable {
+public abstract class DynamoBlockEntity extends AugmentableBlockEntity implements ITickableTile.IServerTickable, cofh.lib.api.block.entity.IAccelerable {
 
     protected Direction facing;
 
@@ -394,6 +394,15 @@ public abstract class DynamoBlockEntity extends AugmentableBlockEntity implement
             return null;
         }
         return super.getFluidHandlerCapability(side);
+    }
+    // endregion
+
+    // region IAccelerable
+    /** Port: Thermal Expansion 1.12's {@code IAccelerable}; a Thermal Mediator runs one extra process tick. */
+    @Override
+    public int updateAccelerable() {
+
+        return isActive ? processTick() : 0;
     }
     // endregion
 }

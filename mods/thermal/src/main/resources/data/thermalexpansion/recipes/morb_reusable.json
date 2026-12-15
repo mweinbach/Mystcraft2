@@ -1,0 +1,26 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermalexpansion:config",
+      "option": "MorbRecipes"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermalexpansion:morb"
+    },
+    {
+      "tag": "forge:nuggets/signalum"
+    },
+    {
+      "tag": "forge:nuggets/signalum"
+    },
+    {
+      "tag": "forge:nuggets/signalum"
+    }
+  ],
+  "result": {
+    "item": "thermalexpansion:morb_reusable"
+  }
+}

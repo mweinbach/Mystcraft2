@@ -25,6 +25,7 @@ public final class TELegacyParts {
         TEStorage.register();
         TETesseract.register();
         TETiers.register();
+        TEDevices.register();
     }
 
 }

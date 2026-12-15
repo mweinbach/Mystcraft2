@@ -96,6 +96,12 @@
     "redstone_arsenal:flux_metal_block",
     "redstone_arsenal:flux_gem_block",
     "thermalexpansion:cell",
-    "thermalexpansion:tesseract"
+    "thermalexpansion:tesseract",
+    "thermalexpansion:device_heat_sink",
+    "thermalexpansion:device_item_buffer",
+    "thermalexpansion:device_fluid_buffer",
+    "thermalexpansion:device_lexicon",
+    "thermalexpansion:device_factorizer",
+    "thermalexpansion:device_mob_catcher"
   ]
 }

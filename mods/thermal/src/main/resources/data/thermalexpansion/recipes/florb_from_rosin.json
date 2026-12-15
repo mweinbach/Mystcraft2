@@ -1,0 +1,24 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermalexpansion:config",
+      "option": "FlorbRecipes"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "tag": "forge:dusts/wood"
+    },
+    {
+      "item": "thermal:slag"
+    },
+    {
+      "item": "thermal:rosin"
+    }
+  ],
+  "result": {
+    "item": "thermalexpansion:florb",
+    "count": 4
+  }
+}

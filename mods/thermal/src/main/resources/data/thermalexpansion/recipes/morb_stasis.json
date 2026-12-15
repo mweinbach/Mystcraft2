@@ -1,0 +1,26 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermalexpansion:config",
+      "option": "MorbRecipes"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermalexpansion:morb_reusable"
+    },
+    {
+      "tag": "forge:dusts/cryotheum"
+    },
+    {
+      "tag": "forge:dusts/cryotheum"
+    },
+    {
+      "item": "minecraft:packed_ice"
+    }
+  ],
+  "result": {
+    "item": "thermalexpansion:morb_stasis"
+  }
+}
