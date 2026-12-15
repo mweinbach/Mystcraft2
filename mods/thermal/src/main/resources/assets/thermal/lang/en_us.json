@@ -745,6 +745,8 @@
   "block.thermal.frost_melon": "Frost Melon",
   "block.thermal.phytosoil": "Phyto-Soil",
   "block.thermal.phytosoil_tilled": "Tilled Phyto-Soil",
+  "block.thermal.rich_phytosoil": "Rich Phyto-Soil",
+  "block.thermal.rich_phytosoil_tilled": "Tilled Rich Phyto-Soil",
 
   "block.thermal.carrot_cake": "Carrot Cake",
   "block.thermal.cheese_wheel": "Wheel of Cheese",
@@ -872,6 +874,8 @@
 
   "block.thermal.phytosoil.keyword": "crops farm mushroom",
   "block.thermal.phytosoil_tilled.keyword": "crops farm",
+  "block.thermal.rich_phytosoil.keyword": "crops farm mushroom",
+  "block.thermal.rich_phytosoil_tilled.keyword": "crops farm",
 
   "item.thermal.glowstone_mushroom.keyword": "glowstone",
   "item.thermal.glowstone_mushroom_spores.keyword": "glowstone",
