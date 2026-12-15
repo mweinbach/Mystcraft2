@@ -1,0 +1,27 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "thermalexpansion:config",
+      "option": "CellClassicCrafting"
+    }
+  ],
+  "type": "thermalfoundation:shaped_upgrade",
+  "pattern": [
+    " I ",
+    "ICI",
+    " I "
+  ],
+  "key": {
+    "C": {
+      "item": "thermalexpansion:cell"
+    },
+    "I": {
+      "tag": "forge:ingots/invar"
+    }
+  },
+  "result": {
+    "item": "thermalexpansion:cell"
+  },
+  "level": 1,
+  "from": 0
+}

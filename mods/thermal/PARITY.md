@@ -342,7 +342,7 @@ Activator, Breaker) come from the `1.7.10` branch of the same repository. Modern
 
 | 1.12 content | Id | Status |
 | --- | --- | --- |
-| Energy Cells (Basic, Hardened, Reinforced, Signalum, Resonant, Creative) | `thermalexpansion:cell`, frame `thermalexpansion:frame_cell` | Done: 2M RF x 1/4/9/16/25 and 1,000 RF/t x the same, sends from its output sides every tick (default bottom), receive/send limits in the 1.12 GUI, side configuration, redstone control, security, Holding, kits in place (creative: full, sends on every side without draining), level and energy kept on the item, item charge/drain. Looks checked in-game |
+| Energy Cells (Basic, Hardened, Reinforced, Signalum, Resonant, Creative) | `thermalexpansion:cell`, frame `thermalexpansion:frame_cell` | Done: 2M RF x 1/4/9/16/25 and 1,000 RF/t x the same, sends from its output sides every tick (default bottom), receive/send limits in the 1.12 GUI, side configuration, redstone control, security, Holding, kits in place (creative: full, sends on every side without draining), level and energy kept on the item, item charge/drain. 1.12 "classic crafting" (`Storage.Cell.ClassicCrafting`): Hardened/Reinforced/Signalum/Resonant frames (empty and filled), classic cell recipes and shaped upgrades (`thermalfoundation:shaped_upgrade`, level-checked, contents kept) load instead of in-world kits. Looks checked in-game |
 | Upgrade / Conversion / Creative Conversion Kits | `thermalfoundation:*_kit` | Done: 1.12 rules (incremental needs the level below, conversion any lower level), used on any leveled block; grid upgrades behind each kind's UpgradeKitCrafting option (off by default, as 1.12) |
 | Tiered modern machines, dynamos and devices (1.12 machine levels) | modern ids | Planned (next phase) |
 | Portable Tanks, Caches, Strongboxes, Flux Capacitors, Satchels, Reservoirs | | Planned |
@@ -360,4 +360,4 @@ Activator, Breaker) come from the `1.7.10` branch of the same repository. Modern
 | Electrum Flux Transmission Coil (`powerCoilElectrum`) | `thermal:rf_coil` |
 | `dustCryotheum` (Signalum Upgrade Kit), `dustPyrotheum` (Resonant Upgrade Kit) | Blizz Powder, Blaze Powder until the classic elemental dusts are ported |
 | `blockGlassHardened` | `#thermal:glass/hardened` |
-| Classic cell frames and classic cell recipes (`ClassicCrafting`) | Not ported; the option only stops kits working in the world |
+| Fluid Transposer frame fills (4,000 mB Destabilized Redstone, 16,000 RF) | Fluid Encapsulator with 4,000 mB `thermal:redstone`, 16,000 RF |
