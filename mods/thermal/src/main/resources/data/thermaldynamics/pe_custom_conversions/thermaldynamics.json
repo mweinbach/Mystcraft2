@@ -5,11 +5,13 @@
       "thermaldynamics:energy_duct_reinforced": 605,
       "thermaldynamics:energy_duct_resonant": 2656,
       "thermaldynamics:energy_duct_signalum": 762,
+      "thermaldynamics:energy_duct_super": 10632,
       "thermaldynamics:item_duct_energy_fast": 940,
       "thermaldynamics:item_duct_energy_fast_opaque": 928,
       "thermaldynamics:item_duct_fast": 424,
       "thermaldynamics:item_duct_fast_opaque": 412,
-      "thermaldynamics:transport_duct_linking": 5288
+      "thermaldynamics:transport_duct_basic": 798,
+      "thermaldynamics:transport_duct_linking": 4894
     },
     "conversion": [
       {

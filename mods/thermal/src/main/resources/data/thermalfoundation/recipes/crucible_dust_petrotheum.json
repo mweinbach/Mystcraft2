@@ -1,0 +1,13 @@
+{
+  "type": "thermal:crucible",
+  "ingredient": {
+    "tag": "forge:dusts/petrotheum"
+  },
+  "result": [
+    {
+      "fluid": "thermalfoundation:petrotheum",
+      "amount": 250
+    }
+  ],
+  "energy": 8000
+}

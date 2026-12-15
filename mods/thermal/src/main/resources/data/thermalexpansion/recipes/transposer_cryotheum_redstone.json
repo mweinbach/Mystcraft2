@@ -1,0 +1,19 @@
+{
+  "type": "thermal:bottler",
+  "ingredients": [
+    {
+      "tag": "forge:dusts/cryotheum"
+    },
+    {
+      "fluid": "thermal:redstone",
+      "amount": 1000
+    }
+  ],
+  "result": [
+    {
+      "item": "minecraft:redstone",
+      "count": 10
+    }
+  ],
+  "energy": 400
+}

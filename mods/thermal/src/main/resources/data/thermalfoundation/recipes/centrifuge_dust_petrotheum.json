@@ -1,0 +1,17 @@
+{
+  "type": "thermal:centrifuge",
+  "ingredient": {
+    "tag": "forge:dusts/petrotheum",
+    "count": 2
+  },
+  "result": [
+    {
+      "item": "thermal:basalz_powder",
+      "count": 2
+    },
+    {
+      "item": "minecraft:redstone"
+    }
+  ],
+  "energy": 2000
+}

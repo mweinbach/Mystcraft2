@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thermalfoundation:dust_cryotheum",
+    {
+      "id": "#c:cryotheum_dusts",
+      "required": false
+    }
+  ]
+}

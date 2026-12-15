@@ -1,0 +1,20 @@
+{
+  "type": "thermal:centrifuge",
+  "ingredient": {
+    "tag": "forge:dusts/aerotheum",
+    "count": 2
+  },
+  "result": [
+    {
+      "item": "thermal:blitz_powder",
+      "count": 2
+    },
+    {
+      "item": "thermal:niter_dust"
+    },
+    {
+      "item": "minecraft:redstone"
+    }
+  ],
+  "energy": 2000
+}

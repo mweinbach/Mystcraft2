@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "thermal:basalz_powder"
+    },
+    {
+      "item": "thermal:basalz_powder"
+    },
+    {
+      "tag": "forge:dusts/redstone"
+    },
+    [
+      {
+        "tag": "forge:dusts/obsidian"
+      },
+      {
+        "tag": "c:obsidian_dusts"
+      },
+      {
+        "item": "minecraft:obsidian"
+      }
+    ]
+  ],
+  "result": {
+    "item": "thermalfoundation:dust_petrotheum",
+    "count": 2
+  }
+}
