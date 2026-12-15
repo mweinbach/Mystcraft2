@@ -89,6 +89,19 @@ The port lands in phases, one pull request each:
 | The Tome of Knowledge gives full knowledge | `ItemGameTests.tomeOfKnowledgeGivesFullKnowledge` |
 | The mode, charge and projectile keys' actions, through the item lookups the key packet calls | `ItemGameTests.modeAndChargeKeysWorkThroughCapabilities`, `projectileKeyFiresThroughTheShooterCapability` |
 
+Fabric only, the port's `/projecte share` (not upstream; see [README.md](README.md#sharing-knowledge-and-emc-projecte-share)):
+
+| Feature | GameTest |
+| --- | --- |
+| A player in no group uses their own knowledge, unchanged | `ShareGameTests.soloPlayIsUnchanged` |
+| Invites are accepted or denied, a player cannot invite themselves, members cannot invite, and accepting makes one group owned by the inviter | `ShareGameTests.invitesAreAcceptedOrDenied` |
+| An expired invite cannot be accepted and moves no EMC; invites last 5 minutes | `ShareGameTests.expiredInvitesCannotBeAccepted` |
+| Both players see each other's learned items and one EMC balance; burning in one table and withdrawing in another change it for both; unlearning reaches both; input and lock slots stay each player's own | `ShareGameTests.membersShareLearningAndEmc` |
+| `/projecte emc add`, `/projecte knowledge learn` and `knowledge clear` on one member act on the group; `/projecte share leave` runs without operator rights | `ShareGameTests.opCommandsActOnThePool` |
+| The total EMC of the players, their groups and what they are owed is the same after joining, leaving, removal, disbanding (with offline members), the last member leaving while the owner is offline, and three join/leave cycles | `ShareGameTests.emcIsConservedThroughJoinsAndLeaves` |
+| A member removed by name while offline gets the knowledge copy at their next login, not before | `ShareGameTests.offlineRemovalPaysAtNextLogin` |
+| Groups, members' names, the pool's EMC and knowledge, and transfers owed to offline players survive saving and loading the world data | `ShareGameTests.groupsSurviveSaveAndReload` |
+
 Fabric only: the Alchemical Chest is a Transfer
 API `Storage<ItemVariant>`, and condenser output can be extracted through the Transfer API. Transfer API moves act on
 the block entity's own slots at once and are undone if the transaction aborts, so several lookups of one block (or
@@ -182,7 +195,14 @@ fuels burn for their own times in a vanilla furnace.
   modifiers. The controls screen can rebind the key but not the Shift requirement, and shows the binding as
   "Shift + X" in English only.
 
+- Fabric, not upstream: `/projecte share` lets players pool their EMC and knowledge (README). Upstream has no such
+  feature; players in no group are unaffected. Each member keeps their own transmutation input and lock slots.
+
 ## Known gaps
+
+- `/projecte share`: the GameTests drive the server side with fake players, which drop packets. That every online
+  member's client gets the knowledge, EMC and clear packets (so an open transmutation screen updates) is not verified
+  in a client. The click-to-accept buttons in the invite message are also unverified in a client.
 
 - The Tekxit 4 client check opened screens and took screenshots, but no one has played through them. Interaction inside
   the screens, HUD overlays, renderers, the JEI plugin (Tekxit has no JEI) and the Forge client are unverified.

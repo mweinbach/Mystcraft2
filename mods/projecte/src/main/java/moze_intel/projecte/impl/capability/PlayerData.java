@@ -6,6 +6,7 @@ import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.handlers.CommonInternalAbilities;
 import moze_intel.projecte.handlers.InternalAbilities;
 import moze_intel.projecte.handlers.InternalTimers;
+import moze_intel.projecte.impl.share.KnowledgeSharing;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
@@ -56,11 +57,20 @@ public final class PlayerData {
 	}
 
 	/**
+	 * The player's own knowledge and EMC, saved with the player. While the player is in a share group the knowledge
+	 * lookup answers the group's pool instead ({@link KnowledgeSharing}); this stays the player's own and keeps their
+	 * transmutation input and lock slots.
+	 */
+	public static IKnowledgeProvider personalKnowledge(Player player) {
+		return of(player).knowledge;
+	}
+
+	/**
 	 * Answers ProjectE's player lookups from each player's data.
 	 */
 	public static void registerLookups() {
 		PECapabilities.ALCH_BAG_CAPABILITY.registerForType((player, context) -> of(player).alchBags, EntityType.PLAYER);
-		PECapabilities.KNOWLEDGE_CAPABILITY.registerForType((player, context) -> of(player).knowledge, EntityType.PLAYER);
+		PECapabilities.KNOWLEDGE_CAPABILITY.registerForType((player, context) -> KnowledgeSharing.providerFor(player, of(player).knowledge), EntityType.PLAYER);
 		CommonInternalAbilities.CAPABILITY.registerForType((player, context) -> of(player).commonAbilities, EntityType.PLAYER);
 		InternalTimers.CAPABILITY.registerForType((player, context) -> of(player).timers, EntityType.PLAYER);
 		InternalAbilities.CAPABILITY.registerForType((player, context) -> of(player).abilities, EntityType.PLAYER);

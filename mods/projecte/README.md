@@ -28,6 +28,38 @@ and renderers.
 
 Do not install the JAR in a world you care about.
 
+## Sharing knowledge and EMC (`/projecte share`)
+
+Not in upstream ProjectE. Players can join a share group: everyone in it has one EMC balance and one set of learned
+items, used by the Transmutation Table and Tablet, the Tome of Knowledge, `/projecte emc`, `/projecte knowledge`,
+`/projecte clearknowledge` and anything else that reads a player's knowledge (`PECapabilities.KNOWLEDGE_CAPABILITY` or
+`ITransmutationProxy`). Each player keeps their own transmutation input and lock slots, since they hold real items.
+Every player may use these commands (permission node `projecte.command.share`, allowed by default):
+
+| Command | Who | Effect |
+| --- | --- | --- |
+| `/projecte share add <player>` | anyone not a member of someone else's group | Invites an online player. The invite lasts 5 minutes and is dropped if either player disconnects. |
+| `/projecte share accept [<owner>]` | the invited player | Joins the inviter's group (creating it on the first accept; the owner must be online then). The owner can be left out when there is only one invite. |
+| `/projecte share deny [<owner>]` | the invited player | Declines the invite. |
+| `/projecte share remove <player>` | the owner | Removes a member, online or offline. |
+| `/projecte share leave` | a member | Leaves the group. For the owner this is `disband`. |
+| `/projecte share disband` | the owner | Ends the group. |
+| `/projecte share list` | anyone | Shows your group, its EMC, who is online and pending invites. |
+
+EMC is moved between players and the group, never copied or destroyed:
+
+- **Creating a group** (the first accepted invite) moves the owner's EMC and learned items into the group.
+- **Joining** adds the member's EMC to the group's and their learned items to the group's. Their own balance becomes 0.
+- **Leaving or being removed**: the player keeps a copy of everything the group knows, but the EMC stays with the
+  group, so they start again with 0 EMC.
+- **Disbanding**, or the last member leaving: the owner keeps everything the group knows and all of its EMC; members
+  keep copies of the knowledge.
+- A player who is offline when this happens gets their copy (and, for the owner, the EMC) at their next login.
+
+A player can be in only one group. Groups are saved with the world in `data/projecte_shared_knowledge.dat`, so they
+last through logouts and restarts. Operators' `/projecte emc` and `/projecte knowledge` commands act on the group of
+the player they name, and every online member's client is sent the change, so open transmutation screens update.
+
 ## Build and test
 
 ```sh

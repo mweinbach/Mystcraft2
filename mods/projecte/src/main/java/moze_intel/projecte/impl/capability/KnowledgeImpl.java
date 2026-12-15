@@ -48,11 +48,12 @@ public final class KnowledgeImpl {
 		private BigInteger emc = BigInteger.ZERO;
 		private boolean fullKnowledge = false;
 
-		private DefaultImpl(@Nullable Player player) {
+		//Port: protected (upstream: private) so a share group's pool (impl/share/SharedKnowledgePool) can extend it
+		protected DefaultImpl(@Nullable Player player) {
 			this.player = player;
 		}
 
-		private void fireChangedEvent() {
+		protected void fireChangedEvent() {
 			if (player != null && !player.level.isClientSide) {
 				PlayerKnowledgeChangeEvent.EVENT.invoker().onKnowledgeChange(player.getUUID());
 			}

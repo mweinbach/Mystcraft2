@@ -8,6 +8,8 @@ import moze_intel.projecte.gameObjs.items.AlchemicalBag;
 import moze_intel.projecte.gameObjs.items.armor.PEArmor;
 import moze_intel.projecte.handlers.InternalAbilities;
 import moze_intel.projecte.impl.TransmutationOffline;
+import moze_intel.projecte.impl.capability.PlayerData;
+import moze_intel.projecte.impl.share.KnowledgeSharing;
 import moze_intel.projecte.network.PacketHandler;
 import moze_intel.projecte.utils.LogicalSides;
 import moze_intel.projecte.utils.PlayerHelper;
@@ -55,10 +57,8 @@ public class PlayerEvents {
 			CompoundTag bags = old.serializeNBT();
 			PECapabilities.find(PECapabilities.ALCH_BAG_CAPABILITY, player).ifPresent(c -> c.deserializeNBT(bags));
 		});
-		PECapabilities.find(PECapabilities.KNOWLEDGE_CAPABILITY, original).ifPresent(old -> {
-			CompoundTag knowledge = old.serializeNBT();
-			PECapabilities.find(PECapabilities.KNOWLEDGE_CAPABILITY, player).ifPresent(c -> c.deserializeNBT(knowledge));
-		});
+		//Port: copy the player's own knowledge; the lookup answers a share group's pool, which stays where it is
+		PlayerData.personalKnowledge(player).deserializeNBT(PlayerData.personalKnowledge(original).serializeNBT());
 	}
 
 	// On death or return from end, sync to the client
@@ -76,6 +76,8 @@ public class PlayerEvents {
 
 	public static void playerConnect(ServerPlayer player) {
 		PacketHandler.sendFragmentedEmcPacket(player);
+		//Port: give what share groups the player left while offline owe them, before their knowledge is sent
+		KnowledgeSharing.onPlayerJoin(player);
 
 		PECapabilities.find(PECapabilities.KNOWLEDGE_CAPABILITY, player).ifPresent(knowledge -> {
 			knowledge.sync(player);
